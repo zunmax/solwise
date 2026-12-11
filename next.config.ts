@@ -1,0 +1,17 @@
+import type { NextConfig } from "next";
+
+const nextConfig: NextConfig = {
+  cacheComponents: true,
+  partialPrefetching: true,
+  /** Times are in seconds. After `expire`, a request waits for fresh values instead of getting old ones. */
+  cacheLife: {
+    prices: { stale: 15, revalidate: 20, expire: 60 },
+    loans: { stale: 15, revalidate: 20, expire: 60 },
+    wallet: { stale: 30, revalidate: 60, expire: 300 },
+    depth: { stale: 60, revalidate: 120, expire: 600 },
+    history: { stale: 300, revalidate: 900, expire: 3600 },
+    listings: { stale: 3600, revalidate: 21_600, expire: 86_400 },
+  },
+};
+
+export default nextConfig;

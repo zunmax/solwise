@@ -1,0 +1,117 @@
+import "server-only";
+
+import { cacheLife } from "next/cache";
+import { coingecko } from "@/server/coingecko/client";
+import { getVenueQuotes } from "@/server/coingecko/exchangeDepth";
+import { getWellKnownSymbols } from "@/server/coingecko/listings";
+import { getFreshPrices } from "@/server/coingecko/prices";
+import { getSolanaPowers } from "@/server/tokenPowers/solana";
+import type { TokenPowers } from "@/server/tokenPowers/types";
+
+/** Selling into a constant-product pool moves the price 2% once this share of its total reserves has been sold. */
+const POOL_SHARE_FOR_2_PERCENT = (1 / Math.sqrt(0.98) - 1) / 2;
+const MIN_VALUE_FOR_DEPTH_USD = 1;
+const MAX_DEPTH_LOOKUPS = 25;
+const BALANCES_PER_PAGE = 100;
+/** Balances arrive largest first, so a wallet with more than 500 tokens loses only its smallest ones. */
+const MAX_BALANCE_PAGES = 5;
+
+type Balance = {
+  address: string;
+  token_type: "native" | "spl";
+  name: string | null;
+  symbol: string | null;
+  coingecko_coin_id: string | null;
+  balance: string | null;
+  price_usd: string | null;
+  h24_price_change_percentage: string | null;
+  total_reserve_in_usd: string | null;
+};
+
+export type Holding = {
+  mint: string;
+  symbol: string;
+  name: string;
+  coinId: string | null;
+  amount: number;
+  priceUsd: number | null;
+  valueUsd: number | null;
+  change24h: number | null;
+  /** What could be sold before the price falls 2%, capped at the holding's value. Null when it was not looked up. */
+  sellableUsd: number | null;
+  /** An unlisted token using the symbol of a well-known coin. */
+  isLookalike: boolean;
+  /** Null for SOL itself, which has no issuer. */
+  powers: TokenPowers | null;
+};
+
+async function getBalances(wallet: string): Promise<Balance[]> {
+  "use cache";
+  cacheLife("wallet");
+
+  const balances: Balance[] = [];
+  for (let page = 1; page <= MAX_BALANCE_PAGES; page++) {
+    const { data } = await coingecko<{ data: { attributes: { balances: Balance[] } } }>(
+      `/onchain/wallets/${wallet}/balances`,
+      { networks: "solana", per_page: BALANCES_PER_PAGE, page },
+    );
+    balances.push(...data.attributes.balances);
+    if (data.attributes.balances.length < BALANCES_PER_PAGE) break;
+  }
+  return balances.filter((balance) => Number(balance.balance) > 0);
+}
+
+/** Lookalikes carry the price of the coin they copy, so their stated value is left out. */
+export function totalValueUsd(holdings: Holding[]): number {
+  return holdings.reduce((total, holding) => total + (holding.isLookalike ? 0 : (holding.valueUsd ?? 0)), 0);
+}
+
+const toNumber = (value: string | null) => (value === null ? null : Number(value));
+
+async function getSellDepth(balance: Balance): Promise<number> {
+  const quotes = balance.coingecko_coin_id ? await getVenueQuotes(balance.coingecko_coin_id) : [];
+  if (quotes.length) return quotes.reduce((total, quote) => total + quote.sellDepthUsd, 0);
+  return (toNumber(balance.total_reserve_in_usd) ?? 0) * POOL_SHARE_FOR_2_PERCENT;
+}
+
+export async function getHoldings(wallet: string): Promise<Holding[]> {
+  const balances = await getBalances(wallet);
+  const [prices, wellKnownSymbols, powers] = await Promise.all([
+    getFreshPrices(balances.flatMap((balance) => balance.coingecko_coin_id ?? [])),
+    getWellKnownSymbols(),
+    getSolanaPowers(balances.filter((balance) => balance.token_type === "spl").map((balance) => balance.address)),
+  ]);
+
+  const valued = balances
+    .map((balance) => {
+      /** The onchain price comes from the largest pool, which can be a fake one, so the coin price wins when it is fresh. */
+      const coinPrice = balance.coingecko_coin_id ? prices[balance.coingecko_coin_id] : undefined;
+      const priceUsd = coinPrice?.usd ?? toNumber(balance.price_usd);
+      const amount = Number(balance.balance);
+      return {
+        balance,
+        amount,
+        priceUsd,
+        valueUsd: priceUsd === null ? null : priceUsd * amount,
+        change24h: coinPrice ? coinPrice.change24h : toNumber(balance.h24_price_change_percentage),
+      };
+    })
+    .sort((a, b) => (b.valueUsd ?? 0) - (a.valueUsd ?? 0));
+
+  return Promise.all(
+    valued.map(async ({ balance, ...value }, rank) => {
+      const needsDepth = rank < MAX_DEPTH_LOOKUPS && (value.valueUsd ?? 0) >= MIN_VALUE_FOR_DEPTH_USD;
+      const symbol = balance.symbol ?? "Unknown";
+      return {
+        ...value,
+        mint: balance.address,
+        symbol,
+        name: balance.name ?? symbol,
+        coinId: balance.coingecko_coin_id,
+        sellableUsd: needsDepth ? Math.min(value.valueUsd!, await getSellDepth(balance)) : null,
+        isLookalike: !balance.coingecko_coin_id && wellKnownSymbols.includes(symbol.trim().toUpperCase()),
+        powers: powers[balance.address] ?? null,
+      };
+    }),
+  );
+}

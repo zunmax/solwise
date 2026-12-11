@@ -1,0 +1,71 @@
+import "server-only";
+
+import { cacheLife } from "next/cache";
+import { coingecko } from "./client";
+
+const STABLECOIN_COUNT = 30;
+const WELL_KNOWN_COIN_COUNT = 250;
+
+type Market = { id: string; symbol: string; name: string; image: string; market_cap: number | null };
+type ListedCoin = { id: string; symbol: string; platforms: Record<string, string> };
+
+export type Stablecoin = {
+  id: string;
+  symbol: string;
+  name: string;
+  imageUrl: string;
+  marketCapUsd: number | null;
+  /** Contract address by CoinGecko asset platform id, such as "solana" or "ethereum". */
+  addressByChain: Record<string, string>;
+};
+
+/** Contract addresses by coin id. The full list is several megabytes, so callers pass the ids they need. */
+async function getAddresses(coinIds: string[]): Promise<Record<string, Record<string, string>>> {
+  "use cache";
+  cacheLife("listings");
+
+  const wanted = new Set(coinIds);
+  const coins = await coingecko<ListedCoin[]>("/coins/list", { include_platform: true });
+  return Object.fromEntries(
+    coins
+      .filter((coin) => wanted.has(coin.id))
+      .map((coin) => [
+        coin.id,
+        Object.fromEntries(Object.entries(coin.platforms).filter(([chain, address]) => chain && address)),
+      ]),
+  );
+}
+
+export async function getStablecoins(): Promise<Stablecoin[]> {
+  "use cache";
+  cacheLife("listings");
+
+  const markets = await coingecko<Market[]>("/coins/markets", {
+    vs_currency: "usd",
+    category: "stablecoins",
+    order: "market_cap_desc",
+    per_page: STABLECOIN_COUNT,
+  });
+  const addresses = await getAddresses(markets.map((market) => market.id));
+  return markets.map((market) => ({
+    id: market.id,
+    symbol: market.symbol.toUpperCase(),
+    name: market.name,
+    imageUrl: market.image,
+    marketCapUsd: market.market_cap,
+    addressByChain: addresses[market.id] ?? {},
+  }));
+}
+
+/** Upper-case symbols of the largest coins, used to spot unlisted tokens that borrow a known symbol. */
+export async function getWellKnownSymbols(): Promise<string[]> {
+  "use cache";
+  cacheLife("listings");
+
+  const markets = await coingecko<Market[]>("/coins/markets", {
+    vs_currency: "usd",
+    order: "market_cap_desc",
+    per_page: WELL_KNOWN_COIN_COUNT,
+  });
+  return [...new Set(markets.map((market) => market.symbol.toUpperCase()))];
+}
