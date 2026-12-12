@@ -33,6 +33,9 @@ export function YieldCell({ row }: { row: Opportunity }) {
         {row.apy7d !== null && row.apy !== null ? `Average over 7 days, now ${formatPercent(row.apy)}` : row.apyBasis}
       </span>
       {row.stakingApy !== undefined && <span className={table.muted}>Includes {formatPercent(row.stakingApy)} staking yield</span>}
+      {row.priceMoveLoss !== undefined && (
+        <span className={styles.loss}>Price moves cost about {formatPercent(row.priceMoveLoss)} a year at full range</span>
+      )}
       {row.rewardsApy !== null && row.rewardsApy > 0 && (
         <span className={table.muted}>Includes {formatPercent(row.rewardsApy)} from incentives</span>
       )}

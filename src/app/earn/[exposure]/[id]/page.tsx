@@ -55,7 +55,7 @@ const STAGES: Stage[] = [
 const INFO = {
   apy: {
     about:
-      "What this option pays a year with compounding, and what that figure is based on. Where the platform publishes a 7-day average, that leads and the current rate is shown beside it. Rewards are incentives the platform or a partner adds; they can end at any time, and some are paid in tokens whose price can fall. Different bases do not compare one for one.",
+      "What this option pays a year with compounding, and what that figure is based on. Where the platform publishes a 7-day average, that leads and the current rate is shown beside it. Rewards are incentives the platform or a partner adds; they can end at any time, and some are paid in tokens whose price can fall. For a pool of two tokens that move apart, the expected yearly loss to price moves is estimated from the last 30 days: the yearly variance of the price ratio's daily log returns divided by 8, for a full-range position; a concentrated range loses more. Different bases do not compare one for one.",
   },
   safety: { about: "Solwise's own safety score for this option. The breakdown below shows each part.", method: SAFETY_METHOD },
   size: {
@@ -189,6 +189,7 @@ async function OptionDetail({ params }: Pick<PageProps<"/earn/[exposure]/[id]">,
             { value: headline === null ? "No figure" : formatPercent(headline), label: loaded.apy7d === null ? "A year" : "7-day average" },
             ...(loaded.apy7d !== null && loaded.apy !== null ? [{ value: formatPercent(loaded.apy), label: "Now" }] : []),
             ...(loaded.stakingApy !== undefined ? [{ value: formatPercent(loaded.stakingApy), label: "Of it staking" }] : []),
+            ...(loaded.priceMoveLoss !== undefined ? [{ value: `−${formatPercent(loaded.priceMoveLoss)}`, label: "Price moves, full range" }] : []),
             ...(loaded.rewardsApy ? [{ value: formatPercent(loaded.rewardsApy), label: "Of it in rewards" }] : []),
             ...(loaded.apyUncertainty !== undefined ? [{ value: `±${loaded.apyUncertainty.toFixed(2)}`, label: "Uncertainty" }] : []),
           ]}

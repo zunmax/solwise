@@ -50,6 +50,8 @@ export type Opportunity = {
   underlyingLabels: string[];
   /** Set for lending in an isolated market, whose borrowers post riskier collateral than the platform's main market takes. */
   isolatedMarket?: true;
+  /** For a pool whose tokens move apart: the yearly loss to price moves a full-range position would expect, in percent. */
+  priceMoveLoss?: number;
   /** Price moves are part of the position, so a fall is exposure, not a safety failure. */
   marketExposed: boolean;
   /** Address to copy: the market, vault, pool or token. */

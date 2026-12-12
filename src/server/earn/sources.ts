@@ -2,6 +2,7 @@ import "server-only";
 
 import { isReliable, isSteady, type FittedYield } from "@/lib/annualYield";
 import { formatDate, formatPercent } from "@/lib/format";
+import { expectedYearlyLoss } from "@/lib/impermanentLoss";
 import { LENDING_ASSETS } from "@/lib/lendingAssets";
 import { getSolanaMints } from "@/server/coingecko/listings";
 import { getOnchainTokens } from "@/server/coingecko/onchainTokens";
@@ -10,6 +11,7 @@ import { getHyloState } from "@/server/hylo/state";
 import { getAssetVaults } from "@/server/lending/kaminoVaults";
 import { getAssetRates } from "@/server/lending/rates";
 import { getPoolFees } from "@/server/lp/poolFees";
+import { getDailyCandles } from "@/server/lp/pools";
 import { getAverageVolumes, getTopPools, rankPools, VOLUME_DAYS } from "@/server/lp/poolYields";
 import { getJlpFees, getJlpPool } from "@/server/perps/jlp";
 import { getLiquidStakingTokens, getStakingYields, STAKING_WINDOW_DAYS } from "@/server/staking/liquidStaking";
@@ -25,6 +27,8 @@ const DOLLAR_QUOTES = new Set(["USD", "USDC"]);
 /** A fee below this many percent shows as 0.00%. */
 const MIN_SHOWN_FEE = 0.005;
 const SOL_MINT = "So11111111111111111111111111111111111111112";
+/** Daily closes behind a pool's expected loss to price moves. */
+const LOSS_WINDOW_DAYS = 30;
 /** A staking token trading this many percent below its stake pool's value is treated like a depeg. */
 const MAX_POOL_DISCOUNT = 2;
 
@@ -223,8 +227,14 @@ export async function poolSource(exposure: Exposure): Promise<SourceResult> {
   };
   const chosen = pools.filter((pool) => classify(pool.baseCoinId, pool.quoteCoinId) === exposure);
   const [fees, volumes] = await Promise.all([getPoolFees(chosen.map((pool) => pool.address)), getAverageVolumes(chosen)]);
-  const rows = rankPools(chosen, fees, volumes).map(
-    (pool): Opportunity => ({
+  const ranked = rankPools(chosen, fees, volumes);
+  /** Only pools whose two tokens move apart lose to price moves; the price of one in the other comes from the pool's own candles. */
+  const losses =
+    exposure === "mixed"
+      ? await Promise.all(ranked.map(async (pool) => expectedYearlyLoss((await getDailyCandles(pool.address, "token", "base", LOSS_WINDOW_DAYS)).map((candle) => candle.close))))
+      : ranked.map(() => null);
+  const rows = ranked.map(
+    (pool, index): Opportunity => ({
       id: `pool-${pool.address}`,
       kind: "pool",
       name: pool.name,
@@ -244,6 +254,7 @@ export async function poolSource(exposure: Exposure): Promise<SourceResult> {
       underlyingMints: [pool.baseMint, pool.quoteMint],
       /** CoinGecko names a pool "BASE / QUOTE", sometimes followed by its fee tier. */
       underlyingLabels: pool.name.split(" / ").map((part) => part.split(" ")[0]),
+      priceMoveLoss: losses[index] ?? undefined,
       marketExposed: exposure === "mixed",
       address: pool.address,
     }),

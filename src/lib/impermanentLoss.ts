@@ -27,6 +27,22 @@ export function impermanentLoss(priceRatio: number, range: RangeWidth): number {
   return (end.base * priceRatio + end.quote) / held - 1;
 }
 
+const DAYS_PER_YEAR = 365;
+/** Fewer daily closes than this give too rough a variance to quote. */
+const MIN_CLOSES = 14;
+
+/**
+ * The expected yearly impermanent loss of a full-range position, in percent, from daily closes of the pair's price
+ * ratio: for small moves the loss is (ln ratio)² / 8, so its expectation over a year is the yearly variance of daily
+ * log returns divided by 8. Null with too few closes. */
+export function expectedYearlyLoss(closes: number[]): number | null {
+  const returns = closes.slice(1).flatMap((close, index) => (close > 0 && closes[index] > 0 ? [Math.log(close / closes[index])] : []));
+  if (returns.length + 1 < MIN_CLOSES) return null;
+  const mean = returns.reduce((sum, value) => sum + value, 0) / returns.length;
+  const variance = returns.reduce((sum, value) => sum + (value - mean) ** 2, 0) / (returns.length - 1);
+  return ((variance * DAYS_PER_YEAR) / 8) * 100;
+}
+
 /** A concentrated position earns fees only while the price stays inside its range. */
 export function isInRange(priceRatio: number, range: RangeWidth): boolean {
   const { low, high } = bounds(range);
