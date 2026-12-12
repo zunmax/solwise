@@ -179,6 +179,17 @@
   white-space: nowrap;
 }
 
+/** Below 340px, such as a folded phone, the credit keeps its text but drops the logo, so the menu button stays on screen. */
+@media (max-width: 340px) {
+  .topCredit img {
+    display: none;
+  }
+
+  .topCredit {
+    margin-right: 6px;
+  }
+}
+
 .topCredit:hover {
   color: var(--brand-strong);
 }

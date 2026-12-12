@@ -15,8 +15,11 @@
   gap: 12px;
 }
 
+/** Shrinks and breaks before the status badge beside it is pushed off a narrow card. */
 .protocol {
+  min-width: 0;
   font-weight: 650;
+  overflow-wrap: anywhere;
 }
 
 .health {

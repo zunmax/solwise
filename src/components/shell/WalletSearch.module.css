@@ -15,8 +15,10 @@
   border-color: var(--brand);
 }
 
+/** Zero base width, so the input's built-in width of about 20 characters never sets the form's minimum on a narrow phone. */
 .input {
   flex: 1;
+  width: 0;
   min-width: 0;
   border: 0;
   outline: 0;

@@ -2,6 +2,7 @@ import "server-only";
 
 import { cacheLife } from "next/cache";
 import { coingecko } from "@/server/coingecko/client";
+import { UpstreamError } from "@/server/http";
 
 const NETWORK_PREFIX = "solana_";
 const TOKEN_POOL_PAGES = 2;
@@ -93,15 +94,23 @@ export async function findPairPools(mintA: string, mintB: string): Promise<Pool[
 /** A token CoinGecko returns beside pools when asked to include them; `coingecko_coin_id` is null for unlisted tokens. */
 export type IncludedToken = { id: string; type: string; attributes: { coingecko_coin_id: string | null } };
 
+/**
+ * CoinGecko answers 404 for a token its onchain data does not index; that is an empty answer, not a failure, so it is
+ * cached like any other instead of being asked for again on every page load. */
 async function tokenPoolsWithTokens(mint: string): Promise<{ data: PoolRow[]; included?: IncludedToken[] }> {
   "use cache";
   cacheLife("history");
 
-  return coingecko(`/onchain/networks/solana/tokens/${mint}/pools`, {
-    include: "base_token,quote_token",
-    sort: "h24_volume_usd_liquidity_desc",
-    page: 1,
-  });
+  try {
+    return await coingecko(`/onchain/networks/solana/tokens/${mint}/pools`, {
+      include: "base_token,quote_token",
+      sort: "h24_volume_usd_liquidity_desc",
+      page: 1,
+    });
+  } catch (error) {
+    if (error instanceof UpstreamError && error.status === 404) return { data: [] };
+    throw error;
+  }
 }
 
 /**
