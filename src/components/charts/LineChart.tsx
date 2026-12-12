@@ -1,11 +1,12 @@
 "use client";
 
 import { useState, type PointerEvent } from "react";
-import { formatPrice } from "@/lib/format";
+import { formatPrice, formatRatio } from "@/lib/format";
 import styles from "./LineChart.module.css";
 
 type Point = { time: number; value: number };
-type Props = { points: Point[]; ticks: { value: number; label: string }[]; description: string };
+/** Values are USD prices unless `unit` names the token they are quoted in, such as "SOL". */
+type Props = { points: Point[]; ticks: { value: number; label: string }[]; description: string; unit?: string };
 
 const VIEW_WIDTH = 1000;
 const VIEW_HEIGHT = 300;
@@ -21,7 +22,8 @@ const timeFormat = new Intl.DateTimeFormat("en-US", {
 });
 
 /** A price line drawn in a stretched SVG; the marker and tooltip are HTML placed by percentage. */
-export function LineChart({ points, ticks, description }: Props) {
+export function LineChart({ points, ticks, description, unit }: Props) {
+  const formatValue = (value: number) => (unit ? formatRatio(value, unit) : formatPrice(value));
   const [active, setActive] = useState(points.length - 1);
   const low = ticks[0].value;
   const high = ticks[ticks.length - 1].value;
@@ -73,7 +75,7 @@ export function LineChart({ points, ticks, description }: Props) {
         <span className={styles.crosshair} style={{ left: `${left}%` }} />
         <span className={styles.marker} style={{ left: `${left}%`, bottom: `${y(activePoint.value)}%` }} />
         <div className={`${styles.tooltip} ${align}`} style={{ left: `${left}%` }} role="status">
-          <strong className="tabular">{formatPrice(activePoint.value)}</strong>
+          <strong className="tabular">{formatValue(activePoint.value)}</strong>
           <span>{timeFormat.format(activePoint.time)}</span>
         </div>
       </div>

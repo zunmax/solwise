@@ -1,15 +1,20 @@
 .sidebar {
-  position: sticky;
-  top: 16px;
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 30;
   display: flex;
   flex-direction: column;
-  gap: 28px;
-  align-self: start;
-  min-height: calc(100dvh - 66px);
-  padding: 24px 16px;
+  gap: 24px;
+  width: var(--sidebar-width);
+  padding: 24px 16px 20px;
   background: var(--sidebar);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
+  border-right: 1px solid var(--line);
+}
+
+.sidebarHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .brand {
@@ -17,7 +22,7 @@
   align-items: center;
   gap: 12px;
   padding: 0 8px;
-  font-size: 26px;
+  font-size: 24px;
   font-weight: 700;
   letter-spacing: -0.03em;
   color: var(--brand-strong);
@@ -26,8 +31,8 @@
 .logo {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 42px;
+  height: 42px;
   border-radius: 14px;
   background: var(--brand);
   color: var(--brand-ink);
@@ -36,13 +41,13 @@
 .nav {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 18px;
 }
 
 .section {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
 }
 
 .sectionTitle {
@@ -58,9 +63,9 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  height: 52px;
+  height: 48px;
   padding: 0 8px;
-  border-radius: 18px;
+  border-radius: 16px;
   font-weight: 500;
   color: var(--text);
   transition:
@@ -75,9 +80,9 @@
 .icon {
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 12px;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
   color: var(--text-muted);
   transition:
     background-color 160ms ease,
@@ -96,53 +101,84 @@
   color: var(--brand-ink);
 }
 
+.attribution {
+  margin-top: auto;
+  padding: 0 12px;
+  color: var(--text-faint);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.attribution:hover {
+  color: var(--brand-strong);
+}
+
+.topbar,
+.closeButton,
+.backdrop {
+  display: none;
+}
+
 @media (max-width: 960px) {
-  .sidebar {
-    position: static;
-    flex-direction: row;
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    min-height: 0;
-    padding: 10px 12px;
-    border-radius: var(--radius-md);
+    height: 60px;
+    padding: 0 12px 0 8px;
+    background: var(--sidebar);
+    border-bottom: 1px solid var(--line);
   }
 
-  .brand {
-    padding: 0;
+  .topbar .brand {
     font-size: 20px;
   }
 
-  .logo {
+  .topbar .logo {
     width: 36px;
     height: 36px;
     border-radius: 12px;
   }
 
-  .nav {
-    flex-direction: row;
-    gap: 4px;
+  .menuButton,
+  .closeButton {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--card);
+    cursor: pointer;
   }
 
-  .section {
-    flex-direction: row;
+  .sidebar {
+    width: min(300px, 86vw);
+    transform: translateX(-100%);
+    transition: transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 
-  .sectionTitle {
-    display: none;
+  .open {
+    transform: none;
+    box-shadow: 0 0 48px rgb(0 0 0 / 0.2);
   }
 
-  .link {
-    height: 44px;
-    padding: 0 4px;
-    font-size: 0;
-    gap: 0;
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 25;
+    display: block;
+    background: rgb(8 12 16 / 0.4);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 240ms ease;
   }
-}
 
-@media (max-width: 380px) {
-  .brand {
-    font-size: 0;
-    gap: 0;
+  .backdropOpen {
+    opacity: 1;
+    pointer-events: auto;
   }
 }

@@ -1,8 +1,14 @@
 import { isAddress } from "@solana/kit";
 import { respond, section } from "@/server/apiResponse";
-import { getHoldings, totalValueUsd } from "@/server/holdings";
+import { getHoldings, getSellableByMint, totalValueUsd } from "@/server/holdings";
 import { getJupiterLoans } from "@/server/loans/jupiterLend";
 import { getKaminoLoans } from "@/server/loans/kamino";
+
+/** `sellableUsd` is null for holdings whose sell depth was not looked up. */
+async function getHoldingsWithExitValue(address: string) {
+  const [holdings, sellable] = await Promise.all([getHoldings(address), getSellableByMint(address)]);
+  return holdings.map((holding) => ({ ...holding, sellableUsd: sellable[holding.mint] ?? null }));
+}
 
 export async function GET(request: Request, { params }: RouteContext<"/api/wallets/[address]">) {
   const { address } = await params;
@@ -10,7 +16,7 @@ export async function GET(request: Request, { params }: RouteContext<"/api/walle
 
   return respond(request, async () => {
     const [holdings, kamino, jupiterLend] = await Promise.all([
-      section(getHoldings(address)),
+      section(getHoldingsWithExitValue(address)),
       section(getKaminoLoans(address)),
       section(getJupiterLoans(address)),
     ]);

@@ -14,29 +14,39 @@ const DOLLAR_QUOTES = new Set(["USD", "USDT", "USDC"]);
 const HISTORY_DAYS = 30;
 
 export type StablecoinSummary = Stablecoin & { priceUsd: number | null; powersOnSolana: TokenPowers | null };
+export type VenueSummary = { venues: { count: number; lowUsd: number; highUsd: number } | null; sellDepthUsd: number };
+export type PricePoint = { time: number; priceUsd: number };
+export type ChainPowers = { chain: string; address: string; powers: TokenPowers };
 
-export type StablecoinDetail = StablecoinSummary & {
-  venues: { count: number; lowUsd: number; highUsd: number } | null;
-  sellDepthUsd: number;
-  history: { time: number; priceUsd: number }[];
-  powersByChain: { chain: string; address: string; powers: TokenPowers }[];
-};
+export type StablecoinDetail = StablecoinSummary &
+  VenueSummary & { history: PricePoint[]; powersByChain: ChainPowers[] };
+
+/** Issuer powers on Solana by coin id. Coins without a Solana mint are left out. */
+export async function getSolanaPowersByCoin(stablecoins: Stablecoin[]): Promise<Record<string, TokenPowers>> {
+  const onSolana = stablecoins.filter((coin) => coin.addressByChain.solana);
+  const powers = await getSolanaPowers(onSolana.map((coin) => coin.addressByChain.solana));
+  return Object.fromEntries(onSolana.map((coin) => [coin.id, powers[coin.addressByChain.solana]]));
+}
 
 export async function getStablecoinSummaries(): Promise<StablecoinSummary[]> {
   const stablecoins = await getStablecoins();
-  const mints = stablecoins.flatMap((coin) => coin.addressByChain.solana ?? []);
   const [prices, powers] = await Promise.all([
     getFreshPrices(stablecoins.map((coin) => coin.id)),
-    getSolanaPowers(mints),
+    getSolanaPowersByCoin(stablecoins),
   ]);
   return stablecoins.map((coin) => ({
     ...coin,
     priceUsd: prices[coin.id]?.usd ?? null,
-    powersOnSolana: coin.addressByChain.solana ? powers[coin.addressByChain.solana] : null,
+    powersOnSolana: powers[coin.id] ?? null,
   }));
 }
 
-async function getHistory(coinId: string): Promise<StablecoinDetail["history"]> {
+/** Returns null when the id is not one of the tracked stablecoins. */
+export async function findStablecoin(coinId: string): Promise<Stablecoin | null> {
+  return (await getStablecoins()).find((coin) => coin.id === coinId) ?? null;
+}
+
+export async function getStablecoinHistory(coinId: string): Promise<PricePoint[]> {
   "use cache";
   cacheLife("history");
 
@@ -47,10 +57,22 @@ async function getHistory(coinId: string): Promise<StablecoinDetail["history"]> 
   return prices.map(([time, priceUsd]) => ({ time, priceUsd }));
 }
 
-function getPowersByChain(coin: StablecoinSummary): Promise<StablecoinDetail["powersByChain"]> {
+export async function getVenueSummary(coinId: string): Promise<VenueSummary> {
+  const quotes = await getVenueQuotes(coinId);
+  const dollarPrices = quotes.filter((quote) => DOLLAR_QUOTES.has(quote.quotedIn)).map((quote) => quote.priceUsd);
+  return {
+    venues: dollarPrices.length
+      ? { count: dollarPrices.length, lowUsd: Math.min(...dollarPrices), highUsd: Math.max(...dollarPrices) }
+      : null,
+    sellDepthUsd: quotes.reduce((total, quote) => total + quote.sellDepthUsd, 0),
+  };
+}
+
+export async function getPowersByChain(coin: Stablecoin): Promise<ChainPowers[]> {
+  const solanaPowers = await getSolanaPowersByCoin([coin]);
   return Promise.all(
     Object.entries(coin.addressByChain).map(async ([chain, address]) => {
-      if (chain === "solana") return { chain, address, powers: coin.powersOnSolana ?? UNKNOWN_POWERS };
+      if (chain === "solana") return { chain, address, powers: solanaPowers[coin.id] ?? UNKNOWN_POWERS };
       const powers = chain in EVM_RPC_URLS ? await getEvmPowers(chain, address) : UNKNOWN_POWERS;
       return { chain, address, powers };
     }),
@@ -59,21 +81,20 @@ function getPowersByChain(coin: StablecoinSummary): Promise<StablecoinDetail["po
 
 /** Returns null when the id is not one of the tracked stablecoins. */
 export async function getStablecoinDetail(coinId: string): Promise<StablecoinDetail | null> {
-  const coin = (await getStablecoinSummaries()).find((summary) => summary.id === coinId);
+  const coin = await findStablecoin(coinId);
   if (!coin) return null;
 
-  const [quotes, history, powersByChain] = await Promise.all([
-    getVenueQuotes(coinId),
-    getHistory(coinId),
+  const [prices, venueSummary, history, powersByChain] = await Promise.all([
+    getFreshPrices([coin.id]),
+    getVenueSummary(coinId),
+    getStablecoinHistory(coinId),
     getPowersByChain(coin),
   ]);
-  const dollarPrices = quotes.filter((quote) => DOLLAR_QUOTES.has(quote.quotedIn)).map((quote) => quote.priceUsd);
   return {
     ...coin,
-    venues: dollarPrices.length
-      ? { count: dollarPrices.length, lowUsd: Math.min(...dollarPrices), highUsd: Math.max(...dollarPrices) }
-      : null,
-    sellDepthUsd: quotes.reduce((total, quote) => total + quote.sellDepthUsd, 0),
+    priceUsd: prices[coin.id]?.usd ?? null,
+    powersOnSolana: powersByChain.find((entry) => entry.chain === "solana")?.powers ?? null,
+    ...venueSummary,
     history,
     powersByChain,
   };

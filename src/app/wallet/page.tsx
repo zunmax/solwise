@@ -7,7 +7,7 @@ import styles from "./wallet.module.css";
 export default function WalletEntryPage() {
   return (
     <>
-      <PageHeader title="Wallet check" />
+      <PageHeader title="Wallet" />
       <Panel icon={Wallet01Icon} title="Check a Solana wallet">
         <div className={styles.entry}>
           <p>

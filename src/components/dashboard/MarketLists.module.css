@@ -1,0 +1,61 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  list-style: none;
+}
+
+/** Row height about 84px: five rows and half of the sixth. */
+.news {
+  max-height: calc(84px * 5.5);
+}
+
+.news .row {
+  padding: 14px 6px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 60px;
+  padding: 10px 6px;
+  border-top: 1.5px solid var(--line);
+}
+
+.row:first-child {
+  border-top: 0;
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+a.main:hover .headline {
+  color: var(--brand-strong);
+}
+
+.title {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.headline {
+  display: -webkit-box;
+  overflow: hidden;
+  font-weight: 600;
+  line-height: 1.35;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  transition: color 160ms ease;
+}
+
+.meta {
+  color: var(--text-muted);
+  font-size: 12.5px;
+}

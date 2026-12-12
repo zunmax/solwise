@@ -64,9 +64,11 @@
   gap: 12px;
 }
 
+/** Some coin logos are not square; cropping keeps them round instead of stretched. */
 .logo {
   flex: none;
   border-radius: 50%;
+  object-fit: cover;
 }
 
 .avatar {

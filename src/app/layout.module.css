@@ -1,37 +1,20 @@
-.frame {
-  display: grid;
-  grid-template-columns: 264px minmax(0, 1fr);
-  align-content: start;
-  gap: 20px;
-  max-width: 1480px;
-  min-height: calc(100dvh - 32px);
-  margin: 16px auto;
-  padding: 16px;
-  background: var(--frame);
-  border: 1px solid var(--line);
-  border-radius: 36px;
+.main {
+  min-height: 100dvh;
+  margin-left: var(--sidebar-width);
+  padding: 28px 32px 56px;
 }
 
-.main {
+.content {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  min-width: 0;
-  padding: 8px 4px 8px 0;
+  max-width: 1400px;
+  margin: 0 auto;
 }
 
 @media (max-width: 960px) {
-  .frame {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
-    margin: 0;
-    padding: 12px;
-    min-height: 100dvh;
-    border: 0;
-    border-radius: 0;
-  }
-
   .main {
-    padding: 0;
+    margin-left: 0;
+    padding: 12px 12px 40px;
   }
 }

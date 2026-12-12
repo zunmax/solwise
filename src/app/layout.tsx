@@ -15,10 +15,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={sans.variable}>
       <body>
-        <div className={styles.frame}>
-          <Sidebar />
-          <main className={styles.main}>{children}</main>
-        </div>
+        <Sidebar />
+        <main className={styles.main}>
+          <div className={styles.content}>{children}</div>
+        </main>
       </body>
     </html>
   );

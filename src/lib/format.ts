@@ -34,6 +34,13 @@ export function formatPercent(value: number, withSign = false): string {
   return `${sign}${value.toFixed(Math.abs(value) < 10 ? 2 : 1)}%`;
 }
 
+const ratioFormat = new Intl.NumberFormat("en-US", { maximumSignificantDigits: 5 });
+
+/** A price quoted in another token, such as 0.0034 SOL per JUP. */
+export function formatRatio(value: number, unit: string): string {
+  return `${ratioFormat.format(value)} ${unit}`;
+}
+
 export function shortAddress(address: string): string {
   return `${address.slice(0, 4)}…${address.slice(-4)}`;
 }

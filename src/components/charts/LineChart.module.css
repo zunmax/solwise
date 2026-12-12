@@ -91,6 +91,7 @@
   box-shadow: 0 12px 32px rgb(15 23 42 / 0.12);
   color: var(--text-muted);
   font-size: 13px;
+  white-space: nowrap;
   pointer-events: none;
   transform: translateX(-50%);
 }

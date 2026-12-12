@@ -13,6 +13,7 @@ const nextConfig: NextConfig = {
     loans: { stale: 15, revalidate: 20, expire: 60 },
     wallet: { stale: 30, revalidate: 60, expire: 300 },
     depth: { stale: 60, revalidate: 120, expire: 600 },
+    market: { stale: 60, revalidate: 300, expire: 900 },
     history: { stale: 300, revalidate: 900, expire: 3600 },
     listings: { stale: 3600, revalidate: 21_600, expire: 86_400 },
   },

@@ -11,17 +11,21 @@
   align-items: start;
 }
 
-.link {
-  color: var(--brand-strong);
-  transition: opacity 160ms ease;
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
 }
 
-.link:hover {
-  opacity: 0.75;
+.note {
+  color: var(--text-muted);
+  font-size: 13.5px;
 }
 
 @media (max-width: 1200px) {
-  .split {
+  .split,
+  .pair {
     grid-template-columns: minmax(0, 1fr);
   }
 }

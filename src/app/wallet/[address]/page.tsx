@@ -1,38 +1,26 @@
-import {
-  Activity01Icon,
-  Alert02Icon,
-  BankIcon,
-  ChartColumnIcon,
-  Coins01Icon,
-  Exchange01Icon,
-  Wallet01Icon,
-} from "@hugeicons/core-free-icons";
-import { isAddress } from "@solana/kit";
-import { headers } from "next/headers";
-import { connection } from "next/server";
+import { ChartColumnIcon, Coins01Icon, Exchange01Icon, Wallet01Icon, Alert02Icon } from "@hugeicons/core-free-icons";
 import { Suspense } from "react";
 import { BarChart } from "@/components/charts/BarChart";
-import { Badge } from "@/components/dashboard/Badge";
 import { EmptyState } from "@/components/dashboard/EmptyState";
-import { HoldingsTable } from "@/components/dashboard/HoldingsTable";
-import { LoanCard, STATUS_TONE } from "@/components/dashboard/LoanCard";
+import { ExitTable, HoldingsTable } from "@/components/dashboard/HoldingsTable";
 import grid from "@/components/dashboard/PageGrid.module.css";
 import { Panel } from "@/components/dashboard/Panel";
-import { DashboardSkeleton } from "@/components/dashboard/Skeleton";
 import { StatCard } from "@/components/dashboard/StatCard";
-import { StatusStrip } from "@/components/dashboard/StatusStrip";
+import { BlockSkeleton, StatsSkeleton } from "@/components/loading/Skeletons";
+import { StagePanel } from "@/components/loading/StagePanel";
+import { StageBar, StageProvider, type Stage } from "@/components/loading/Stages";
 import { PageHeader } from "@/components/shell/PageHeader";
+import { WalletProblem } from "@/components/shell/WalletProblem";
 import { WalletSearch } from "@/components/shell/WalletSearch";
 import { niceTicks } from "@/lib/chartScale";
-import { formatAmount, formatPercent, formatPrice, formatUsd, shortAddress } from "@/lib/format";
-import { healthStatus } from "@/lib/loanHealth";
-import { section } from "@/server/apiResponse";
-import { getHoldings, totalValueUsd, type Holding } from "@/server/holdings";
-import { getJupiterLoans } from "@/server/loans/jupiterLend";
-import { getKaminoLoans } from "@/server/loans/kamino";
-import { isOverLimit } from "@/server/requestLimit";
-import styles from "../wallet.module.css";
+import { formatAmount, formatPercent, formatPrice, formatUsd } from "@/lib/format";
+import { getHoldings, getSellableByMint, totalValueUsd, type Holding } from "@/server/holdings";
+import { openWallet } from "./openWallet";
 
+const STAGES: Stage[] = [
+  { id: "balances", label: "Balances", source: "CoinGecko /onchain/wallets/{address}/balances" },
+  { id: "exit", label: "Exit depth", source: "CoinGecko /coins/{id}/tickers" },
+];
 const CHART_HOLDINGS = 12;
 
 /** Value-weighted change of the holdings that have both a value and a 24h change. */
@@ -47,174 +35,148 @@ function walletChange24h(holdings: Holding[]): number | null {
   return dayAgo > 0 ? (now / dayAgo - 1) * 100 : null;
 }
 
-function Notice({ address, children }: { address: string; children: string }) {
-  return (
-    <>
-      <PageHeader title="Wallet check" context={shortAddress(address)} />
-      <Panel icon={Alert02Icon} title={children}>
-        <div className={styles.entry}>
-          <WalletSearch large />
-        </div>
-      </Panel>
-    </>
-  );
-}
+async function HoldingsSection({ params }: Pick<PageProps<"/wallet/[address]">, "params">) {
+  const { address, problem } = await openWallet(params);
+  if (problem) return <WalletProblem title="Holdings" message={problem} />;
 
-async function WalletReport({ params }: Pick<PageProps<"/wallet/[address]">, "params">) {
-  const address = decodeURIComponent((await params).address);
-  if (!isAddress(address)) return <Notice address={address}>This is not a Solana address</Notice>;
-  /** The request limit reads the clock, which Next.js allows only once the render is tied to a request. */
-  await connection();
-  if (isOverLimit(await headers())) return <Notice address={address}>Too many checks. Wait a minute and try again</Notice>;
-
-  const [holdings, kamino, jupiterLend] = await Promise.all([
-    section(getHoldings(address)),
-    section(getKaminoLoans(address)),
-    section(getJupiterLoans(address)),
-  ]);
-
-  const items = holdings.status === "ok" ? holdings.items : [];
-  const lookalikes = items.filter((holding) => holding.isLookalike).length;
-  const change = walletChange24h(items);
-  const checked = items.filter((holding) => holding.sellableUsd !== null && !holding.isLookalike);
-  const sellable = checked.reduce((total, holding) => total + holding.sellableUsd!, 0);
-  const totalUsd = totalValueUsd(items);
-
-  const loans = [...(kamino.status === "ok" ? kamino.items : []), ...(jupiterLend.status === "ok" ? jupiterLend.items : [])];
-  const unavailableLenders = [kamino.status === "unavailable" && "Kamino", jupiterLend.status === "unavailable" && "Jupiter Lend"].filter(
-    (name): name is string => Boolean(name),
-  );
-  const lowestHealth = loans.length ? Math.min(...loans.map((loan) => loan.health)) : null;
-
-  const charted = items
-    .filter((holding) => !holding.isLookalike && (holding.valueUsd ?? 0) > 0)
-    .slice(0, CHART_HOLDINGS);
-  const chartTop = charted.length ? Math.max(...charted.map((holding) => holding.valueUsd!)) : 0;
+  const holdings = getHoldings(address);
+  const sellable = getSellableByMint(address);
+  const withSellable = Promise.all([holdings, sellable]);
 
   return (
-    <>
-      <PageHeader title="Wallet check" context={shortAddress(address)} />
-      <StatusStrip
-        items={[
-          { label: "Tokens", value: holdings.status === "ok" ? String(items.length) : "Unavailable", tone: "brand" },
-          { label: "Lookalikes left out", value: String(lookalikes), tone: "warn" },
-        ]}
-      />
+    <StageProvider stages={STAGES}>
+      <PageHeader title="Holdings">
+        <WalletSearch initialAddress={address} />
+      </PageHeader>
+      <StageBar />
       <div className={grid.stats}>
-        <StatCard
-          icon={Wallet01Icon}
-          title="Wallet value"
-          note="Last 24 hours"
-          badge={change === null ? undefined : { label: formatPercent(change, true), tone: change >= 0 ? "good" : "bad" }}
-          metrics={[
-            { value: holdings.status === "ok" ? formatUsd(totalUsd) : "Unavailable", label: "Value" },
-            { value: String(items.length - lookalikes), label: "Tokens" },
-          ]}
-        />
-        <StatCard
-          icon={Exchange01Icon}
-          title="Exit value"
-          note="Within a 2% drop"
-          badge={totalUsd > 0 ? { label: `${formatPercent((sellable / totalUsd) * 100)} of wallet`, tone: "brand" } : undefined}
-          metrics={[
-            { value: formatUsd(sellable), label: "Sellable" },
-            { value: String(checked.length), label: "Checked" },
-          ]}
-        />
-        <StatCard
-          icon={Activity01Icon}
-          title="Loan health"
-          note="Kamino and Jupiter Lend"
-          badge={
-            lowestHealth === null
-              ? undefined
-              : { label: healthStatus(lowestHealth), tone: STATUS_TONE[healthStatus(lowestHealth)] }
-          }
-          metrics={[
-            { value: lowestHealth === null ? "None" : lowestHealth.toFixed(2), label: "Lowest" },
-            { value: String(loans.length), label: "Loans" },
-          ]}
-        />
+        <Suspense fallback={<BlockSkeleton height={176} />}>
+          <StagePanel stage="balances" load={holdings}>
+            {(items) => {
+              const change = walletChange24h(items);
+              const lookalikes = items.filter((holding) => holding.isLookalike).length;
+              return (
+                <StatCard
+                  icon={Wallet01Icon}
+                  title="Wallet value"
+                  note="Last 24 hours"
+                  badge={change === null ? undefined : { label: formatPercent(change, true), tone: change >= 0 ? "good" : "bad" }}
+                  metrics={[
+                    { value: formatUsd(totalValueUsd(items)), label: "Value" },
+                    { value: String(items.length - lookalikes), label: "Tokens" },
+                  ]}
+                />
+              );
+            }}
+          </StagePanel>
+        </Suspense>
+        <Suspense fallback={<BlockSkeleton height={176} />}>
+          <StagePanel stage="balances" load={holdings}>
+            {(items) => {
+              const lookalikes = items.filter((holding) => holding.isLookalike).length;
+              const canFreeze = items.filter((holding) => holding.powers?.canFreeze === "yes").length;
+              return (
+                <StatCard
+                  icon={Alert02Icon}
+                  title="Token risks"
+                  note="Lookalikes are left out of value"
+                  badge={{ label: `${lookalikes} lookalike${lookalikes === 1 ? "" : "s"}`, tone: lookalikes ? "bad" : "good" }}
+                  metrics={[
+                    { value: String(canFreeze), label: "Freezable" },
+                    { value: String(lookalikes), label: "Lookalikes" },
+                  ]}
+                />
+              );
+            }}
+          </StagePanel>
+        </Suspense>
+        <Suspense fallback={<BlockSkeleton height={176} />}>
+          <StagePanel stage="exit" load={withSellable}>
+            {([items, byMint]) => {
+              const total = totalValueUsd(items);
+              const sellableTotal = Object.values(byMint).reduce((sum, value) => sum + value, 0);
+              return (
+                <StatCard
+                  icon={Exchange01Icon}
+                  title="Exit value"
+                  note="Within a 2% drop"
+                  badge={total > 0 ? { label: `${formatPercent((sellableTotal / total) * 100)} of wallet`, tone: "brand" } : undefined}
+                  metrics={[
+                    { value: formatUsd(sellableTotal), label: "Sellable" },
+                    { value: String(Object.keys(byMint).length), label: "Checked" },
+                  ]}
+                />
+              );
+            }}
+          </StagePanel>
+        </Suspense>
       </div>
-      <div className={grid.split}>
-        <Panel icon={ChartColumnIcon} title="Holdings by value">
-          {charted.length ? (
-            <BarChart
-              description={`Value of the ${charted.length} largest holdings`}
-              ticks={niceTicks(0, chartTop).map((value) => ({ value, label: formatUsd(value) }))}
-              bars={charted.map((holding) => ({
-                id: holding.mint,
-                label: holding.symbol,
-                value: holding.valueUsd!,
-                tooltip: {
-                  title: formatUsd(holding.valueUsd!),
-                  lines: [
-                    `${formatAmount(holding.amount)} ${holding.symbol}`,
-                    holding.priceUsd === null ? "No price" : `Price ${formatPrice(holding.priceUsd)}`,
-                    holding.sellableUsd === null ? "Exit value not checked" : `Exit value ${formatUsd(holding.sellableUsd)}`,
-                  ],
-                },
-              }))}
-            />
-          ) : (
-            <EmptyState icon={ChartColumnIcon}>
-              {holdings.status === "ok" ? "No priced tokens yet" : "Holdings are unavailable right now"}
-            </EmptyState>
-          )}
-        </Panel>
-        <Panel
-          id="loans"
-          icon={BankIcon}
-          title="Loans"
-          actions={
-            unavailableLenders.length > 0 && (
-              <span className={styles.warnings}>
-                {unavailableLenders.map((name) => (
-                  <Badge key={name} tone="warn">
-                    {name} unavailable
-                  </Badge>
-                ))}
-              </span>
-            )
-          }
-        >
-          {loans.length ? (
-            <div className={styles.loans}>
-              {loans.map((loan) => (
-                <LoanCard key={loan.id} loan={loan} />
-              ))}
-            </div>
-          ) : (
-            <EmptyState icon={BankIcon}>
-              {unavailableLenders.length ? "Loans could not be read right now" : "No open loans on Kamino or Jupiter Lend"}
-            </EmptyState>
-          )}
-        </Panel>
-      </div>
-      <Panel id="holdings" icon={Coins01Icon} title="Holdings">
-        {items.length ? (
-          <HoldingsTable holdings={items} />
-        ) : (
-          <EmptyState icon={Coins01Icon}>
-            {holdings.status === "ok" ? "No tokens in this wallet" : "Holdings are unavailable right now"}
-          </EmptyState>
-        )}
+      <Panel icon={ChartColumnIcon} title="Holdings by value" source="CoinGecko /onchain/wallets/{address}/balances, /simple/price">
+        <Suspense fallback={<BlockSkeleton height={360} />}>
+          <StagePanel stage="balances" load={holdings}>
+            {(items) => {
+              const charted = items.filter((holding) => !holding.isLookalike && (holding.valueUsd ?? 0) > 0).slice(0, CHART_HOLDINGS);
+              if (!charted.length) return <EmptyState icon={ChartColumnIcon}>No priced tokens yet</EmptyState>;
+              return (
+                <BarChart
+                  description={`Value of the ${charted.length} largest holdings`}
+                  ticks={niceTicks(0, charted[0].valueUsd!).map((value) => ({ value, label: formatUsd(value) }))}
+                  bars={charted.map((holding) => ({
+                    id: holding.mint,
+                    label: holding.symbol,
+                    value: holding.valueUsd!,
+                    tooltip: {
+                      title: formatUsd(holding.valueUsd!),
+                      lines: [
+                        `${formatAmount(holding.amount)} ${holding.symbol}`,
+                        holding.priceUsd === null ? "No price" : `Price ${formatPrice(holding.priceUsd)}`,
+                      ],
+                    },
+                  }))}
+                />
+              );
+            }}
+          </StagePanel>
+        </Suspense>
       </Panel>
-    </>
+      <Panel icon={Coins01Icon} title="Tokens" source="CoinGecko /onchain/wallets/{address}/balances; issuer powers from Solana mint accounts">
+        <Suspense fallback={<BlockSkeleton height={44 + 64 * 8.5} />}>
+          <StagePanel stage="balances" load={holdings}>
+            {(items) =>
+              items.length ? <HoldingsTable holdings={items} /> : <EmptyState icon={Coins01Icon}>No tokens in this wallet</EmptyState>
+            }
+          </StagePanel>
+        </Suspense>
+      </Panel>
+      <Panel icon={Exchange01Icon} title="Exit value" source="CoinGecko /coins/{id}/tickers order-book depth, or pool reserves for unlisted tokens">
+        <Suspense fallback={<BlockSkeleton height={44 + 64 * 8.5} />}>
+          <StagePanel stage="exit" load={withSellable}>
+            {([items, byMint]) =>
+              Object.keys(byMint).length ? (
+                <ExitTable holdings={items} sellable={byMint} />
+              ) : (
+                <EmptyState icon={Exchange01Icon}>No holdings worth $1 or more to check</EmptyState>
+              )
+            }
+          </StagePanel>
+        </Suspense>
+      </Panel>
+    </StageProvider>
   );
 }
 
-export default function WalletPage({ params }: PageProps<"/wallet/[address]">) {
+export default function HoldingsPage({ params }: PageProps<"/wallet/[address]">) {
   return (
     <Suspense
       fallback={
         <>
-          <PageHeader title="Wallet check" />
-          <DashboardSkeleton strip stats />
+          <PageHeader title="Holdings" />
+          <StatsSkeleton />
+          <BlockSkeleton height={480} />
         </>
       }
     >
-      <WalletReport params={params} />
+      <HoldingsSection params={params} />
     </Suspense>
   );
 }

@@ -1,0 +1,47 @@
+.barHead {
+  min-width: 200px;
+}
+
+.apr {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/** Zero sits in the middle; negative rates grow left, positive rates grow right. */
+.track {
+  position: relative;
+  width: 110px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--bar);
+}
+
+.track::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  left: 50%;
+  width: 1.5px;
+  background: var(--text-faint);
+}
+
+.positive,
+.negative {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 999px;
+}
+
+.positive {
+  left: 50%;
+  background: var(--good);
+}
+
+.negative {
+  right: 50%;
+  background: var(--bad);
+}

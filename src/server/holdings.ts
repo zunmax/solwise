@@ -37,8 +37,6 @@ export type Holding = {
   priceUsd: number | null;
   valueUsd: number | null;
   change24h: number | null;
-  /** What could be sold before the price falls 2%, capped at the holding's value. Null when it was not looked up. */
-  sellableUsd: number | null;
   /** An unlisted token using the symbol of a well-known coin. */
   isLookalike: boolean;
   /** Null for SOL itself, which has no issuer. */
@@ -74,15 +72,13 @@ async function getSellDepth(balance: Balance): Promise<number> {
   return (toNumber(balance.total_reserve_in_usd) ?? 0) * POOL_SHARE_FOR_2_PERCENT;
 }
 
-export async function getHoldings(wallet: string): Promise<Holding[]> {
-  const balances = await getBalances(wallet);
-  const [prices, wellKnownSymbols, powers] = await Promise.all([
-    getFreshPrices(balances.flatMap((balance) => balance.coingecko_coin_id ?? [])),
-    getWellKnownSymbols(),
-    getSolanaPowers(balances.filter((balance) => balance.token_type === "spl").map((balance) => balance.address)),
-  ]);
+type ValuedBalance = Pick<Holding, "amount" | "priceUsd" | "valueUsd" | "change24h"> & { balance: Balance };
 
-  const valued = balances
+/** Balances with prices, largest value first. */
+async function getValuedBalances(wallet: string): Promise<ValuedBalance[]> {
+  const balances = await getBalances(wallet);
+  const prices = await getFreshPrices(balances.flatMap((balance) => balance.coingecko_coin_id ?? []));
+  return balances
     .map((balance) => {
       /** The onchain price comes from the largest pool, which can be a fake one, so the coin price wins when it is fresh. */
       const coinPrice = balance.coingecko_coin_id ? prices[balance.coingecko_coin_id] : undefined;
@@ -97,21 +93,35 @@ export async function getHoldings(wallet: string): Promise<Holding[]> {
       };
     })
     .sort((a, b) => (b.valueUsd ?? 0) - (a.valueUsd ?? 0));
+}
 
-  return Promise.all(
-    valued.map(async ({ balance, ...value }, rank) => {
-      const needsDepth = rank < MAX_DEPTH_LOOKUPS && (value.valueUsd ?? 0) >= MIN_VALUE_FOR_DEPTH_USD;
-      const symbol = balance.symbol ?? "Unknown";
-      return {
-        ...value,
-        mint: balance.address,
-        symbol,
-        name: balance.name ?? symbol,
-        coinId: balance.coingecko_coin_id,
-        sellableUsd: needsDepth ? Math.min(value.valueUsd!, await getSellDepth(balance)) : null,
-        isLookalike: !balance.coingecko_coin_id && wellKnownSymbols.includes(symbol.trim().toUpperCase()),
-        powers: powers[balance.address] ?? null,
-      };
-    }),
+export async function getHoldings(wallet: string): Promise<Holding[]> {
+  const valued = await getValuedBalances(wallet);
+  const [wellKnownSymbols, powers] = await Promise.all([
+    getWellKnownSymbols(),
+    getSolanaPowers(valued.filter(({ balance }) => balance.token_type === "spl").map(({ balance }) => balance.address)),
+  ]);
+  return valued.map(({ balance, ...value }) => {
+    const symbol = balance.symbol ?? "Unknown";
+    return {
+      ...value,
+      mint: balance.address,
+      symbol,
+      name: balance.name ?? symbol,
+      coinId: balance.coingecko_coin_id,
+      isLookalike: !balance.coingecko_coin_id && wellKnownSymbols.includes(symbol.trim().toUpperCase()),
+      powers: powers[balance.address] ?? null,
+    };
+  });
+}
+
+/** What the largest holdings could be sold for before their price falls 2%, by mint, capped at each holding's value. Mints not looked up are absent. */
+export async function getSellableByMint(wallet: string): Promise<Record<string, number>> {
+  const looked = (await getValuedBalances(wallet))
+    .slice(0, MAX_DEPTH_LOOKUPS)
+    .filter(({ valueUsd }) => (valueUsd ?? 0) >= MIN_VALUE_FOR_DEPTH_USD);
+  const entries = await Promise.all(
+    looked.map(async ({ balance, valueUsd }) => [balance.address, Math.min(valueUsd!, await getSellDepth(balance))] as const),
   );
+  return Object.fromEntries(entries);
 }

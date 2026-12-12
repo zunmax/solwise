@@ -1,29 +1,66 @@
-import { Coins01Icon, DashboardSquare01Icon, Wallet01Icon } from "@hugeicons/core-free-icons";
+import {
+  Activity01Icon,
+  BankIcon,
+  Coins01Icon,
+  DashboardSquare01Icon,
+  DropletIcon,
+  PercentSquareIcon,
+  Wallet01Icon,
+} from "@hugeicons/core-free-icons";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import Link from "next/link";
 import styles from "./Sidebar.module.css";
 
-type NavItem = { href: string; label: string; icon: IconSvgElement; matches: (path: string) => boolean };
+type NavItem = {
+  label: string;
+  icon: IconSvgElement;
+  /** Wallet items open the remembered wallet, or the address form when there is none. */
+  href: (wallet: string | null) => string;
+  matches: (path: string) => boolean;
+};
+
+const walletPath = (path: string) => /^\/wallet\/[^/]+$/.test(path) || path === "/wallet";
 
 const SECTIONS: { title: string | null; items: NavItem[] }[] = [
   {
     title: null,
-    items: [{ href: "/", label: "Dashboard", icon: DashboardSquare01Icon, matches: (path) => path === "/" }],
+    items: [{ label: "Overview", icon: DashboardSquare01Icon, href: () => "/", matches: (path) => path === "/" }],
+  },
+  {
+    title: "Trade",
+    items: [
+      { label: "LP planner", icon: DropletIcon, href: () => "/lp", matches: (path) => path.startsWith("/lp") },
+      { label: "Funding & basis", icon: PercentSquareIcon, href: () => "/funding", matches: (path) => path.startsWith("/funding") },
+    ],
   },
   {
     title: "Markets",
     items: [
-      { href: "/stablecoins", label: "Stablecoins", icon: Coins01Icon, matches: (path) => path.startsWith("/stablecoins") },
+      { label: "Stablecoins", icon: Coins01Icon, href: () => "/stablecoins", matches: (path) => path.startsWith("/stablecoins") },
+      { label: "Market mood", icon: Activity01Icon, href: () => "/mood", matches: (path) => path.startsWith("/mood") },
     ],
   },
   {
     title: "Wallet",
-    items: [{ href: "/wallet", label: "Wallet check", icon: Wallet01Icon, matches: (path) => path.startsWith("/wallet") }],
+    items: [
+      {
+        label: "Holdings",
+        icon: Wallet01Icon,
+        href: (wallet) => (wallet ? `/wallet/${wallet}` : "/wallet"),
+        matches: walletPath,
+      },
+      {
+        label: "Loans",
+        icon: BankIcon,
+        href: (wallet) => (wallet ? `/wallet/${wallet}/loans` : "/wallet"),
+        matches: (path) => path.endsWith("/loans"),
+      },
+    ],
   },
 ];
 
 /** `activePath` is null while the current URL is not known yet, so no item is highlighted. */
-export function NavList({ activePath }: { activePath: string | null }) {
+export function NavList({ activePath, wallet }: { activePath: string | null; wallet: string | null }) {
   return (
     <nav className={styles.nav} aria-label="Main">
       {SECTIONS.map((section) => (
@@ -33,8 +70,8 @@ export function NavList({ activePath }: { activePath: string | null }) {
             const active = activePath !== null && item.matches(activePath);
             return (
               <Link
-                key={item.href}
-                href={item.href}
+                key={item.label}
+                href={item.href(wallet)}
                 className={active ? `${styles.link} ${styles.active}` : styles.link}
                 aria-current={active ? "page" : undefined}
               >

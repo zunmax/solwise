@@ -57,6 +57,12 @@ export async function getStablecoins(): Promise<Stablecoin[]> {
   }));
 }
 
+/** Solana mint addresses by coin id, from CoinGecko's platform list. Coins without a Solana mint are left out. */
+export async function getSolanaMints(coinIds: string[]): Promise<Record<string, string>> {
+  const addresses = await getAddresses(coinIds);
+  return Object.fromEntries(coinIds.flatMap((id) => (addresses[id]?.solana ? [[id, addresses[id].solana]] : [])));
+}
+
 /** Upper-case symbols of the largest coins, used to spot unlisted tokens that borrow a known symbol. */
 export async function getWellKnownSymbols(): Promise<string[]> {
   "use cache";

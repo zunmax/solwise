@@ -1,0 +1,104 @@
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+  min-height: 56px;
+  padding: 8px 10px 8px 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+}
+
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+}
+
+.step {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 14px 0 6px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background-color 300ms ease,
+    color 300ms ease;
+}
+
+.marker {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  font-size: 12.5px;
+  transition:
+    background-color 300ms ease,
+    color 300ms ease;
+}
+
+.waiting {
+  color: var(--text-faint);
+}
+
+.waiting .marker {
+  background: var(--neutral-soft);
+}
+
+.current {
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+}
+
+.current .marker {
+  background: var(--card);
+  box-shadow: inset 0 0 0 2px var(--brand);
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+.done {
+  color: var(--text);
+}
+
+.done .marker {
+  background: var(--brand);
+  color: var(--brand-ink);
+}
+
+.failed {
+  color: var(--warn);
+}
+
+.failed .marker {
+  background: var(--warn-soft);
+}
+
+.now {
+  padding-right: 10px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+@media (max-width: 600px) {
+  .bar {
+    border-radius: var(--radius-md);
+  }
+
+  .step {
+    height: 34px;
+    padding-right: 10px;
+    font-size: 13px;
+  }
+
+  .now {
+    padding: 0 6px 4px;
+  }
+}

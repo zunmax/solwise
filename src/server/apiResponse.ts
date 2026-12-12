@@ -1,11 +1,20 @@
 import "server-only";
 
+import { unstable_rethrow } from "next/navigation";
 import { isOverLimit } from "./requestLimit";
 
 const MAX_LOG_LENGTH = 300;
 
 const errorResponse = (status: number, error: string) => Response.json({ error }, { status });
-const logFailure = (error: unknown) => console.error(String(error).slice(0, MAX_LOG_LENGTH));
+export const logFailure = (error: unknown) => console.error(String(error).slice(0, MAX_LOG_LENGTH));
+
+/**
+ * Call first in a catch that turns failures into an "unavailable" state. Next.js control-flow errors and cancelled
+ * renders (an AbortError from a cache fill stopped mid-prerender) are not data failures and must reach Next.js. */
+export function rethrowUnlessDataFailure(error: unknown): void {
+  unstable_rethrow(error);
+  if (error instanceof Error && error.name === "AbortError") throw error;
+}
 
 /** Runs a read-only handler behind the request limit. `load` returns null when the requested item does not exist. */
 export async function respond(request: Request, load: () => Promise<object | null>): Promise<Response> {
@@ -26,6 +35,7 @@ export async function section<T>(load: Promise<T[]>): Promise<Section<T>> {
   try {
     return { status: "ok", items: await load };
   } catch (error) {
+    rethrowUnlessDataFailure(error);
     logFailure(error);
     return { status: "unavailable" };
   }

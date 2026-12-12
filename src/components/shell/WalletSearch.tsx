@@ -6,9 +6,10 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import styles from "./WalletSearch.module.css";
 
-export function WalletSearch({ large = false }: { large?: boolean }) {
+/** `initialAddress` pre-fills the field with the wallet that is open. */
+export function WalletSearch({ large = false, initialAddress = "" }: { large?: boolean; initialAddress?: string }) {
   const router = useRouter();
-  const [address, setAddress] = useState("");
+  const [address, setAddress] = useState(initialAddress);
 
   function openWallet(event: FormEvent) {
     event.preventDefault();

@@ -21,13 +21,16 @@ function tooltipPosition(index: number, count: number, heightPercent: number): {
   return { className, style: { left: `${center * 100}%`, bottom: `calc(${heightPercent}% + 26px)` } };
 }
 
-/** Ticks start at zero; the last tick is the top of the chart. */
-type Props = { bars: Bar[]; ticks: { value: number; label: string }[]; description: string };
+/**
+ * Ticks start at zero; the last tick is the top of the chart. A time series passes `labelEvery` to label every nth bar,
+ * counted back from the latest, which is also the bar selected at rest. Other charts select their largest bar. */
+type Props = { bars: Bar[]; ticks: { value: number; label: string }[]; description: string; labelEvery?: number };
 
-export function BarChart({ bars, ticks, description }: Props) {
+export function BarChart({ bars, ticks, description, labelEvery }: Props) {
   const top = ticks[ticks.length - 1].value;
   const largest = bars.reduce((best, bar, index) => (bar.value > bars[best].value ? index : best), 0);
-  const [active, setActive] = useState(largest);
+  const resting = labelEvery ? bars.length - 1 : largest;
+  const [active, setActive] = useState(resting);
   const activeBar = bars[active];
   const activeHeight = (activeBar.value / top) * 100;
   const tooltipPlace = tooltipPosition(active, bars.length, activeHeight);
@@ -41,7 +44,7 @@ export function BarChart({ bars, ticks, description }: Props) {
           </span>
         ))}
       </div>
-      <div className={styles.plot} onMouseLeave={() => setActive(largest)}>
+      <div className={styles.plot} onMouseLeave={() => setActive(resting)}>
         {ticks.map((tick) => (
           <span key={tick.value} className={styles.grid} style={{ bottom: `${(tick.value / top) * 100}%` }} />
         ))}
@@ -66,9 +69,11 @@ export function BarChart({ bars, ticks, description }: Props) {
           ))}
         </div>
       </div>
-      <div className={styles.labels} aria-hidden="true">
-        {bars.map((bar) => (
-          <span key={bar.id}>{bar.label}</span>
+      <div className={labelEvery ? `${styles.labels} ${styles.sparse}` : styles.labels} aria-hidden="true">
+        {bars.map((bar, index) => (
+          <span key={bar.id} className={labelEvery && (bars.length - 1 - index) % labelEvery ? styles.unlabeled : undefined}>
+            {bar.label}
+          </span>
         ))}
       </div>
     </figure>
