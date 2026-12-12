@@ -1,7 +1,16 @@
-import { BankIcon, Building03Icon, ChartColumnIcon, MoneyReceive01Icon, MoneySend01Icon, PiggyBankIcon } from "@hugeicons/core-free-icons";
+import {
+  BankIcon,
+  Building03Icon,
+  ChartColumnIcon,
+  MoneyReceive01Icon,
+  MoneySend01Icon,
+  PiggyBankIcon,
+  SafeIcon,
+} from "@hugeicons/core-free-icons";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { BarChart } from "@/components/charts/BarChart";
+import { CuratedVaultTable } from "@/components/dashboard/CuratedVaultTable";
 import { EmptyState } from "@/components/dashboard/EmptyState";
 import type { Info } from "@/components/dashboard/InfoButton";
 import { LendingTable } from "@/components/dashboard/LendingTable";
@@ -18,12 +27,14 @@ import { niceTicks } from "@/lib/chartScale";
 import { formatPercent, formatUsd } from "@/lib/format";
 import { LENDING_ASSETS } from "@/lib/lendingAssets";
 import { getPlatformTokens } from "@/server/coingecko/protocols";
+import { getAssetVaults } from "@/server/lending/kaminoVaults";
 import { getAssetRates, LENDING_PLATFORMS, MIN_SUPPLIED_USD, type PricedReserve } from "@/server/lending/rates";
 
 export const metadata: Metadata = { title: "Lend & borrow" };
 
 const STAGES: Stage[] = [
   { id: "rates", label: "Lending rates", source: "Kamino, Jupiter Lend, Save and Project 0" },
+  { id: "vaults", label: "Curated vaults", source: "Kamino /kvaults/vaults/metrics" },
   { id: "platforms", label: "Platform size", source: "CoinGecko /coins/{id}" },
 ];
 
@@ -51,6 +62,11 @@ const INFO = {
     method: `${RATES_METHOD} Project 0 lists a collateral weight, which works the same way as max LTV. Jupiter Lend does not publish utilization.`,
   },
   chart: { about: "The supply APY of each market, so the gap between platforms is easy to see.", method: RATES_METHOD },
+  vaults: {
+    about:
+      "A curated vault takes your deposit and spreads it across Kamino lending markets chosen by an outside curator, such as Steakhouse, Sentora or Gauntlet, who takes a fee. You earn a blend of market rates without picking markets yourself, but you rely on the curator's choices. The 30- and 90-day figures show what the vault actually earned; waiting to withdraw is money queued because the markets are lent out.",
+    method: `Kamino's own figures. APY now is the current lending rate; rewards are farm rewards paid on top. Sizes use CoinGecko's price, and vaults under ${formatUsd(MIN_SUPPLIED_USD)} are skipped. Vault deposits are already counted in the market sizes above, so do not add the two.`,
+  },
   platforms: {
     about:
       "How much money each lending platform holds and how the market values its token. A bigger, older platform has more to lose from a failure, but no platform is risk-free.",
@@ -64,6 +80,7 @@ async function Lending({ searchParams }: Pick<PageProps<"/lending">, "searchPara
   const query = await searchParams;
   const asset = LENDING_ASSETS.find((entry) => entry.id === query.asset) ?? LENDING_ASSETS[0];
   const rates = getAssetRates(asset);
+  const vaults = getAssetVaults(asset);
   const platforms = getPlatformTokens(LENDING_PLATFORMS.flatMap((platform) => (platform.coinId ? [platform.coinId] : [])));
 
   return (
@@ -141,6 +158,19 @@ async function Lending({ searchParams }: Pick<PageProps<"/lending">, "searchPara
                 <LendingTable rates={assetRates} />
               ) : (
                 <EmptyState icon={BankIcon}>No market lends {asset.label} right now</EmptyState>
+              )
+            }
+          </StagePanel>
+        </Suspense>
+      </Panel>
+      <Panel icon={SafeIcon} title={`Curated ${asset.label} vaults on Kamino`} info={INFO.vaults}>
+        <Suspense fallback={<BlockSkeleton height={44 + 64 * 4} />}>
+          <StagePanel stage="vaults" load={vaults}>
+            {(list) =>
+              list.length ? (
+                <CuratedVaultTable vaults={list} />
+              ) : (
+                <EmptyState icon={SafeIcon}>No curated vault of {formatUsd(MIN_SUPPLIED_USD)} or more takes {asset.label}</EmptyState>
               )
             }
           </StagePanel>

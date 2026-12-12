@@ -48,7 +48,7 @@ Cache times are in `next.config.ts`.
 | `/` Overview | Market cap, Fear & Greed and stablecoin supply, with a card into every section. |
 | `/lp?pair=&deposit=&range=` LP planner | Orca, Raydium and Meteora pools for a pair, each with its onchain fee, past fees earned, impermanent loss and net result for a deposit. |
 | `/funding?coin=` Funding & basis | Perp funding per venue on one 8-hour period and per year, basis against index, open interest, perps against spot. |
-| `/lending?asset=` Lend & borrow | Supply APY, borrow APY, utilization, max LTV and size of every market for one token, the best place to lend and to borrow, and each platform's TVL. |
+| `/lending?asset=` Lend & borrow | Supply APY, borrow APY, utilization, max LTV and size of every market for one token, the best place to lend and to borrow, Kamino's curated vaults for that token (current, reward, 30- and 90-day APY, curator fees, size, holders, withdrawal queue), and each platform's TVL. |
 | `/staking` Liquid staking | The 90-day yield, price in SOL and size of the largest liquid staking tokens, and yield-bearing dollars with their Solana liquidity. |
 | `/pools?group=` Pool yields | The busiest Orca, Raydium and Meteora pools ranked by fee APR, for all pools, SOL pairs or stablecoin pairs, and each DEX's TVL. |
 | `/jlp` Jupiter JLP | Jupiter's JLP fee APY and APR, pool value against its cap, exit liquidity and holders from CoinGecko, each basket asset's weight against target, utilization, shorts open and short traders' P&L, and JLP's 90-day price. |
@@ -168,7 +168,7 @@ flowchart LR
 | Yield-bearing dollar yield and Solana liquidity | `/coins/{id}/market_chart?interval=daily`, `/onchain/networks/solana/tokens/multi/{mints}` |
 | Pools ranked by fee APR | `/onchain/pools/megafilter?checks=on_coingecko&include=base_token,quote_token`, then 7 daily candles per pool |
 
-Lending rates come from the platforms, since CoinGecko has none: Kamino `api.kamino.finance` (`/v2/kamino-market`, `/reserves/batch/stats?market=`), Jupiter Lend `api.jup.ag/lend/v1` (`/earn/tokens`, `/borrow/vaults`), Save `api.save.finance/v1` (`/markets/configs`, `/reserves?ids=`) and Project 0 `ai.0.xyz/v1/banks?venue=P0`. None needs a key.
+Lending rates come from the platforms, since CoinGecko has none: Kamino `api.kamino.finance` (`/v2/kamino-market`, `/reserves/batch/stats?market=`), Jupiter Lend `api.jup.ag/lend/v1` (`/earn/tokens`, `/borrow/vaults`), Save `api.save.finance/v1` (`/markets/configs`, `/reserves?ids=`) and Project 0 `ai.0.xyz/v1/banks?venue=P0`. Kamino's curated vaults come from `/kvaults/vaults?type=live` and `/kvaults/vaults/metrics?pubkeys=`. None needs a key.
 
 Every card and panel has an info button that explains what it shows and how its numbers are worked out. The sidebar carries the "Data powered by CoinGecko" credit with CoinGecko's official symbol, linked as CoinGecko's attribution guide asks; `public/brand/coingecko-symbol.svg` comes unchanged from CoinGecko's Brand Kit. Token mints, contract addresses, pool addresses and loan accounts can be copied with a copy icon.
 
@@ -212,6 +212,7 @@ flowchart LR
 - **Lending platforms report rates in different units.** Kamino gives APY as a fraction, Jupiter Lend APR in basis points, Save APR in percent (its supply rate equals borrow × utilization × 0.8 without compounding) and Project 0 APY in percent. `aprToApy` turns every APR into APY with continuous compounding, because interest accrues every slot.
 - **Supply APY leaves out a staking token's own yield.** Kamino's `underlying` and Project 0's `native_apy_pct` are the token's staking yield, which is the same on every platform, so they are not added.
 - **Jupiter Lend's borrow rate depends on the collateral.** Each collateral and debt pair is a vault with its own rate and LTV; the table shows the lowest rate and the highest LTV. Vault debt comes from a liquidity layer that also holds vault collateral, so Jupiter's borrowed amount is shown as unknown.
+- **A curated vault's deposits already sit in Kamino's markets**, so vault sizes are never added to market sizes. Kamino's `apy` leaves out farm rewards, which are shown beside it.
 - **Project 0 gives a collateral weight, not an LTV.** It works the same way for borrowing stablecoins; volatile debts carry an extra liability weight.
 - **Kamino markets run by outside curators are left out**, and so are Save's small permissionless markets. A failing platform is named as unavailable rather than dropped, so the best rate is never quietly wrong.
 - **Liquid staking yield is measured, not quoted.** A straight line is fitted through the logarithm of 90 daily closes of the token priced in SOL, from whichever of its three busiest SOL pools has the steadiest price and traded on at least 60 days. This is the yield earned over the period: JitoSOL came out at 4.67% against 4.84% from Jito's own exchange rate. CoinGecko's aggregated `market_chart` price is noisier (4.41%), so it is used only for yield-bearing dollars, which trade against dollars rather than SOL.
