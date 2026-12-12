@@ -24,7 +24,7 @@ function FeeCell({ fees }: { fees: Fee[] | null }) {
   );
 }
 
-export function SafetyCell({ row }: { row: ScoredOpportunity }) {
+function SafetyCell({ row }: { row: ScoredOpportunity }) {
   const { safety } = row;
   return (
     <span className={styles.safety}>

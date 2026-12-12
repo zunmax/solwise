@@ -1,6 +1,6 @@
 import "server-only";
 
-import { isReliable } from "@/lib/annualYield";
+import { isReliable, isSteady, type FittedYield } from "@/lib/annualYield";
 import { formatDate } from "@/lib/format";
 import { LENDING_ASSETS } from "@/lib/lendingAssets";
 import { getDollarStablecoinIds, getSolanaMints } from "@/server/coingecko/listings";
@@ -30,6 +30,13 @@ export type SourceResult = {
   incidents?: Record<string, string>;
   unavailable?: string[];
 };
+
+/** Why a measured yield is missing: a price too noisy to read, or one that does not rise because yield is paid in tokens. */
+function measuredBasis(measured: FittedYield | null, basis: string): string {
+  if (isReliable(measured)) return basis;
+  if (!measured) return `${basis}: not enough history`;
+  return isSteady(measured) ? "Price not rising: yield is paid as extra tokens" : `${basis}: price too noisy to read`;
+}
 
 const valuationFor = (exposure: Exposure): Valuation => (exposure === "dollar" ? "usd" : exposure === "sol" ? "sol" : "market");
 
@@ -103,7 +110,7 @@ export async function stakingSource(): Promise<SourceResult> {
   const tokens = await getLiquidStakingTokens();
   const yields = await getStakingYields(tokens);
   const rows = tokens.map((token): Opportunity => {
-    const measured = yields[token.mint]?.yield ?? null;
+    const measured = yields[token.mint] ?? null;
     return {
       id: `stake-${token.mint}`,
       kind: "staking",
@@ -111,7 +118,7 @@ export async function stakingSource(): Promise<SourceResult> {
       platform: "Liquid staking",
       exposure: "sol",
       apy: isReliable(measured) ? measured.apy : null,
-      apyBasis: `Earned over ${STAKING_WINDOW_DAYS} days, measured in SOL`,
+      apyBasis: measuredBasis(measured, `Earned over ${STAKING_WINDOW_DAYS} days, measured in SOL`),
       apyUncertainty: isReliable(measured) ? measured.uncertainty : undefined,
       fees: null,
       sizeUsd: token.marketCapUsd,
@@ -129,7 +136,7 @@ export async function yieldDollarSource(): Promise<SourceResult> {
   const tokens = await getYieldDollars();
   const yields = await getDollarYields(tokens);
   const rows = tokens.map((token): Opportunity => {
-    const measured = yields[token.mint]?.yield ?? null;
+    const measured = yields[token.mint] ?? null;
     return {
       id: `dollar-${token.mint}`,
       kind: "yield-dollar",
@@ -137,7 +144,7 @@ export async function yieldDollarSource(): Promise<SourceResult> {
       platform: "Yield-bearing dollar",
       exposure: "dollar",
       apy: isReliable(measured) ? measured.apy : null,
-      apyBasis: `Earned over ${DOLLAR_WINDOW_DAYS} days`,
+      apyBasis: measuredBasis(measured, `Earned over ${DOLLAR_WINDOW_DAYS} days`),
       apyUncertainty: isReliable(measured) ? measured.uncertainty : undefined,
       fees: null,
       sizeUsd: token.marketCapUsd,
@@ -161,8 +168,7 @@ export async function poolSource(exposure: Exposure): Promise<SourceResult> {
   const valuationOf = (coinId: string): Valuation => (stable.has(coinId) ? "usd" : solFamily.has(coinId) && coinId !== "wrapped-solana" ? "sol" : "market");
   const chosen = pools.filter((pool) => classify(pool.baseCoinId, pool.quoteCoinId) === exposure);
   const [fees, volumes] = await Promise.all([getPoolFees(chosen.map((pool) => pool.address)), getAverageVolumes(chosen)]);
-  const { ranked } = rankPools(chosen, fees, volumes);
-  const rows = ranked.map(
+  const rows = rankPools(chosen, fees, volumes).map(
     (pool): Opportunity => ({
       id: `pool-${pool.address}`,
       kind: "pool",

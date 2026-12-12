@@ -11,6 +11,8 @@ type RankedRow = { safety: { score: number | null; cap: string | null }; sizeUsd
 const SAFE_SCORE = 75;
 const BALANCED_SCORE = 55;
 const SAFE_SIZE_USD = 10_000_000;
+/** Smaller options are too thin to put real money into without moving their rate or price. */
+const BALANCED_SIZE_USD = 1_000_000;
 
 /**
  * Risk levels, each with the rule it applies shown to the reader. Options Bagcheck cannot score never count as safe,
@@ -25,8 +27,9 @@ export const RISK_LEVELS = [
   {
     id: "balanced",
     label: "Balanced",
-    rule: `Safety ${BALANCED_SCORE}% or more, or not scored with no warning`,
-    includes: (row: RankedRow) => (row.safety.score === null ? !row.safety.cap : row.safety.score >= BALANCED_SCORE),
+    rule: `Safety ${BALANCED_SCORE}% or more, or not scored with no warning; $1M or more in it`,
+    includes: (row: RankedRow) =>
+      (row.safety.score === null ? !row.safety.cap : row.safety.score >= BALANCED_SCORE) && (row.sizeUsd ?? 0) >= BALANCED_SIZE_USD,
   },
   { id: "all", label: "Everything", rule: "Every option, warnings included", includes: () => true },
 ] as const;

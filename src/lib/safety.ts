@@ -7,8 +7,8 @@ type Tone = "good" | "brand" | "warn" | "bad" | "neutral";
  * What Bagcheck reads from CoinGecko about the token a position leaves you holding. Null means CoinGecko has no
  * figure; that part is then left out and the others are reweighted. */
 export type SafetyInputs = {
-  /** Furthest fall below its own 90-day trend, in percent. Null for tokens that move with the market. */
-  priceGap: number | null;
+  /** Furthest fall below its own 90-day trend, in percent; "market" for tokens that move with the market; null with no history. */
+  priceGap: number | "market" | null;
   exitLiquidityUsd: number | null;
   exitShare: number | null;
   marketCapUsd: number | null;
@@ -47,9 +47,10 @@ const DEPEG_GAP = 5;
 const step = (value: number, levels: [number, number][], otherwise: number) =>
   levels.find(([threshold]) => value >= threshold)?.[1] ?? otherwise;
 
-function stabilityPart(gap: number | null): SafetyPart {
+function stabilityPart(gap: SafetyInputs["priceGap"]): SafetyPart {
   const base = { key: "stability", label: "Price stability", weight: 30 } as const;
-  if (gap === null) return { ...base, score: null, value: "Moves with the market", sentence: "Its price follows the market, so a fall is exposure rather than a failure; this part is left out." };
+  if (gap === "market") return { ...base, score: null, value: "Moves with the market", sentence: "Its price follows the market, so a fall is exposure rather than a failure; this part is left out." };
+  if (gap === null) return { ...base, score: null, value: "No price history", sentence: "CoinGecko has no daily price for it, so this part is left out." };
   const score = gap <= 0.5 ? 100 : gap <= 2 ? 70 : gap <= 5 ? 40 : 0;
   return { ...base, score, value: `${formatPercent(gap)} below trend`, sentence: score >= 70 ? "It has held its expected price over the last 90 days." : "It has fallen below its expected price in the last 90 days." };
 }
@@ -121,7 +122,8 @@ export function scoreSafety(inputs: SafetyInputs, incident: string | null): Safe
     controlsPart(inputs.canFreeze, inputs.notice),
   ];
   const scored = parts.filter((part): part is SafetyPart & { score: number } => part.score !== null);
-  const cap = incident ?? (inputs.priceGap !== null && inputs.priceGap > DEPEG_GAP ? `Fell ${formatPercent(inputs.priceGap)} below its expected price` : null);
+  const gap = inputs.priceGap;
+  const cap = incident ?? (typeof gap === "number" && gap > DEPEG_GAP ? `Fell ${formatPercent(gap)} below its expected price` : null);
   if (scored.length < MIN_PARTS) return { score: null, band: { label: "Not scored", tone: "neutral" }, parts, cap };
   const weighted = scored.reduce((sum, part) => sum + part.score * part.weight, 0) / scored.reduce((sum, part) => sum + part.weight, 0);
   const score = Math.round(Math.min(weighted, cap ? CAP_SCORE : 100) / 5) * 5;

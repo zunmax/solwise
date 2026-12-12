@@ -1,6 +1,7 @@
 import "server-only";
 
 import { cacheLife } from "next/cache";
+import { UpstreamError } from "@/server/http";
 import { coingecko } from "./client";
 
 /** CoinGecko accepts at least 30 addresses per `tokens/multi` request on every plan. */
@@ -17,7 +18,6 @@ export type OnchainToken = {
   coinId: string | null;
   priceUsd: number | null;
   marketCapUsd: number | null;
-  reserveUsd: number | null;
   exitLiquidityUsd: number | null;
   /** The other side's share of those pools: near 0, the pools hold almost only this token. */
   exitShare: number | null;
@@ -32,7 +32,6 @@ type TokenRow = {
     price_usd: string | null;
     market_cap_usd: string | null;
     fdv_usd: string | null;
-    total_reserve_in_usd: string | null;
   };
   relationships?: { top_pools?: { data: { id: string }[] } };
 };
@@ -92,7 +91,6 @@ export async function getOnchainTokens(mints: string[]): Promise<Record<string, 
             coinId: attributes.coingecko_coin_id,
             priceUsd: numberOrNull(attributes.price_usd),
             marketCapUsd,
-            reserveUsd: numberOrNull(attributes.total_reserve_in_usd),
             ...exitOf(token, poolById, marketCapUsd),
           },
         ];
@@ -106,11 +104,17 @@ type TokenDetails = { data: { attributes: { holders: { count: number | null } | 
 /** Holder count and whether the issuer can freeze holders' tokens, as CoinGecko last read them; null where unknown. */
 export type TokenInfo = { holders: number | null; canFreeze: boolean | null };
 
+/** CoinGecko answers 404 for a token it does not index, which is an empty answer, not a failure. */
 export async function getTokenInfo(mint: string): Promise<TokenInfo> {
   "use cache";
   cacheLife("history");
 
-  const { data } = await coingecko<TokenDetails>(`/onchain/networks/solana/tokens/${mint}/info`);
-  const freeze = data.attributes.freeze_authority;
-  return { holders: data.attributes.holders?.count ?? null, canFreeze: freeze === "yes" ? true : freeze === "no" ? false : null };
+  try {
+    const { data } = await coingecko<TokenDetails>(`/onchain/networks/solana/tokens/${mint}/info`);
+    const freeze = data.attributes.freeze_authority;
+    return { holders: data.attributes.holders?.count ?? null, canFreeze: freeze === "yes" ? true : freeze === "no" ? false : null };
+  } catch (error) {
+    if (error instanceof UpstreamError && error.status === 404) return { holders: null, canFreeze: null };
+    throw error;
+  }
 }

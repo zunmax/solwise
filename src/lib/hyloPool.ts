@@ -1,7 +1,7 @@
 /**
  * Collateral ratio zones from Hylo's documentation. Below the neutral zone the protocol sells collateral for USDC
  * against the Earn Pool; below 100% xASSETs are worth nothing and the Earn Pool burns hyUSD to cover the gap. */
-export const HYLO_ZONES = [
+const HYLO_ZONES = [
   { min: 1.65, label: "Buying collateral", tone: "good" },
   { min: 1.35, label: "Neutral", tone: "good" },
   { min: 1.2, label: "Selling collateral", tone: "warn" },
@@ -10,8 +10,8 @@ export const HYLO_ZONES = [
 ] as const;
 
 /** Where selling starts, and where hyUSD stops being fully backed. */
-export const SELL_RATIO = 1.35;
-export const FULL_BACKING_RATIO = 1;
+const SELL_RATIO = 1.35;
+const FULL_BACKING_RATIO = 1;
 
 export type PoolHealth = {
   tvlUsd: number;

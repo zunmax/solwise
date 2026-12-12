@@ -50,7 +50,7 @@ export async function getSafetyInputs(valuations: Record<string, Valuation>): Pr
       return [
         mint,
         {
-          priceGap: history ? worstGapBelowTrend(history) : null,
+          priceGap: valuations[mint] === "market" ? "market" : history ? worstGapBelowTrend(history) : null,
           exitLiquidityUsd: token?.exitLiquidityUsd ?? null,
           exitShare: token?.exitShare ?? null,
           marketCapUsd: token?.marketCapUsd ?? detail?.marketCapUsd ?? null,

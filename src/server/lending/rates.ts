@@ -17,12 +17,11 @@ export const MIN_SUPPLIED_USD = 500_000;
  * curve, so a rate there is not one anyone can get. */
 const MAX_UTILIZATION = 99.9;
 
-/** `coinId` is the platform's own token on CoinGecko, which carries its total value locked. Project 0 has none. */
-export const LENDING_PLATFORMS: { protocol: LendingProtocol; coinId: string | null; note?: string; load: () => Promise<LendingReserve[]> }[] = [
-  { protocol: "Kamino", coinId: "kamino", load: getKaminoReserves },
-  { protocol: "Jupiter Lend", coinId: "jupiter-exchange-solana", note: "Token and TVL cover all of Jupiter", load: getJupiterReserves },
-  { protocol: "Save", coinId: "save", load: getSaveReserves },
-  { protocol: "Project 0", coinId: null, note: "No token on CoinGecko", load: getProject0Reserves },
+const LENDING_PLATFORMS: { protocol: LendingProtocol; load: () => Promise<LendingReserve[]> }[] = [
+  { protocol: "Kamino", load: getKaminoReserves },
+  { protocol: "Jupiter Lend", load: getJupiterReserves },
+  { protocol: "Save", load: getSaveReserves },
+  { protocol: "Project 0", load: getProject0Reserves },
 ];
 
 /** A supply rate below this rounds to 0.00% and is not worth calling the best place to lend. */

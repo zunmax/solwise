@@ -1,16 +1,11 @@
 import {
   Activity01Icon,
   BankIcon,
-  Calendar03Icon,
-  ChartUpIcon,
   Coins01Icon,
   DashboardSquare01Icon,
   DropletIcon,
   PercentSquareIcon,
-  PieChartIcon,
   PiggyBankIcon,
-  Shield01Icon,
-  StakeIcon,
   Wallet01Icon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
@@ -40,19 +35,7 @@ const SECTIONS: { title: string | null; items: NavItem[] }[] = [
   },
   {
     title: "Earn",
-    items: [
-      { label: "Lend & borrow", icon: PiggyBankIcon, href: () => "/lending", matches: (path) => path.startsWith("/lending") },
-      { label: "Liquid staking", icon: StakeIcon, href: () => "/staking", matches: (path) => path.startsWith("/staking") },
-      { label: "Pool yields", icon: ChartUpIcon, href: () => "/pools", matches: (path) => path.startsWith("/pools") },
-      { label: "Fixed yield", icon: Calendar03Icon, href: () => "/fixed-yield", matches: (path) => path.startsWith("/fixed-yield") },
-    ],
-  },
-  {
-    title: "Protocols",
-    items: [
-      { label: "Jupiter JLP", icon: PieChartIcon, href: () => "/jlp", matches: (path) => path.startsWith("/jlp") },
-      { label: "Hylo", icon: Shield01Icon, href: () => "/hylo", matches: (path) => path.startsWith("/hylo") },
-    ],
+    items: [{ label: "Yield finder", icon: PiggyBankIcon, href: () => "/earn", matches: (path) => path.startsWith("/earn") }],
   },
   {
     title: "Markets",

@@ -1,6 +1,6 @@
 # Bagcheck
 
-Bagcheck is a Solana trading and risk dashboard built on CoinGecko data. It plans LP positions, compares perp funding across venues, compares where to lend, borrow, stake and provide liquidity, tracks stablecoin issuers and market mood, and reads a wallet for exit value, issuer powers and loan health.
+Bagcheck is a Solana trading and risk dashboard built on CoinGecko data. It plans LP positions, compares perp funding across venues, ranks every way to earn on Solana with a CoinGecko-based safety score, tracks stablecoin issuers and market mood, and reads a wallet for exit value, issuer powers and loan health.
 
 ## Setup
 
@@ -27,10 +27,11 @@ Bagcheck is a Solana trading and risk dashboard built on CoinGecko data. It plan
 | `src/components/loading` | The step bar, `StagePanel` and skeletons that make each section load step by step. |
 | `src/components/dashboard` | Stat cards, panels, tables, lists, issuer-power matrix, loan cards, planner controls. |
 | `src/components/charts` | The pill bar chart and the line chart, both plain SVG and CSS. |
-| `src/server/coingecko` | CoinGecko client, prices, exchange depth, coin lists, market mood data, platform tokens with TVL. |
+| `src/server/coingecko` | CoinGecko client, prices, price history, exchange depth, coin lists, coin details with TVL and notices, onchain tokens with exit liquidity, market mood data. |
+| `src/server/earn` | The yield finder: one adapter per source into a shared `Opportunity`, CoinGecko safety inputs per token, and the scored list. |
 | `src/server/lp` | Pair pools from CoinGecko, fee rates read from pool accounts, daily candles, the pool fee APR ranking. |
 | `src/server/funding` | Perpetual tickers from CoinGecko and each venue's funding interval. |
-| `src/server/lending` | Supply and borrow rates from Kamino, Jupiter Lend, Save and Project 0 in one shared shape, priced with CoinGecko. |
+| `src/server/lending` | Supply and borrow rates from Kamino, Jupiter Lend, Save and Project 0 in one shared shape, and Kamino's curated vaults. |
 | `src/server/fixedYield` | Exponent's fixed-yield markets (`api.exponent.finance/markets`, no key) and CoinGecko's check on each underlying token. |
 | `src/server/perps` | Jupiter's JLP pool from its Perps API (`perps-api.jup.ag/v1/jlp-info`, no key). |
 | `src/server/hylo` | Hylo's accounts on Solana (program addresses, offsets, decoding) and the protocol state assembled from them. |
@@ -38,7 +39,7 @@ Bagcheck is a Solana trading and risk dashboard built on CoinGecko data. It plan
 | `src/server/loans` | Kamino and Jupiter Lend loans in one shared shape. |
 | `src/server/tokenPowers` | Who can freeze, take back, pause or mint a token, read from the chain. |
 | `src/server/holdings.ts`, `src/server/stablecoins.ts` | Combine the sources above. |
-| `src/lib` | Calculations and constants shared by the server and the browser: formatting, chart scales, impermanent loss, the LP plan, yield fitting, pairs, coins and lending assets on offer. |
+| `src/lib` | Calculations and constants shared by the server and the browser: formatting, chart scales, impermanent loss, the LP plan, yield fitting, price stability, the safety score, the yield finder's choices, pairs, coins and lending assets on offer. |
 
 Cache times are in `next.config.ts`.
 
@@ -49,12 +50,8 @@ Cache times are in `next.config.ts`.
 | `/` Overview | Market cap, Fear & Greed and stablecoin supply, with a card into every section. |
 | `/lp?pair=&deposit=&range=` LP planner | Orca, Raydium and Meteora pools for a pair, each with its onchain fee, past fees earned, impermanent loss and net result for a deposit. |
 | `/funding?coin=` Funding & basis | Perp funding per venue on one 8-hour period and per year, basis against index, open interest, perps against spot. |
-| `/lending?asset=` Lend & borrow | Supply APY, borrow APY, utilization, max LTV and size of every market for one token, the best place to lend and to borrow, Kamino's curated vaults for that token (current, reward, 30- and 90-day APY, curator fees, size, holders, withdrawal queue), and each platform's TVL. |
-| `/staking` Liquid staking | The 90-day yield, price in SOL and size of the largest liquid staking tokens, and yield-bearing dollars with their Solana liquidity. |
-| `/pools?group=` Pool yields | The busiest Orca, Raydium and Meteora pools ranked by fee APR, for all pools, SOL pairs or stablecoin pairs, and each DEX's TVL. |
-| `/fixed-yield` Fixed yield | Exponent's open PT markets with fixed APY, the underlying's APY and the premium between them, what the underlying earned over 90 days and its 24-hour price change from CoinGecko, maturity, PT price and liquidity. |
-| `/jlp` Jupiter JLP | Jupiter's JLP fee APY and APR, pool value against its cap, exit liquidity and holders from CoinGecko, each basket asset's weight against target, utilization, shorts open and short traders' P&L, and JLP's 90-day price. |
-| `/hylo` Hylo | A pause banner from Hylo's onchain flag, hyUSD price and supply, overall backing, the Earn Pool share value, each collateral pool's ratio and distance to selling and to under-backing, each xASSET's leverage and market price against its backing, Hylo's LST rates against the stake pools', and hyUSD's 30-day price. |
+| `/earn?exposure=&risk=` Yield finder | Every way to earn on Solana with one exposure (dollar, SOL, BTC, mixed) at a risk level (safe, balanced, everything), highest APY first: lending markets, Kamino curated vaults, liquid staking, yield-bearing dollars, DEX pools, Exponent fixed yield, JLP and Hylo's Earn Pool. Each row has its APY with its basis, safety score, fees and size. Platforms are listed by CoinGecko TVL. |
+| `/earn/{exposure}/{id}` Option | One option's APY, safety breakdown, fees, 90-day price and its platform's detail: every market for a lent token, a vault's history, a PT market, the JLP basket, or Hylo's collateral pools, leveraged tokens and LST rates. |
 | `/stablecoins` | Supply, prices, chains and issuer powers on Solana for the 30 largest stablecoins. |
 | `/stablecoins/{id}` | 30-day price, price range across venues, sell depth, issuer powers per chain. |
 | `/mood` Market mood | Market cap, Fear & Greed history, trending coins, Solana gainers and losers, sectors, Solana news. |
@@ -98,11 +95,11 @@ flowchart LR
   B --> R[API routes]
   P --> LP[lp]
   P --> F[funding]
-  P --> LE[lending]
-  P --> ST[staking]
-  LE --> CG
-  LE --> LA[Kamino, Jupiter Lend, Save, Project 0 APIs]
-  ST --> CG
+  P --> E[earn]
+  E --> CG
+  E --> LA[Kamino, Jupiter Lend, Save, Project 0, Exponent, Jupiter Perps APIs]
+  E --> HY[Hylo accounts]
+  HY --> SOL
   P --> M[market mood]
   P --> H[holdings]
   P --> L[loans]
@@ -163,16 +160,44 @@ flowchart LR
 | Solana gainers and losers | `/coins/megafilter?category=solana-ecosystem` |
 | Sectors | `/coins/categories` |
 | Solana news | `/news?coin_id=solana&type=news` |
-| Lending and DEX platform TVL, market cap ÷ TVL | `/coins/{id}` (`market_data.total_value_locked`, `mcap_to_tvl_ratio`) |
+| Platform TVL, market cap ÷ TVL, warning notices | `/coins/{id}` (`market_data.total_value_locked`, `mcap_to_tvl_ratio`, `public_notice`, `additional_notices`) |
 | Prices that turn lending amounts into dollars | `/simple/price` |
 | Liquid staking tokens, yield-bearing dollars | `/coins/markets?category=liquid-staked-sol`, `/coins/markets?category=yield-bearing-stablecoins` |
+| Dollar stablecoins, to class pools as dollar exposure | `/coins/markets?category=usd-stablecoin` |
 | Liquid staking yield | `/onchain/networks/solana/tokens/{mint}/pools`, then `/onchain/networks/solana/pools/{pool}/ohlcv/day?currency=token` over 90 days |
-| Yield-bearing dollar yield and Solana liquidity | `/coins/{id}/market_chart?interval=daily`, `/onchain/networks/solana/tokens/multi/{mints}` |
+| Yield-bearing dollar yield, price stability | `/coins/{id}/market_chart?interval=daily` over 90 days, in USD or SOL |
+| How long a token has traded | `/coins/{id}/market_chart?days=max` (its first point) |
+| Market cap, price and exit liquidity of held tokens | `/onchain/networks/solana/tokens/multi/{mints}?include=top_pools&include_composition=true` |
+| Holder count, freeze authority | `/onchain/networks/solana/tokens/{mint}/info` |
 | Pools ranked by fee APR | `/onchain/pools/megafilter?checks=on_coingecko&include=base_token,quote_token`, then 7 daily candles per pool |
 
 Lending rates come from the platforms, since CoinGecko has none: Kamino `api.kamino.finance` (`/v2/kamino-market`, `/reserves/batch/stats?market=`), Jupiter Lend `api.jup.ag/lend/v1` (`/earn/tokens`, `/borrow/vaults`), Save `api.save.finance/v1` (`/markets/configs`, `/reserves?ids=`) and Project 0 `ai.0.xyz/v1/banks?venue=P0`. Kamino's curated vaults come from `/kvaults/vaults?type=live` and `/kvaults/vaults/metrics?pubkeys=`. None needs a key.
 
 Every card and panel has an info button that explains what it shows and how its numbers are worked out. The sidebar carries the "Data powered by CoinGecko" credit with CoinGecko's official symbol, linked as CoinGecko's attribution guide asks; `public/brand/coingecko-symbol.svg` comes unchanged from CoinGecko's Brand Kit. Token mints, contract addresses, pool addresses and loan accounts can be copied with a copy icon.
+
+### Yield finder
+
+`src/server/earn/opportunities.ts` loads the sources that can have the chosen exposure, each wrapped so a failure is named instead of emptying the list, turns them into one `Opportunity` shape, then scores the token each position leaves you holding.
+
+```mermaid
+flowchart LR
+  S["Sources: lending, Kamino vaults, liquid staking, yield dollars, DEX pools, Exponent, JLP, Hylo"] --> O[Opportunity rows]
+  S --> V[Mints to score and how to value them]
+  S --> I[Incidents: Hylo pause]
+  V --> T["tokenRisk: CoinGecko onchain token, info, coin details, 90-day and full history"]
+  T --> SC[scoreSafety]
+  I --> SC
+  O --> SC
+  SC --> F["Finder: filter by risk level, sort by APY"]
+```
+
+- **Rows are compared only within one exposure** (dollar, SOL, BTC, mixed), and every APY carries its basis: a current rate, what a token earned over 90 days, a fixed rate to maturity, a pool's fees before impermanent loss, or a figure the platform states.
+- **The safety score is Bagcheck's own, from CoinGecko data only** (`src/lib/safety.ts`): price stability 30, exit liquidity 25, size and track record 20, holders 15, controls and warnings 10. A part with no CoinGecko figure is left out and the rest reweighted; with fewer than three parts the option is "Not scored". A protocol pause or a fall of more than 5% below the expected price caps it at 20%. It does not cover smart contract, oracle or curator risk.
+- **Price stability is judged against the token's own trend** after one-day bad ticks are replaced (`src/lib/priceStability.ts`), in SOL for tokens worth a set amount of SOL. Tokens that move with the market leave it out, because a fall there is exposure, not failure.
+- **Exit liquidity is the other side of a token's top pools**, not the pool total: hyUSD's main pool held $961k of hyUSD against $2 of USDC. A pool claiming more of a token than its market cap is ignored as spoofed.
+- **Pools take the score of their weaker token.** Lending markets, vaults and PTs have no traded token CoinGecko tracks, so they are not scored, but a pause or depeg of what they redeem into still caps them and shows.
+- **Fees are only those read live**: Kamino's and Save's cut of interest, Kamino vault curator fees, and a pool's swap fee and protocol share. Anything else says "Not read", never 0%. CoinGecko has no fee data for Solana pools.
+- **Risk levels show their rule**: Safe needs a score of 75% or more and $10M in it; Balanced needs 55%, or no score and no warning, and $1M in it; Everything shows all.
 
 ### Hylo
 
@@ -187,8 +212,9 @@ flowchart LR
 ```
 
 - Addresses are derived from Hylo's program ids and seeds, and the collateral pools come from the router's registry, so a new pool appears without a code change. Field offsets come from the Anchor IDLs in Hylo's SDK (v2.0.5); numbers are `UFixValue64`, digits × 10^exponent.
-- Collateral is priced with CoinGecko, not Pyth, so ratios read a little higher than Hylo's own, which uses Pyth's price minus its confidence band. The page says these are Bagcheck's estimates.
-- The page shows no Earn Pool APY or borrow rate: Hylo's own figures assume 182 epochs a year while Solana now runs about 340, and harvesting stops while the protocol is paused.
+- Hylo appears in the yield finder as its Earn Pool, whose detail page shows the collateral pools, leveraged tokens and LST rates. Its pause becomes an incident on every token Hylo issues, which caps any option holding or redeeming into them.
+- Collateral is priced with CoinGecko, not Pyth, so ratios read a little higher than Hylo's own, which uses Pyth's price minus its confidence band.
+- No Earn Pool APY or borrow rate is shown: Hylo's own figures assume 182 epochs a year while Solana now runs about 340, and harvesting stops while the protocol is paused.
 - hyUSD's 0.1%/0.3% fees in the Hylo account are a legacy V1 field the program no longer reads, so they are not shown.
 
 ## How Solana is used
@@ -218,9 +244,9 @@ flowchart LR
 - **Project 0 gives a collateral weight, not an LTV.** It works the same way for borrowing stablecoins; volatile debts carry an extra liability weight.
 - **Kamino markets run by outside curators are left out**, and so are Save's small permissionless markets. A failing platform is named as unavailable rather than dropped, so the best rate is never quietly wrong.
 - **Liquid staking yield is measured, not quoted.** A straight line is fitted through the logarithm of 90 daily closes of the token priced in SOL, from whichever of its three busiest SOL pools has the steadiest price and traded on at least 60 days. This is the yield earned over the period: JitoSOL came out at 4.67% against 4.84% from Jito's own exchange rate. CoinGecko's aggregated `market_chart` price is noisier (4.41%), so it is used only for yield-bearing dollars, which trade against dollars rather than SOL.
-- **A fitted yield carries its standard error.** The ± figure is how far price noise alone could move the yield; above 0.25 percentage points the page says "Too noisy" instead. Liquid staking tokens worth under $5M are left out.
+- **A fitted yield carries its standard error.** The ± figure is how far price noise alone could move the yield; above 0.25 percentage points no APY is shown. Liquid staking tokens worth under $5M are left out.
 - **Some yield-bearing dollars are not in CoinGecko's category.** Solstice eUSX, Huma PST-USDC and Jupiter Lend's jlUSDC are added by coin id in `src/server/staking/yieldDollars.ts`.
-- **Rebasing tokens show "Price not rising".** Tokens such as USD+ pay their yield as extra tokens, which a price cannot show.
+- **Rebasing tokens show no APY.** Tokens such as USD+ pay their yield as extra tokens, which a price cannot show.
 - **Exponent's figures need filtering.** APYs are fractions; `liquidity` is in the quote token's smallest unit. Some underlying APYs are nonsense (hyloSOL showed 487,598,906%) and tokens it does not track show 0, so both read as unknown. CoinGecko does not price PT tokens, so their prices come from Exponent.
 - **JLP's yield is Jupiter's figure, never fitted from its price.** JLP's price follows its basket, so a price fit gives the market's move (−71% in one test), not the fees. Jupiter's dollar amounts are integers in millionths.
 - **Pool fee APR covers the whole pool.** It uses 7-day average volume, because one busy day can inflate a 24-hour figure several times over. Pools trading more than 10 times their reserve a day are left out as likely wash trading. Megafilter's `on_coingecko` check covers only the base token, so the quote token's CoinGecko id is checked too, and megafilter has no APR sort, so only the 30 busiest pools are ranked.

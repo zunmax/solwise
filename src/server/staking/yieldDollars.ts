@@ -5,7 +5,6 @@ import { fitAnnualYield, type FittedYield } from "@/lib/annualYield";
 import { coingecko } from "@/server/coingecko/client";
 import { getDailyPrices } from "@/server/coingecko/history";
 import { getSolanaMints } from "@/server/coingecko/listings";
-import { getOnchainTokens } from "@/server/coingecko/onchainTokens";
 import { isFreshQuote, type CategoryCoin, type YieldToken } from "./yieldTokens";
 
 const CATEGORY = "yield-bearing-stablecoins";
@@ -15,9 +14,6 @@ const CATEGORY = "yield-bearing-stablecoins";
 const UNTAGGED_COIN_IDS = ["solstice-eusx", "payfi-strategy-token-usdc", "jupiter-lend-usdc"];
 export const DOLLAR_WINDOW_DAYS = 90;
 const MIN_DAYS = 60;
-
-/** `solanaReserveUsd` is the money in the token's Solana pools, which limits how much can be bought there. */
-export type DollarYield = { yield: FittedYield | null; solanaReserveUsd: number | null };
 
 /** Yield-bearing dollars that CoinGecko still updates and that have a Solana mint, largest first; a zero market cap sorts last. */
 export async function getYieldDollars(): Promise<YieldToken[]> {
@@ -33,31 +29,13 @@ export async function getYieldDollars(): Promise<YieldToken[]> {
   const mints = await getSolanaMints(live.map((coin) => coin.id));
   return live
     .filter((coin) => mints[coin.id])
-    .map((coin) => ({
-      id: coin.id,
-      symbol: coin.symbol.toUpperCase(),
-      name: coin.name,
-      imageUrl: coin.image,
-      mint: mints[coin.id],
-      priceUsd: coin.current_price,
-      marketCapUsd: coin.market_cap || null,
-      volume24hUsd: coin.total_volume,
-    }));
+    .map((coin) => ({ id: coin.id, name: coin.name, mint: mints[coin.id], marketCapUsd: coin.market_cap || null }));
 }
 
-/** Yield from the 90-day USD price, and Solana pool reserves, by mint. */
-export async function getDollarYields(tokens: YieldToken[]): Promise<Record<string, DollarYield>> {
-  const [histories, onchain] = await Promise.all([
-    Promise.all(tokens.map((token) => getDailyPrices(token.id, DOLLAR_WINDOW_DAYS))),
-    getOnchainTokens(tokens.map((token) => token.mint)),
-  ]);
+/** Yield from the 90-day USD price, by mint; null with less than 60 days of history. */
+export async function getDollarYields(tokens: YieldToken[]): Promise<Record<string, FittedYield | null>> {
+  const histories = await Promise.all(tokens.map((token) => getDailyPrices(token.id, DOLLAR_WINDOW_DAYS)));
   return Object.fromEntries(
-    tokens.map((token, index) => [
-      token.mint,
-      {
-        yield: histories[index].length >= MIN_DAYS ? fitAnnualYield(histories[index]) : null,
-        solanaReserveUsd: onchain[token.mint]?.reserveUsd ?? null,
-      },
-    ]),
+    tokens.map((token, index) => [token.mint, histories[index].length >= MIN_DAYS ? fitAnnualYield(histories[index]) : null]),
   );
 }

@@ -11,7 +11,7 @@ const API_URL = "https://api.exponent.finance/markets";
 const DAY_MS = 86_400_000;
 /** A market this close to maturity has almost no fixed yield left to lock in. */
 const MIN_DAYS_LEFT = 7;
-export const MIN_LIQUIDITY_USD = 50_000;
+const MIN_LIQUIDITY_USD = 50_000;
 /** Exponent reports nonsense underlying APYs for some tokens (hyloSOL: 487,598,906%); above this the figure is dropped. */
 const MAX_PLAUSIBLE_APY = 100;
 /** Quote assets that are dollars, so the underlying's dollar price shows its yield. */

@@ -41,7 +41,7 @@ export type FittedYield = {
 };
 
 /** Above this, the price is too noisy for its yield to be read. A 90-day fit of a clean price is within about 0.1 points. */
-export const MAX_UNCERTAINTY = 0.25;
+const MAX_UNCERTAINTY = 0.25;
 
 export const isSteady = (fitted: FittedYield) => fitted.uncertainty <= MAX_UNCERTAINTY;
 

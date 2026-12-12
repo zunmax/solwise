@@ -12,7 +12,7 @@ const MIN_VOLUME_USD = 100_000;
 const POOLS_RANKED = 30;
 export const VOLUME_DAYS = 7;
 /** Pools that trade more than ten times their reserve every day are usually wash-traded. */
-export const MAX_DAILY_TURNOVER = 10;
+const MAX_DAILY_TURNOVER = 10;
 const DAYS_PER_YEAR = 365;
 
 type IncludedToken = { id: string; type: string; attributes: { coingecko_coin_id: string | null } };
@@ -22,8 +22,6 @@ type MegafilterPage = { data: PoolRow[]; included?: IncludedToken[] };
 export type PoolCandidate = Pool & { baseCoinId: string; quoteCoinId: string };
 /** `feeApr` is the yearly fee income of the whole pool as a percent of its reserve, at the average daily volume. */
 export type PoolYield = PoolCandidate & { fee: PoolFee; avgVolumeUsd: number; turnover: number; feeApr: number };
-/** `unmeasured` counts pools of a type whose fee Bagcheck cannot read, or with no volume history. */
-export type PoolRanking = { ranked: PoolYield[]; washTraded: number; unmeasured: number };
 
 async function getMegafilterPage(page: number): Promise<MegafilterPage> {
   "use cache";
@@ -68,29 +66,18 @@ export async function getAverageVolumes(pools: Pool[]): Promise<Record<string, n
   return Object.fromEntries(pools.map((pool, index) => [pool.address, volumes[index]]));
 }
 
-/** Ranks pools by fee APR. Pools that cannot be measured or look wash-traded are counted, not ranked. */
-export function rankPools(
-  pools: PoolCandidate[],
-  fees: Record<string, PoolFee>,
-  volumes: Record<string, number | null>,
-): PoolRanking {
-  let washTraded = 0;
-  let unmeasured = 0;
-  const ranked: PoolYield[] = [];
-  for (const pool of pools) {
-    const fee = fees[pool.address];
-    const avgVolumeUsd = volumes[pool.address];
-    if (!fee || avgVolumeUsd == null) {
-      unmeasured += 1;
-      continue;
-    }
-    const turnover = avgVolumeUsd / pool.reserveUsd;
-    if (turnover > MAX_DAILY_TURNOVER) {
-      washTraded += 1;
-      continue;
-    }
-    const feeApr = turnover * fee.feeRate * fee.lpShare * DAYS_PER_YEAR * 100;
-    ranked.push({ ...pool, fee, avgVolumeUsd, turnover, feeApr });
-  }
-  return { ranked: ranked.sort((a, b) => b.feeApr - a.feeApr), washTraded, unmeasured };
+/**
+ * Ranks pools by fee APR. Pools of a type whose fee Bagcheck cannot read, with no volume history, or that look
+ * wash-traded are left out. */
+export function rankPools(pools: PoolCandidate[], fees: Record<string, PoolFee>, volumes: Record<string, number | null>): PoolYield[] {
+  return pools
+    .flatMap((pool) => {
+      const fee = fees[pool.address];
+      const avgVolumeUsd = volumes[pool.address];
+      if (!fee || avgVolumeUsd == null) return [];
+      const turnover = avgVolumeUsd / pool.reserveUsd;
+      if (turnover > MAX_DAILY_TURNOVER) return [];
+      return { ...pool, fee, avgVolumeUsd, turnover, feeApr: turnover * fee.feeRate * fee.lpShare * DAYS_PER_YEAR * 100 };
+    })
+    .sort((a, b) => b.feeApr - a.feeApr);
 }
