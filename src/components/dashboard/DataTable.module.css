@@ -150,9 +150,18 @@ a.name:hover {
   }
 
   .table td,
-  .table thead th {
+  .table thead th,
+  .table td:first-child,
+  .table thead th:first-child {
     padding-right: 10px;
     padding-left: 10px;
+  }
+}
+
+/** On the smallest phones the pinned column leaves at least half the width for the figures. */
+@media (max-width: 400px) {
+  .name {
+    max-width: 112px;
   }
 }
 

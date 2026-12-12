@@ -10,5 +10,9 @@ const DIRECTION_TONE = { up: "good", down: "bad", flat: "neutral" } as const;
 export const changeTone = (percent: number): Tone => DIRECTION_TONE[changeDirection(percent)];
 
 export function Badge({ tone, children }: { tone: Tone; children: ReactNode }) {
-  return <span className={`${styles.badge} ${styles[tone]} tabular`}>{children}</span>;
+  return (
+    <span className={`${styles.badge} ${styles[tone]} tabular`}>
+      <span className={styles.text}>{children}</span>
+    </span>
+  );
 }

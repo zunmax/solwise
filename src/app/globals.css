@@ -87,6 +87,18 @@ a {
   text-decoration: none;
 }
 
+/** A long unbroken word, such as a token name in a title, breaks inside its box instead of pushing past the screen edge. */
+h1,
+h2,
+h3,
+p,
+dt,
+dd,
+li,
+label {
+  overflow-wrap: anywhere;
+}
+
 button,
 input {
   font: inherit;

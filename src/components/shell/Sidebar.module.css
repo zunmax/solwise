@@ -161,15 +161,22 @@
 
 .topCredit {
   display: flex;
+  flex: none;
   align-items: center;
   gap: 6px;
   margin-left: auto;
   margin-right: 10px;
-  max-width: 140px;
   color: var(--text-muted);
   font-size: 12px;
   font-weight: 600;
   line-height: 1.2;
+}
+
+/** Two fixed lines, as in the sidebar, so the credit never wraps further on a small phone. */
+.topCreditText {
+  display: flex;
+  flex-direction: column;
+  white-space: nowrap;
 }
 
 .topCredit:hover {
@@ -191,6 +198,8 @@
   }
 
   .topbar .brand {
+    gap: 6px;
+    padding: 0 4px;
     font-size: 20px;
   }
 

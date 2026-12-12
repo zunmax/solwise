@@ -34,7 +34,10 @@ export function Sidebar() {
         {/* The sidebar is hidden on narrow screens, so the top bar carries the attribution there. */}
         <a className={styles.topCredit} href={COINGECKO_URL} target="_blank" rel="noopener noreferrer">
           <Image src="/brand/coingecko-symbol.svg" alt="" width={20} height={20} unoptimized />
-          Powered by Coingecko API
+          <span className={styles.topCreditText}>
+            <span>Powered by</span>
+            <span>Coingecko API</span>
+          </span>
         </a>
         <button type="button" className={styles.menuButton} onClick={() => setOpen(true)} aria-label="Open menu">
           <HugeiconsIcon icon={Menu01Icon} size={22} strokeWidth={1.8} />

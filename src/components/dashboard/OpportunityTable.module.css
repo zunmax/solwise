@@ -28,6 +28,12 @@
   }
 }
 
+@media (max-width: 400px) {
+  .platform {
+    max-width: 112px;
+  }
+}
+
 /** A cost set against the yield shown, in the warning colour so it is not read as part of the yield. */
 .loss {
   color: var(--warn);
