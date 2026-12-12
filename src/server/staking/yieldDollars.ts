@@ -29,7 +29,7 @@ export async function getYieldDollars(): Promise<YieldToken[]> {
   const mints = await getSolanaMints(live.map((coin) => coin.id));
   return live
     .filter((coin) => mints[coin.id])
-    .map((coin) => ({ id: coin.id, name: coin.name, mint: mints[coin.id], marketCapUsd: coin.market_cap || null }));
+    .map((coin) => ({ id: coin.id, name: coin.name, mint: mints[coin.id] }));
 }
 
 /** Yield from the 90-day USD price, by mint; null with less than 60 days of history. */

@@ -30,7 +30,7 @@ export async function getLiquidStakingTokens(): Promise<YieldToken[]> {
   const mints = await getSolanaMints(live.map((coin) => coin.id));
   return live
     .filter((coin) => mints[coin.id] && (coin.market_cap ?? 0) >= MIN_MARKET_CAP_USD)
-    .map((coin) => ({ id: coin.id, name: coin.name, mint: mints[coin.id], marketCapUsd: coin.market_cap || null }));
+    .map((coin) => ({ id: coin.id, name: coin.name, mint: mints[coin.id] }));
 }
 
 /**

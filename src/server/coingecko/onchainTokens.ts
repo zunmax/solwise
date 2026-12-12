@@ -9,8 +9,16 @@ const MINTS_PER_REQUEST = 30;
 
 /**
  * A Solana token as CoinGecko's onchain data sees it. `priceUsd` comes from its most liquid pool; `coinId` links it to
- * CoinGecko's coin pages when the token is listed there. */
-export type OnchainToken = { symbol: string; name: string; coinId: string | null; priceUsd: number | null; marketCapUsd: number | null };
+ * CoinGecko's coin pages when the token is listed there. `marketCapUsd` counts every chain the coin is on;
+ * `solanaValueUsd` only the supply of this Solana mint. */
+export type OnchainToken = {
+  symbol: string;
+  name: string;
+  coinId: string | null;
+  priceUsd: number | null;
+  marketCapUsd: number | null;
+  solanaValueUsd: number | null;
+};
 
 type TokenRow = {
   attributes: {
@@ -21,6 +29,8 @@ type TokenRow = {
     price_usd: string | null;
     market_cap_usd: string | null;
     fdv_usd: string | null;
+    /** The supply of this mint on Solana, in whole tokens; it matches the RPC's getTokenSupply. */
+    normalized_total_supply: string | null;
   };
 };
 
@@ -40,16 +50,21 @@ export async function getOnchainTokens(mints: string[]): Promise<Record<string, 
   );
   return Object.fromEntries(
     responses.flatMap(({ data }) =>
-      data.map(({ attributes }) => [
-        attributes.address,
-        {
-          symbol: attributes.symbol,
-          name: attributes.name,
-          coinId: attributes.coingecko_coin_id,
-          priceUsd: numberOrNull(attributes.price_usd),
-          marketCapUsd: numberOrNull(attributes.market_cap_usd) || numberOrNull(attributes.fdv_usd) || null,
-        },
-      ]),
+      data.map(({ attributes }) => {
+        const priceUsd = numberOrNull(attributes.price_usd);
+        const supply = numberOrNull(attributes.normalized_total_supply);
+        return [
+          attributes.address,
+          {
+            symbol: attributes.symbol,
+            name: attributes.name,
+            coinId: attributes.coingecko_coin_id,
+            priceUsd,
+            marketCapUsd: numberOrNull(attributes.market_cap_usd) || numberOrNull(attributes.fdv_usd) || null,
+            solanaValueUsd: priceUsd === null || supply === null ? null : priceUsd * supply,
+          },
+        ];
+      }),
     ),
   );
 }

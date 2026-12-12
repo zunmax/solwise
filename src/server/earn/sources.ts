@@ -106,9 +106,15 @@ export async function vaultSource(exposure: Exposure): Promise<SourceResult> {
   return { rows };
 }
 
+/** A token's size on Solana: the supply of its Solana mint at its price, not its market cap across every chain. */
+async function getSolanaValues(mints: string[]): Promise<(mint: string) => number | null> {
+  const onchain = await getOnchainTokens(mints);
+  return (mint) => onchain[mint]?.solanaValueUsd ?? null;
+}
+
 export async function stakingSource(): Promise<SourceResult> {
   const tokens = await getLiquidStakingTokens();
-  const yields = await getStakingYields(tokens);
+  const [yields, solanaValue] = await Promise.all([getStakingYields(tokens), getSolanaValues(tokens.map((token) => token.mint))]);
   const rows = tokens.map((token): Opportunity => {
     const measured = yields[token.mint] ?? null;
     return {
@@ -123,7 +129,7 @@ export async function stakingSource(): Promise<SourceResult> {
       apyBasis: measuredBasis(measured, `Earned over ${STAKING_WINDOW_DAYS} days, measured in SOL`),
       apyUncertainty: isReliable(measured) ? measured.uncertainty : undefined,
       fees: null,
-      sizeUsd: token.marketCapUsd,
+      sizeUsd: solanaValue(token.mint),
       exit: { kind: "sell", liquidityUsd: null },
       heldMint: token.mint,
       underlyingMints: [],
@@ -137,7 +143,7 @@ export async function stakingSource(): Promise<SourceResult> {
 
 export async function yieldDollarSource(): Promise<SourceResult> {
   const tokens = await getYieldDollars();
-  const yields = await getDollarYields(tokens);
+  const [yields, solanaValue] = await Promise.all([getDollarYields(tokens), getSolanaValues(tokens.map((token) => token.mint))]);
   const rows = tokens.map((token): Opportunity => {
     const measured = yields[token.mint] ?? null;
     return {
@@ -152,7 +158,7 @@ export async function yieldDollarSource(): Promise<SourceResult> {
       apyBasis: measuredBasis(measured, `Earned over ${DOLLAR_WINDOW_DAYS} days`),
       apyUncertainty: isReliable(measured) ? measured.uncertainty : undefined,
       fees: null,
-      sizeUsd: token.marketCapUsd,
+      sizeUsd: solanaValue(token.mint),
       exit: { kind: "sell", liquidityUsd: null },
       heldMint: token.mint,
       underlyingMints: [],
