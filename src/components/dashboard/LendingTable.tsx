@@ -23,6 +23,7 @@ export function LendingTable({ rates }: { rates: AssetRates }) {
             <th scope="col">Max LTV</th>
             <th scope="col">Supplied</th>
             <th scope="col">Borrowed</th>
+            <th scope="col">Can withdraw now</th>
           </tr>
         </thead>
         <tbody>
@@ -56,6 +57,7 @@ export function LendingTable({ rates }: { rates: AssetRates }) {
                   formatUsd(reserve.borrowedUsd)
                 )}
               </td>
+              <td>{reserve.availableUsd === null ? <Missing>Unknown</Missing> : formatUsd(reserve.availableUsd)}</td>
             </tr>
           ))}
         </tbody>

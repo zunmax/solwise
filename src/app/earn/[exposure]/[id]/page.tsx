@@ -35,7 +35,8 @@ import { LENDING_ASSETS } from "@/lib/lendingAssets";
 import { EXPOSURES, SAFETY_METHOD } from "@/lib/yieldFinder";
 import { getDailyPrices } from "@/server/coingecko/history";
 import { getOnchainTokens } from "@/server/coingecko/onchainTokens";
-import { getOpportunities, type ScoredOpportunity } from "@/server/earn/opportunities";
+import { getOpportunities, rankingYield, type ScoredOpportunity } from "@/server/earn/opportunities";
+import type { Exit } from "@/server/earn/types";
 import { getFixedYieldMarkets, getUnderlyingChecks } from "@/server/fixedYield/exponent";
 import { getHyloState } from "@/server/hylo/state";
 import { getAssetVaults } from "@/server/lending/kaminoVaults";
@@ -52,16 +53,22 @@ const STAGES: Stage[] = [
 ];
 
 const INFO = {
-  apy: { about: "What this option pays a year, and what that figure is based on. Different bases do not compare one for one." },
+  apy: {
+    about:
+      "What this option pays a year with compounding, and what that figure is based on. Where the platform publishes a 7-day average, that leads and the current rate is shown beside it. Rewards are paid in the platform's tokens, whose price can fall. Different bases do not compare one for one.",
+  },
   safety: { about: "Solwise's own safety score for this option. The breakdown below shows each part.", method: SAFETY_METHOD },
-  size: { about: "How much money is in this market, vault, pool or token now." },
+  size: {
+    about:
+      "How much money is in this market, vault, pool or token now, and how much can leave at once: money not lent out for a lending market, what waits in a vault's withdrawal queue, or how much DEX pools can absorb for a token.",
+  },
   breakdown: {
     about: "Each part of the safety score with the figure behind it. A part CoinGecko has no figure for is left out, and the others count for more.",
     method: SAFETY_METHOD,
   },
   fees: {
     about:
-      "Fees the platform takes, as it publishes them. A cut of yield or a yearly fee is already taken out of the APY shown; a swap fee is what the pool charges traders, which is where a pool's yield comes from.",
+      "Fees the platform takes, as it publishes them. A cut of yield or a yearly fee is already taken out of the yield shown; a swap fee is what the pool charges traders, which is where a pool's yield comes from.",
   },
   history: {
     about: "The price over the last 90 days of the token you hold, or, when CoinGecko has no page for it, of the token that decides its safety or that it redeems into.",
@@ -125,6 +132,17 @@ async function kindDetails(option: ScoredOpportunity): Promise<ReactNode> {
   }
 }
 
+/** How much can leave at once, as stat card figures. */
+function exitMetrics(exit: Exit): { value: string; label: string }[] {
+  if (exit.kind === "pool") return [{ value: "Any time", label: "Remove liquidity" }];
+  if (exit.kind === "sell") return [{ value: exit.liquidityUsd === null ? "No pool" : formatUsd(exit.liquidityUsd), label: "To sell into" }];
+  return [
+    ...(exit.availableUsd !== null ? [{ value: formatUsd(exit.availableUsd), label: "Can leave now" }] : []),
+    ...(exit.utilization !== null ? [{ value: formatPercent(exit.utilization), label: "Lent out" }] : []),
+    ...(exit.queuedUsd ? [{ value: formatUsd(exit.queuedUsd), label: "Waiting to withdraw" }] : []),
+  ];
+}
+
 const DETAIL_TITLES: Partial<Record<ScoredOpportunity["kind"], string>> = {
   lending: "Every market for this token",
   vault: "Vault performance",
@@ -137,6 +155,7 @@ async function OptionDetail({ params }: Pick<PageProps<"/earn/[exposure]/[id]">,
   const { exposure, id } = await params;
   const option = findOption(exposure, id);
   const loaded = await option;
+  const headline = rankingYield(loaded);
   const history = option.then(priceHistory);
   const details = option.then(kindDetails);
   const paused = loaded.kind === "stablecoin-pool" ? getHyloState().then((state) => state.protocolPaused) : Promise.resolve(false);
@@ -163,11 +182,13 @@ async function OptionDetail({ params }: Pick<PageProps<"/earn/[exposure]/[id]">,
       <div className={grid.stats}>
         <StatCard
           icon={DollarCircleIcon}
-          title="APY"
+          title="Yield"
           note={loaded.apyBasis}
           info={INFO.apy}
           metrics={[
-            { value: loaded.apy === null ? "None" : formatPercent(loaded.apy), label: "A year" },
+            { value: headline === null ? "None" : formatPercent(headline), label: loaded.apy7d === null ? "A year" : "7-day average" },
+            ...(loaded.apy7d !== null && loaded.apy !== null ? [{ value: formatPercent(loaded.apy), label: "Now" }] : []),
+            ...(loaded.rewardsApy ? [{ value: formatPercent(loaded.rewardsApy), label: "Of it in rewards" }] : []),
             ...(loaded.apyUncertainty !== undefined ? [{ value: `±${loaded.apyUncertainty.toFixed(2)}`, label: "Uncertainty" }] : []),
           ]}
         />
@@ -181,10 +202,10 @@ async function OptionDetail({ params }: Pick<PageProps<"/earn/[exposure]/[id]">,
         />
         <StatCard
           icon={Layers01Icon}
-          title="Size"
+          title="Size and exit"
           note={loaded.underlyingLabels.length ? `Redeems into ${loaded.underlyingLabels.join(", ")}` : "Token held"}
           info={INFO.size}
-          metrics={[{ value: loaded.sizeUsd === null ? "Unknown" : formatUsd(loaded.sizeUsd), label: "In it" }]}
+          metrics={[{ value: loaded.sizeUsd === null ? "Unknown" : formatUsd(loaded.sizeUsd), label: "In it" }, ...exitMetrics(loaded.exit)]}
         />
       </div>
       <div className={grid.pair}>

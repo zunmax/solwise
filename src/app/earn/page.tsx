@@ -16,8 +16,9 @@ import { StageBar, StageProvider, type Stage } from "@/components/loading/Stages
 import { PageHeader } from "@/components/shell/PageHeader";
 import { formatPercent, formatUsd } from "@/lib/format";
 import { EXPOSURES, RISK_LEVELS, SAFETY_METHOD } from "@/lib/yieldFinder";
+import { section } from "@/server/apiResponse";
 import { getCoinDetails } from "@/server/coingecko/coinDetails";
-import { loadOpportunities, scoreOpportunities, type ScoredOpportunity } from "@/server/earn/opportunities";
+import { loadOpportunities, rankingYield, scoreOpportunities, type ScoredOpportunity } from "@/server/earn/opportunities";
 import { EARN_PLATFORMS } from "@/server/earn/platforms";
 
 export const metadata: Metadata = { title: "Yield finder" };
@@ -29,12 +30,12 @@ const STAGES: Stage[] = [
 ];
 
 const INFO = {
-  best: { about: "The highest APY among the options shown. Check its safety and what the APY is based on before comparing it." },
+  best: { about: "The highest yield among the options shown. Check its safety and what the yield is based on before comparing it." },
   safest: { about: "The option with the highest safety score among those shown, and what it pays.", method: SAFETY_METHOD },
   count: { about: "How many options match, and how much money sits in them." },
   table: {
     about:
-      "Every way to earn with this exposure on Solana, highest APY first. Each APY says what it is based on: a current rate, what a token earned over 90 days, a fixed rate to maturity, or a pool's fees before impermanent loss. Fees are those the platform publishes; ones Solwise cannot read say so. Open an option for its safety breakdown and details.",
+      "Every way to earn with this exposure on Solana, highest yield first. Each yield is a yearly rate with compounding, and says what it is based on: a 7-day average where the platform publishes one, a current rate, what a token earned over 90 days, a fixed rate to maturity, or a pool's fees before impermanent loss. Exit shows how much can be withdrawn or sold at once. Fees are those the platform publishes and are already taken from the yield; ones Solwise cannot read say so. Open an option for its safety breakdown and details.",
     method: SAFETY_METHOD,
   },
   platforms: {
@@ -56,8 +57,16 @@ async function Finder({ searchParams }: Pick<PageProps<"/earn">, "searchParams">
     .then((result) => ({ ...result, rows: result.rows.filter((row) => risk.includes(row)) }));
   const platforms = getCoinDetails(EARN_PLATFORMS.map((platform) => platform.coinId));
 
+  /** Platform TVL is an extra line on each row, so the table still loads when CoinGecko's coin pages fail. */
+  const tableData = Promise.all([options, section(platforms.then(Object.values))]).then(([result, coins]) => ({
+    rows: result.rows,
+    coins: coins.status === "ok" ? Object.fromEntries(coins.items.map((coin) => [coin.coinId, coin])) : {},
+  }));
+
   const safest = (rows: ScoredOpportunity[]) =>
-    rows.filter((row) => row.safety.score !== null).sort((a, b) => b.safety.score! - a.safety.score! || (b.apy ?? 0) - (a.apy ?? 0))[0];
+    rows
+      .filter((row) => row.safety.score !== null)
+      .sort((a, b) => b.safety.score! - a.safety.score! || (rankingYield(b) ?? 0) - (rankingYield(a) ?? 0))[0];
 
   return (
     <StageProvider stages={STAGES}>
@@ -71,15 +80,15 @@ async function Finder({ searchParams }: Pick<PageProps<"/earn">, "searchParams">
         <Suspense fallback={<BlockSkeleton height={176} />}>
           <StagePanel stage="options" load={options}>
             {({ rows }) => {
-              const best = rows.find((row) => row.apy !== null);
+              const best = rows.find((row) => rankingYield(row) !== null);
               return (
                 <StatCard
                   icon={CrownIcon}
-                  title="Highest APY"
+                  title="Highest yield"
                   note={best ? `${best.name}, ${best.platform}` : exposure.label}
                   info={INFO.best}
                   badge={best ? { label: best.safety.score === null ? "Not scored" : `Safety ${best.safety.score}%`, tone: best.safety.band.tone } : undefined}
-                  metrics={best ? [{ value: formatPercent(best.apy!), label: "APY" }] : []}
+                  metrics={best ? [{ value: formatPercent(rankingYield(best)!), label: "Yield" }] : []}
                 />
               );
             }}
@@ -99,7 +108,7 @@ async function Finder({ searchParams }: Pick<PageProps<"/earn">, "searchParams">
                     top
                       ? [
                           { value: `${top.safety.score}%`, label: "Safety" },
-                          { value: top.apy === null ? "None" : formatPercent(top.apy), label: "APY" },
+                          { value: rankingYield(top) === null ? "None" : formatPercent(rankingYield(top)!), label: "Yield" },
                         ]
                       : []
                   }
@@ -126,12 +135,12 @@ async function Finder({ searchParams }: Pick<PageProps<"/earn">, "searchParams">
           </StagePanel>
         </Suspense>
       </div>
-      <Panel icon={SearchList01Icon} title={`${exposure.label} options by APY`} info={INFO.table}>
+      <Panel icon={SearchList01Icon} title={`${exposure.label} options by yield`} info={INFO.table}>
         <Suspense fallback={<BlockSkeleton height={44 + 64 * 8.5} />}>
-          <StagePanel stage="options" load={options}>
-            {({ rows }) =>
+          <StagePanel stage="options" load={tableData}>
+            {({ rows, coins }) =>
               rows.length ? (
-                <OpportunityTable rows={rows} />
+                <OpportunityTable rows={rows} platforms={coins} />
               ) : (
                 <EmptyState icon={SearchList01Icon}>No option matches this risk level</EmptyState>
               )

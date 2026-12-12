@@ -27,7 +27,7 @@ const LENDING_PLATFORMS: { protocol: LendingProtocol; load: () => Promise<Lendin
 /** A supply rate below this rounds to 0.00% and is not worth calling the best place to lend. */
 const MIN_PAYING_APY = 0.005;
 
-export type PricedReserve = LendingReserve & { suppliedUsd: number | null; borrowedUsd: number | null };
+export type PricedReserve = LendingReserve & { suppliedUsd: number | null; borrowedUsd: number | null; availableUsd: number | null };
 /**
  * `priceUsd` is null when CoinGecko has no fresh price; sizes are then unknown and no size floor applies. `bestLend` and
  * `cheapestBorrow` are null when no market pays to lend or lends this token. */
@@ -61,6 +61,7 @@ export async function getAssetRates(asset: LendingAsset): Promise<AssetRates> {
       borrowApy: reserve.borrowApy ? reserve.borrowApy : null,
       suppliedUsd: priceUsd === null ? null : reserve.suppliedTokens * priceUsd,
       borrowedUsd: priceUsd === null || reserve.borrowedTokens === null ? null : reserve.borrowedTokens * priceUsd,
+      availableUsd: priceUsd === null || reserve.availableTokens === null ? null : reserve.availableTokens * priceUsd,
     }))
     .filter((reserve) => reserve.suppliedUsd === null || reserve.suppliedUsd >= MIN_SUPPLIED_USD)
     .sort((a, b) => (b.supplyApy ?? -1) - (a.supplyApy ?? -1));

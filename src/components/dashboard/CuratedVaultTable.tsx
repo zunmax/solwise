@@ -18,6 +18,7 @@ export function CuratedVaultTable({ vaults }: { vaults: CuratedVault[] }) {
             <th scope="col">Vault</th>
             <th scope="col">APY now</th>
             <th scope="col">Rewards</th>
+            <th scope="col">Last 7 days</th>
             <th scope="col">Last 30 days</th>
             <th scope="col">Last 90 days</th>
             <th scope="col">Curator fees</th>
@@ -40,6 +41,7 @@ export function CuratedVaultTable({ vaults }: { vaults: CuratedVault[] }) {
                 <strong>{formatPercent(vault.apy)}</strong>
               </td>
               <td>{vault.rewardsApy > 0 ? `+${formatPercent(vault.rewardsApy)}` : <span className={table.muted}>None</span>}</td>
+              <td>{formatPercent(vault.apy7d)}</td>
               <td>{formatPercent(vault.apy30d)}</td>
               <td>{formatPercent(vault.apy90d)}</td>
               <td>{fees(vault)}</td>

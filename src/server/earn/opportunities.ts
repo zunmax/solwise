@@ -64,25 +64,33 @@ export async function loadOpportunities(exposure: Exposure): Promise<SourcedOppo
   };
 }
 
-/** Every opportunity with this exposure, scored, highest APY first. */
+/** Every opportunity with this exposure, scored, highest yield first. */
 export async function getOpportunities(exposure: Exposure): Promise<FinderResult> {
   return scoreOpportunities(await loadOpportunities(exposure));
 }
 
-/** Step two: scores each opportunity from CoinGecko data on the token it holds or redeems into. */
+/** The yield options are ranked by: the 7-day average where the platform publishes one, so a brief spike does not lead. */
+export const rankingYield = (row: Opportunity) => row.apy7d ?? row.apy;
+
+/**
+ * Step two: scores each opportunity from CoinGecko data on the token it holds or redeems into, and reads how much of a
+ * held token its DEX pools can absorb. */
 export async function scoreOpportunities({ rows: chosen, incidents, unavailable }: SourcedOpportunities): Promise<FinderResult> {
   const inputs = await getSafetyInputs(chosen.flatMap((row) => (row.heldMint ? [row.heldMint] : row.underlyingMints)));
   const safetyOf = (mint: string) => scoreSafety(inputs[mint], incidents[mint] ?? null);
 
   const rows = chosen
     .map((row): ScoredOpportunity => {
-      if (row.heldMint) return { ...row, safety: safetyOf(row.heldMint), scoredBy: null };
+      if (row.heldMint) {
+        const exit = row.exit.kind === "sell" ? { kind: "sell" as const, liquidityUsd: inputs[row.heldMint].exitLiquidityUsd } : row.exit;
+        return { ...row, exit, safety: safetyOf(row.heldMint), scoredBy: null };
+      }
       const underlying = row.underlyingMints.map((mint, index) => ({ label: row.underlyingLabels[index], safety: safetyOf(mint) }));
       const cappedUnscored = underlying.find((entry) => entry.safety.score === null && entry.safety.cap);
       if (cappedUnscored) return { ...row, safety: notScored(`${cappedUnscored.label}: ${cappedUnscored.safety.cap}`), scoredBy: null };
       const weakest = underlying.filter((entry) => entry.safety.score !== null).sort((a, b) => a.safety.score! - b.safety.score!)[0];
       return weakest ? { ...row, safety: weakest.safety, scoredBy: weakest.label } : { ...row, safety: notScored(null), scoredBy: null };
     })
-    .sort((a, b) => (b.apy ?? -Infinity) - (a.apy ?? -Infinity));
+    .sort((a, b) => (rankingYield(b) ?? -Infinity) - (rankingYield(a) ?? -Infinity));
   return { rows, unavailable };
 }

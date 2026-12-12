@@ -14,7 +14,7 @@ type Bank = {
   operational_state: string;
   price_usd: string;
   rates: { deposit_apy_pct: number; lending_emissions_apy_pct: number; borrow_apy_pct: number; utilization_pct: number };
-  size: { deposits_usd: string; borrows_usd: string };
+  size: { deposits_usd: string; borrows_usd: string; available_liquidity_usd: string };
   /** The share of a deposit's value that counts towards borrowing, which works as the maximum LTV. */
   weights: { asset_weight_init: number };
 };
@@ -34,10 +34,13 @@ export async function getProject0Reserves(): Promise<LendingReserve[]> {
         address: bank.address,
         mint: bank.mint,
         supplyApy: bank.rates.deposit_apy_pct + bank.rates.lending_emissions_apy_pct,
+        rewardsApy: bank.rates.lending_emissions_apy_pct,
+        supplyApy7d: null,
         borrowApy: bank.rates.borrow_apy_pct,
         utilization: bank.rates.utilization_pct,
         maxLtv: bank.weights.asset_weight_init,
         suppliedTokens: Number(bank.size.deposits_usd) / price,
+        availableTokens: Number(bank.size.available_liquidity_usd) / price,
         borrowedTokens: Number(bank.size.borrows_usd) / price,
         interestCut: null,
       };

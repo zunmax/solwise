@@ -16,6 +16,7 @@ type VaultMetrics = {
   kvault: string;
   apy: string;
   apyFarmRewards: string;
+  apy7d: string;
   apy30d: string;
   apy90d: string;
   tokensInvested: string;
@@ -26,13 +27,14 @@ type VaultMetrics = {
 
 /**
  * A curated vault spreads deposits of one token across Kamino lending markets, chosen by an outside curator, who takes
- * the fees. APYs are percent: `apy` is the current lending rate, `rewardsApy` the farm rewards on top, and the 30- and
- * 90-day figures are what the vault earned over those periods. */
+ * the fees. APYs are percent and after the curator's fees: `apy` is the current lending rate, `rewardsApy` the farm
+ * rewards on top, and the 7-, 30- and 90-day figures are what the vault earned over those periods, rewards included. */
 export type CuratedVault = {
   address: string;
   name: string;
   apy: number;
   rewardsApy: number;
+  apy7d: number;
   apy30d: number;
   apy90d: number;
   performanceFee: number;
@@ -78,6 +80,7 @@ export async function getAssetVaults(asset: LendingAsset): Promise<CuratedVault[
         name: vault.state.name,
         apy: percent(entry.apy),
         rewardsApy: percent(entry.apyFarmRewards),
+        apy7d: percent(entry.apy7d),
         apy30d: percent(entry.apy30d),
         apy90d: percent(entry.apy90d),
         performanceFee: vault.state.performanceFeeBps / BPS_PER_PERCENT,

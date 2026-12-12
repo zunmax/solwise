@@ -13,7 +13,10 @@ type ReserveStats = {
   status: "Active" | "Hidden" | "Obsolete";
   rateType: string;
   borrowApy: { current: string };
+  /** The lending rate alone, without incentives. */
+  supplyApy: { avg7d: string };
   supplyApyBreakdown: { lending: string; incentives: string };
+  liquidityAvailable: string;
   utilization: { current: string };
   maxLTV: string;
   protocolTakeRatePct: number;
@@ -38,19 +41,25 @@ async function getMarketReserves(market: Market): Promise<LendingReserve[]> {
   const label = market.isPrimary ? "Main" : market.name.replace(/ Market$/, "");
   return Object.entries(stats)
     .filter(([, reserve]) => reserve.status === "Active" && reserve.rateType === "variable")
-    .map(([address, reserve]) => ({
-      protocol: "Kamino",
-      market: label,
-      address,
-      mint: reserve.token,
-      supplyApy: (Number(reserve.supplyApyBreakdown.lending) + Number(reserve.supplyApyBreakdown.incentives)) * 100,
-      borrowApy: Number(reserve.borrowApy.current) * 100,
-      utilization: Number(reserve.utilization.current) * 100,
-      maxLtv: Number(reserve.maxLTV),
-      suppliedTokens: Number(reserve.totalSupply),
-      borrowedTokens: Number(reserve.totalBorrow),
-      interestCut: reserve.protocolTakeRatePct,
-    }));
+    .map(([address, reserve]) => {
+      const incentives = Number(reserve.supplyApyBreakdown.incentives) * 100;
+      return {
+        protocol: "Kamino",
+        market: label,
+        address,
+        mint: reserve.token,
+        supplyApy: Number(reserve.supplyApyBreakdown.lending) * 100 + incentives,
+        rewardsApy: incentives,
+        supplyApy7d: Number(reserve.supplyApy.avg7d) * 100 + incentives,
+        borrowApy: Number(reserve.borrowApy.current) * 100,
+        utilization: Number(reserve.utilization.current) * 100,
+        maxLtv: Number(reserve.maxLTV),
+        suppliedTokens: Number(reserve.totalSupply),
+        availableTokens: Number(reserve.liquidityAvailable),
+        borrowedTokens: Number(reserve.totalBorrow),
+        interestCut: reserve.protocolTakeRatePct,
+      };
+    });
 }
 
 /** Variable-rate reserves of every Kamino market. Fixed-term reserves and hidden or retired ones are left out. */

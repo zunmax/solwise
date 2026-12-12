@@ -3,8 +3,19 @@ export type Exposure = "dollar" | "sol" | "btc" | "mixed";
 
 export type OpportunityKind = "lending" | "staking" | "yield-dollar" | "pool" | "vault" | "fixed" | "perp-lp" | "stablecoin-pool";
 
-/** A fee read live from the platform. `applies` says what it is charged on, so different fees are never added up. */
+/**
+ * A fee read live from the platform. `applies` says what it is charged on, so different fees are never added up. Fees
+ * on yield and yearly fees are already taken out of the APY shown; a swap fee is paid by traders and earned by the pool. */
 export type Fee = { label: string; percent: number; applies: "yield" | "year" | "swap" };
+
+/** How a holder gets their money out, and how much can leave at once. */
+export type Exit =
+  /** Withdraw from a lending reserve or vault: only what is not lent out can leave at once; the rest waits for repayments. */
+  | { kind: "withdraw"; availableUsd: number | null; utilization: number | null; queuedUsd: number | null }
+  /** Sell the token into DEX pools. `liquidityUsd` is null until read, or when there is no pool. */
+  | { kind: "sell"; liquidityUsd: number | null }
+  /** Remove liquidity from an AMM pool, possible at any time. */
+  | { kind: "pool" };
 
 /**
  * One way to earn on Solana, in a shape shared by every source. Percent figures throughout. `apyBasis` says where the
@@ -17,12 +28,17 @@ export type Opportunity = {
   platform: string;
   exposure: Exposure;
   apy: number | null;
+  /** The part of `apy` paid in reward tokens, whose price can fall; null where the platform does not split it out. */
+  rewardsApy: number | null;
+  /** What it paid on average over the last 7 days, rewards included; null where the platform publishes no average. */
+  apy7d: number | null;
   apyBasis: string;
   /** Standard error of a measured yield, in percentage points. */
   apyUncertainty?: number;
   /** Null when the platform publishes no fee Solwise can read; never a guessed 0. */
   fees: Fee[] | null;
   sizeUsd: number | null;
+  exit: Exit;
   /** The token the holder ends up with, scored with CoinGecko data. Null for positions with no traded token. */
   heldMint: string | null;
   /** Mints the position redeems into, so trouble with them (a pause, a depeg) caps this position too. */

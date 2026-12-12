@@ -13,3 +13,7 @@ export const EARN_PLATFORMS = [
   { name: "Solstice", coinId: "solstice", does: "Yield-bearing dollar (eUSX)" },
   { name: "Save", coinId: "save", does: "Lending" },
 ] as const;
+
+/** Option platform labels start with the platform's name, such as "Kamino, Main market" or "Orca Whirlpool". */
+export const platformCoinId = (platform: string): string | null =>
+  EARN_PLATFORMS.find((entry) => platform.startsWith(entry.name))?.coinId ?? null;

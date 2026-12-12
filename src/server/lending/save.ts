@@ -45,7 +45,8 @@ export async function getSaveReserves(): Promise<LendingReserve[]> {
     const { liquidity } = reserve;
     const scale = 10 ** liquidity.mintDecimals;
     const borrowed = Number(liquidity.borrowedAmountWads) / WAD / scale;
-    const supplied = Number(liquidity.availableAmount) / scale + borrowed;
+    const available = Number(liquidity.availableAmount) / scale;
+    const supplied = available + borrowed;
     if (supplied <= 0) return [];
     return {
       protocol: "Save",
@@ -53,10 +54,13 @@ export async function getSaveReserves(): Promise<LendingReserve[]> {
       address: reserve.address,
       mint: liquidity.mintPubkey,
       supplyApy: aprToApy(parseRate(rates.supplyInterest)),
+      rewardsApy: null,
+      supplyApy7d: null,
       borrowApy: aprToApy(parseRate(rates.borrowInterest)),
       utilization: (borrowed / supplied) * 100,
       maxLtv: reserve.config.loanToValueRatio / 100,
       suppliedTokens: supplied,
+      availableTokens: available,
       borrowedTokens: borrowed,
       interestCut: reserve.config.protocolTakeRate,
     };

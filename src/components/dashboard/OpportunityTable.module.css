@@ -1,7 +1,5 @@
-/** Cells with two lines: a figure, and a small line saying what it is based on. */
-.apy,
-.safety,
-.fees {
+/** Cells with a figure and small lines saying what it is based on. */
+.stack {
   display: inline-flex;
   flex-direction: column;
   align-items: flex-end;
@@ -11,7 +9,7 @@
   font-size: 13px;
 }
 
-.apy strong {
+.stack strong {
   font-size: 14px;
 }
 
