@@ -42,7 +42,7 @@ const INFO = {
   },
   exit: {
     about: "How much of this wallet could actually be sold before each token's price falls 2%. A token can be worth a lot on paper and still be hard to sell.",
-    method: "For listed coins: the 2% sell depth of every usable exchange market. For unlisted tokens: the share of the largest pool's reserves that moves its price 2%. The 25 largest holdings worth $1 or more are checked. This is Bagcheck's own estimate.",
+    method: "For listed coins: the 2% sell depth of every usable exchange market. For unlisted tokens: the share of the largest pool's reserves that moves its price 2%. The 25 largest holdings worth $1 or more are checked. This is Solwise's own estimate.",
   },
   chart: {
     about: "The wallet's 12 largest holdings by value. Hover a bar to see the amount and price.",
@@ -54,7 +54,7 @@ const INFO = {
   },
   exitTable: {
     about: "For each checked token, its value and how much of it could be sold before its price falls 2%.",
-    method: "Green means it could all be sold, amber at least half, red less than half. This is Bagcheck's own estimate.",
+    method: "Green means it could all be sold, amber at least half, red less than half. This is Solwise's own estimate.",
   },
 } satisfies Record<string, Info>;
 

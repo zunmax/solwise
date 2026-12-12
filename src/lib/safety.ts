@@ -4,7 +4,7 @@ import { formatAmount, formatPercent, formatUsd } from "./format";
 type Tone = "good" | "brand" | "warn" | "bad" | "neutral";
 
 /**
- * What Bagcheck reads from CoinGecko about the token a position leaves you holding. Null means CoinGecko has no
+ * What Solwise reads from CoinGecko about the token a position leaves you holding. Null means CoinGecko has no
  * figure; that part is then left out and the others are reweighted. */
 export type SafetyInputs = {
   /** Furthest fall below its own 90-day trend, in percent; "market" for tokens that move with the market; null with no history. */
@@ -111,7 +111,7 @@ function bandOf(score: number): Safety["band"] {
 }
 
 /**
- * Bagcheck's own safety score, from CoinGecko data only. Published weights: price stability 30, exit liquidity 25,
+ * Solwise's own safety score, from CoinGecko data only. Published weights: price stability 30, exit liquidity 25,
  * size and track record 20, holders 15, controls and warnings 10. `incident` (a protocol pause) and a depeg cap it. */
 export function scoreSafety(inputs: SafetyInputs, incident: string | null): Safety {
   const parts = [

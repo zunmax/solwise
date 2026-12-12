@@ -29,7 +29,7 @@ const STAGES: Stage[] = [
   { id: "fees", label: "Fee rates", source: "pool accounts, read onchain" },
   { id: "history", label: "Volume and price", source: "CoinGecko /onchain/.../pools/{pool}/ohlcv/day" },
 ];
-const ESTIMATE = "These are Bagcheck's own estimates from past data, not financial advice.";
+const ESTIMATE = "These are Solwise's own estimates from past data, not financial advice.";
 
 const INFO = {
   pools: {

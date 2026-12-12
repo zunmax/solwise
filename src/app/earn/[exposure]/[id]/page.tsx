@@ -52,7 +52,7 @@ const STAGES: Stage[] = [
 
 const INFO = {
   apy: { about: "What this option pays a year, and what that figure is based on. Different bases do not compare one for one." },
-  safety: { about: "Bagcheck's own safety score for this option. The breakdown below shows each part.", method: SAFETY_METHOD },
+  safety: { about: "Solwise's own safety score for this option. The breakdown below shows each part.", method: SAFETY_METHOD },
   size: { about: "How much money is in this market, vault, pool or token now." },
   breakdown: {
     about: "Each part of the safety score with the figure behind it. A part CoinGecko has no figure for is left out, and the others count for more.",
@@ -173,7 +173,7 @@ async function OptionDetail({ params }: Pick<PageProps<"/earn/[exposure]/[id]">,
         <StatCard
           icon={Shield01Icon}
           title="Safety"
-          note={loaded.scoredBy ? `Score of ${loaded.scoredBy}, what it redeems into, not of the platform` : "Bagcheck's own score"}
+          note={loaded.scoredBy ? `Score of ${loaded.scoredBy}, what it redeems into, not of the platform` : "Solwise's own score"}
           info={INFO.safety}
           badge={{ label: loaded.safety.band.label, tone: loaded.safety.band.tone }}
           metrics={[{ value: loaded.safety.score === null ? "Not scored" : `${loaded.safety.score}%`, label: loaded.safety.cap ?? "Score" }]}
@@ -200,7 +200,7 @@ async function OptionDetail({ params }: Pick<PageProps<"/earn/[exposure]/[id]">,
         </Panel>
         <Panel icon={Money03Icon} title="Fees" info={INFO.fees}>
           {loaded.fees === null ? (
-            <EmptyState icon={Money03Icon}>The platform publishes no fee Bagcheck can read</EmptyState>
+            <EmptyState icon={Money03Icon}>The platform publishes no fee Solwise can read</EmptyState>
           ) : loaded.fees.length ? (
             <ul className={styles.fees}>
               {loaded.fees.map((fee) => (

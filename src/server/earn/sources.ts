@@ -263,7 +263,7 @@ export async function hyloSource(): Promise<SourceResult> {
         platform: "Hylo",
         exposure: "dollar",
         apy: null,
-        apyBasis: state.protocolPaused ? "No yield while Hylo is paused" : "Hylo publishes no yield Bagcheck can read",
+        apyBasis: state.protocolPaused ? "No yield while Hylo is paused" : "Hylo publishes no yield Solwise can read",
         fees: null,
         sizeUsd: state.hyUsdPriceUsd === null ? null : earnPool.hyUsd * state.hyUsdPriceUsd,
         heldMint: earnPool.shareMint,

@@ -16,7 +16,7 @@ const HISTORY_DAYS = 30;
 export type StablecoinSummary = Stablecoin & { priceUsd: number | null; powersOnSolana: TokenPowers | null };
 export type VenueSummary = { venues: { count: number; lowUsd: number; highUsd: number } | null; sellDepthUsd: number };
 export type PricePoint = { time: number; priceUsd: number };
-/** `powers` names why it was not read on chains Bagcheck cannot read or addresses without a contract. */
+/** `powers` names why it was not read on chains Solwise cannot read or addresses without a contract. */
 export type ChainPowers = { chain: string; address: string; powers: TokenPowers | Unread };
 
 export type StablecoinDetail = StablecoinSummary &

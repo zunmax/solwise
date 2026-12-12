@@ -1,6 +1,6 @@
-# Bagcheck
+# Solwise
 
-Bagcheck is a Solana trading and risk dashboard built on CoinGecko data. It plans LP positions, compares perp funding across venues, ranks every way to earn on Solana with a CoinGecko-based safety score, tracks stablecoin issuers and market mood, and reads a wallet for exit value, issuer powers and loan health.
+Solwise is a Solana trading and risk dashboard built on CoinGecko data. It plans LP positions, compares perp funding across venues, ranks every way to earn on Solana with a CoinGecko-based safety score, tracks stablecoin issuers and market mood, and reads a wallet for exit value, issuer powers and loan health.
 
 ## Setup
 
@@ -59,7 +59,7 @@ Cache times are in `next.config.ts`.
 | `/wallet/{address}` Holdings | Wallet value, token risks, holdings chart and table, exit value per token. |
 | `/wallet/{address}/loans` Loans | Kamino and Jupiter Lend loans with health, collateral, debt and the repayment to reach health 1.5. |
 
-The sidebar remembers the last wallet opened (browser storage key `bagcheck:wallet`), so Holdings and Loans open it from any section.
+The sidebar remembers the last wallet opened (browser storage key `bagcheck:wallet`, kept from the app's earlier name so saved wallets are not lost), so Holdings and Loans open it from any section.
 
 ### Step-by-step loading
 
@@ -192,7 +192,7 @@ flowchart LR
 ```
 
 - **Rows are compared only within one exposure** (dollar, SOL, BTC, mixed), and every APY carries its basis: a current rate, what a token earned over 90 days, a fixed rate to maturity, a pool's fees before impermanent loss, or a figure the platform states.
-- **The safety score is Bagcheck's own, from CoinGecko data only** (`src/lib/safety.ts`): price stability 30, exit liquidity 25, size and track record 20, holders 15, controls and warnings 10. A part with no CoinGecko figure is left out and the rest reweighted; with fewer than three parts the option is "Not scored". A protocol pause or a fall of more than 5% below the expected price caps it at 20%. It does not cover smart contract, oracle or curator risk.
+- **The safety score is Solwise's own, from CoinGecko data only** (`src/lib/safety.ts`): price stability 30, exit liquidity 25, size and track record 20, holders 15, controls and warnings 10. A part with no CoinGecko figure is left out and the rest reweighted; with fewer than three parts the option is "Not scored". A protocol pause or a fall of more than 5% below the expected price caps it at 20%. It does not cover smart contract, oracle or curator risk.
 - **Price stability is judged against the token's own trend** after one-day bad ticks are replaced (`src/lib/priceStability.ts`), in SOL for tokens worth a set amount of SOL. Tokens that move with the market leave it out, because a fall there is exposure, not failure.
 - **Each token is valued once, from CoinGecko's categories**, whatever position mentions it: dollar stablecoins and yield-bearing dollars in USD, liquid staking tokens in SOL, everything else as moving with the market.
 - **Exit liquidity is the other side of a token's five busiest pools** (`/onchain/networks/solana/pools/multi?include_composition=true`), not the pool total: hyUSD's main pool held $961k of hyUSD against $2 of USDC. `tokens/multi` returns only one top pool per token, so it is not used for this. A pool claiming more of a token than its market cap is ignored as spoofed.

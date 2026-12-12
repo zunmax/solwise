@@ -5,7 +5,9 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useSyncExternalStore } from "react";
 import { NavList } from "./NavList";
 
-/** The last wallet opened, so the wallet links keep pointing at it from other sections. */
+/**
+ * The last wallet opened, so the wallet links keep pointing at it from other sections. The key keeps the app's earlier
+ * name, Bagcheck, so wallets saved before the rename are still found. */
 const WALLET_KEY = "bagcheck:wallet";
 
 const subscribe = (onChange: () => void) => {

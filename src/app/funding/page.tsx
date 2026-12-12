@@ -42,7 +42,7 @@ const INFO = {
     about:
       "Funding is what longs pay shorts (positive) or shorts pay longs (negative) to keep perp prices near spot. This is the average across venues, weighted by each market's open interest.",
     method:
-      "Venues charge funding every 1, 4 or 8 hours, and it varies by market. Every rate is converted to one 8-hour period before comparing; the yearly rate assumes it stays the same. These conversions are Bagcheck's own.",
+      "Venues charge funding every 1, 4 or 8 hours, and it varies by market. Every rate is converted to one 8-hour period before comparing; the yearly rate assumes it stays the same. These conversions are Solwise's own.",
   },
   spot: {
     about: "Whether perps trade above or below the coin's spot price right now.",
@@ -51,7 +51,7 @@ const INFO = {
   },
   table: {
     about:
-      "Every market whose funding interval Bagcheck can confirm, side by side. The bar grows right when longs pay and left when shorts pay. Basis is how far the perp trades above or below its index price.",
+      "Every market whose funding interval Solwise can confirm, side by side. The bar grows right when longs pay and left when shorts pay. Basis is how far the perp trades above or below its index price.",
     method:
       "Funding intervals come from Binance, Bybit, OKX, Gate, Bitget and WhiteBIT; Hyperliquid and dYdX pay every hour. Markets on other venues are left out because their rates cannot be compared without a confirmed interval.",
   },

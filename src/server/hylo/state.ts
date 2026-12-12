@@ -11,7 +11,7 @@ const SOL_POOL_LST_COIN_IDS = ["jito-staked-sol", "hylo-staked-sol"];
 
 /**
  * One collateral pool. Its hyUSD is backed by the collateral; the xASSET holds whatever is left and so carries the
- * pool's leverage. Dollar values use CoinGecko's onchain prices, so they are Bagcheck's estimate: Hylo itself uses the
+ * pool's leverage. Dollar values use CoinGecko's onchain prices, so they are Solwise's estimate: Hylo itself uses the
  * Pyth oracle price minus its confidence band. */
 export type HyloPool = {
   collateralSymbol: string;

@@ -32,7 +32,7 @@ const INFO = {
   count: { about: "How many options match, and how much money sits in them." },
   table: {
     about:
-      "Every way to earn with this exposure on Solana, highest APY first. Each APY says what it is based on: a current rate, what a token earned over 90 days, a fixed rate to maturity, or a pool's fees before impermanent loss. Fees are those the platform publishes; ones Bagcheck cannot read say so. Open an option for its safety breakdown and details.",
+      "Every way to earn with this exposure on Solana, highest APY first. Each APY says what it is based on: a current rate, what a token earned over 90 days, a fixed rate to maturity, or a pool's fees before impermanent loss. Fees are those the platform publishes; ones Solwise cannot read say so. Open an option for its safety breakdown and details.",
     method: SAFETY_METHOD,
   },
   platforms: {

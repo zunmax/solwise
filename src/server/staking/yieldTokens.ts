@@ -1,4 +1,4 @@
-/** A row of CoinGecko's `/coins/markets` for a category, with the fields Bagcheck reads. */
+/** A row of CoinGecko's `/coins/markets` for a category, with the fields Solwise reads. */
 export type CategoryCoin = {
   id: string;
   name: string;

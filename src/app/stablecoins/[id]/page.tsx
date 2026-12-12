@@ -47,7 +47,7 @@ const INFO = {
   powers: {
     about: "What the issuer can do to tokens on each chain where this coin has a contract: freeze them, take them back, pause transfers, or mint more. Copy any contract address to check it yourself.",
     method:
-      "Solana mints are read from the chain. On Ethereum-style chains, including Tron, Bagcheck reads the contract's code, follows any proxy to the code that runs, and looks for the issuer's functions, such as blacklist, destroying blacklisted funds, pause and mint. Contracts name these functions differently, so \"Unknown\" means none Bagcheck knows was found, not \"no\". \"Not checked\" marks chains Bagcheck cannot read yet, such as TON, Aptos and Stellar, and \"No contract\" an address with no contract behind it.",
+      "Solana mints are read from the chain. On Ethereum-style chains, including Tron, Solwise reads the contract's code, follows any proxy to the code that runs, and looks for the issuer's functions, such as blacklist, destroying blacklisted funds, pause and mint. Contracts name these functions differently, so \"Unknown\" means none Solwise knows was found, not \"no\". \"Not checked\" marks chains Solwise cannot read yet, such as TON, Aptos and Stellar, and \"No contract\" an address with no contract behind it.",
   },
 } satisfies Record<string, Info>;
 

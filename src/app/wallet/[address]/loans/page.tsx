@@ -29,7 +29,7 @@ const STAGES: Stage[] = [
   { id: "jupiter", label: "Jupiter Lend", source: "Jupiter Lend API" },
 ];
 const HEALTH_METHOD =
-  "Health is collateral × the liquidation threshold ÷ debt, using the protocol's own prices, because those decide liquidation. Below 1 the loan can be liquidated. Healthy (1.5 and up), Watch (1.1 to 1.5) and At risk (under 1.1) are Bagcheck's own labels, not the protocol's.";
+  "Health is collateral × the liquidation threshold ÷ debt, using the protocol's own prices, because those decide liquidation. Below 1 the loan can be liquidated. Healthy (1.5 and up), Watch (1.1 to 1.5) and At risk (under 1.1) are Solwise's own labels, not the protocol's.";
 
 const INFO = {
   health: {

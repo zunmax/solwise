@@ -99,7 +99,7 @@ async function orWhenUnavailable<T>(load: Promise<T>, unavailable: T): Promise<T
 
 /**
  * Funding interval in hours for each ticker, keyed by `exchangeId:symbol`. CoinGecko gives no interval and venues set it
- * per symbol, so it is read from each venue. Tickers from venues Bagcheck cannot confirm are absent. */
+ * per symbol, so it is read from each venue. Tickers from venues Solwise cannot confirm are absent. */
 export async function getFundingIntervals(tickers: PerpTicker[]): Promise<Record<string, number>> {
   const needs = (exchangeId: string) => tickers.some((ticker) => ticker.exchangeId === exchangeId);
   const keyOf = (ticker: PerpTicker) => `${ticker.exchangeId}:${ticker.symbol}`;

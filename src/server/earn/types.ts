@@ -20,7 +20,7 @@ export type Opportunity = {
   apyBasis: string;
   /** Standard error of a measured yield, in percentage points. */
   apyUncertainty?: number;
-  /** Null when the platform publishes no fee Bagcheck can read; never a guessed 0. */
+  /** Null when the platform publishes no fee Solwise can read; never a guessed 0. */
   fees: Fee[] | null;
   sizeUsd: number | null;
   /** The token the holder ends up with, scored with CoinGecko data. Null for positions with no traded token. */

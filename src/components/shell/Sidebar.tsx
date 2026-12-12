@@ -9,7 +9,7 @@ import { ActiveNav } from "./ActiveNav";
 import { NavList } from "./NavList";
 import styles from "./Sidebar.module.css";
 
-const COINGECKO_URL = "https://www.coingecko.com/en/api?utm_source=bagcheck&utm_medium=referral";
+const COINGECKO_URL = "https://www.coingecko.com/en/api?utm_source=solwise&utm_medium=referral";
 
 /** Fixed to the left edge on wide screens; a drawer opened from the top bar on narrow ones. */
 export function Sidebar() {
@@ -24,7 +24,7 @@ export function Sidebar() {
       <span className={styles.logo}>
         <HugeiconsIcon icon={ChartHistogramIcon} size={22} strokeWidth={2} />
       </span>
-      Bagcheck
+      Solwise
     </Link>
   );
 
