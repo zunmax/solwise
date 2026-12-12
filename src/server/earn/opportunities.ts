@@ -29,9 +29,8 @@ const SOURCES: { name: string; exposures: Exposure[]; load: (exposure: Exposure)
 ];
 
 /**
- * `scoredBy` names the token whose CoinGecko data the score comes from when it is not the one held: a pool is scored
- * by its weaker token. Rows with no traded token are not scored but still carry a cap when what they redeem into is in
- * trouble. */
+ * A position with no traded token of its own (a lending deposit, vault share, PT or pool share) takes the score of the
+ * weakest token it redeems into, and `scoredBy` names that token: it is that token's safety, not the platform's. */
 export type ScoredOpportunity = Opportunity & { safety: Safety; scoredBy: string | null };
 export type FinderResult = { rows: ScoredOpportunity[]; unavailable: string[] };
 
@@ -56,25 +55,19 @@ export async function getOpportunities(exposure: Exposure): Promise<FinderResult
     ...results.flatMap((result) => ("failed" in result ? [result.failed] : [])),
     ...loaded.flatMap((result) => result.unavailable ?? []),
   ];
-  const valuations = Object.assign({}, ...loaded.map((result) => result.valuations));
   const incidents: Record<string, string> = Object.assign({}, ...loaded.map((result) => result.incidents ?? {}));
-  const inputs = await getSafetyInputs(valuations);
+  const chosen = loaded.flatMap((result) => result.rows).filter((row) => row.exposure === exposure);
+  const inputs = await getSafetyInputs(chosen.flatMap((row) => (row.heldMint ? [row.heldMint] : row.underlyingMints)));
   const safetyOf = (mint: string) => scoreSafety(inputs[mint], incidents[mint] ?? null);
 
-  const rows = loaded
-    .flatMap((result) => result.rows)
-    .filter((row) => row.exposure === exposure)
+  const rows = chosen
     .map((row): ScoredOpportunity => {
       if (row.heldMint) return { ...row, safety: safetyOf(row.heldMint), scoredBy: null };
-      const underlying = row.underlyingMints.map((mint, index) => ({ label: row.underlyingLabels[index], safety: inputs[mint] ? safetyOf(mint) : null }));
-      if (row.kind === "pool") {
-        const weakest = underlying
-          .filter((entry) => entry.safety?.score != null)
-          .sort((a, b) => a.safety!.score! - b.safety!.score!)[0];
-        if (weakest?.safety) return { ...row, safety: weakest.safety, scoredBy: weakest.label };
-      }
-      const capped = underlying.find((entry) => entry.safety?.cap);
-      return { ...row, safety: notScored(capped ? `${capped.label}: ${capped.safety!.cap}` : null), scoredBy: null };
+      const underlying = row.underlyingMints.map((mint, index) => ({ label: row.underlyingLabels[index], safety: safetyOf(mint) }));
+      const cappedUnscored = underlying.find((entry) => entry.safety.score === null && entry.safety.cap);
+      if (cappedUnscored) return { ...row, safety: notScored(`${cappedUnscored.label}: ${cappedUnscored.safety.cap}`), scoredBy: null };
+      const weakest = underlying.filter((entry) => entry.safety.score !== null).sort((a, b) => a.safety.score! - b.safety.score!)[0];
+      return weakest ? { ...row, safety: weakest.safety, scoredBy: weakest.label } : { ...row, safety: notScored(null), scoredBy: null };
     })
     .sort((a, b) => (b.apy ?? -Infinity) - (a.apy ?? -Infinity));
   return { rows, unavailable };

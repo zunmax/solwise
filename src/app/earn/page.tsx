@@ -37,7 +37,7 @@ const INFO = {
   },
   platforms: {
     about: "The platforms behind these options, largest first, with the market value of their own token. A bigger platform has more at stake, but size is not proof of safety.",
-    method: "Total value locked and market cap ÷ TVL of each platform, as CoinGecko lists them.",
+    method: "Total value locked, and the market cap of the platform's token divided by it.",
   },
 } satisfies Record<string, Info>;
 

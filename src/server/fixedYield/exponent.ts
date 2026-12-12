@@ -45,6 +45,8 @@ export type FixedYieldMarket = {
   underlyingSymbol: string;
   underlyingMint: string;
   quoteSymbol: string;
+  /** Not a real mint for a plain dollar quote, which Exponent writes as "USD111…". */
+  quoteMint: string;
   ptMint: string;
   ptPrice: number;
   fixedApy: number;
@@ -76,6 +78,7 @@ export async function getFixedYieldMarkets(): Promise<FixedYieldMarket[]> {
         underlyingSymbol: market.underlyingAsset.ticker,
         underlyingMint: market.underlyingAsset.mint,
         quoteSymbol: market.quoteAsset.ticker,
+        quoteMint: market.quoteAsset.mint,
         ptMint: market.ptMint,
         ptPrice: market.ptPriceInAsset,
         fixedApy: market.impliedApy * 100,

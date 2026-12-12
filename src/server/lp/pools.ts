@@ -90,6 +90,48 @@ export async function findPairPools(mintA: string, mintB: string): Promise<Pool[
     .slice(0, POOLS_COMPARED);
 }
 
+/** Addresses of the token's busiest pools on any DEX, in CoinGecko's order of volume and liquidity. */
+export async function getTokenPoolAddresses(mint: string, limit: number): Promise<string[]> {
+  return (await tokenPools(mint, 1)).slice(0, limit).map((row) => row.attributes.address);
+}
+
+/** CoinGecko accepts at least 30 addresses per `pools/multi` request. */
+const POOLS_PER_REQUEST = 30;
+
+/** How much of a pool's money sits on each side, in dollars. */
+export type PoolSides = { address: string; baseMint: string; quoteMint: string; baseUsd: number; quoteUsd: number };
+
+type CompositionRow = PoolRow & { attributes: { base_token_liquidity_usd: string | null; quote_token_liquidity_usd: string | null } };
+
+/** Each pool's dollars on each side. Pools CoinGecko gives no split for are left out. */
+export async function getPoolSides(addresses: string[]): Promise<PoolSides[]> {
+  "use cache";
+  cacheLife("market");
+
+  const unique = [...new Set(addresses)].sort();
+  const batches = Array.from({ length: Math.ceil(unique.length / POOLS_PER_REQUEST) }, (_, index) =>
+    unique.slice(index * POOLS_PER_REQUEST, (index + 1) * POOLS_PER_REQUEST),
+  );
+  const responses = await Promise.all(
+    batches.map((batch) =>
+      coingecko<{ data: CompositionRow[] }>(`/onchain/networks/solana/pools/multi/${batch.join(",")}`, { include_composition: true }),
+    ),
+  );
+  return responses.flatMap(({ data }) =>
+    data.flatMap((row) => {
+      const { base_token_liquidity_usd: base, quote_token_liquidity_usd: quote } = row.attributes;
+      if (base == null || quote == null) return [];
+      return {
+        address: row.attributes.address,
+        baseMint: mintOf(row.relationships.base_token.data.id),
+        quoteMint: mintOf(row.relationships.quote_token.data.id),
+        baseUsd: Number(base),
+        quoteUsd: Number(quote),
+      };
+    }),
+  );
+}
+
 /**
  * Pools on any DEX that hold exactly `mint` and `otherMint`, busiest first, for reading the price of one in the other.
  * Small pools are kept: arbitrage holds their price in line, and the caller judges each price series by its noise. */

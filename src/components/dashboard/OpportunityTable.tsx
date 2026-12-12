@@ -34,6 +34,7 @@ function SafetyCell({ row }: { row: ScoredOpportunity }) {
       </span>
       {safety.cap && <span className={styles.cap}>{safety.cap}</span>}
       {row.scoredBy && <span className={table.muted}>By {row.scoredBy}</span>}
+      {row.marketExposed && <span className={table.muted}>Price moves not scored</span>}
     </span>
   );
 }

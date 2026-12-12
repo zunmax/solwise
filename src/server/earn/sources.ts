@@ -4,7 +4,8 @@ import { isReliable, isSteady, type FittedYield } from "@/lib/annualYield";
 import { formatDate } from "@/lib/format";
 import { LENDING_ASSETS } from "@/lib/lendingAssets";
 import { getDollarStablecoinIds, getSolanaMints } from "@/server/coingecko/listings";
-import { getFixedYieldMarkets } from "@/server/fixedYield/exponent";
+import { getOnchainTokens } from "@/server/coingecko/onchainTokens";
+import { getFixedYieldMarkets, type FixedYieldMarket } from "@/server/fixedYield/exponent";
 import { getHyloState } from "@/server/hylo/state";
 import { getAssetVaults } from "@/server/lending/kaminoVaults";
 import { getAssetRates } from "@/server/lending/rates";
@@ -13,7 +14,6 @@ import { getAverageVolumes, getTopPools, rankPools, VOLUME_DAYS } from "@/server
 import { getJlpPool } from "@/server/perps/jlp";
 import { getLiquidStakingTokens, getStakingYields, STAKING_WINDOW_DAYS } from "@/server/staking/liquidStaking";
 import { DOLLAR_WINDOW_DAYS, getDollarYields, getYieldDollars } from "@/server/staking/yieldDollars";
-import type { Valuation } from "./tokenRisk";
 import type { Exposure, Fee, Opportunity } from "./types";
 
 const JLP_COIN_ID = "jupiter-perpetuals-liquidity-provider-token";
@@ -22,14 +22,9 @@ const MIN_LISTED_APY = 0.005;
 const DOLLAR_QUOTES = new Set(["USD", "USDC"]);
 
 /**
- * What one source adds: its opportunities, how each mint they mention should be valued for safety, and mints in
- * trouble (a paused protocol) with the reason. `unavailable` names platforms whose data failed inside the source. */
-export type SourceResult = {
-  rows: Opportunity[];
-  valuations: Record<string, Valuation>;
-  incidents?: Record<string, string>;
-  unavailable?: string[];
-};
+ * What one source adds: its opportunities, and mints in trouble (a paused protocol) with the reason. `unavailable`
+ * names platforms whose data failed inside the source. */
+export type SourceResult = { rows: Opportunity[]; incidents?: Record<string, string>; unavailable?: string[] };
 
 /** Why a measured yield is missing: a price too noisy to read, or one that does not rise because yield is paid in tokens. */
 function measuredBasis(measured: FittedYield | null, basis: string): string {
@@ -37,8 +32,6 @@ function measuredBasis(measured: FittedYield | null, basis: string): string {
   if (!measured) return `${basis}: not enough history`;
   return isSteady(measured) ? "Price not rising: yield is paid as extra tokens" : `${basis}: price too noisy to read`;
 }
-
-const valuationFor = (exposure: Exposure): Valuation => (exposure === "dollar" ? "usd" : exposure === "sol" ? "sol" : "market");
 
 export async function lendingSource(exposure: Exposure): Promise<SourceResult> {
   const assets = LENDING_ASSETS.filter((asset) => asset.exposure === exposure);
@@ -65,11 +58,7 @@ export async function lendingSource(exposure: Exposure): Promise<SourceResult> {
         }),
       ),
   );
-  return {
-    rows,
-    valuations: Object.fromEntries(results.map((result) => [result.mint, valuationFor(exposure)])),
-    unavailable: [...new Set(results.flatMap((result) => result.unavailable))],
-  };
+  return { rows, unavailable: [...new Set(results.flatMap((result) => result.unavailable))] };
 }
 
 /** Kamino publishes both curator fees for every vault, so a vault with neither charges none: an empty list, not null. */
@@ -103,7 +92,7 @@ export async function vaultSource(exposure: Exposure): Promise<SourceResult> {
       }),
     ),
   );
-  return { rows, valuations: Object.fromEntries(Object.values(mints).map((mint) => [mint, valuationFor(exposure)])) };
+  return { rows };
 }
 
 export async function stakingSource(): Promise<SourceResult> {
@@ -129,7 +118,7 @@ export async function stakingSource(): Promise<SourceResult> {
       address: token.mint,
     };
   });
-  return { rows, valuations: Object.fromEntries(tokens.map((token) => [token.mint, "sol"])) };
+  return { rows };
 }
 
 export async function yieldDollarSource(): Promise<SourceResult> {
@@ -155,7 +144,7 @@ export async function yieldDollarSource(): Promise<SourceResult> {
       address: token.mint,
     };
   });
-  return { rows, valuations: Object.fromEntries(tokens.map((token) => [token.mint, "usd"])) };
+  return { rows };
 }
 
 /** A pool is a dollar position when both tokens are dollar stablecoins and a SOL position when both are SOL or SOL staking tokens. */
@@ -165,7 +154,6 @@ export async function poolSource(exposure: Exposure): Promise<SourceResult> {
   const solFamily = new Set(["wrapped-solana", ...lsts.map((token) => token.id)]);
   const classify = (base: string, quote: string): Exposure =>
     stable.has(base) && stable.has(quote) ? "dollar" : solFamily.has(base) && solFamily.has(quote) ? "sol" : "mixed";
-  const valuationOf = (coinId: string): Valuation => (stable.has(coinId) ? "usd" : solFamily.has(coinId) && coinId !== "wrapped-solana" ? "sol" : "market");
   const chosen = pools.filter((pool) => classify(pool.baseCoinId, pool.quoteCoinId) === exposure);
   const [fees, volumes] = await Promise.all([getPoolFees(chosen.map((pool) => pool.address)), getAverageVolumes(chosen)]);
   const rows = rankPools(chosen, fees, volumes).map(
@@ -190,15 +178,26 @@ export async function poolSource(exposure: Exposure): Promise<SourceResult> {
       address: pool.address,
     }),
   );
-  const coinIdByMint = Object.fromEntries(chosen.flatMap((pool) => [[pool.baseMint, pool.baseCoinId], [pool.quoteMint, pool.quoteCoinId]]));
-  return { rows, valuations: Object.fromEntries(Object.entries(coinIdByMint).map(([mint, coinId]) => [mint, valuationOf(coinId)])) };
+  return { rows };
 }
 
+/** A market quoted in a dollar token is a dollar position and one quoted in SOL or a SOL staking token a SOL position. */
 export async function fixedSource(exposure: Exposure): Promise<SourceResult> {
   const markets = await getFixedYieldMarkets();
-  const exposureOf = (quote: string): Exposure => (DOLLAR_QUOTES.has(quote) ? "dollar" : quote === "SOL" ? "sol" : "mixed");
+  const [quotes, dollarIds, lsts] = await Promise.all([
+    getOnchainTokens(markets.map((market) => market.quoteMint)),
+    getDollarStablecoinIds(),
+    getLiquidStakingTokens(),
+  ]);
+  const dollar = new Set(dollarIds);
+  const solFamily = new Set(["wrapped-solana", ...lsts.map((token) => token.id)]);
+  const exposureOf = (market: FixedYieldMarket): Exposure => {
+    const coinId = quotes[market.quoteMint]?.coinId ?? "";
+    if (DOLLAR_QUOTES.has(market.quoteSymbol) || dollar.has(coinId)) return "dollar";
+    return market.quoteSymbol === "SOL" || solFamily.has(coinId) ? "sol" : "mixed";
+  };
   const rows = markets
-    .filter((market) => exposureOf(market.quoteSymbol) === exposure)
+    .filter((market) => exposureOf(market) === exposure)
     .map(
       (market): Opportunity => ({
         id: `fixed-${market.vault}`,
@@ -217,7 +216,7 @@ export async function fixedSource(exposure: Exposure): Promise<SourceResult> {
         address: market.ptMint,
       }),
     );
-  return { rows, valuations: Object.fromEntries(rows.flatMap((row) => row.underlyingMints.map((mint) => [mint, valuationFor(exposure)]))) };
+  return { rows };
 }
 
 export async function jlpSource(): Promise<SourceResult> {
@@ -243,11 +242,12 @@ export async function jlpSource(): Promise<SourceResult> {
         address: mint,
       },
     ],
-    valuations: { [mint]: "market" },
   };
 }
 
-/** Hylo's Earn Pool, and Hylo's pause as an incident on every token it issues. */
+/**
+ * Hylo's Earn Pool, and Hylo's pause as an incident on the tokens it mints: hyUSD, the Earn Pool share and the
+ * xASSETs. hyloSOL is left out, because its own stake pool backs it, not Hylo's exchange. */
 export async function hyloSource(): Promise<SourceResult> {
   const state = await getHyloState();
   const { earnPool } = state;
@@ -273,7 +273,6 @@ export async function hyloSource(): Promise<SourceResult> {
         address: earnPool.shareMint,
       },
     ],
-    valuations: { [earnPool.shareMint]: "usd", [state.hyUsdMint]: "usd" },
     incidents,
   };
 }

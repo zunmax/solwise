@@ -194,10 +194,12 @@ flowchart LR
 - **Rows are compared only within one exposure** (dollar, SOL, BTC, mixed), and every APY carries its basis: a current rate, what a token earned over 90 days, a fixed rate to maturity, a pool's fees before impermanent loss, or a figure the platform states.
 - **The safety score is Bagcheck's own, from CoinGecko data only** (`src/lib/safety.ts`): price stability 30, exit liquidity 25, size and track record 20, holders 15, controls and warnings 10. A part with no CoinGecko figure is left out and the rest reweighted; with fewer than three parts the option is "Not scored". A protocol pause or a fall of more than 5% below the expected price caps it at 20%. It does not cover smart contract, oracle or curator risk.
 - **Price stability is judged against the token's own trend** after one-day bad ticks are replaced (`src/lib/priceStability.ts`), in SOL for tokens worth a set amount of SOL. Tokens that move with the market leave it out, because a fall there is exposure, not failure.
-- **Exit liquidity is the other side of a token's top pools**, not the pool total: hyUSD's main pool held $961k of hyUSD against $2 of USDC. A pool claiming more of a token than its market cap is ignored as spoofed.
-- **Pools take the score of their weaker token.** Lending markets, vaults and PTs have no traded token CoinGecko tracks, so they are not scored, but a pause or depeg of what they redeem into still caps them and shows.
+- **Each token is valued once, from CoinGecko's categories**, whatever position mentions it: dollar stablecoins and yield-bearing dollars in USD, liquid staking tokens in SOL, everything else as moving with the market.
+- **Exit liquidity is the other side of a token's five busiest pools** (`/onchain/networks/solana/pools/multi?include_composition=true`), not the pool total: hyUSD's main pool held $961k of hyUSD against $2 of USDC. `tokens/multi` returns only one top pool per token, so it is not used for this. A pool claiming more of a token than its market cap is ignored as spoofed.
+- **Positions with no traded token of their own take the score of the weakest token they redeem into**: lending deposits, vault shares, PTs and pool shares. The row says "By" that token, because it rates the token, not the platform. A pause or depeg of that token caps the row.
+- **Tokens that move with the market leave price stability out**, so the row says "Price moves not scored" and it never counts as Safe.
 - **Fees are only those read live**: Kamino's and Save's cut of interest, Kamino vault curator fees, and a pool's swap fee and protocol share. Anything else says "Not read", never 0%. CoinGecko has no fee data for Solana pools.
-- **Risk levels show their rule**: Safe needs a score of 75% or more and $10M in it; Balanced needs 55%, or no score and no warning, and $1M in it; Everything shows all.
+- **Risk levels show their rule**: Safe needs a score of 75% or more for the token held itself, $10M in it and no unscored price moves; Balanced needs 55%, or no score and no warning, and $1M in it; Everything shows all.
 
 ### Hylo
 
@@ -212,7 +214,7 @@ flowchart LR
 ```
 
 - Addresses are derived from Hylo's program ids and seeds, and the collateral pools come from the router's registry, so a new pool appears without a code change. Field offsets come from the Anchor IDLs in Hylo's SDK (v2.0.5); numbers are `UFixValue64`, digits × 10^exponent.
-- Hylo appears in the yield finder as its Earn Pool, whose detail page shows the collateral pools, leveraged tokens and LST rates. Its pause becomes an incident on every token Hylo issues, which caps any option holding or redeeming into them.
+- Hylo appears in the yield finder as its Earn Pool, whose detail page shows the collateral pools, leveraged tokens and LST rates. Its pause becomes an incident on hyUSD, the Earn Pool share and the xASSETs, which caps any option holding or redeeming into them. hyloSOL is not included: its own stake pool backs it, not Hylo's exchange.
 - Collateral is priced with CoinGecko, not Pyth, so ratios read a little higher than Hylo's own, which uses Pyth's price minus its confidence band.
 - No Earn Pool APY or borrow rate is shown: Hylo's own figures assume 182 epochs a year while Solana now runs about 340, and harvesting stops while the protocol is paused.
 - hyUSD's 0.1%/0.3% fees in the Hylo account are a legacy V1 field the program no longer reads, so they are not shown.
