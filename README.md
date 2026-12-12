@@ -31,6 +31,7 @@ Bagcheck is a Solana trading and risk dashboard built on CoinGecko data. It plan
 | `src/server/lp` | Pair pools from CoinGecko, fee rates read from pool accounts, daily candles, the pool fee APR ranking. |
 | `src/server/funding` | Perpetual tickers from CoinGecko and each venue's funding interval. |
 | `src/server/lending` | Supply and borrow rates from Kamino, Jupiter Lend, Save and Project 0 in one shared shape, priced with CoinGecko. |
+| `src/server/perps` | Jupiter's JLP pool from its Perps API (`perps-api.jup.ag/v1/jlp-info`, no key). |
 | `src/server/hylo` | Hylo's accounts on Solana (program addresses, offsets, decoding) and the protocol state assembled from them. |
 | `src/server/staking` | Liquid staking tokens and yield-bearing dollars from CoinGecko categories, with yields fitted from their prices. |
 | `src/server/loans` | Kamino and Jupiter Lend loans in one shared shape. |
@@ -50,6 +51,7 @@ Cache times are in `next.config.ts`.
 | `/lending?asset=` Lend & borrow | Supply APY, borrow APY, utilization, max LTV and size of every market for one token, the best place to lend and to borrow, and each platform's TVL. |
 | `/staking` Liquid staking | The 90-day yield, price in SOL and size of the largest liquid staking tokens, and yield-bearing dollars with their Solana liquidity. |
 | `/pools?group=` Pool yields | The busiest Orca, Raydium and Meteora pools ranked by fee APR, for all pools, SOL pairs or stablecoin pairs, and each DEX's TVL. |
+| `/jlp` Jupiter JLP | Jupiter's JLP fee APY and APR, pool value against its cap, exit liquidity and holders from CoinGecko, each basket asset's weight against target, utilization, shorts open and short traders' P&L, and JLP's 90-day price. |
 | `/hylo` Hylo | A pause banner from Hylo's onchain flag, hyUSD price and supply, overall backing, the Earn Pool share value, each collateral pool's ratio and distance to selling and to under-backing, each xASSET's leverage and market price against its backing, Hylo's LST rates against the stake pools', and hyUSD's 30-day price. |
 | `/stablecoins` | Supply, prices, chains and issuer powers on Solana for the 30 largest stablecoins. |
 | `/stablecoins/{id}` | 30-day price, price range across venues, sell depth, issuer powers per chain. |
@@ -216,6 +218,7 @@ flowchart LR
 - **A fitted yield carries its standard error.** The ± figure is how far price noise alone could move the yield; above 0.25 percentage points the page says "Too noisy" instead. Liquid staking tokens worth under $5M are left out.
 - **Some yield-bearing dollars are not in CoinGecko's category.** Solstice eUSX, Huma PST-USDC and Jupiter Lend's jlUSDC are added by coin id in `src/server/staking/yieldDollars.ts`.
 - **Rebasing tokens show "Price not rising".** Tokens such as USD+ pay their yield as extra tokens, which a price cannot show.
+- **JLP's yield is Jupiter's figure, never fitted from its price.** JLP's price follows its basket, so a price fit gives the market's move (−71% in one test), not the fees. Jupiter's dollar amounts are integers in millionths.
 - **Pool fee APR covers the whole pool.** It uses 7-day average volume, because one busy day can inflate a 24-hour figure several times over. Pools trading more than 10 times their reserve a day are left out as likely wash trading. Megafilter's `on_coingecko` check covers only the base token, so the quote token's CoinGecko id is checked too, and megafilter has no APR sort, so only the 30 busiest pools are ranked.
 - **Panels must not swallow cancelled renders.** `rethrowUnlessDataFailure` lets Next.js errors and aborted cache fills through, so an aborted prerender is never saved as "unavailable".
 - **The request limit is counted per server instance.**

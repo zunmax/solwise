@@ -6,6 +6,7 @@ import {
   DashboardSquare01Icon,
   DropletIcon,
   PercentSquareIcon,
+  PieChartIcon,
   PiggyBankIcon,
   Shield01Icon,
   StakeIcon,
@@ -46,7 +47,10 @@ const SECTIONS: { title: string | null; items: NavItem[] }[] = [
   },
   {
     title: "Protocols",
-    items: [{ label: "Hylo", icon: Shield01Icon, href: () => "/hylo", matches: (path) => path.startsWith("/hylo") }],
+    items: [
+      { label: "Jupiter JLP", icon: PieChartIcon, href: () => "/jlp", matches: (path) => path.startsWith("/jlp") },
+      { label: "Hylo", icon: Shield01Icon, href: () => "/hylo", matches: (path) => path.startsWith("/hylo") },
+    ],
   },
   {
     title: "Markets",

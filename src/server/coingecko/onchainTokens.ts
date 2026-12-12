@@ -15,6 +15,17 @@ type TokenInfo = {
 
 const numberOrNull = (text: string | null) => (text === null ? null : Number(text));
 
+type TokenDetails = { data: { attributes: { holders: { count: number | null } | null } } };
+
+/** How many wallets hold the token, as CoinGecko last counted. Null when CoinGecko has no count. */
+export async function getHolderCount(mint: string): Promise<number | null> {
+  "use cache";
+  cacheLife("market");
+
+  const { data } = await coingecko<TokenDetails>(`/onchain/networks/solana/tokens/${mint}/info`);
+  return data.attributes.holders?.count ?? null;
+}
+
 /** Symbol, price and pool reserves by mint. Mints CoinGecko does not track are absent. */
 export async function getOnchainTokens(mints: string[]): Promise<Record<string, OnchainToken>> {
   "use cache";

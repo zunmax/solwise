@@ -3,6 +3,7 @@ import "server-only";
 import { cacheLife } from "next/cache";
 import { fitAnnualYield, type FittedYield } from "@/lib/annualYield";
 import { coingecko } from "@/server/coingecko/client";
+import { getDailyPrices } from "@/server/coingecko/history";
 import { getSolanaMints } from "@/server/coingecko/listings";
 import { getOnchainTokens } from "@/server/coingecko/onchainTokens";
 import { isFreshQuote, type CategoryCoin, type YieldToken } from "./yieldTokens";
@@ -44,23 +45,10 @@ export async function getYieldDollars(): Promise<YieldToken[]> {
     }));
 }
 
-/** Daily USD prices for the window. The last point of `market_chart` is the live price, off the daily grid, so it is dropped. */
-async function getDailyPrices(coinId: string): Promise<{ time: number; price: number }[]> {
-  "use cache";
-  cacheLife("history");
-
-  const { prices } = await coingecko<{ prices: [number, number][] }>(`/coins/${encodeURIComponent(coinId)}/market_chart`, {
-    vs_currency: "usd",
-    days: DOLLAR_WINDOW_DAYS,
-    interval: "daily",
-  });
-  return prices.slice(0, -1).map(([time, price]) => ({ time, price }));
-}
-
 /** Yield from the 90-day USD price, and Solana pool reserves, by mint. */
 export async function getDollarYields(tokens: YieldToken[]): Promise<Record<string, DollarYield>> {
   const [histories, onchain] = await Promise.all([
-    Promise.all(tokens.map((token) => getDailyPrices(token.id))),
+    Promise.all(tokens.map((token) => getDailyPrices(token.id, DOLLAR_WINDOW_DAYS))),
     getOnchainTokens(tokens.map((token) => token.mint)),
   ]);
   return Object.fromEntries(
