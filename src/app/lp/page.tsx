@@ -1,4 +1,5 @@
 import { ChartColumnIcon, ChartLineData01Icon, DropletIcon, Layers01Icon, Money03Icon } from "@hugeicons/core-free-icons";
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { BarChart } from "@/components/charts/BarChart";
 import { LineChart } from "@/components/charts/LineChart";
@@ -20,6 +21,8 @@ import { planPosition } from "@/lib/lpPlan";
 import { getPairHistory, getPairPools, type PairHistory } from "@/server/lp/planner";
 import { getPoolFees, type PoolFee } from "@/server/lp/poolFees";
 import type { Pool } from "@/server/lp/pools";
+
+export const metadata: Metadata = { title: "LP planner" };
 
 const STAGES: Stage[] = [
   { id: "pools", label: "Pools", source: "CoinGecko /onchain/search/pools" },
@@ -205,11 +208,16 @@ async function Planner({ searchParams }: Pick<PageProps<"/lp">, "searchParams">)
                     ticks={niceTicks(0, Math.max(...earning.map((row) => row.feesUsd!))).map((value) => ({ value, label: formatUsd(value) }))}
                     bars={earning.map((row) => ({
                       id: row.address,
-                      label: `${row.kind.split(" ")[0]} ${formatPercent(row.feeRate! * 100)}`,
+                      /** The reserve tells apart pools of one DEX with the same fee, and matches the table's Reserve column. */
+                      label: `${row.kind.split(" ")[0]} ${formatUsd(row.reserveUsd)}`,
                       value: row.feesUsd!,
                       tooltip: {
                         title: formatUsd(row.feesUsd!),
-                        lines: [row.kind, row.name, `Net ${row.netUsd! >= 0 ? "+" : ""}${formatUsd(row.netUsd!)}`],
+                        lines: [
+                          `${row.kind}, ${formatPercent(row.feeRate! * 100)} fee`,
+                          `Reserve ${formatUsd(row.reserveUsd)}`,
+                          `Net ${row.netUsd! >= 0 ? "+" : ""}${formatUsd(row.netUsd!)}`,
+                        ],
                       },
                     }))}
                   />

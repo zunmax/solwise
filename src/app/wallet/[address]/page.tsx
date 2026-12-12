@@ -1,4 +1,5 @@
 import { ChartColumnIcon, Coins01Icon, Exchange01Icon, Wallet01Icon, Alert02Icon } from "@hugeicons/core-free-icons";
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { BarChart } from "@/components/charts/BarChart";
 import { changeTone } from "@/components/dashboard/Badge";
@@ -18,6 +19,8 @@ import { niceTicks } from "@/lib/chartScale";
 import { formatAmount, formatPercent, formatPrice, formatUsd } from "@/lib/format";
 import { getHoldings, getSellableByMint, totalValueUsd, type Holding } from "@/server/holdings";
 import { openWallet } from "./openWallet";
+
+export const metadata: Metadata = { title: "Holdings" };
 
 const STAGES: Stage[] = [
   { id: "balances", label: "Balances", source: "CoinGecko /onchain/wallets/{address}/balances" },
@@ -69,7 +72,7 @@ function walletChange24h(holdings: Holding[]): number | null {
 
 async function HoldingsSection({ params }: Pick<PageProps<"/wallet/[address]">, "params">) {
   const { address, problem } = await openWallet(params);
-  if (problem) return <WalletProblem title="Holdings" message={problem} />;
+  if (problem) return <WalletProblem title="Holdings" message={problem} address={address} />;
 
   const holdings = getHoldings(address);
   const sellable = getSellableByMint(address);

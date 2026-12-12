@@ -1,5 +1,6 @@
 "use client";
 
+import { isAddress } from "@solana/kit";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useSyncExternalStore } from "react";
 import { NavList } from "./NavList";
@@ -20,11 +21,14 @@ export function ActiveNav() {
     () => localStorage.getItem(WALLET_KEY),
     () => null,
   );
-  const open = pathname.match(/^\/wallet\/([^/]+)/)?.[1] ?? null;
+  /** Only a real Solana address is remembered or used; a mistyped one must not take over the wallet links. */
+  const inPath = pathname.match(/^\/wallet\/([^/]+)/)?.[1];
+  const open = inPath && isAddress(decodeURIComponent(inPath)) ? inPath : null;
+  const remembered = stored && isAddress(stored) ? stored : null;
 
   useEffect(() => {
     if (open) localStorage.setItem(WALLET_KEY, open);
   }, [open]);
 
-  return <NavList activePath={pathname} activeSection={section} wallet={open ?? stored} />;
+  return <NavList activePath={pathname} activeSection={section} wallet={open ?? remembered} />;
 }

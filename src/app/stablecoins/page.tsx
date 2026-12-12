@@ -8,6 +8,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import Image from "next/image";
 import Link from "next/link";
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { BarChart } from "@/components/charts/BarChart";
 import { CopyAddress } from "@/components/dashboard/CopyAddress";
@@ -28,6 +29,8 @@ import { getStablecoins, type Stablecoin } from "@/server/coingecko/listings";
 import { getFreshPrices } from "@/server/coingecko/prices";
 import { getSolanaPowersByCoin } from "@/server/stablecoins";
 import type { TokenPowers } from "@/server/tokenPowers/types";
+
+export const metadata: Metadata = { title: "Stablecoins" };
 
 const STAGES: Stage[] = [
   { id: "list", label: "Stablecoins", source: "CoinGecko /coins/markets" },

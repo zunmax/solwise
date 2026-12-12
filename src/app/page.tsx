@@ -7,6 +7,7 @@ import {
   PercentSquareIcon,
   Wallet01Icon,
 } from "@hugeicons/core-free-icons";
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import grid from "@/components/dashboard/PageGrid.module.css";
 import { changeTone } from "@/components/dashboard/Badge";
@@ -24,6 +25,8 @@ import { getStablecoins } from "@/server/coingecko/listings";
 import { getGlobalMarket } from "@/server/coingecko/market";
 import { SENTIMENT } from "@/components/dashboard/sentiment";
 import styles from "./overview.module.css";
+
+export const metadata: Metadata = { title: "Overview" };
 
 const STAGES: Stage[] = [
   { id: "market", label: "Market", source: "CoinGecko /global" },
@@ -80,7 +83,7 @@ export default function OverviewPage() {
               <StatCard
                 icon={Activity01Icon}
                 title="Fear & Greed"
-                note="CoinGecko index, 0 to 100"
+                note="Index from 0 to 100"
                 info={INFO.fearGreed}
                 badge={global.fearGreed ? SENTIMENT[global.fearGreed.sentiment] : undefined}
                 metrics={[{ value: global.fearGreed ? String(global.fearGreed.value) : "None", label: "Today" }]}

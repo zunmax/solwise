@@ -95,10 +95,9 @@ input {
   outline-offset: 2px;
 }
 
-/** Applied to every list that scrolls inside its own container. */
+/** Applied to every list that scrolls inside its own container. Once the list reaches its end, the page scrolls on. */
 .scroll-list {
   overflow-y: auto;
-  overscroll-behavior: contain;
 }
 
 .scroll-list::-webkit-scrollbar {

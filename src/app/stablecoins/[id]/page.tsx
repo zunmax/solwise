@@ -5,6 +5,7 @@ import {
   GridViewIcon,
   Money03Icon,
 } from "@hugeicons/core-free-icons";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { LineChart } from "@/components/charts/LineChart";
@@ -49,6 +50,11 @@ const INFO = {
       "Solana mints are read from the chain. On EVM chains Bagcheck looks for known freeze and pause functions; contracts name them differently, so \"Unknown\" means it could not tell, not \"no\".",
   },
 } satisfies Record<string, Info>;
+
+export async function generateMetadata({ params }: PageProps<"/stablecoins/[id]">): Promise<Metadata> {
+  const coin = await findStablecoin((await params).id);
+  return { title: coin?.name ?? "Stablecoin" };
+}
 
 async function StablecoinDetail({ params }: Pick<PageProps<"/stablecoins/[id]">, "params">) {
   const { id } = await params;

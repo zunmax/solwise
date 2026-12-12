@@ -7,7 +7,7 @@ import "./globals.css";
 const sans = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "Bagcheck",
+  title: { default: "Bagcheck", template: "%s · Bagcheck" },
   description: "Check a Solana wallet for stablecoin, loan and exit risks.",
 };
 

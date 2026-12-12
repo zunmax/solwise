@@ -17,10 +17,14 @@ export function formatUsd(value: number): string {
   return size >= 1000 || size === 0 ? wholeUsd.format(value) : centsUsd.format(value);
 }
 
-/** Keeps enough digits to show a stablecoin moving by a hundredth of a cent. */
-export function formatPrice(value: number): string {
-  const digits = value >= 1000 ? 2 : value >= 0.1 ? 4 : 8;
-  return "$" + value.toLocaleString("en-US", { minimumFractionDigits: Math.min(digits, 2), maximumFractionDigits: digits });
+/** Decimal places that show a stablecoin moving by a hundredth of a cent. */
+export const priceDigits = (value: number) => (value >= 1000 ? 2 : value >= 0.1 ? 4 : 8);
+
+/** `fixedDigits` prints exactly that many decimals, so prices shown side by side line up. */
+export function formatPrice(value: number, fixedDigits?: number): string {
+  const digits = fixedDigits ?? priceDigits(value);
+  const minimum = fixedDigits ?? Math.min(digits, 2);
+  return "$" + value.toLocaleString("en-US", { minimumFractionDigits: minimum, maximumFractionDigits: digits });
 }
 
 export function formatAmount(value: number): string {

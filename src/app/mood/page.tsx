@@ -9,6 +9,7 @@ import {
   News01Icon,
   PieChartIcon,
 } from "@hugeicons/core-free-icons";
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { BarChart } from "@/components/charts/BarChart";
 import { changeTone } from "@/components/dashboard/Badge";
@@ -32,6 +33,8 @@ import {
   getTrendingCoins,
 } from "@/server/coingecko/market";
 import { SENTIMENT, sentimentOf } from "@/components/dashboard/sentiment";
+
+export const metadata: Metadata = { title: "Market mood" };
 
 const STAGES: Stage[] = [
   { id: "global", label: "Market", source: "CoinGecko /global" },
@@ -94,7 +97,7 @@ export default function MoodPage() {
               <StatCard
                 icon={Activity01Icon}
                 title="Fear & Greed"
-                note="CoinGecko index, 0 to 100"
+                note="Index from 0 to 100"
                 info={INFO.fearGreed}
                 badge={global.fearGreed ? SENTIMENT[global.fearGreed.sentiment] : undefined}
                 metrics={[{ value: global.fearGreed ? String(global.fearGreed.value) : "None", label: "Today" }]}

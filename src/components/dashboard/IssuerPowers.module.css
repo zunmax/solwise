@@ -12,10 +12,12 @@
   border-radius: var(--radius-md);
 }
 
+/** Fixed layout: the name column takes a set share and the four answer columns split the rest evenly. */
 .table {
   width: 100%;
   min-width: 560px;
   border-collapse: collapse;
+  table-layout: fixed;
 }
 
 .table thead th {
@@ -32,6 +34,7 @@
 }
 
 .table thead th:first-child {
+  width: 28%;
   text-align: left;
   padding-left: 18px;
 }
@@ -43,6 +46,7 @@
 
 .table tbody th {
   padding: 0 12px 0 18px;
+  overflow-wrap: anywhere;
   text-align: left;
   font-weight: 600;
 }

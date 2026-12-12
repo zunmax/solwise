@@ -1,10 +1,15 @@
 import { BankIcon, Wallet01Icon } from "@hugeicons/core-free-icons";
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Panel } from "@/components/dashboard/Panel";
 import { BlockSkeleton } from "@/components/loading/Skeletons";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { WalletSearch } from "@/components/shell/WalletSearch";
 import styles from "./wallet.module.css";
+
+export async function generateMetadata({ searchParams }: PageProps<"/wallet">): Promise<Metadata> {
+  return { title: (await searchParams).section === "loans" ? "Loans" : "Holdings" };
+}
 
 /** `?section=loans` sends the address to the Loans page instead of Holdings. */
 async function WalletEntry({ searchParams }: Pick<PageProps<"/wallet">, "searchParams">) {

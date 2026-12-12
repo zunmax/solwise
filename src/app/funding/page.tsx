@@ -1,4 +1,5 @@
 import { ChartColumnIcon, DollarCircleIcon, Layers01Icon, PercentSquareIcon } from "@hugeicons/core-free-icons";
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { BarChart } from "@/components/charts/BarChart";
 import { EmptyState } from "@/components/dashboard/EmptyState";
@@ -14,10 +15,12 @@ import { StageBar, StageProvider, type Stage } from "@/components/loading/Stages
 import { PageHeader } from "@/components/shell/PageHeader";
 import { niceTicks } from "@/lib/chartScale";
 import { FUNDING_COINS, FUNDING_PERIOD_HOURS, HOURS_PER_YEAR } from "@/lib/fundingCoins";
-import { formatPercent, formatPrice, formatUsd } from "@/lib/format";
+import { formatPercent, formatPrice, formatUsd, priceDigits } from "@/lib/format";
 import { getFreshPrices } from "@/server/coingecko/prices";
 import { getFundingIntervals } from "@/server/funding/intervals";
 import { getPerpTickers, type PerpTicker } from "@/server/funding/perps";
+
+export const metadata: Metadata = { title: "Funding & basis" };
 
 const STAGES: Stage[] = [
   { id: "perps", label: "Perpetuals", source: "CoinGecko /derivatives" },
@@ -42,7 +45,8 @@ const INFO = {
   },
   spot: {
     about: "Whether perps trade above or below the coin's spot price right now.",
-    method: "The median perp price across compared venues is set against the spot price. Contracts that cover 1,000 tokens are left out.",
+    method:
+      "The median perp price across compared venues is set against the spot price averaged over all exchanges. Each venue's basis in the table is measured against that venue's own index instead, so the two can differ slightly. Contracts that cover 1,000 tokens are left out.",
   },
   table: {
     about:
@@ -107,7 +111,7 @@ async function Monitor({ searchParams }: Pick<PageProps<"/funding">, "searchPara
               <StatCard
                 icon={Layers01Icon}
                 title="Open interest"
-                note="All perpetuals CoinGecko covers"
+                note="All tracked perpetual markets"
                 info={INFO.openInterest}
                 badge={{ label: `${new Set(perps.map((perp) => perp.exchangeId)).size} venues`, tone: "neutral" }}
                 metrics={[
@@ -167,6 +171,7 @@ async function Monitor({ searchParams }: Pick<PageProps<"/funding">, "searchPara
               );
               const perpMedian = median(sameUnit);
               const premium = spotPrice !== null && perpMedian !== null ? (perpMedian / spotPrice - 1) * 100 : null;
+              const digits = priceDigits(spotPrice ?? perpMedian ?? 0);
               return (
                 <StatCard
                   icon={DollarCircleIcon}
@@ -175,8 +180,8 @@ async function Monitor({ searchParams }: Pick<PageProps<"/funding">, "searchPara
                   info={INFO.spot}
                   badge={premium === null ? undefined : { label: `${premium >= 0 ? "+" : ""}${premium.toFixed(3)}%`, tone: "neutral" }}
                   metrics={[
-                    { value: spotPrice === null ? "No fresh price" : formatPrice(spotPrice), label: "Spot" },
-                    { value: perpMedian === null ? "None" : formatPrice(perpMedian), label: "Perps" },
+                    { value: spotPrice === null ? "No fresh price" : formatPrice(spotPrice, digits), label: "Spot" },
+                    { value: perpMedian === null ? "None" : formatPrice(perpMedian, digits), label: "Perps" },
                   ]}
                 />
               );

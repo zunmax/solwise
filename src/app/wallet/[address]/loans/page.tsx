@@ -1,4 +1,5 @@
 import { Activity01Icon, BankIcon, Coins01Icon, Money03Icon } from "@hugeicons/core-free-icons";
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { EmptyState } from "@/components/dashboard/EmptyState";
 import { LoanCard, STATUS_TONE } from "@/components/dashboard/LoanCard";
@@ -20,6 +21,8 @@ import { getKaminoLoans } from "@/server/loans/kamino";
 import type { Loan } from "@/server/loans/types";
 import { openWallet } from "../openWallet";
 import styles from "../../wallet.module.css";
+
+export const metadata: Metadata = { title: "Loans" };
 
 const STAGES: Stage[] = [
   { id: "kamino", label: "Kamino", source: "Kamino API /portfolio/{wallet}" },
@@ -61,7 +64,7 @@ function LoanList({ loans, protocol }: { loans: Loan[]; protocol: string }) {
 
 async function LoansSection({ params }: Pick<PageProps<"/wallet/[address]/loans">, "params">) {
   const { address, problem } = await openWallet(params);
-  if (problem) return <WalletProblem title="Loans" message={problem} />;
+  if (problem) return <WalletProblem title="Loans" message={problem} address={address} section="loans" />;
 
   const kamino = getKaminoLoans(address);
   const jupiter = getJupiterLoans(address);
