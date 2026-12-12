@@ -115,7 +115,7 @@ async function Finder({ searchParams }: Pick<PageProps<"/earn">, "searchParams">
                 <StatCard
                   icon={Shield01Icon}
                   title="Safest"
-                  note={top ? `${top.name}, ${top.platform}` : "No scored option of $1M or more"}
+                  note={top ? `${top.name}, ${top.platform}` : "No option qualifies: see how it is chosen"}
                   info={INFO.safest}
                   metrics={
                     top
