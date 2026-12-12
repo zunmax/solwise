@@ -1,6 +1,18 @@
 # Solwise
 
-Solwise is a Solana trading and risk dashboard built on CoinGecko data. It plans LP positions, compares perp funding across venues, ranks every way to earn on Solana with a CoinGecko-based safety score, tracks stablecoin issuers and market mood, and reads a wallet for exit value, issuer powers and loan health.
+**Every way to earn and trade on Solana, with the risk shown next to the rate.**
+
+Solwise is a Solana trading and risk dashboard built on the Coingecko API. It ranks every way to earn on Solana with a safety score, the money free to withdraw and the fees already taken; plans LP positions against impermanent loss; compares perp funding across centralised and Solana venues; tracks stablecoin issuers' powers and supply on Solana; and reads a wallet for exit value, issuer powers and loan health.
+
+- **Track:** Trading & Financial Markets, CoinGecko × Superteam "Long Tail" hackathon.
+- **Built:** 11–15 December 2026, during the hackathon.
+- **Scores are Solwise's own.** Safety scores, risk levels, LP estimates and normalised funding are computed by Solwise from Coingecko and Solana data; they are not Coingecko fields.
+
+| Yield finder | LP planner |
+|---|---|
+| ![Yield finder: dollar options ranked by 7-day yield, with safety, exit, fees and size](docs/screenshots/yield-finder.jpg) | ![LP planner: SOL/USDC pools with fees earned against impermanent loss](docs/screenshots/lp-planner.jpg) |
+| **Funding & basis** | **Stablecoins** |
+| ![Funding and basis: SOL funding by venue, normalised to 8 hours](docs/screenshots/funding.jpg) | ![Stablecoins: supply on all chains and on Solana, with issuer powers](docs/screenshots/stablecoins.jpg) |
 
 ## Setup
 
