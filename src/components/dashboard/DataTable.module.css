@@ -1,5 +1,8 @@
-/** Row height 64px: eight rows and half of the ninth, plus the 44px header. */
+/**
+ * Row height 64px: eight rows and half of the ninth, plus the 44px header. At least as tall as the empty state, so a
+ * one-row table and an empty one keep the same box. */
 .wrap {
+  min-height: 200px;
   max-height: calc(44px + 64px * 8.5);
   overflow-x: auto;
   border: 1.5px solid var(--line);

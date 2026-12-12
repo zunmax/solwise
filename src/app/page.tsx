@@ -103,8 +103,9 @@ export default function OverviewPage() {
                   title="Stablecoin supply"
                   note={`Top ${list.length} stablecoins`}
                   info={INFO.supply}
-                  badge={{ label: `${list[0].symbol} ${formatPercent(((list[0].marketCapUsd ?? 0) / total) * 100)}`, tone: "brand" }}
-                  metrics={[{ value: formatUsd(total), label: "Market cap" }]}
+                  badge={list.length && total ? { label: `${list[0].symbol} ${formatPercent(((list[0].marketCapUsd ?? 0) / total) * 100)}`, tone: "brand" } : undefined}
+                  metrics={list.length ? [{ value: formatUsd(total), label: "Market cap" }] : []}
+                  empty="No stablecoins listed right now"
                 />
               );
             }}

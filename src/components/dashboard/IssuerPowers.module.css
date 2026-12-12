@@ -4,8 +4,9 @@
   gap: 6px;
 }
 
-/** Row height 60px: eight rows and half of the ninth, plus the 44px header. */
+/** Row height 60px: eight rows and half of the ninth, plus the 44px header. At least as tall as the empty state. */
 .matrix {
+  min-height: 200px;
   max-height: calc(44px + 60px * 8.5);
   overflow-x: auto;
   border: 1.5px solid var(--line);

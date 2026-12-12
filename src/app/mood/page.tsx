@@ -14,6 +14,7 @@ import { Suspense } from "react";
 import { BarChart } from "@/components/charts/BarChart";
 import { changeTone } from "@/components/dashboard/Badge";
 import { CoinList } from "@/components/dashboard/CoinList";
+import { EmptyState } from "@/components/dashboard/EmptyState";
 import { NewsList, SectorList } from "@/components/dashboard/MarketLists";
 import grid from "@/components/dashboard/PageGrid.module.css";
 import type { Info } from "@/components/dashboard/InfoButton";
@@ -119,19 +120,23 @@ export default function MoodPage() {
       <Panel icon={ChartColumnIcon} title="Fear & Greed, last 30 days" info={INFO.fearGreedHistory}>
         <Suspense fallback={<BlockSkeleton height={360} />}>
           <StagePanel stage="fear" load={fearHistory}>
-            {(points) => (
-              <BarChart
-                description="Daily CoinGecko Fear and Greed index over the last 30 days"
-                labelEvery={5}
-                ticks={[0, 25, 50, 75, 100].map((value) => ({ value, label: String(value) }))}
-                bars={points.map((point) => ({
-                  id: String(point.time),
-                  label: dayFormat.format(point.time),
-                  value: point.value,
-                  tooltip: { title: String(point.value), lines: [SENTIMENT[sentimentOf(point.value)].label, dayFormat.format(point.time)] },
-                }))}
-              />
-            )}
+            {(points) =>
+              points.length ? (
+                <BarChart
+                  description="Daily CoinGecko Fear and Greed index over the last 30 days"
+                  labelEvery={5}
+                  ticks={[0, 25, 50, 75, 100].map((value) => ({ value, label: String(value) }))}
+                  bars={points.map((point) => ({
+                    id: String(point.time),
+                    label: dayFormat.format(point.time),
+                    value: point.value,
+                    tooltip: { title: String(point.value), lines: [SENTIMENT[sentimentOf(point.value)].label, dayFormat.format(point.time)] },
+                  }))}
+                />
+              ) : (
+                <EmptyState icon={ChartColumnIcon}>No Fear &amp; Greed history yet</EmptyState>
+              )
+            }
           </StagePanel>
         </Suspense>
       </Panel>

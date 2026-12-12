@@ -173,13 +173,18 @@ export default function StablecoinsPage() {
                 <StatCard
                   icon={DollarCircleIcon}
                   title="Stablecoin supply"
-                  note={`${list[0].symbol} share`}
+                  note={list.length ? `${list[0].symbol} share` : "Largest stablecoins"}
                   info={INFO.supply}
-                  badge={{ label: formatPercent(((list[0].marketCapUsd ?? 0) / total) * 100), tone: "brand" }}
-                  metrics={[
-                    { value: formatUsd(total), label: "All chains" },
-                    { value: formatUsd(solanaTotal), label: "On Solana" },
-                  ]}
+                  badge={list.length && total ? { label: formatPercent(((list[0].marketCapUsd ?? 0) / total) * 100), tone: "brand" } : undefined}
+                  metrics={
+                    list.length
+                      ? [
+                          { value: formatUsd(total), label: "All chains" },
+                          { value: formatUsd(solanaTotal), label: "On Solana" },
+                        ]
+                      : []
+                  }
+                  empty="No stablecoins listed right now"
                 />
               );
             }}
@@ -223,7 +228,13 @@ export default function StablecoinsPage() {
       <Panel icon={Coins01Icon} title="Largest stablecoins" info={INFO.table}>
         <Suspense fallback={<BlockSkeleton height={44 + 64 * 8.5} />}>
           <StagePanel stage="prices" load={Promise.all([stablecoins, prices, tableSupply])}>
-            {([list, priceById, onSolana]) => <PriceTable stablecoins={list} prices={priceById} solanaSupply={onSolana} />}
+            {([list, priceById, onSolana]) =>
+              list.length ? (
+                <PriceTable stablecoins={list} prices={priceById} solanaSupply={onSolana} />
+              ) : (
+                <EmptyState icon={Coins01Icon}>No stablecoins listed right now</EmptyState>
+              )
+            }
           </StagePanel>
         </Suspense>
       </Panel>
