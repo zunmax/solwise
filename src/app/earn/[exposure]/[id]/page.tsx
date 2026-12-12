@@ -47,15 +47,15 @@ import styles from "../../earn.module.css";
 const HISTORY_DAYS = 90;
 
 const STAGES: Stage[] = [
-  { id: "option", label: "Option and safety", source: "Platform APIs, CoinGecko onchain tokens and Solana" },
+  { id: "option", label: "Option and safety", source: "Solana and CoinGecko onchain tokens" },
   { id: "history", label: "Price history", source: "CoinGecko price charts" },
-  { id: "details", label: "Details", source: "Platform APIs and Solana accounts" },
+  { id: "details", label: "Details", source: "Kamino, Jupiter, Save, Project 0, Exponent, Hylo and Solana" },
 ];
 
 const INFO = {
   apy: {
     about:
-      "What this option pays a year with compounding, and what that figure is based on. Where the platform publishes a 7-day average, that leads and the current rate is shown beside it. Rewards are incentives the platform or a partner adds; they can end at any time, and some are paid in tokens whose price can fall. For a pool of two tokens that move apart, the expected yearly loss to price moves is estimated from the last 30 days: the yearly variance of the price ratio's daily log returns divided by 8, for a full-range position; a concentrated range loses more. Different bases do not compare one for one.",
+      "What this option pays a year, with compounding except for pool fees, which are a simple rate, and what that figure is based on. Where the platform publishes a 7-day average, that leads and the current rate is shown beside it. Rewards are incentives the platform or a partner adds; they can end at any time, and some are paid in tokens whose price can fall. For a pool of two tokens that move apart, the expected yearly loss to price moves is estimated from the last 30 days: the yearly variance of the price ratio's daily log returns divided by 8, for a full-range position; a concentrated range loses more. Different bases do not compare one for one.",
   },
   safety: { about: "Solwise's own safety score for this option. The breakdown below shows each part.", method: SAFETY_METHOD },
   size: {

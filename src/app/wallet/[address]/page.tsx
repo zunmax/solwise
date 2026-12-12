@@ -21,7 +21,7 @@ import { niceTicks } from "@/lib/chartScale";
 import { formatAmount, formatPercent, formatPrice, formatUsd } from "@/lib/format";
 import { SAFETY_METHOD } from "@/lib/yieldFinder";
 import { getIdleSuggestions } from "@/server/earn/idle";
-import { getHoldings, getSellableByMint, MAX_HOLDINGS, totalValueUsd, type Holding } from "@/server/holdings";
+import { getHoldings, getSellableByMint, holdingsCapped, MAX_HOLDINGS, totalValueUsd, type Holding } from "@/server/holdings";
 import { openWallet } from "./openWallet";
 
 export const metadata: Metadata = { title: "Holdings" };
@@ -97,8 +97,8 @@ async function HoldingsSection({ params }: Pick<PageProps<"/wallet/[address]">, 
       <StageBar />
       <div className={grid.stats}>
         <Suspense fallback={<BlockSkeleton height={176} />}>
-          <StagePanel stage="balances" load={holdings}>
-            {(items) => {
+          <StagePanel stage="balances" load={Promise.all([holdings, holdingsCapped(address)])}>
+            {([items, capped]) => {
               const change = walletChange24h(items);
               const lookalikes = items.filter((holding) => holding.isLookalike).length;
               return (
@@ -110,7 +110,7 @@ async function HoldingsSection({ params }: Pick<PageProps<"/wallet/[address]">, 
                   badge={change === null ? undefined : { label: formatPercent(change, true), tone: changeTone(change) }}
                   metrics={[
                     { value: formatUsd(totalValueUsd(items)), label: "Value" },
-                    { value: `${items.length - lookalikes}${items.length >= MAX_HOLDINGS ? "+" : ""}`, label: "Tokens" },
+                    { value: `${items.length - lookalikes}${capped ? "+" : ""}`, label: "Tokens" },
                   ]}
                 />
               );

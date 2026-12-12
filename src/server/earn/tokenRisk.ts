@@ -2,7 +2,7 @@ import "server-only";
 
 import type { SafetyInputs } from "@/lib/safety";
 import { worstGapBelowTrend } from "@/lib/priceStability";
-import { logFailure, rethrowUnlessDataFailure } from "@/server/apiResponse";
+import { orNull } from "@/server/apiResponse";
 import { getCoinDetails } from "@/server/coingecko/coinDetails";
 import { getDailyPrices, getTradingDays } from "@/server/coingecko/history";
 import { getDollarStablecoinIds } from "@/server/coingecko/listings";
@@ -18,17 +18,6 @@ const EXIT_POOLS = 5;
 
 /** How a token's price is judged: in dollars for dollar tokens, in SOL for staking tokens, not at all for the rest. */
 type Valuation = "usd" | "sol" | "market";
-
-/** CoinGecko has no page for some tokens (a 404); that figure becomes unknown for that token alone. */
-async function orNull<T>(load: Promise<T>): Promise<T | null> {
-  try {
-    return await load;
-  } catch (error) {
-    rethrowUnlessDataFailure(error);
-    logFailure(error);
-    return null;
-  }
-}
 
 /** Decides once per token, from CoinGecko's categories, whatever position mentions it. */
 async function getValuations(tokens: Record<string, OnchainToken>): Promise<(mint: string) => Valuation> {

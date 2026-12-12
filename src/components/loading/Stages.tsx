@@ -36,11 +36,11 @@ export function StageDone({ id, failed = false }: { id: string; failed?: boolean
 
 /**
  * The page's credit, with sources from one provider grouped: "CoinGecko markets and prices; Solana mint accounts". A
- * source whose first word ends in a comma is a list of providers and stays as it is. */
+ * source with a comma is a list of providers and stays as it is. */
 function creditLine(stages: Stage[]): string {
   const groups = new Map<string, string[]>();
   for (const { source } of stages) {
-    const match = /^([^\s,]+) (.+)$/.exec(source);
+    const match = source.includes(",") ? null : /^(\S+) (.+)$/.exec(source);
     const [provider, detail] = match ? [match[1], match[2]] : [source, ""];
     const details = groups.get(provider) ?? [];
     if (detail && !details.includes(detail)) details.push(detail);

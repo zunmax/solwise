@@ -28,7 +28,7 @@ import { niceTicks } from "@/lib/chartScale";
 import { formatPercent, formatPrice, formatUsd } from "@/lib/format";
 import { getStablecoins, type Stablecoin } from "@/server/coingecko/listings";
 import { getFreshPrices } from "@/server/coingecko/prices";
-import { section } from "@/server/apiResponse";
+import { orNull } from "@/server/apiResponse";
 import { getSolanaPowersByCoin, getSolanaSupplyByCoin } from "@/server/stablecoins";
 import type { TokenPowers } from "@/server/tokenPowers/types";
 
@@ -152,8 +152,8 @@ export default function StablecoinsPage() {
   const prices = stablecoins.then((list) => getFreshPrices(list.map((coin) => coin.id)));
   const powers = stablecoins.then(getSolanaPowersByCoin);
   const solanaSupply = stablecoins.then(getSolanaSupplyByCoin);
-  /** The price table shows Solana supply as one column, so it still loads when that read fails. */
-  const tableSupply = section(solanaSupply.then((byCoin) => [byCoin])).then((result) => (result.status === "ok" ? result.items[0] : {}));
+  /** Solana supply is one column of the table and one figure of the supply card, so both still load when that read fails. */
+  const supplyRead = orNull(solanaSupply);
   const listWithPowers = Promise.all([stablecoins, powers]);
 
   return (
@@ -165,10 +165,10 @@ export default function StablecoinsPage() {
       </Suspense>
       <div className={grid.stats}>
         <Suspense fallback={<BlockSkeleton height={176} />}>
-          <StagePanel stage="solana" load={Promise.all([stablecoins, solanaSupply])}>
+          <StagePanel stage="solana" load={Promise.all([stablecoins, supplyRead])}>
             {([list, onSolana]) => {
               const total = list.reduce((sum, coin) => sum + (coin.marketCapUsd ?? 0), 0);
-              const solanaTotal = Object.values(onSolana).reduce<number>((sum, value) => sum + (value ?? 0), 0);
+              const solanaTotal = onSolana && Object.values(onSolana).reduce<number>((sum, value) => sum + (value ?? 0), 0);
               return (
                 <StatCard
                   icon={DollarCircleIcon}
@@ -180,7 +180,7 @@ export default function StablecoinsPage() {
                     list.length
                       ? [
                           { value: formatUsd(total), label: "All chains" },
-                          { value: formatUsd(solanaTotal), label: "On Solana" },
+                          { value: solanaTotal === null ? "Unknown" : formatUsd(solanaTotal), label: "On Solana" },
                         ]
                       : []
                   }
@@ -227,10 +227,10 @@ export default function StablecoinsPage() {
       </div>
       <Panel icon={Coins01Icon} title="Largest stablecoins" info={INFO.table}>
         <Suspense fallback={<BlockSkeleton height={44 + 64 * 8.5} />}>
-          <StagePanel stage="prices" load={Promise.all([stablecoins, prices, tableSupply])}>
+          <StagePanel stage="prices" load={Promise.all([stablecoins, prices, supplyRead])}>
             {([list, priceById, onSolana]) =>
               list.length ? (
-                <PriceTable stablecoins={list} prices={priceById} solanaSupply={onSolana} />
+                <PriceTable stablecoins={list} prices={priceById} solanaSupply={onSolana ?? {}} />
               ) : (
                 <EmptyState icon={Coins01Icon}>No stablecoins listed right now</EmptyState>
               )

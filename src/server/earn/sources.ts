@@ -4,6 +4,7 @@ import { isReliable, isSteady, type FittedYield } from "@/lib/annualYield";
 import { formatDate, formatPercent } from "@/lib/format";
 import { expectedYearlyLoss } from "@/lib/impermanentLoss";
 import { LENDING_ASSETS } from "@/lib/lendingAssets";
+import { orNull } from "@/server/apiResponse";
 import { getSolanaMints } from "@/server/coingecko/listings";
 import { getOnchainTokens } from "@/server/coingecko/onchainTokens";
 import { getFixedYieldMarkets, type FixedYieldMarket } from "@/server/fixedYield/exponent";
@@ -13,7 +14,7 @@ import { getAssetRates } from "@/server/lending/rates";
 import { getPoolFees } from "@/server/lp/poolFees";
 import { getDailyCandles } from "@/server/lp/pools";
 import { getAverageVolumes, getTopPools, rankPools, VOLUME_DAYS } from "@/server/lp/poolYields";
-import { getJlpFees, getJlpPool } from "@/server/perps/jlp";
+import { getJlpFees, getJlpPool, type JlpFees } from "@/server/perps/jlp";
 import { getLiquidStakingTokens, getStakingYields, STAKING_WINDOW_DAYS } from "@/server/staking/liquidStaking";
 import { getStakePools, type StakePool } from "@/server/staking/stakePools";
 import { DOLLAR_WINDOW_DAYS, getDollarYields, getYieldDollars } from "@/server/staking/yieldDollars";
@@ -155,7 +156,9 @@ function discountToPool(pool: StakePool | undefined, tokenUsd: number | null, so
 export async function stakingSource(): Promise<SourceResult> {
   const tokens = await getLiquidStakingTokens();
   const mints = tokens.map((token) => token.mint);
-  const [yields, onchain, pools] = await Promise.all([getStakingYields(tokens), getOnchainTokens([...mints, SOL_MINT]), getStakePools(mints)]);
+  /** Stake pools only add fees and the discount check, so their failure leaves those unread instead of hiding every row. */
+  const [yields, onchain, poolsRead] = await Promise.all([getStakingYields(tokens), getOnchainTokens([...mints, SOL_MINT]), orNull(getStakePools(mints))]);
+  const pools = poolsRead ?? {};
   const solUsd = onchain[SOL_MINT]?.priceUsd ?? null;
   const incidents: Record<string, string> = {};
   for (const mint of mints) {
@@ -231,7 +234,12 @@ export async function poolSource(exposure: Exposure): Promise<SourceResult> {
   /** Only pools whose two tokens move apart lose to price moves; the price of one in the other comes from the pool's own candles. */
   const losses =
     exposure === "mixed"
-      ? await Promise.all(ranked.map(async (pool) => expectedYearlyLoss((await getDailyCandles(pool.address, "token", "base", LOSS_WINDOW_DAYS)).map((candle) => candle.close))))
+      ? await Promise.all(
+          ranked.map(async (pool) => {
+            const candles = await orNull(getDailyCandles(pool.address, "token", "base", LOSS_WINDOW_DAYS));
+            return candles ? expectedYearlyLoss(candles.map((candle) => candle.close)) : null;
+          }),
+        )
       : ranked.map(() => null);
   const rows = ranked.map(
     (pool, index): Opportunity => ({
@@ -300,9 +308,18 @@ export async function fixedSource(exposure: Exposure): Promise<SourceResult> {
   return { rows };
 }
 
-export async function jlpSource(): Promise<SourceResult> {
-  const [pool, fees, mints] = await Promise.all([getJlpPool(), getJlpFees(), getSolanaMints([JLP_COIN_ID])]);
+function jlpFees(fees: JlpFees): Fee[] {
   const weightTax = `up to ${formatPercent(fees.maxWeightTax)} more or less by how far the token moves the pool from its target weights`;
+  return [
+    { label: "Jupiter's share of pool fees", percent: fees.protocolShare, applies: "yield" },
+    { label: "Mint JLP", percent: fees.mintBurnFee, applies: "deposit", note: weightTax },
+    { label: "Burn JLP", percent: fees.mintBurnFee, applies: "withdraw", note: weightTax },
+  ];
+}
+
+export async function jlpSource(): Promise<SourceResult> {
+  /** The fee read only fills the fee column, so its failure shows "Not read" instead of hiding JLP. */
+  const [pool, fees, mints] = await Promise.all([getJlpPool(), orNull(getJlpFees()), getSolanaMints([JLP_COIN_ID])]);
   const mint = mints[JLP_COIN_ID];
   if (!mint) throw new Error("No Solana mint listed for JLP");
   /** Jupiter keeps custodies it has emptied, at 0% weight; they are not in the basket. */
@@ -319,11 +336,7 @@ export async function jlpSource(): Promise<SourceResult> {
         rewardsApy: null,
         apy7d: null,
         apyBasis: "Fees only, stated by Jupiter",
-        fees: [
-          { label: "Jupiter's share of pool fees", percent: fees.protocolShare, applies: "yield" },
-          { label: "Mint JLP", percent: fees.mintBurnFee, applies: "deposit", note: weightTax },
-          { label: "Burn JLP", percent: fees.mintBurnFee, applies: "withdraw", note: weightTax },
-        ],
+        fees: fees && jlpFees(fees),
         sizeUsd: pool.aumUsd,
         exit: { kind: "sell", liquidityUsd: null },
         heldMint: mint,

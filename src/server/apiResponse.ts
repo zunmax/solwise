@@ -28,6 +28,17 @@ export async function respond(request: Request, load: () => Promise<object | nul
   }
 }
 
+/** Lets one failing read blank only the figure it feeds: the failure is logged and the figure becomes unknown. */
+export async function orNull<T>(load: Promise<T>): Promise<T | null> {
+  try {
+    return await load;
+  } catch (error) {
+    rethrowUnlessDataFailure(error);
+    logFailure(error);
+    return null;
+  }
+}
+
 export type Section<T> = { status: "ok"; items: T[] } | { status: "unavailable" };
 
 /** Lets one failing source blank only its own section. Errors thrown inside `use cache` arrive here without their class. */

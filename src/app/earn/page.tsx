@@ -50,7 +50,7 @@ const INFO = {
   },
   table: {
     about:
-      "Every way to earn with this exposure on Solana, highest yield first. Each yield is a yearly rate with compounding, and says what it is based on: a 7-day average where the platform publishes one, a current rate, what a token earned over 90 days, a fixed rate to maturity, or a pool's fees before impermanent loss. Exit shows how much can be withdrawn or sold at once. Fees are those the platform publishes and are already taken from the yield; ones Solwise cannot read say so. Open an option for its safety breakdown and details.",
+      "Every way to earn with this exposure on Solana, highest yield first. Each yield is a yearly rate, with compounding except for pool fees, which are a simple rate, and says what it is based on: a 7-day average where the platform publishes one, a current rate, what a token earned over 90 days, a fixed rate to maturity, or a pool's fees before impermanent loss. Exit shows how much can be withdrawn or sold at once. Fees are those the platform publishes: ongoing fees are already taken from the yield, while deposit and withdrawal fees are charged once on the amount moved; fees Solwise cannot read say so. Open an option for its safety breakdown and details.",
     method: SAFETY_METHOD,
   },
   platforms: {
@@ -115,7 +115,7 @@ async function Finder({ searchParams }: Pick<PageProps<"/earn">, "searchParams">
                   title="Highest yield"
                   note={best ? `${best.name}, ${best.platform}` : "No scored option of $1M or more"}
                   info={INFO.best}
-                  badge={best ? { label: best.safety.score === null ? "Not scored" : `Safety ${best.safety.score}%`, tone: best.safety.band.tone } : undefined}
+                  badge={best ? { label: `Safety ${best.safety.score}%`, tone: best.safety.band.tone } : undefined}
                   metrics={best ? [{ value: formatPercent(rankingYield(best)!), label: "Yield" }] : []}
                   empty="No option to show"
                 />

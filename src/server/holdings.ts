@@ -45,11 +45,13 @@ export type Holding = {
   powers: TokenPowers | null;
 };
 
-async function getBalances(wallet: string): Promise<Balance[]> {
+/** `capped` is true when every page came back full, so the wallet may hold more than was read. */
+async function getBalances(wallet: string): Promise<{ balances: Balance[]; capped: boolean }> {
   "use cache";
   cacheLife("wallet");
 
   const balances: Balance[] = [];
+  let capped = false;
   for (let page = 1; page <= MAX_BALANCE_PAGES; page++) {
     const { data } = await coingecko<{ data: { attributes: { balances: Balance[] } } }>(
       `/onchain/wallets/${wallet}/balances`,
@@ -57,8 +59,14 @@ async function getBalances(wallet: string): Promise<Balance[]> {
     );
     balances.push(...data.attributes.balances);
     if (data.attributes.balances.length < BALANCES_PER_PAGE) break;
+    capped = page === MAX_BALANCE_PAGES;
   }
-  return balances.filter((balance) => Number(balance.balance) > 0);
+  return { balances: balances.filter((balance) => Number(balance.balance) > 0), capped };
+}
+
+/** Whether the wallet holds more tokens than the ones read, all worth less than the smallest shown. */
+export async function holdingsCapped(wallet: string): Promise<boolean> {
+  return (await getBalances(wallet)).capped;
 }
 
 /** Lookalikes carry the price of the coin they copy, so their stated value is left out. */
@@ -78,7 +86,7 @@ type ValuedBalance = Pick<Holding, "amount" | "priceUsd" | "valueUsd" | "change2
 
 /** Balances with prices, largest value first. */
 async function getValuedBalances(wallet: string): Promise<ValuedBalance[]> {
-  const balances = await getBalances(wallet);
+  const { balances } = await getBalances(wallet);
   const prices = await getFreshPrices(balances.flatMap((balance) => balance.coingecko_coin_id ?? []));
   return balances
     .map((balance) => {

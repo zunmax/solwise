@@ -68,10 +68,20 @@ function ExitCell({ exit }: { exit: Exit }) {
     <span className={styles.stack}>
       <span className={table.cellWithBadge}>
         {isTightExit(exit) && <Badge tone="warn">Tight</Badge>}
-        {exit.availableUsd === null ? <span className={table.muted}>Via its markets</span> : formatUsd(exit.availableUsd)}
+        {exit.availableUsd !== null ? (
+          formatUsd(exit.availableUsd)
+        ) : (
+          /** A vault reports no utilization, as it withdraws through the markets it lends into; a market without a price is unknown. */
+          <span className={table.muted}>{exit.utilization === null ? "Via its markets" : "Unknown"}</span>
+        )}
       </span>
       <span className={table.muted}>
-        {queued ?? (exit.utilization !== null ? `free, ${formatPercent(exit.utilization)} lent out` : exit.availableUsd !== null ? "free to withdraw" : "no queue")}
+        {queued ??
+          (exit.utilization !== null
+            ? `${exit.availableUsd !== null ? "free, " : ""}${formatPercent(exit.utilization)} lent out`
+            : exit.availableUsd !== null
+              ? "free to withdraw"
+              : "no queue")}
       </span>
     </span>
   );
