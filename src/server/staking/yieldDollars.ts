@@ -4,6 +4,7 @@ import { cacheLife } from "next/cache";
 import { fitAnnualYield, type FittedYield } from "@/lib/annualYield";
 import { coingecko } from "@/server/coingecko/client";
 import { getSolanaMints } from "@/server/coingecko/listings";
+import { getOnchainTokens } from "@/server/coingecko/onchainTokens";
 import { isFreshQuote, type CategoryCoin, type YieldToken } from "./yieldTokens";
 
 const CATEGORY = "yield-bearing-stablecoins";
@@ -13,8 +14,6 @@ const CATEGORY = "yield-bearing-stablecoins";
 const UNTAGGED_COIN_IDS = ["solstice-eusx", "payfi-strategy-token-usdc", "jupiter-lend-usdc"];
 export const DOLLAR_WINDOW_DAYS = 90;
 const MIN_DAYS = 60;
-/** CoinGecko accepts at least 30 addresses per `tokens/multi` request on every plan. */
-const MINTS_PER_REQUEST = 30;
 
 /** `solanaReserveUsd` is the money in the token's Solana pools, which limits how much can be bought there. */
 export type DollarYield = { yield: FittedYield | null; solanaReserveUsd: number | null };
@@ -58,35 +57,18 @@ async function getDailyPrices(coinId: string): Promise<{ time: number; price: nu
   return prices.slice(0, -1).map(([time, price]) => ({ time, price }));
 }
 
-type TokenInfo = { attributes: { address: string; total_reserve_in_usd: string | null } };
-
-async function getSolanaReserves(mints: string[]): Promise<Record<string, number>> {
-  "use cache";
-  cacheLife("market");
-
-  const batches = Array.from({ length: Math.ceil(mints.length / MINTS_PER_REQUEST) }, (_, index) =>
-    mints.slice(index * MINTS_PER_REQUEST, (index + 1) * MINTS_PER_REQUEST),
-  );
-  const responses = await Promise.all(
-    batches.map((batch) => coingecko<{ data: TokenInfo[] }>(`/onchain/networks/solana/tokens/multi/${batch.join(",")}`)),
-  );
-  return Object.fromEntries(
-    responses.flatMap(({ data }) => data.map((token) => [token.attributes.address, Number(token.attributes.total_reserve_in_usd ?? 0)])),
-  );
-}
-
 /** Yield from the 90-day USD price, and Solana pool reserves, by mint. */
 export async function getDollarYields(tokens: YieldToken[]): Promise<Record<string, DollarYield>> {
-  const [histories, reserves] = await Promise.all([
+  const [histories, onchain] = await Promise.all([
     Promise.all(tokens.map((token) => getDailyPrices(token.id))),
-    getSolanaReserves(tokens.map((token) => token.mint)),
+    getOnchainTokens(tokens.map((token) => token.mint)),
   ]);
   return Object.fromEntries(
     tokens.map((token, index) => [
       token.mint,
       {
         yield: histories[index].length >= MIN_DAYS ? fitAnnualYield(histories[index]) : null,
-        solanaReserveUsd: reserves[token.mint] ?? null,
+        solanaReserveUsd: onchain[token.mint]?.reserveUsd ?? null,
       },
     ]),
   );

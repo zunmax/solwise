@@ -31,6 +31,7 @@ Bagcheck is a Solana trading and risk dashboard built on CoinGecko data. It plan
 | `src/server/lp` | Pair pools from CoinGecko, fee rates read from pool accounts, daily candles, the pool fee APR ranking. |
 | `src/server/funding` | Perpetual tickers from CoinGecko and each venue's funding interval. |
 | `src/server/lending` | Supply and borrow rates from Kamino, Jupiter Lend, Save and Project 0 in one shared shape, priced with CoinGecko. |
+| `src/server/hylo` | Hylo's accounts on Solana (program addresses, offsets, decoding) and the protocol state assembled from them. |
 | `src/server/staking` | Liquid staking tokens and yield-bearing dollars from CoinGecko categories, with yields fitted from their prices. |
 | `src/server/loans` | Kamino and Jupiter Lend loans in one shared shape. |
 | `src/server/tokenPowers` | Who can freeze, take back, pause or mint a token, read from the chain. |
@@ -49,6 +50,7 @@ Cache times are in `next.config.ts`.
 | `/lending?asset=` Lend & borrow | Supply APY, borrow APY, utilization, max LTV and size of every market for one token, the best place to lend and to borrow, and each platform's TVL. |
 | `/staking` Liquid staking | The 90-day yield, price in SOL and size of the largest liquid staking tokens, and yield-bearing dollars with their Solana liquidity. |
 | `/pools?group=` Pool yields | The busiest Orca, Raydium and Meteora pools ranked by fee APR, for all pools, SOL pairs or stablecoin pairs, and each DEX's TVL. |
+| `/hylo` Hylo | A pause banner from Hylo's onchain flag, hyUSD price and supply, overall backing, the Earn Pool share value, each collateral pool's ratio and distance to selling and to under-backing, each xASSET's leverage and market price against its backing, Hylo's LST rates against the stake pools', and hyUSD's 30-day price. |
 | `/stablecoins` | Supply, prices, chains and issuer powers on Solana for the 30 largest stablecoins. |
 | `/stablecoins/{id}` | 30-day price, price range across venues, sell depth, issuer powers per chain. |
 | `/mood` Market mood | Market cap, Fear & Greed history, trending coins, Solana gainers and losers, sectors, Solana news. |
@@ -167,6 +169,23 @@ flowchart LR
 Lending rates come from the platforms, since CoinGecko has none: Kamino `api.kamino.finance` (`/v2/kamino-market`, `/reserves/batch/stats?market=`), Jupiter Lend `api.jup.ag/lend/v1` (`/earn/tokens`, `/borrow/vaults`), Save `api.save.finance/v1` (`/markets/configs`, `/reserves?ids=`) and Project 0 `ai.0.xyz/v1/banks?venue=P0`. None needs a key.
 
 Every card and panel has an info button that explains what it shows and how its numbers are worked out. The sidebar carries the "Data powered by CoinGecko" credit with CoinGecko's official symbol, linked as CoinGecko's attribution guide asks; `public/brand/coingecko-symbol.svg` comes unchanged from CoinGecko's Brand Kit. Token mints, contract addresses, pool addresses and loan accounts can be copied with a copy icon.
+
+### Hylo
+
+Hylo issues hyUSD against collateral pools (SOL through LSTs, cbBTC, HYPE, ZEC, ONyc). In each pool the hyUSD is backed first and the xASSET owns the rest, so it carries the leverage; the Earn Pool holds hyUSD that takes pool losses first. `src/server/hylo/state.ts` reads it all in three rounds of `getMultipleAccounts`, because each round needs addresses found in the last, then prices it with CoinGecko's `/onchain/networks/solana/tokens/multi`.
+
+```mermaid
+flowchart LR
+  R1["Round 1: Hylo, hyUSD and xSOL mints, Earn Pool share mint and config, router registry"] --> R2["Round 2: each ExoPair, its collateral and xASSET mints, LST records"]
+  R2 --> R3["Round 3: collateral vaults, LST stake pools, Earn Pool hyUSD account"]
+  R3 --> P[CoinGecko onchain prices]
+  P --> H["Collateral ratio, zone, drops, leverage, backing per xASSET"]
+```
+
+- Addresses are derived from Hylo's program ids and seeds, and the collateral pools come from the router's registry, so a new pool appears without a code change. Field offsets come from the Anchor IDLs in Hylo's SDK (v2.0.5); numbers are `UFixValue64`, digits × 10^exponent.
+- Collateral is priced with CoinGecko, not Pyth, so ratios read a little higher than Hylo's own, which uses Pyth's price minus its confidence band. The page says these are Bagcheck's estimates.
+- The page shows no Earn Pool APY or borrow rate: Hylo's own figures assume 182 epochs a year while Solana now runs about 340, and harvesting stops while the protocol is paused.
+- hyUSD's 0.1%/0.3% fees in the Hylo account are a legacy V1 field the program no longer reads, so they are not shown.
 
 ## How Solana is used
 

@@ -7,6 +7,7 @@ import {
   DropletIcon,
   PercentSquareIcon,
   PiggyBankIcon,
+  Shield01Icon,
   StakeIcon,
   Wallet01Icon,
 } from "@hugeicons/core-free-icons";
@@ -51,6 +52,7 @@ const SECTIONS = [
   { href: "/lending", icon: PiggyBankIcon, title: "Lend & borrow", text: "Supply and borrow rates for one token on Kamino, Jupiter Lend, Save and Project 0." },
   { href: "/staking", icon: StakeIcon, title: "Liquid staking", text: "What each liquid staking token and yield-bearing dollar earned over 90 days." },
   { href: "/pools", icon: ChartUpIcon, title: "Pool yields", text: "The busiest Orca, Raydium and Meteora pools ranked by the fees they pay." },
+  { href: "/hylo", icon: Shield01Icon, title: "Hylo", text: "hyUSD backing, pool collateral ratios, xASSET leverage and the Earn Pool, read onchain." },
   { href: "/stablecoins", icon: Coins01Icon, title: "Stablecoins", text: "Supply, prices and which issuers can freeze or take back tokens." },
   { href: "/mood", icon: Activity01Icon, title: "Market mood", text: "Fear & Greed, trending coins, Solana movers, sectors and news." },
   { href: "/wallet", icon: Wallet01Icon, title: "Holdings", text: "A wallet's tokens, lookalikes, issuer powers and real exit value." },

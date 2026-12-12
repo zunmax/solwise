@@ -7,6 +7,7 @@ import {
   DropletIcon,
   PercentSquareIcon,
   PiggyBankIcon,
+  Shield01Icon,
   StakeIcon,
   Wallet01Icon,
 } from "@hugeicons/core-free-icons";
@@ -42,6 +43,10 @@ const SECTIONS: { title: string | null; items: NavItem[] }[] = [
       { label: "Liquid staking", icon: StakeIcon, href: () => "/staking", matches: (path) => path.startsWith("/staking") },
       { label: "Pool yields", icon: ChartUpIcon, href: () => "/pools", matches: (path) => path.startsWith("/pools") },
     ],
+  },
+  {
+    title: "Protocols",
+    items: [{ label: "Hylo", icon: Shield01Icon, href: () => "/hylo", matches: (path) => path.startsWith("/hylo") }],
   },
   {
     title: "Markets",
