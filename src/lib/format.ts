@@ -55,6 +55,11 @@ export function formatRatio(value: number, unit: string): string {
   return `${ratioFormat.format(value)} ${unit}`;
 }
 
+const dateFormat = new Intl.DateTimeFormat("en-US", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+
+/** A calendar date in UTC, such as Mar 15, 2027. `time` is in milliseconds. */
+export const formatDate = (time: number) => dateFormat.format(time);
+
 export function shortAddress(address: string): string {
   return `${address.slice(0, 4)}…${address.slice(-4)}`;
 }

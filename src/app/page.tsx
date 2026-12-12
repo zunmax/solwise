@@ -1,6 +1,7 @@
 import {
   Activity01Icon,
   BankIcon,
+  Calendar03Icon,
   ChartUpIcon,
   Coins01Icon,
   DollarCircleIcon,
@@ -53,6 +54,7 @@ const SECTIONS = [
   { href: "/lending", icon: PiggyBankIcon, title: "Lend & borrow", text: "Supply and borrow rates for one token on Kamino, Jupiter Lend, Save and Project 0." },
   { href: "/staking", icon: StakeIcon, title: "Liquid staking", text: "What each liquid staking token and yield-bearing dollar earned over 90 days." },
   { href: "/pools", icon: ChartUpIcon, title: "Pool yields", text: "The busiest Orca, Raydium and Meteora pools ranked by the fees they pay." },
+  { href: "/fixed-yield", icon: Calendar03Icon, title: "Fixed yield", text: "Exponent PT markets: fixed APY against what the underlying token earns." },
   { href: "/jlp", icon: PieChartIcon, title: "Jupiter JLP", text: "The perp pool's fee yield, basket weights, utilization and short traders' P&L." },
   { href: "/hylo", icon: Shield01Icon, title: "Hylo", text: "hyUSD backing, pool collateral ratios, xASSET leverage and the Earn Pool, read onchain." },
   { href: "/stablecoins", icon: Coins01Icon, title: "Stablecoins", text: "Supply, prices and which issuers can freeze or take back tokens." },

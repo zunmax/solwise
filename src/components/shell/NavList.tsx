@@ -1,6 +1,7 @@
 import {
   Activity01Icon,
   BankIcon,
+  Calendar03Icon,
   ChartUpIcon,
   Coins01Icon,
   DashboardSquare01Icon,
@@ -43,6 +44,7 @@ const SECTIONS: { title: string | null; items: NavItem[] }[] = [
       { label: "Lend & borrow", icon: PiggyBankIcon, href: () => "/lending", matches: (path) => path.startsWith("/lending") },
       { label: "Liquid staking", icon: StakeIcon, href: () => "/staking", matches: (path) => path.startsWith("/staking") },
       { label: "Pool yields", icon: ChartUpIcon, href: () => "/pools", matches: (path) => path.startsWith("/pools") },
+      { label: "Fixed yield", icon: Calendar03Icon, href: () => "/fixed-yield", matches: (path) => path.startsWith("/fixed-yield") },
     ],
   },
   {

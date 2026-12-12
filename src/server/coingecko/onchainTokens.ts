@@ -6,11 +6,20 @@ import { coingecko } from "./client";
 /** CoinGecko accepts at least 30 addresses per `tokens/multi` request on every plan. */
 const MINTS_PER_REQUEST = 30;
 
-/** A Solana token as CoinGecko's onchain data sees it. `priceUsd` comes from its most liquid pool. */
-export type OnchainToken = { symbol: string; name: string; priceUsd: number | null; reserveUsd: number | null };
+/**
+ * A Solana token as CoinGecko's onchain data sees it. `priceUsd` comes from its most liquid pool; `coinId` links it to
+ * CoinGecko's coin pages when the token is listed there. */
+export type OnchainToken = { symbol: string; name: string; coinId: string | null; priceUsd: number | null; reserveUsd: number | null };
 
 type TokenInfo = {
-  attributes: { address: string; symbol: string; name: string; price_usd: string | null; total_reserve_in_usd: string | null };
+  attributes: {
+    address: string;
+    symbol: string;
+    name: string;
+    coingecko_coin_id: string | null;
+    price_usd: string | null;
+    total_reserve_in_usd: string | null;
+  };
 };
 
 const numberOrNull = (text: string | null) => (text === null ? null : Number(text));
@@ -45,6 +54,7 @@ export async function getOnchainTokens(mints: string[]): Promise<Record<string, 
         {
           symbol: attributes.symbol,
           name: attributes.name,
+          coinId: attributes.coingecko_coin_id,
           priceUsd: numberOrNull(attributes.price_usd),
           reserveUsd: numberOrNull(attributes.total_reserve_in_usd),
         },
