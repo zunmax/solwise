@@ -22,9 +22,11 @@
   --neutral-soft: #eef1f4;
   --shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px rgb(15 23 42 / 0.04);
   --sidebar-width: 268px;
-  --radius-lg: 28px;
-  --radius-md: 20px;
-  --radius-sm: 12px;
+  /** Softly rounded corners: cards, inner boxes, controls, then badges and bars. */
+  --radius-lg: 10px;
+  --radius-md: 8px;
+  --radius-sm: 6px;
+  --radius-xs: 3px;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -110,7 +112,7 @@ input {
 
 .scroll-list::-webkit-scrollbar-thumb {
   background: var(--bar-hover);
-  border-radius: 999px;
+  border-radius: var(--radius-xs);
 }
 
 .scroll-list::-webkit-scrollbar-track {

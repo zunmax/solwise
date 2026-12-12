@@ -7,7 +7,7 @@
   min-height: 56px;
   padding: 8px 10px 8px 8px;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--radius-lg);
   background: var(--card);
 }
 
@@ -24,7 +24,7 @@
   gap: 8px;
   height: 38px;
   padding: 0 14px 0 6px;
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   font-size: 14px;
   font-weight: 600;
   white-space: nowrap;
@@ -38,7 +38,7 @@
   place-items: center;
   width: 26px;
   height: 26px;
-  border-radius: 50%;
+  border-radius: var(--radius-xs);
   font-size: 12.5px;
   transition:
     background-color 300ms ease,
@@ -88,10 +88,6 @@
 }
 
 @media (max-width: 600px) {
-  .bar {
-    border-radius: var(--radius-md);
-  }
-
   .step {
     height: 34px;
     padding-right: 10px;

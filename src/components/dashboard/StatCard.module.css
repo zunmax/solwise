@@ -23,7 +23,7 @@
   place-items: center;
   width: 54px;
   height: 54px;
-  border-radius: 18px;
+  border-radius: var(--radius-sm);
   background: var(--brand);
   color: var(--brand-ink);
 }
