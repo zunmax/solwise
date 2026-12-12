@@ -18,7 +18,12 @@ function YieldCell({ fitted }: { fitted: FittedYield | null }) {
   if (!fitted) return <span className={table.muted}>Not enough history</span>;
   if (!isSteady(fitted)) return <span className={table.muted}>Too noisy</span>;
   if (!isReliable(fitted)) return <span className={table.muted}>Price not rising</span>;
-  return <strong>{formatPercent(fitted.apy)}</strong>;
+  return (
+    <span className={table.cellWithBadge}>
+      <strong>{formatPercent(fitted.apy)}</strong>
+      <span className={table.muted}>±{fitted.uncertainty.toFixed(2)}</span>
+    </span>
+  );
 }
 
 /** Tokens that grow in value by themselves, highest measured yield first. Rows arrive sorted. */

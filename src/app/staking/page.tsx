@@ -12,7 +12,7 @@ import { BlockSkeleton } from "@/components/loading/Skeletons";
 import { StagePanel } from "@/components/loading/StagePanel";
 import { StageBar, StageProvider, type Stage } from "@/components/loading/Stages";
 import { PageHeader } from "@/components/shell/PageHeader";
-import { isReliable, MAX_NOISE_BP } from "@/lib/annualYield";
+import { isReliable, MAX_UNCERTAINTY } from "@/lib/annualYield";
 import { niceTicks } from "@/lib/chartScale";
 import { formatPercent, formatPrice, formatRatio, formatUsd } from "@/lib/format";
 import { median } from "@/lib/median";
@@ -29,7 +29,7 @@ const STAGES: Stage[] = [
 /** Under this much in Solana pools, a sizeable trade moves the price. */
 const THIN_RESERVE_USD = 250_000;
 const ESTIMATE = "These are Bagcheck's own estimates from past data, not financial advice.";
-const NOISE_NOTE = `"Too noisy" means the price strays more than ${MAX_NOISE_BP} basis points a day from its trend, which hides a yield of a few basis points a day. "Price not rising" marks tokens that pay their yield as extra tokens instead, which a price cannot show.`;
+const NOISE_NOTE = `The ± figure is the standard error of the fit: how far price noise alone could move the yield. "Too noisy" means it is above ${MAX_UNCERTAINTY} percentage points, so the yield cannot be read. "Price not rising" marks tokens that pay their yield as extra tokens instead, which a price cannot show.`;
 
 const STAKING_METHOD = `Bagcheck fits a line through ${STAKING_WINDOW_DAYS} days of the token's daily price in SOL, read from its SOL pools on CoinGecko, and uses the pool with the steadiest price. That is what holders earned over the period after the issuer's fee. MEV tips make it vary from week to week. Pool prices can be off by about 0.2 percentage points, so tokens closer than that earn about the same. ${NOISE_NOTE} ${ESTIMATE}`;
 

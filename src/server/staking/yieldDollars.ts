@@ -7,6 +7,10 @@ import { getSolanaMints } from "@/server/coingecko/listings";
 import { isFreshQuote, type CategoryCoin, type YieldToken } from "./yieldTokens";
 
 const CATEGORY = "yield-bearing-stablecoins";
+/**
+ * Solana yield-bearing dollars that CoinGecko lists outside that category: Solstice eUSX, Huma PST-USDC and Jupiter
+ * Lend's jlUSDC receipt token. */
+const UNTAGGED_COIN_IDS = ["solstice-eusx", "payfi-strategy-token-usdc", "jupiter-lend-usdc"];
 export const DOLLAR_WINDOW_DAYS = 90;
 const MIN_DAYS = 60;
 /** CoinGecko accepts at least 30 addresses per `tokens/multi` request on every plan. */
@@ -15,18 +19,17 @@ const MINTS_PER_REQUEST = 30;
 /** `solanaReserveUsd` is the money in the token's Solana pools, which limits how much can be bought there. */
 export type DollarYield = { yield: FittedYield | null; solanaReserveUsd: number | null };
 
-/** Yield-bearing dollars that CoinGecko still updates and that have a Solana mint, largest first. */
+/** Yield-bearing dollars that CoinGecko still updates and that have a Solana mint, largest first; a zero market cap sorts last. */
 export async function getYieldDollars(): Promise<YieldToken[]> {
   "use cache";
   cacheLife("market");
 
-  const coins = await coingecko<CategoryCoin[]>("/coins/markets", {
-    vs_currency: "usd",
-    category: CATEGORY,
-    order: "market_cap_desc",
-    per_page: 250,
-  });
-  const live = coins.filter(isFreshQuote);
+  const [tagged, untagged] = await Promise.all([
+    coingecko<CategoryCoin[]>("/coins/markets", { vs_currency: "usd", category: CATEGORY, order: "market_cap_desc", per_page: 250 }),
+    coingecko<CategoryCoin[]>("/coins/markets", { vs_currency: "usd", ids: UNTAGGED_COIN_IDS.join(",") }),
+  ]);
+  const byId = new Map([...tagged, ...untagged].map((coin) => [coin.id, coin]));
+  const live = [...byId.values()].filter(isFreshQuote).sort((a, b) => (b.market_cap ?? 0) - (a.market_cap ?? 0));
   const mints = await getSolanaMints(live.map((coin) => coin.id));
   return live
     .filter((coin) => mints[coin.id])

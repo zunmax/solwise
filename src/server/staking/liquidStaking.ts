@@ -8,7 +8,8 @@ import { findPricePools, getDailyCandles } from "@/server/lp/pools";
 import { isFreshQuote, type CategoryCoin, type YieldToken } from "./yieldTokens";
 
 const LST_CATEGORY = "liquid-staked-sol";
-const LSTS_SHOWN = 12;
+/** Smaller tokens have too little SOL behind them to swap out of in size. */
+const MIN_MARKET_CAP_USD = 5_000_000;
 export const STAKING_WINDOW_DAYS = 90;
 /** A pool that traded on fewer days does not give a fair 90-day figure. */
 const MIN_DAYS = 60;
@@ -17,7 +18,7 @@ const POOLS_TRIED = 3;
 /** A liquid staking token in SOL: its price in SOL grows by the staking reward, which is its yield. */
 export type StakingYield = { yield: FittedYield; priceInSol: number; days: number };
 
-/** The largest liquid staking tokens that CoinGecko still updates, with their Solana mints. */
+/** Liquid staking tokens worth at least $5M that CoinGecko still updates, with their Solana mints, largest first. */
 export async function getLiquidStakingTokens(): Promise<YieldToken[]> {
   "use cache";
   cacheLife("market");
@@ -31,8 +32,7 @@ export async function getLiquidStakingTokens(): Promise<YieldToken[]> {
   const live = coins.filter(isFreshQuote);
   const mints = await getSolanaMints(live.map((coin) => coin.id));
   return live
-    .filter((coin) => mints[coin.id])
-    .slice(0, LSTS_SHOWN)
+    .filter((coin) => mints[coin.id] && (coin.market_cap ?? 0) >= MIN_MARKET_CAP_USD)
     .map((coin) => ({
       id: coin.id,
       symbol: coin.symbol.toUpperCase(),
@@ -59,7 +59,7 @@ async function measureStakingYield(mint: string, solMint: string): Promise<Staki
     const fitted = fitAnnualYield(candles.map((candle) => ({ time: candle.time, price: candle.close })));
     return fitted ? [{ yield: fitted, priceInSol: candles[candles.length - 1].close, days: candles.length }] : [];
   });
-  return measured.sort((a, b) => a.yield.noiseBp - b.yield.noiseBp)[0] ?? null;
+  return measured.sort((a, b) => a.yield.uncertainty - b.yield.uncertainty)[0] ?? null;
 }
 
 /** Staking yields by mint; a token with no usable SOL pool maps to null. */
