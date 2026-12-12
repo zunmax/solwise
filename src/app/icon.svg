@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 88 88">
+  <style>
+    .shape { fill: #1e293b; }
+    .line { fill: none; stroke: #1e293b; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+    @media (prefers-color-scheme: dark) {
+      .shape { fill: #f1f5f9; }
+      .line { stroke: #f1f5f9; }
+    }
+  </style>
+  <path class="shape" d="M18 22 L24 10 L32 20 Z M70 22 L64 10 L56 20 Z"/>
+  <circle class="line" cx="30" cy="40" r="15"/>
+  <circle class="line" cx="58" cy="40" r="15"/>
+  <circle cx="30" cy="40" r="6" fill="#4BCC00"/>
+  <circle cx="58" cy="40" r="6" fill="#4BCC00"/>
+  <path class="line" d="M37 62 L44 70 L56 56"/>
+</svg>

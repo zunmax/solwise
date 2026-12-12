@@ -1,0 +1,58 @@
+.owl {
+  flex: none;
+}
+
+.pupil {
+  fill: var(--brand);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blink 6s ease-in-out infinite;
+}
+
+/** The pupils glance right, back, then left, so the owl looks around while the eyes blink on their own beat. */
+.pupils {
+  animation: glance 9s ease-in-out infinite;
+}
+
+@keyframes blink {
+  0%,
+  44%,
+  50%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+
+  47%,
+  96% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes glance {
+  0%,
+  20%,
+  50%,
+  70%,
+  100% {
+    transform: translateX(0);
+  }
+
+  28%,
+  42% {
+    transform: translateX(4px);
+  }
+
+  78%,
+  92% {
+    transform: translateX(-4px);
+  }
+}
+
+/** The app's reduced-motion rule only shortens animations, which would make these endless loops flicker. */
+@media (prefers-reduced-motion: reduce) {
+  .pupil,
+  .pupils {
+    animation: none !important;
+  }
+}

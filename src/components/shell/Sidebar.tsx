@@ -1,12 +1,13 @@
 "use client";
 
-import { Cancel01Icon, ChartHistogramIcon, Menu01Icon } from "@hugeicons/core-free-icons";
+import { Cancel01Icon, Menu01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense, useState, type MouseEvent } from "react";
 import { ActiveNav } from "./ActiveNav";
 import { NavList } from "./NavList";
+import { OwlMark } from "./OwlMark";
 import styles from "./Sidebar.module.css";
 
 const COINGECKO_URL = "https://www.coingecko.com/en/api?utm_source=solwise&utm_medium=referral";
@@ -21,10 +22,8 @@ export function Sidebar() {
 
   const brand = (
     <Link href="/" className={styles.brand}>
-      <span className={styles.logo}>
-        <HugeiconsIcon icon={ChartHistogramIcon} size={22} strokeWidth={2} />
-      </span>
-      Solwise
+      <OwlMark size={40} />
+      solwise
     </Link>
   );
 

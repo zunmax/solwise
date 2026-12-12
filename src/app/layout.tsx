@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import { Plus_Jakarta_Sans, Sora } from "next/font/google";
 import { Sidebar } from "@/components/shell/Sidebar";
 import styles from "./layout.module.css";
 import "./globals.css";
 
 const sans = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
+/** Only the Solwise wordmark uses Sora. */
+const brand = Sora({ subsets: ["latin"], weight: "800", variable: "--font-brand", display: "swap" });
 
 export const metadata: Metadata = {
   title: { default: "Solwise", template: "%s · Solwise" },
@@ -13,7 +15,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={sans.variable}>
+    <html lang="en" className={`${sans.variable} ${brand.variable}`}>
       <body>
         <Sidebar />
         <main className={styles.main}>

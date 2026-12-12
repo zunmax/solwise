@@ -17,25 +17,17 @@
   justify-content: space-between;
 }
 
+/** The Solwise wordmark is set in Sora, lower case, beside the owl. */
 .brand {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   padding: 0 8px;
-  font-size: 24px;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  color: var(--brand-strong);
-}
-
-.logo {
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  border-radius: var(--radius-sm);
-  background: var(--brand);
-  color: var(--brand-ink);
+  font-family: var(--font-brand), var(--font-sans), sans-serif;
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: var(--text);
 }
 
 /** Takes the height left between the brand and the CoinGecko credit, and scrolls on short screens so the credit stays visible. */
@@ -172,11 +164,6 @@
 
   .topbar .brand {
     font-size: 20px;
-  }
-
-  .topbar .logo {
-    width: 36px;
-    height: 36px;
   }
 
   .menuButton,
