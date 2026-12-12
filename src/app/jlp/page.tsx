@@ -126,7 +126,8 @@ export default function JlpPage() {
         <Suspense fallback={<BlockSkeleton height={44 + 64 * 6} />}>
           <StagePanel stage="pool" load={pool}>
             {({ assets }) => {
-              const held = assets.filter((asset) => asset.valueUsd > 0);
+              /** An asset with no weight and no target is retired from the basket, though dust may remain. */
+              const held = assets.filter((asset) => asset.weight > 0 || asset.targetWeight > 0);
               return held.length ? <JlpAssetTable assets={held} /> : <EmptyState icon={PieChartIcon}>No assets in the pool</EmptyState>;
             }}
           </StagePanel>
