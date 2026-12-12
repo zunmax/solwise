@@ -186,7 +186,7 @@ async function OptionDetail({ params }: Pick<PageProps<"/earn/[exposure]/[id]">,
           note={loaded.apyBasis}
           info={INFO.apy}
           metrics={[
-            { value: headline === null ? "None" : formatPercent(headline), label: loaded.apy7d === null ? "A year" : "7-day average" },
+            { value: headline === null ? "No figure" : formatPercent(headline), label: loaded.apy7d === null ? "A year" : "7-day average" },
             ...(loaded.apy7d !== null && loaded.apy !== null ? [{ value: formatPercent(loaded.apy), label: "Now" }] : []),
             ...(loaded.stakingApy !== undefined ? [{ value: formatPercent(loaded.stakingApy), label: "Of it staking" }] : []),
             ...(loaded.rewardsApy ? [{ value: formatPercent(loaded.rewardsApy), label: "Of it in rewards" }] : []),

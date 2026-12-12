@@ -128,7 +128,7 @@ async function Finder({ searchParams }: Pick<PageProps<"/earn">, "searchParams">
                     top
                       ? [
                           { value: `${top.safety.score}%`, label: "Safety" },
-                          { value: rankingYield(top) === null ? "None" : formatPercent(rankingYield(top)!), label: "Yield" },
+                          { value: rankingYield(top) === null ? "No figure" : formatPercent(rankingYield(top)!), label: "Yield" },
                         ]
                       : []
                   }

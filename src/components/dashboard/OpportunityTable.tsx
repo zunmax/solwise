@@ -19,7 +19,7 @@ export function YieldCell({ row }: { row: Opportunity }) {
   return (
     <span className={styles.stack}>
       <strong>
-        {headline === null ? "None" : formatPercent(headline)}
+        {headline === null ? "No figure" : formatPercent(headline)}
         {row.apyUncertainty !== undefined && <span className={table.muted}> ±{row.apyUncertainty.toFixed(2)}</span>}
       </strong>
       <span className={table.muted}>
@@ -68,7 +68,7 @@ export function ExitCell({ exit }: { exit: Exit }) {
 
 function FeeCell({ fees }: { fees: Fee[] | null }) {
   if (fees === null) return <span className={table.muted}>Not read</span>;
-  if (!fees.length) return <>None</>;
+  if (!fees.length) return <>No fees</>;
   return (
     <span className={styles.stack}>
       {fees.map((fee) => (

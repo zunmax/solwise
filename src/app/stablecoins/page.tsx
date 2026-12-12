@@ -122,7 +122,7 @@ function PriceTable({ stablecoins, prices, solanaSupply }: PriceTableProps) {
                 <td>{coin.marketCapUsd === null ? <span className={table.muted}>Unknown</span> : formatUsd(coin.marketCapUsd)}</td>
                 <td>
                   {!coin.addressByChain.solana ? (
-                    <span className={table.muted}>None</span>
+                    <span className={table.muted}>Not on Solana</span>
                   ) : solanaSupply[coin.id] == null ? (
                     <span className={table.muted}>Unknown</span>
                   ) : (
