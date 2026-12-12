@@ -256,7 +256,8 @@ flowchart LR
 
 ## Points that cause confusion
 
-- **Health factor uses the lending protocol's own prices**, because those decide liquidation. Jupiter Lend has no price feed for most borrowed dollar tokens and counts them as exactly $1, so a depeg does not change its health factor. Kamino uses market prices. `debtHasPriceFeed` carries this.
+- **Health factor uses the lending protocol's own prices**, because those decide liquidation. Most Jupiter Lend vaults price the collateral straight in the borrowed token (JLP in USDC, INF in SOL through its stake pool), so a move in the borrowed token's own price, such as a USDC depeg, does not change its health factor. Kamino uses market prices. `debtHasPriceFeed` carries this.
+- **Kamino's onchain loan values are cached, not live.** An obligation's `borrowed_assets_market_value_sf` only updates when the loan is used: one checked on 13 Dec read $20,000 of debt from a refresh two weeks earlier while it owed 38,000 USDG. The loans page uses Kamino's API, which refreshes, and it matched the onchain borrowed amounts for three wallets.
 - **Kamino's `ltv` includes borrow factors.** It can be higher than borrows divided by deposits.
 - **CoinGecko returns very old prices without an error.** `getFreshPrices` leaves out anything older than 15 minutes.
 - **CoinGecko ignores unknown query parameters**, so a misspelled filter returns unfiltered results. `/coins/markets` cannot sort by price change, so Solana movers come from megafilter.

@@ -14,6 +14,7 @@ const symbols = (assets: Loan["collateral"]) => assets.map((asset) => asset.symb
 export function LoanCard({ loan }: { loan: Loan }) {
   const status = healthStatus(loan.health);
   const repay = repaymentForHealth(loan, COMFORTABLE_HEALTH);
+  const debtSymbols = symbols(loan.debt);
 
   return (
     <article className={styles.card}>
@@ -64,7 +65,7 @@ export function LoanCard({ loan }: { loan: Loan }) {
       </dl>
       {!loan.debtHasPriceFeed && (
         <p className={styles.caveat}>
-          {loan.protocol} counts borrowed dollar tokens at exactly $1, so a depeg does not change this health.
+          {loan.protocol} prices the collateral straight in {debtSymbols}, so a change in {debtSymbols}&apos;s own price does not change this health.
         </p>
       )}
     </article>

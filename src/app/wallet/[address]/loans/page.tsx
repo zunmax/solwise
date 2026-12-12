@@ -44,11 +44,11 @@ const INFO = {
   },
   kamino: {
     about: "Each open Kamino loan with its health, collateral, debt and the repayment that would bring health back to 1.5. Copy the loan account to look it up on Kamino.",
-    method: `${HEALTH_METHOD} Kamino's own refreshed values are used, because the values stored onchain can be minutes out of date.`,
+    method: `${HEALTH_METHOD} Kamino's own refreshed values are used, because the values stored onchain only update when the loan is used and can be weeks old.`,
   },
   jupiter: {
     about: "Each open Jupiter Lend loan with its health, collateral, debt and the repayment that would bring health back to 1.5.",
-    method: `${HEALTH_METHOD} Jupiter Lend counts most borrowed dollar tokens at exactly $1, so a depeg does not lower the health it shows.`,
+    method: `${HEALTH_METHOD} Most Jupiter Lend vaults price the collateral straight in the borrowed token, so a move in that token's own price, such as a dollar token's depeg, does not change the health it shows.`,
   },
 } satisfies Record<string, Info>;
 
