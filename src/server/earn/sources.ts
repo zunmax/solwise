@@ -3,9 +3,8 @@ import "server-only";
 import { isReliable, isSteady, type FittedYield } from "@/lib/annualYield";
 import { formatDate, formatPercent } from "@/lib/format";
 import { LENDING_ASSETS } from "@/lib/lendingAssets";
-import { getDollarStablecoinIds, getSolanaMints } from "@/server/coingecko/listings";
+import { getSolanaMints } from "@/server/coingecko/listings";
 import { getOnchainTokens } from "@/server/coingecko/onchainTokens";
-import { getFreshPrices } from "@/server/coingecko/prices";
 import { getFixedYieldMarkets, type FixedYieldMarket } from "@/server/fixedYield/exponent";
 import { getHyloState } from "@/server/hylo/state";
 import { getAssetVaults } from "@/server/lending/kaminoVaults";
@@ -16,6 +15,7 @@ import { getJlpFees, getJlpPool } from "@/server/perps/jlp";
 import { getLiquidStakingTokens, getStakingYields, STAKING_WINDOW_DAYS } from "@/server/staking/liquidStaking";
 import { getStakePools, type StakePool } from "@/server/staking/stakePools";
 import { DOLLAR_WINDOW_DAYS, getDollarYields, getYieldDollars } from "@/server/staking/yieldDollars";
+import { getTokenFamilies } from "./families";
 import type { Exposure, Fee, Opportunity } from "./types";
 
 const JLP_COIN_ID = "jupiter-perpetuals-liquidity-provider-token";
@@ -24,12 +24,9 @@ const MIN_LISTED_APY = 0.005;
 const DOLLAR_QUOTES = new Set(["USD", "USDC"]);
 /** A fee below this many percent shows as 0.00%. */
 const MIN_SHOWN_FEE = 0.005;
-const BTC_COIN_ID = "bitcoin";
 const SOL_MINT = "So11111111111111111111111111111111111111112";
 /** A staking token trading this many percent below its stake pool's value is treated like a depeg. */
 const MAX_POOL_DISCOUNT = 2;
-/** Wrapped BTC trades within a fraction of a percent of bitcoin; 2% leaves room for a stale quote without catching other coins. */
-const BTC_PRICE_TOLERANCE = 0.02;
 
 /**
  * What one source adds: its opportunities, and mints in trouble (a paused protocol) with the reason. `unavailable`
@@ -216,31 +213,13 @@ export async function yieldDollarSource(): Promise<SourceResult> {
   return { rows };
 }
 
-/**
- * What one token moves with: dollar stablecoins and yield-bearing dollars by CoinGecko's categories, SOL and its staking
- * tokens, and BTC for any token priced within 2% of one bitcoin, since wrapped BTC such as Wormhole's WBTC is in no BTC
- * category. Null for others. */
-async function getTokenFamilies(coinIds: string[]): Promise<(coinId: string) => Exposure | null> {
-  const [dollarIds, yieldDollars, lsts, prices] = await Promise.all([
-    getDollarStablecoinIds(),
-    getYieldDollars(),
-    getLiquidStakingTokens(),
-    getFreshPrices([BTC_COIN_ID, ...coinIds]),
-  ]);
-  const dollar = new Set([...dollarIds, ...yieldDollars.map((token) => token.id)]);
-  const sol = new Set(["wrapped-solana", ...lsts.map((token) => token.id)]);
-  const btcUsd = prices[BTC_COIN_ID]?.usd;
-  const tracksBtc = (coinId: string) => btcUsd !== undefined && prices[coinId] !== undefined && Math.abs(prices[coinId].usd / btcUsd - 1) <= BTC_PRICE_TOLERANCE;
-  return (coinId) => (dollar.has(coinId) ? "dollar" : sol.has(coinId) ? "sol" : tracksBtc(coinId) ? "btc" : null);
-}
-
 /** A pool has an exposure other than mixed when both its tokens are in the same family. */
 export async function poolSource(exposure: Exposure): Promise<SourceResult> {
   const pools = await getTopPools();
   const familyOf = await getTokenFamilies(pools.flatMap((pool) => [pool.baseCoinId, pool.quoteCoinId]));
   const classify = (base: string, quote: string): Exposure => {
-    const family = familyOf(base);
-    return family !== null && family === familyOf(quote) ? family : "mixed";
+    const family = familyOf(base)?.exposure;
+    return family !== undefined && family === familyOf(quote)?.exposure ? family : "mixed";
   };
   const chosen = pools.filter((pool) => classify(pool.baseCoinId, pool.quoteCoinId) === exposure);
   const [fees, volumes] = await Promise.all([getPoolFees(chosen.map((pool) => pool.address)), getAverageVolumes(chosen)]);
@@ -281,7 +260,7 @@ export async function fixedSource(exposure: Exposure): Promise<SourceResult> {
     if (DOLLAR_QUOTES.has(market.quoteSymbol)) return "dollar";
     if (market.quoteSymbol === "SOL") return "sol";
     const coinId = quotes[market.quoteMint]?.coinId;
-    return (coinId && familyOf(coinId)) || "mixed";
+    return (coinId && familyOf(coinId)?.exposure) || "mixed";
   };
   const rows = markets
     .filter((market) => exposureOf(market) === exposure)

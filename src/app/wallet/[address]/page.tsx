@@ -1,10 +1,11 @@
-import { ChartColumnIcon, Coins01Icon, Exchange01Icon, Wallet01Icon, Alert02Icon } from "@hugeicons/core-free-icons";
+import { ChartColumnIcon, Coins01Icon, Exchange01Icon, PiggyBankIcon, Wallet01Icon, Alert02Icon } from "@hugeicons/core-free-icons";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { BarChart } from "@/components/charts/BarChart";
 import { changeTone } from "@/components/dashboard/Badge";
 import { EmptyState } from "@/components/dashboard/EmptyState";
 import { ExitTable, HoldingsTable } from "@/components/dashboard/HoldingsTable";
+import { IdleTable } from "@/components/dashboard/IdleTable";
 import grid from "@/components/dashboard/PageGrid.module.css";
 import type { Info } from "@/components/dashboard/InfoButton";
 import { Panel } from "@/components/dashboard/Panel";
@@ -18,6 +19,8 @@ import { WalletProblem } from "@/components/shell/WalletProblem";
 import { WalletSearch } from "@/components/shell/WalletSearch";
 import { niceTicks } from "@/lib/chartScale";
 import { formatAmount, formatPercent, formatPrice, formatUsd } from "@/lib/format";
+import { SAFETY_METHOD } from "@/lib/yieldFinder";
+import { getIdleSuggestions } from "@/server/earn/idle";
 import { getHoldings, getSellableByMint, totalValueUsd, type Holding } from "@/server/holdings";
 import { openWallet } from "./openWallet";
 
@@ -25,6 +28,7 @@ export const metadata: Metadata = { title: "Holdings" };
 
 const STAGES: Stage[] = [
   { id: "balances", label: "Balances", source: "CoinGecko /onchain/wallets/{address}/balances" },
+  { id: "idle", label: "Idle money", source: "Solwise yield finder at the Safe level" },
   { id: "exit", label: "Exit depth", source: "CoinGecko /coins/{id}/tickers" },
 ];
 const CHART_HOLDINGS = 12;
@@ -53,6 +57,11 @@ const INFO = {
     about: "Every token in the wallet with its amount, price, value, 24-hour change and the issuer's powers. Copy any mint address to look it up yourself.",
     method: `${PRICE_METHOD} Issuer powers marked "unknown" could not be confirmed from the chain.`,
   },
+  idle: {
+    about:
+      "Stablecoins, SOL and BTC in this wallet that earn nothing as held, each with the highest-yield option of the same exposure that passes the yield finder's Safe rule, and what it would pay on this balance in a year. Staking tokens and yield-bearing dollars already earn, so they are left out.",
+    method: `${SAFETY_METHOD} The yearly figure is the balance times the option's yield; it is an estimate and changes with the rate. Balances under $10 are left out.`,
+  },
   exitTable: {
     about: "For each checked token, its value and how much of it could be sold before its price falls 2%.",
     method: "Green means it could all be sold, amber at least half, red less than half. This is Solwise's own estimate.",
@@ -78,6 +87,7 @@ async function HoldingsSection({ params }: Pick<PageProps<"/wallet/[address]">, 
   const holdings = getHoldings(address);
   const sellable = getSellableByMint(address);
   const withSellable = Promise.all([holdings, sellable]);
+  const idle = holdings.then(getIdleSuggestions);
 
   return (
     <StageProvider stages={STAGES}>
@@ -150,6 +160,19 @@ async function HoldingsSection({ params }: Pick<PageProps<"/wallet/[address]">, 
           </StagePanel>
         </Suspense>
       </div>
+      <Panel icon={PiggyBankIcon} title="Idle money" info={INFO.idle}>
+        <Suspense fallback={<BlockSkeleton height={44 + 64 * 3.5} />}>
+          <StagePanel stage="idle" load={idle}>
+            {(suggestions) =>
+              suggestions.length ? (
+                <IdleTable suggestions={suggestions} />
+              ) : (
+                <EmptyState icon={PiggyBankIcon}>No idle stablecoins, SOL or BTC in this wallet</EmptyState>
+              )
+            }
+          </StagePanel>
+        </Suspense>
+      </Panel>
       <Panel icon={ChartColumnIcon} title="Holdings by value" info={INFO.chart}>
         <Suspense fallback={<BlockSkeleton height={360} />}>
           <StagePanel stage="balances" load={holdings}>
