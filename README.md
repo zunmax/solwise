@@ -52,7 +52,7 @@ Cache times are in `next.config.ts`.
 | `/funding?coin=` Funding & basis | Perp funding per venue on one 8-hour period and per year, basis against index, open interest, perps against spot. |
 | `/earn?exposure=&risk=` Yield finder | Every way to earn on Solana with one exposure (dollar, SOL, BTC, mixed) at a risk level (safe, balanced, everything), highest yield first: lending markets, Kamino curated vaults, liquid staking, yield-bearing dollars, DEX pools, Exponent fixed yield, JLP and Hylo's Earn Pool. Each row has its yield with its basis and rewards, safety score, exit, fees, size and its platform's TVL. Platforms are listed by CoinGecko TVL. |
 | `/earn/{exposure}/{id}` Option | One option's yield, exit, safety breakdown, fees, 90-day price and its platform's detail: every market for a lent token, a vault's history, a PT market, the JLP basket, or Hylo's collateral pools, leveraged tokens and LST rates. |
-| `/stablecoins` | Supply, prices, chains and issuer powers on Solana for the 30 largest stablecoins. |
+| `/stablecoins` | Supply across all chains and on Solana (Solana mint supply × onchain price, from `tokens/multi` `normalized_total_supply`), prices, chains and issuer powers on Solana for the 30 largest stablecoins. |
 | `/stablecoins/{id}` | 30-day price, price range across venues, sell depth, issuer powers per chain. |
 | `/mood` Market mood | Market cap, Fear & Greed history, trending coins, Solana gainers and losers, sectors, Solana news. |
 | `/wallet?section=` | The address form; `section=loans` leads to Loans instead of Holdings. |

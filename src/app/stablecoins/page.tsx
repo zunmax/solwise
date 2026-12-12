@@ -12,6 +12,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { BarChart } from "@/components/charts/BarChart";
 import { CopyAddress } from "@/components/dashboard/CopyAddress";
+import { EmptyState } from "@/components/dashboard/EmptyState";
 import table from "@/components/dashboard/DataTable.module.css";
 import { Change } from "@/components/dashboard/Change";
 import type { Info } from "@/components/dashboard/InfoButton";
@@ -20,14 +21,14 @@ import grid from "@/components/dashboard/PageGrid.module.css";
 import { Panel } from "@/components/dashboard/Panel";
 import { StatCard } from "@/components/dashboard/StatCard";
 import { BlockSkeleton } from "@/components/loading/Skeletons";
-import { StagePanel } from "@/components/loading/StagePanel";
+import { StageMarker, StagePanel } from "@/components/loading/StagePanel";
 import { StageBar, StageProvider, type Stage } from "@/components/loading/Stages";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { niceTicks } from "@/lib/chartScale";
 import { formatPercent, formatPrice, formatUsd } from "@/lib/format";
 import { getStablecoins, type Stablecoin } from "@/server/coingecko/listings";
 import { getFreshPrices } from "@/server/coingecko/prices";
-import { getSolanaPowersByCoin } from "@/server/stablecoins";
+import { getSolanaPowersByCoin, getSolanaSupplyByCoin } from "@/server/stablecoins";
 import type { TokenPowers } from "@/server/tokenPowers/types";
 
 export const metadata: Metadata = { title: "Stablecoins" };
@@ -35,6 +36,7 @@ export const metadata: Metadata = { title: "Stablecoins" };
 const STAGES: Stage[] = [
   { id: "list", label: "Stablecoins", source: "CoinGecko /coins/markets" },
   { id: "prices", label: "Prices", source: "CoinGecko /simple/price" },
+  { id: "solana", label: "Solana supply", source: "CoinGecko /onchain/networks/solana/tokens/multi" },
   { id: "powers", label: "Issuer powers", source: "Solana mint accounts" },
 ];
 const CHART_COINS = 15;
@@ -42,8 +44,13 @@ const CHART_COINS = 15;
 const POWERS_METHOD =
   "Read straight from each token's mint account on Solana. \"Unknown\" means the chain could not confirm either way, which is not the same as \"no\".";
 
+const SOLANA_SUPPLY_METHOD = "The supply of each coin's Solana mint times its onchain price, so tokens on other chains are not counted.";
+
 const INFO = {
-  supply: { about: "The combined market value of the 30 largest stablecoins, and how much of it the biggest one holds." },
+  supply: {
+    about: "The combined market value of the 30 largest stablecoins across every chain, how much of it is on Solana, and the biggest coin's share.",
+    method: SOLANA_SUPPLY_METHOD,
+  },
   freeze: {
     about: "How many of these stablecoins' issuers can freeze the tokens in your wallet on Solana, so you cannot move them.",
     method: POWERS_METHOD,
@@ -53,11 +60,13 @@ const INFO = {
     method: POWERS_METHOD,
   },
   table: {
-    about: "The 30 largest stablecoins by market value, with live price, 24-hour change, how many chains each lives on, and its Solana mint address to copy.",
-    method: "Prices older than 15 minutes are hidden, so a stale price never shows as current. Not every stablecoin targets $1: EURC follows the euro.",
+    about:
+      "The 30 largest stablecoins by market value, with live price, 24-hour change, how much of each is on Solana, how many chains each lives on, and its Solana mint address to copy.",
+    method: `Prices older than 15 minutes are hidden, so a stale price never shows as current. Not every stablecoin targets $1: EURC follows the euro. ${SOLANA_SUPPLY_METHOD}`,
   },
-  chains: {
-    about: "How many blockchains each of the 15 largest stablecoins is issued on. More chains means more places the issuer controls a contract.",
+  onSolana: {
+    about: "The stablecoins with the most value on Solana.",
+    method: SOLANA_SUPPLY_METHOD,
   },
   powers: {
     about: "What each issuer can do to tokens held on Solana: freeze them, take them back, pause transfers, or mint more.",
@@ -69,7 +78,13 @@ function countPowers(powers: Record<string, TokenPowers>, power: keyof TokenPowe
   return Object.values(powers).filter((entry) => entry[power] === answer).length;
 }
 
-function PriceTable({ stablecoins, prices }: { stablecoins: Stablecoin[]; prices: Awaited<ReturnType<typeof getFreshPrices>> }) {
+type PriceTableProps = {
+  stablecoins: Stablecoin[];
+  prices: Awaited<ReturnType<typeof getFreshPrices>>;
+  solanaSupply: Record<string, number | null>;
+};
+
+function PriceTable({ stablecoins, prices, solanaSupply }: PriceTableProps) {
   return (
     <div className={`${table.wrap} scroll-list`}>
       <table className={table.table}>
@@ -79,6 +94,7 @@ function PriceTable({ stablecoins, prices }: { stablecoins: Stablecoin[]; prices
             <th scope="col">Price</th>
             <th scope="col">24h</th>
             <th scope="col">Market cap</th>
+            <th scope="col">On Solana</th>
             <th scope="col">Chains</th>
             <th scope="col">Solana mint</th>
           </tr>
@@ -104,6 +120,15 @@ function PriceTable({ stablecoins, prices }: { stablecoins: Stablecoin[]; prices
                   <Change value={price?.change24h ?? null} />
                 </td>
                 <td>{coin.marketCapUsd === null ? <span className={table.muted}>Unknown</span> : formatUsd(coin.marketCapUsd)}</td>
+                <td>
+                  {!coin.addressByChain.solana ? (
+                    <span className={table.muted}>None</span>
+                  ) : solanaSupply[coin.id] == null ? (
+                    <span className={table.muted}>Unknown</span>
+                  ) : (
+                    formatUsd(solanaSupply[coin.id]!)
+                  )}
+                </td>
                 <td>{Object.keys(coin.addressByChain).length}</td>
                 <td>
                   {coin.addressByChain.solana ? (
@@ -125,17 +150,22 @@ export default function StablecoinsPage() {
   const stablecoins = getStablecoins();
   const prices = stablecoins.then((list) => getFreshPrices(list.map((coin) => coin.id)));
   const powers = stablecoins.then(getSolanaPowersByCoin);
+  const solanaSupply = stablecoins.then(getSolanaSupplyByCoin);
   const listWithPowers = Promise.all([stablecoins, powers]);
 
   return (
     <StageProvider stages={STAGES}>
       <PageHeader title="Stablecoins" />
       <StageBar />
+      <Suspense fallback={null}>
+        <StageMarker stage="list" load={stablecoins} />
+      </Suspense>
       <div className={grid.stats}>
         <Suspense fallback={<BlockSkeleton height={176} />}>
-          <StagePanel stage="list" load={stablecoins}>
-            {(list) => {
+          <StagePanel stage="solana" load={Promise.all([stablecoins, solanaSupply])}>
+            {([list, onSolana]) => {
               const total = list.reduce((sum, coin) => sum + (coin.marketCapUsd ?? 0), 0);
+              const solanaTotal = Object.values(onSolana).reduce<number>((sum, value) => sum + (value ?? 0), 0);
               return (
                 <StatCard
                   icon={DollarCircleIcon}
@@ -144,8 +174,8 @@ export default function StablecoinsPage() {
                   info={INFO.supply}
                   badge={{ label: formatPercent(((list[0].marketCapUsd ?? 0) / total) * 100), tone: "brand" }}
                   metrics={[
-                    { value: formatUsd(total), label: "Market cap" },
-                    { value: String(list.length), label: "Coins" },
+                    { value: formatUsd(total), label: "All chains" },
+                    { value: formatUsd(solanaTotal), label: "On Solana" },
                   ]}
                 />
               );
@@ -189,27 +219,31 @@ export default function StablecoinsPage() {
       </div>
       <Panel icon={Coins01Icon} title="Largest stablecoins" info={INFO.table}>
         <Suspense fallback={<BlockSkeleton height={44 + 64 * 8.5} />}>
-          <StagePanel stage="prices" load={Promise.all([stablecoins, prices])}>
-            {([list, priceById]) => <PriceTable stablecoins={list} prices={priceById} />}
+          <StagePanel stage="prices" load={Promise.all([stablecoins, prices, solanaSupply])}>
+            {([list, priceById, onSolana]) => <PriceTable stablecoins={list} prices={priceById} solanaSupply={onSolana} />}
           </StagePanel>
         </Suspense>
       </Panel>
-      <Panel icon={ChartColumnIcon} title="Chains per stablecoin" info={INFO.chains}>
+      <Panel icon={ChartColumnIcon} title="Largest on Solana" info={INFO.onSolana}>
         <Suspense fallback={<BlockSkeleton height={360} />}>
-          <StagePanel stage="list" load={stablecoins}>
-            {(list) => {
-              const charted = list.slice(0, CHART_COINS).map((coin) => ({ ...coin, chains: Object.keys(coin.addressByChain).length }));
+          <StagePanel stage="solana" load={Promise.all([stablecoins, solanaSupply])}>
+            {([list, onSolana]) => {
+              const charted = list
+                .flatMap((coin) => (onSolana[coin.id] ? [{ ...coin, onSolana: onSolana[coin.id]! }] : []))
+                .sort((a, b) => b.onSolana - a.onSolana)
+                .slice(0, CHART_COINS);
+              if (!charted.length) return <EmptyState icon={ChartColumnIcon}>No stablecoin value read on Solana</EmptyState>;
               return (
                 <BarChart
-                  description={`Number of chains each of the ${charted.length} largest stablecoins is issued on`}
-                  ticks={niceTicks(0, Math.max(...charted.map((coin) => coin.chains))).map((value) => ({ value, label: String(value) }))}
+                  description={`Value on Solana of the ${charted.length} stablecoins with the most there`}
+                  ticks={niceTicks(0, charted[0].onSolana).map((value) => ({ value, label: formatUsd(value) }))}
                   bars={charted.map((coin) => ({
                     id: coin.id,
                     label: coin.symbol,
-                    value: coin.chains,
+                    value: coin.onSolana,
                     tooltip: {
-                      title: `${coin.chains} ${coin.chains === 1 ? "chain" : "chains"}`,
-                      lines: [coin.name, coin.marketCapUsd === null ? "Market cap unknown" : `Market cap ${formatUsd(coin.marketCapUsd)}`],
+                      title: `${formatUsd(coin.onSolana)} on Solana`,
+                      lines: [coin.name, coin.marketCapUsd === null ? "Market cap unknown" : `Market cap ${formatUsd(coin.marketCapUsd)} on all chains`],
                     },
                   }))}
                 />

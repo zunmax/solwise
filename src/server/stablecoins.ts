@@ -4,6 +4,7 @@ import { cacheLife } from "next/cache";
 import { coingecko } from "@/server/coingecko/client";
 import { getVenueQuotes } from "@/server/coingecko/exchangeDepth";
 import { getStablecoins, type Stablecoin } from "@/server/coingecko/listings";
+import { getOnchainTokens } from "@/server/coingecko/onchainTokens";
 import { getFreshPrices } from "@/server/coingecko/prices";
 import { logFailure, rethrowUnlessDataFailure } from "@/server/apiResponse";
 import { getEvmPowers } from "@/server/tokenPowers/evm";
@@ -27,6 +28,13 @@ export async function getSolanaPowersByCoin(stablecoins: Stablecoin[]): Promise<
   const onSolana = stablecoins.filter((coin) => coin.addressByChain.solana);
   const powers = await getSolanaPowers(onSolana.map((coin) => coin.addressByChain.solana));
   return Object.fromEntries(onSolana.map((coin) => [coin.id, powers[coin.addressByChain.solana]]));
+}
+
+/** Value on Solana by coin id: the supply of its Solana mint at CoinGecko's onchain price. Coins without a Solana mint are left out. */
+export async function getSolanaSupplyByCoin(stablecoins: Stablecoin[]): Promise<Record<string, number | null>> {
+  const onSolana = stablecoins.filter((coin) => coin.addressByChain.solana);
+  const tokens = await getOnchainTokens(onSolana.map((coin) => coin.addressByChain.solana));
+  return Object.fromEntries(onSolana.map((coin) => [coin.id, tokens[coin.addressByChain.solana]?.solanaValueUsd ?? null]));
 }
 
 export async function getStablecoinSummaries(): Promise<StablecoinSummary[]> {
