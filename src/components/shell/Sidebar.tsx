@@ -48,10 +48,12 @@ export function Sidebar() {
           <ActiveNav />
         </Suspense>
         {/* CoinGecko's attribution guide asks for its official logo, linked, with "Data powered by" beside it. */}
-        <a className={styles.attribution} href={COINGECKO_URL} target="_blank" rel="noopener noreferrer" aria-label="Data powered by CoinGecko">
-          <span className={styles.poweredBy}>Data powered by</span>
-          <Image className={styles.logoOnLight} src="/brand/coingecko-on-light.svg" alt="" width={110} height={24} unoptimized />
-          <Image className={styles.logoOnDark} src="/brand/coingecko-on-dark.svg" alt="" width={110} height={24} unoptimized />
+        <a className={styles.attribution} href={COINGECKO_URL} target="_blank" rel="noopener noreferrer">
+          <Image className={styles.geckoMark} src="/brand/coingecko-symbol.svg" alt="" width={32} height={32} unoptimized />
+          <span className={styles.credit}>
+            <span className={styles.poweredBy}>Data powered by</span>
+            <span className={styles.geckoName}>CoinGecko</span>
+          </span>
         </a>
       </aside>
     </>

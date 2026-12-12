@@ -103,10 +103,10 @@
 
 .attribution {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
+  align-items: center;
+  gap: 12px;
   margin-top: auto;
-  padding: 12px 14px 14px;
+  padding: 12px 14px;
   border: 1.5px solid var(--line);
   border-radius: var(--radius-md);
   background: var(--card);
@@ -117,32 +117,33 @@
   border-color: var(--brand);
 }
 
-.poweredBy {
-  color: var(--text-muted);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-}
-
-.logoOnLight,
-.logoOnDark {
-  width: 110px;
+.geckoMark {
+  flex: none;
+  width: 32px;
   height: auto;
 }
 
-/** The logo with dark lettering on light pages, the one with white lettering in dark mode. */
-.logoOnDark {
-  display: none;
+.credit {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
 }
 
-@media (prefers-color-scheme: dark) {
-  .logoOnLight {
-    display: none;
-  }
+.poweredBy {
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
 
-  .logoOnDark {
-    display: block;
-  }
+.geckoName {
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 650;
+  transition: color 160ms ease;
+}
+
+.attribution:hover .geckoName {
+  color: var(--brand-strong);
 }
 
 .topbar,
