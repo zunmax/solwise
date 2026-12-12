@@ -1,6 +1,6 @@
 import { formatPercent, formatUsd } from "@/lib/format";
 import type { NewsItem, Sector } from "@/server/coingecko/market";
-import { Badge } from "./Badge";
+import { Badge, changeTone } from "./Badge";
 import styles from "./MarketLists.module.css";
 
 export function SectorList({ sectors }: { sectors: Sector[] }) {
@@ -12,7 +12,7 @@ export function SectorList({ sectors }: { sectors: Sector[] }) {
             <span className={styles.title}>{sector.name}</span>
             <span className={`${styles.meta} tabular`}>{formatUsd(sector.marketCapUsd)} market cap</span>
           </span>
-          <Badge tone={sector.change24h >= 0 ? "good" : "bad"}>{formatPercent(sector.change24h, true)}</Badge>
+          <Badge tone={changeTone(sector.change24h)}>{formatPercent(sector.change24h, true)}</Badge>
         </li>
       ))}
     </ol>

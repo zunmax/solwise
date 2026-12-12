@@ -2,6 +2,7 @@ import { formatPercent, formatUsd } from "@/lib/format";
 import { COMFORTABLE_HEALTH, healthStatus, repaymentForHealth, type HealthStatus } from "@/lib/loanHealth";
 import type { Loan } from "@/server/loans/types";
 import { Badge, type Tone } from "./Badge";
+import { CopyAddress } from "./CopyAddress";
 import styles from "./LoanCard.module.css";
 
 export const STATUS_TONE: Record<HealthStatus, Tone> = { Liquidation: "bad", "At risk": "bad", Watch: "warn", Healthy: "good" };
@@ -47,6 +48,12 @@ export function LoanCard({ loan }: { loan: Loan }) {
         <div>
           <dt>Liquidation at</dt>
           <dd className="tabular">{formatPercent(loan.liquidationThreshold * 100)} of collateral</dd>
+        </div>
+        <div>
+          <dt>Loan account</dt>
+          <dd>
+            <CopyAddress address={loan.id} label={`${loan.protocol} loan account`} />
+          </dd>
         </div>
         {repay > 0 && (
           <div>

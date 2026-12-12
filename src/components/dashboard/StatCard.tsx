@@ -1,5 +1,6 @@
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import { Badge, type Tone } from "./Badge";
+import { InfoButton, type Info } from "./InfoButton";
 import styles from "./StatCard.module.css";
 
 type Props = {
@@ -8,9 +9,11 @@ type Props = {
   note: string;
   badge?: { label: string; tone: Tone };
   metrics: { value: string; label: string }[];
+  /** Explains the numbers behind an info button next to the title. */
+  info?: Info;
 };
 
-export function StatCard({ icon, title, note, badge, metrics }: Props) {
+export function StatCard({ icon, title, note, badge, metrics, info }: Props) {
   return (
     <section className={styles.card}>
       <div className={styles.head}>
@@ -18,7 +21,10 @@ export function StatCard({ icon, title, note, badge, metrics }: Props) {
           <HugeiconsIcon icon={icon} size={26} strokeWidth={1.8} />
         </span>
         <div className={styles.titles}>
-          <h2 className={styles.title}>{title}</h2>
+          <h2 className={styles.title}>
+            {title}
+            {info && <InfoButton title={title} info={info} />}
+          </h2>
           <p className={styles.note}>
             {note}
             {badge && <Badge tone={badge.tone}>{badge.label}</Badge>}

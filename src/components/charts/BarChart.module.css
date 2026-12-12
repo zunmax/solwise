@@ -6,12 +6,14 @@
   row-gap: 14px;
 }
 
-/** The top margin leaves room for a tooltip above a bar just under the tall-bar limit. */
+/**
+ * The top margin leaves room for a tooltip above a bar just under the tall-bar limit. It matches the line chart's,
+ * so the two chart types line up when they sit side by side. */
 .axis,
 .plot {
   position: relative;
   height: 300px;
-  margin-top: 24px;
+  margin-top: 72px;
 }
 
 .axis span {
@@ -182,7 +184,6 @@
   .axis,
   .plot {
     height: 220px;
-    margin-top: 48px;
   }
 
   .axis span,

@@ -9,6 +9,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { LineChart } from "@/components/charts/LineChart";
 import { EmptyState } from "@/components/dashboard/EmptyState";
+import type { Info } from "@/components/dashboard/InfoButton";
 import { PowersMatrix } from "@/components/dashboard/IssuerPowers";
 import grid from "@/components/dashboard/PageGrid.module.css";
 import { Panel } from "@/components/dashboard/Panel";
@@ -18,7 +19,7 @@ import { StagePanel } from "@/components/loading/StagePanel";
 import { StageBar, StageProvider, type Stage } from "@/components/loading/Stages";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { niceTicks } from "@/lib/chartScale";
-import { formatPrice, formatUsd, shortAddress } from "@/lib/format";
+import { formatPrice, formatUsd } from "@/lib/format";
 import { getFreshPrices } from "@/server/coingecko/prices";
 import { findStablecoin, getPowersByChain, getStablecoinHistory, getVenueSummary } from "@/server/stablecoins";
 
@@ -27,6 +28,34 @@ const STAGES: Stage[] = [
   { id: "venues", label: "Venues", source: "CoinGecko /coins/{id}/tickers" },
   { id: "powers", label: "Issuer powers", source: "Solana and EVM contracts, read onchain" },
 ];
+
+const INFO = {
+  price: {
+    about: "The price now and its highest and lowest point over 30 days. A dollar stablecoin far from $1 has lost its peg; not every stablecoin targets $1.",
+    method: "The current price is hidden when CoinGecko's last update is older than 15 minutes.",
+    data: "CoinGecko /simple/price and /coins/{id}/market_chart.",
+  },
+  venues: {
+    about: "The lowest and highest price this coin trades at right now across exchanges quoting it in dollars. A wide gap means some markets are stressed.",
+    method: "Markets marked stale or abnormal, with a spread over 2%, or with volume far above their order book are left out.",
+    data: "CoinGecko /coins/{id}/tickers with order-book depth.",
+  },
+  depth: {
+    about: "How much of this coin could be sold across all usable exchanges before the price falls 2%. Compare it with the market cap to see how hard a big exit would be.",
+    method: "The 2% sell depth of every usable market added together.",
+    data: "CoinGecko /coins/{id}/tickers with order-book depth.",
+  },
+  history: {
+    about: "The price over the last 30 days. Move along the chart to read any point.",
+    data: "CoinGecko /coins/{id}/market_chart.",
+  },
+  powers: {
+    about: "What the issuer can do to tokens on each chain where this coin has a contract: freeze them, take them back, pause transfers, or mint more. Copy any contract address to check it yourself.",
+    method:
+      "Solana mints are read from the chain. On EVM chains Bagcheck looks for known freeze and pause functions; contracts name them differently, so \"Unknown\" means it could not tell, not \"no\".",
+    data: "Contract addresses from CoinGecko /coins/list; powers read from Solana and public EVM RPCs.",
+  },
+} satisfies Record<string, Info>;
 
 async function StablecoinDetail({ params }: Pick<PageProps<"/stablecoins/[id]">, "params">) {
   const { id } = await params;
@@ -52,6 +81,7 @@ async function StablecoinDetail({ params }: Pick<PageProps<"/stablecoins/[id]">,
                   icon={DollarCircleIcon}
                   title="Price"
                   note="30-day high"
+                  info={INFO.price}
                   badge={prices.length ? { label: formatPrice(Math.max(...prices)), tone: "brand" } : undefined}
                   metrics={[
                     { value: price === null ? "No fresh price" : formatPrice(price), label: "Now" },
@@ -69,6 +99,7 @@ async function StablecoinDetail({ params }: Pick<PageProps<"/stablecoins/[id]">,
                 icon={Exchange01Icon}
                 title="Venue prices"
                 note="Dollar-quoted markets"
+                info={INFO.venues}
                 badge={{ label: `${summary.venues?.count ?? 0} venues`, tone: "neutral" }}
                 metrics={
                   summary.venues
@@ -89,6 +120,7 @@ async function StablecoinDetail({ params }: Pick<PageProps<"/stablecoins/[id]">,
                 icon={Money03Icon}
                 title="Sell depth"
                 note="Sellable before a 2% drop"
+                info={INFO.depth}
                 metrics={[
                   { value: formatUsd(summary.sellDepthUsd), label: "All venues" },
                   { value: coin.marketCapUsd === null ? "Unknown" : formatUsd(coin.marketCapUsd), label: "Market cap" },
@@ -98,7 +130,7 @@ async function StablecoinDetail({ params }: Pick<PageProps<"/stablecoins/[id]">,
           </StagePanel>
         </Suspense>
       </div>
-      <Panel icon={ChartLineData01Icon} title="Price, last 30 days" source="CoinGecko /coins/{id}/market_chart">
+      <Panel icon={ChartLineData01Icon} title="Price, last 30 days" info={INFO.history}>
         <Suspense fallback={<BlockSkeleton height={406} />}>
           <StagePanel stage="history" load={history}>
             {(points) => {
@@ -115,7 +147,7 @@ async function StablecoinDetail({ params }: Pick<PageProps<"/stablecoins/[id]">,
           </StagePanel>
         </Suspense>
       </Panel>
-      <Panel icon={GridViewIcon} title="Issuer powers by chain" source="Token contracts and mint accounts, read onchain">
+      <Panel icon={GridViewIcon} title="Issuer powers by chain" info={INFO.powers}>
         <Suspense fallback={<BlockSkeleton height={44 + 60 * 8.5} />}>
           <StagePanel stage="powers" load={powersByChain}>
             {(entries) =>
@@ -125,7 +157,7 @@ async function StablecoinDetail({ params }: Pick<PageProps<"/stablecoins/[id]">,
                   rows={entries.map((entry) => ({
                     key: entry.chain,
                     name: entry.chain,
-                    detail: shortAddress(entry.address),
+                    address: entry.address,
                     powers: entry.powers,
                   }))}
                 />

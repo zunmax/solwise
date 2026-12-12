@@ -28,10 +28,20 @@ export function formatAmount(value: number): string {
   return value > 0 && value < 0.0001 ? smallAmount.format(value) : amountFormat.format(value);
 }
 
-/** `value` is already a percent, such as 2.5 for 2.5%. */
+const percentDigits = (value: number) => (Math.abs(value) < 10 ? 2 : 1);
+
+/** `value` is already a percent, such as 2.5 for 2.5%. Values that round to zero print as 0.00%, never -0.00%. */
 export function formatPercent(value: number, withSign = false): string {
-  const sign = withSign && value > 0 ? "+" : "";
-  return `${sign}${value.toFixed(Math.abs(value) < 10 ? 2 : 1)}%`;
+  const digits = percentDigits(value);
+  const rounded = Number(value.toFixed(digits)) || 0;
+  const sign = withSign && rounded > 0 ? "+" : "";
+  return `${sign}${rounded.toFixed(digits)}%`;
+}
+
+/** Whether a change shows as up, down, or flat once printed by `formatPercent`. */
+export function changeDirection(value: number): "up" | "down" | "flat" {
+  const rounded = Number(value.toFixed(percentDigits(value)));
+  return rounded > 0 ? "up" : rounded < 0 ? "down" : "flat";
 }
 
 const ratioFormat = new Intl.NumberFormat("en-US", { maximumSignificantDigits: 5 });

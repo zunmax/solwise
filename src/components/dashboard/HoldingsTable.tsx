@@ -1,13 +1,11 @@
 import { formatAmount, formatPercent, formatPrice, formatUsd } from "@/lib/format";
 import type { Holding } from "@/server/holdings";
 import { Badge } from "./Badge";
+import { Change } from "./Change";
+import { CopyAddress } from "./CopyAddress";
 import table from "./DataTable.module.css";
 import { PowerChips } from "./IssuerPowers";
 
-function Change({ value }: { value: number | null }) {
-  if (value === null) return <span className={table.muted}>None</span>;
-  return <span className={value >= 0 ? table.up : table.down}>{formatPercent(value, true)}</span>;
-}
 
 export function TokenCell({ holding }: { holding: Holding }) {
   return (
@@ -17,7 +15,11 @@ export function TokenCell({ holding }: { holding: Holding }) {
       </span>
       <div>
         <span className={table.name}>{holding.name}</span>
-        <span className={table.symbol}>{holding.symbol}</span>
+        <span className={table.symbol}>
+          {holding.symbol}
+          {/* Native SOL has no mint: its "address" is the system program, which is not worth copying. */}
+          {holding.powers && <CopyAddress address={holding.mint} label={`${holding.symbol} mint`} />}
+        </span>
       </div>
       {holding.isLookalike && <Badge tone="bad">Lookalike</Badge>}
     </div>

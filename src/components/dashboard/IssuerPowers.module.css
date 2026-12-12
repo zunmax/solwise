@@ -21,7 +21,7 @@
 .table thead th {
   position: sticky;
   top: 0;
-  z-index: 1;
+  z-index: 2;
   height: 44px;
   padding: 0 12px;
   background: var(--frame);
@@ -51,8 +51,15 @@
   display: block;
 }
 
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+
 .detail {
-  display: block;
   color: var(--text-muted);
   font-size: 12.5px;
   font-weight: 500;

@@ -4,6 +4,7 @@ import { BarChart } from "@/components/charts/BarChart";
 import { EmptyState } from "@/components/dashboard/EmptyState";
 import { FundingTable, type FundingRow } from "@/components/dashboard/FundingTable";
 import grid from "@/components/dashboard/PageGrid.module.css";
+import type { Info } from "@/components/dashboard/InfoButton";
 import { Panel } from "@/components/dashboard/Panel";
 import { PlannerControls } from "@/components/dashboard/PlannerControls";
 import { StatCard } from "@/components/dashboard/StatCard";
@@ -26,7 +27,39 @@ const STAGES: Stage[] = [
 const VENUES_CHARTED = 12;
 /** Contracts priced this far from spot cover more than one token, such as 1000BONK, and are left out of the spot comparison. */
 const SAME_UNIT_TOLERANCE = 0.05;
-const OI_NOTE = "Open interest as CoinGecko reports it; Bybit, Bitget, MEXC and Hyperliquid come out at about half their own figures.";
+const OI_CAVEAT = "CoinGecko reports Bybit, Bitget, MEXC and Hyperliquid open interest at about half of those venues' own figures.";
+
+const INFO = {
+  openInterest: {
+    about: "The total value of open perpetual positions on this coin across every venue CoinGecko covers, and how much traded in 24 hours.",
+    method: OI_CAVEAT,
+    data: "CoinGecko /derivatives, perpetual contracts only.",
+  },
+  funding: {
+    about:
+      "Funding is what longs pay shorts (positive) or shorts pay longs (negative) to keep perp prices near spot. This is the average across venues, weighted by each market's open interest.",
+    method:
+      "Venues charge funding every 1, 4 or 8 hours, and it varies by market. Every rate is converted to one 8-hour period before comparing; the yearly rate assumes it stays the same. These conversions are Bagcheck's, not CoinGecko fields.",
+    data: "CoinGecko /derivatives for rates; each venue's own API for its funding interval.",
+  },
+  spot: {
+    about: "Whether perps trade above or below the coin's spot price right now.",
+    method: "The median perp price across compared venues is set against CoinGecko's spot price. Contracts that cover 1,000 tokens are left out.",
+    data: "CoinGecko /simple/price for spot; perp prices rebuilt from CoinGecko's index and basis.",
+  },
+  table: {
+    about:
+      "Every market whose funding interval Bagcheck can confirm, side by side. The bar grows right when longs pay and left when shorts pay. Basis is how far the perp trades from its index.",
+    method:
+      "CoinGecko's basis field is (index − price) ÷ price, so its sign is flipped to show the usual premium. Markets on other venues are left out because their funding interval cannot be confirmed, so their rates cannot be compared.",
+    data: "CoinGecko /derivatives; intervals from Binance, Bybit, OKX, Gate, Bitget and WhiteBIT; Hyperliquid and dYdX pay every hour.",
+  },
+  openInterestChart: {
+    about: "Where this coin's open perp positions sit, summed per venue.",
+    method: OI_CAVEAT,
+    data: "CoinGecko /derivatives.",
+  },
+} satisfies Record<string, Info>;
 
 function fundingRows(tickers: PerpTicker[], intervals: Record<string, number>): FundingRow[] {
   return tickers
@@ -80,6 +113,7 @@ async function Monitor({ searchParams }: Pick<PageProps<"/funding">, "searchPara
                 icon={Layers01Icon}
                 title="Open interest"
                 note="All perpetuals CoinGecko covers"
+                info={INFO.openInterest}
                 badge={{ label: `${new Set(perps.map((perp) => perp.exchangeId)).size} venues`, tone: "neutral" }}
                 metrics={[
                   { value: formatUsd(perps.reduce((sum, perp) => sum + perp.openInterestUsd, 0)), label: "Open" },
@@ -91,7 +125,7 @@ async function Monitor({ searchParams }: Pick<PageProps<"/funding">, "searchPara
         </Suspense>
         <Suspense fallback={<BlockSkeleton height={176} />}>
           <StagePanel stage="intervals" load={rows}>
-            {({ rows: compared }) => {
+            {({ rows: compared, perps }) => {
               if (!compared.length) return <StatCard icon={PercentSquareIcon} title="Funding" note="No venue to compare" metrics={[]} />;
               const weight = compared.reduce((sum, row) => sum + row.openInterestUsd, 0);
               const average = weight ? compared.reduce((sum, row) => sum + row.ratePerPeriod * row.openInterestUsd, 0) / weight : 0;
@@ -100,7 +134,8 @@ async function Monitor({ searchParams }: Pick<PageProps<"/funding">, "searchPara
                 <StatCard
                   icon={PercentSquareIcon}
                   title={`Funding per ${FUNDING_PERIOD_HOURS}h`}
-                  note="Weighted by open interest"
+                  note={`${compared.length} of ${perps.length} markets compared`}
+                  info={INFO.funding}
                   badge={{
                     label: `${formatPercent((average * HOURS_PER_YEAR) / FUNDING_PERIOD_HOURS, true)} a year`,
                     tone: average >= 0 ? "good" : "bad",
@@ -132,6 +167,7 @@ async function Monitor({ searchParams }: Pick<PageProps<"/funding">, "searchPara
                   icon={DollarCircleIcon}
                   title="Perps against spot"
                   note="Median perp price"
+                  info={INFO.spot}
                   badge={premium === null ? undefined : { label: `${premium >= 0 ? "+" : ""}${premium.toFixed(3)}%`, tone: "neutral" }}
                   metrics={[
                     { value: spotPrice === null ? "No fresh price" : formatPrice(spotPrice), label: "Spot" },
@@ -143,29 +179,20 @@ async function Monitor({ searchParams }: Pick<PageProps<"/funding">, "searchPara
           </StagePanel>
         </Suspense>
       </div>
-      <Panel
-        icon={PercentSquareIcon}
-        title={`${coin.label} funding by venue`}
-        source={`CoinGecko /derivatives; intervals from each venue. Yearly rates are Bagcheck's conversion. ${OI_NOTE}`}
-      >
+      <Panel icon={PercentSquareIcon} title={`${coin.label} funding by venue`} info={INFO.table}>
         <Suspense fallback={<BlockSkeleton height={44 + 64 * 8.5} />}>
           <StagePanel load={rows}>
-            {({ rows: compared, perps }) => (
-              <>
-                {compared.length ? (
-                  <FundingTable rows={compared} periodHours={FUNDING_PERIOD_HOURS} />
-                ) : (
-                  <EmptyState icon={PercentSquareIcon}>No venue with a confirmed funding interval</EmptyState>
-                )}
-                {perps.length > compared.length && (
-                  <EmptyNote count={perps.length - compared.length} />
-                )}
-              </>
-            )}
+            {({ rows: compared }) =>
+              compared.length ? (
+                <FundingTable rows={compared} periodHours={FUNDING_PERIOD_HOURS} />
+              ) : (
+                <EmptyState icon={PercentSquareIcon}>No venue with a confirmed funding interval</EmptyState>
+              )
+            }
           </StagePanel>
         </Suspense>
       </Panel>
-      <Panel icon={ChartColumnIcon} title="Open interest by venue" source={OI_NOTE}>
+      <Panel icon={ChartColumnIcon} title="Open interest by venue" info={INFO.openInterestChart}>
         <Suspense fallback={<BlockSkeleton height={360} />}>
           <StagePanel load={tickers}>
             {(perps) => {
@@ -190,14 +217,6 @@ async function Monitor({ searchParams }: Pick<PageProps<"/funding">, "searchPara
         </Suspense>
       </Panel>
     </StageProvider>
-  );
-}
-
-function EmptyNote({ count }: { count: number }) {
-  return (
-    <p className={grid.note}>
-      {count} more {count === 1 ? "market is" : "markets are"} left out because their funding interval could not be confirmed.
-    </p>
   );
 }
 

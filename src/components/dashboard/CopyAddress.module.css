@@ -1,0 +1,36 @@
+.copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xs);
+  background: var(--card);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    border-color 160ms ease,
+    color 160ms ease;
+}
+
+.copy:hover {
+  border-color: var(--brand);
+  color: var(--brand-strong);
+}
+
+.copied,
+.copied:hover {
+  border-color: var(--good);
+  color: var(--good);
+}
+
+.status {
+  font-weight: 600;
+}
+
+.status:empty {
+  display: none;
+}

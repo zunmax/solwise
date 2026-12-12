@@ -9,6 +9,8 @@ import {
 } from "@hugeicons/core-free-icons";
 import { Suspense } from "react";
 import grid from "@/components/dashboard/PageGrid.module.css";
+import { changeTone } from "@/components/dashboard/Badge";
+import type { Info } from "@/components/dashboard/InfoButton";
 import { Panel } from "@/components/dashboard/Panel";
 import { SectionCard } from "@/components/dashboard/SectionCard";
 import { StatCard } from "@/components/dashboard/StatCard";
@@ -27,6 +29,22 @@ const STAGES: Stage[] = [
   { id: "market", label: "Market", source: "CoinGecko /global" },
   { id: "stablecoins", label: "Stablecoins", source: "CoinGecko /coins/markets" },
 ];
+
+const INFO = {
+  marketCap: {
+    about: "The value of every coin CoinGecko tracks added together, its 24-hour change, and Bitcoin's share of it.",
+    data: "CoinGecko /global.",
+  },
+  fearGreed: {
+    about:
+      "CoinGecko's Fear & Greed index runs from 0 to 100. Up to 30 is extreme fear, 31 to 45 fear, 46 to 55 neutral, 56 to 70 greed, and above 70 extreme greed.",
+    data: "CoinGecko /global.",
+  },
+  supply: {
+    about: "The combined market value of the 30 largest stablecoins, and how much of it the biggest one holds.",
+    data: "CoinGecko /coins/markets, stablecoins category.",
+  },
+} satisfies Record<string, Info>;
 
 const SECTIONS = [
   { href: "/lp", icon: DropletIcon, title: "LP planner", text: "Compare Orca, Raydium and Meteora pools for a pair: fees against impermanent loss." },
@@ -53,7 +71,8 @@ export default function OverviewPage() {
                 icon={DollarCircleIcon}
                 title="Crypto market cap"
                 note="Last 24 hours"
-                badge={{ label: formatPercent(global.change24h, true), tone: global.change24h >= 0 ? "good" : "bad" }}
+                info={INFO.marketCap}
+                badge={{ label: formatPercent(global.change24h, true), tone: changeTone(global.change24h) }}
                 metrics={[
                   { value: formatUsd(global.marketCapUsd), label: "Market cap" },
                   { value: formatPercent(global.btcDominance), label: "BTC share" },
@@ -69,6 +88,7 @@ export default function OverviewPage() {
                 icon={Activity01Icon}
                 title="Fear & Greed"
                 note="CoinGecko index, 0 to 100"
+                info={INFO.fearGreed}
                 badge={global.fearGreed ? SENTIMENT[global.fearGreed.sentiment] : undefined}
                 metrics={[{ value: global.fearGreed ? String(global.fearGreed.value) : "None", label: "Today" }]}
               />
@@ -84,6 +104,7 @@ export default function OverviewPage() {
                   icon={Coins01Icon}
                   title="Stablecoin supply"
                   note={`Top ${list.length} stablecoins`}
+                  info={INFO.supply}
                   badge={{ label: `${list[0].symbol} ${formatPercent(((list[0].marketCapUsd ?? 0) / total) * 100)}`, tone: "brand" }}
                   metrics={[{ value: formatUsd(total), label: "Market cap" }]}
                 />

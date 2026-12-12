@@ -5,6 +5,7 @@ import { LineChart } from "@/components/charts/LineChart";
 import { EmptyState } from "@/components/dashboard/EmptyState";
 import { LpTable, type LpRow } from "@/components/dashboard/LpTable";
 import grid from "@/components/dashboard/PageGrid.module.css";
+import type { Info } from "@/components/dashboard/InfoButton";
 import { Panel } from "@/components/dashboard/Panel";
 import { PlannerControls } from "@/components/dashboard/PlannerControls";
 import { StatCard } from "@/components/dashboard/StatCard";
@@ -25,7 +26,36 @@ const STAGES: Stage[] = [
   { id: "fees", label: "Fee rates", source: "pool accounts, read onchain" },
   { id: "history", label: "Volume and price", source: "CoinGecko /onchain/.../pools/{pool}/ohlcv/day" },
 ];
-const NOTE = "Bagcheck estimates from past volume and price, not CoinGecko fields and not financial advice.";
+const ESTIMATE = "These are Bagcheck's own estimates from past data, not CoinGecko fields, and not financial advice.";
+
+const INFO = {
+  pools: {
+    about: "How many pools hold exactly these two tokens on Orca, Raydium and Meteora, and how much money sits in them.",
+    method: "Pools are matched on the two token mint addresses, never on names, so copycat pools are left out. Pools under $50k are skipped.",
+    data: "CoinGecko /onchain/search/pools and /onchain/networks/solana/tokens/{mint}/pools.",
+  },
+  fees: {
+    about: "The swap fee each pool charges, from the cheapest to the dearest pool of this pair.",
+    method:
+      "CoinGecko does not list fees for most Solana pools, so Bagcheck reads each pool's account on Solana. Meteora DLMM shows its base fee; a variable fee is added on top when prices move fast.",
+    data: "Pool accounts read from Solana; Raydium fee settings from a second config account.",
+  },
+  price: {
+    about: "How the first token's price moved against the second over the last 30 days. Price moves cause impermanent loss.",
+    data: "CoinGecko daily candles (/onchain/networks/solana/pools/{pool}/ohlcv/day) of the busiest pool.",
+  },
+  table: {
+    about:
+      "What a deposit made 30 days ago would have earned in each pool. Fees earned minus impermanent loss gives the net result.",
+    method: `Fees = deposit × the pool's 30-day fees to liquidity providers ÷ the pool's reserve. Concentrated pools (Orca Whirlpool, Raydium CLMM, Meteora DLMM) earn only on days the price closes inside your range. Impermanent loss compares the position with simply holding both tokens. ${ESTIMATE}`,
+    data: "CoinGecko pool lists and daily candles; fee rates and the protocol's cut read from each pool account.",
+  },
+  feesChart: {
+    about: "The fees each pool would have paid on your deposit over the last 30 days, before impermanent loss.",
+    method: ESTIMATE,
+    data: "CoinGecko daily volume per pool, with fee rates read from Solana.",
+  },
+} satisfies Record<string, Info>;
 
 /** Reads a number from the URL, falling back to `fallback` when it is missing or outside [min, max]. */
 function readNumber(value: string | string[] | undefined, fallback: number, min: number, max: number): number {
@@ -99,6 +129,7 @@ async function Planner({ searchParams }: Pick<PageProps<"/lp">, "searchParams">)
                 icon={Layers01Icon}
                 title="Pools compared"
                 note="Orca, Raydium and Meteora"
+                info={INFO.pools}
                 metrics={[
                   { value: String(pools.length), label: "Pools" },
                   { value: formatUsd(pools.reduce((sum, pool) => sum + pool.reserveUsd, 0)), label: "Reserves" },
@@ -116,6 +147,7 @@ async function Planner({ searchParams }: Pick<PageProps<"/lp">, "searchParams">)
                   icon={Money03Icon}
                   title="Fee tiers"
                   note="Read from each pool account"
+                  info={INFO.fees}
                   badge={{ label: `${rates.length} of ${pools.length} known`, tone: rates.length === pools.length ? "good" : "neutral" }}
                   metrics={
                     rates.length
@@ -140,6 +172,7 @@ async function Planner({ searchParams }: Pick<PageProps<"/lp">, "searchParams">)
                   icon={ChartLineData01Icon}
                   title="Price move"
                   note={`${baseSymbol} in ${quoteSymbol}, ${prices.length} days`}
+                  info={INFO.price}
                   badge={{ label: formatPercent(change, true), tone: Math.abs(change) < 5 ? "good" : "warn" }}
                   metrics={[
                     { value: formatRatio(prices[0].price, quoteSymbol), label: "Then" },
@@ -151,7 +184,7 @@ async function Planner({ searchParams }: Pick<PageProps<"/lp">, "searchParams">)
           </StagePanel>
         </Suspense>
       </div>
-      <Panel icon={DropletIcon} title={`${pair.label} pools`} source={`CoinGecko pools and daily candles; fee rates read from pool accounts. ${NOTE}`}>
+      <Panel icon={DropletIcon} title={`${pair.label} pools`} info={INFO.table}>
         <Suspense fallback={<BlockSkeleton height={44 + 64 * 6} />}>
           <StagePanel load={rows}>
             {(planned) =>
@@ -161,7 +194,7 @@ async function Planner({ searchParams }: Pick<PageProps<"/lp">, "searchParams">)
         </Suspense>
       </Panel>
       <div className={grid.pair}>
-        <Panel icon={ChartColumnIcon} title="Fees earned by pool" source={NOTE}>
+        <Panel icon={ChartColumnIcon} title="Fees earned by pool" info={INFO.feesChart}>
           <Suspense fallback={<BlockSkeleton height={360} />}>
             <StagePanel load={rows}>
               {(planned) => {
@@ -186,7 +219,7 @@ async function Planner({ searchParams }: Pick<PageProps<"/lp">, "searchParams">)
             </StagePanel>
           </Suspense>
         </Panel>
-        <Panel icon={ChartLineData01Icon} title={`${baseSymbol} in ${quoteSymbol}`} source="CoinGecko daily candles of the busiest pool">
+        <Panel icon={ChartLineData01Icon} title={`${baseSymbol} in ${quoteSymbol}`} info={INFO.price}>
           <Suspense fallback={<BlockSkeleton height={406} />}>
             <StagePanel stage="history" load={history}>
               {({ prices }) => {

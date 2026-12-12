@@ -10,7 +10,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { BarChart } from "@/components/charts/BarChart";
+import { CopyAddress } from "@/components/dashboard/CopyAddress";
 import table from "@/components/dashboard/DataTable.module.css";
+import { Change } from "@/components/dashboard/Change";
+import type { Info } from "@/components/dashboard/InfoButton";
 import { PowersMatrix } from "@/components/dashboard/IssuerPowers";
 import grid from "@/components/dashboard/PageGrid.module.css";
 import { Panel } from "@/components/dashboard/Panel";
@@ -33,6 +36,40 @@ const STAGES: Stage[] = [
 ];
 const CHART_COINS = 15;
 
+const POWERS_METHOD =
+  "Read straight from each token's mint account on Solana. \"Unknown\" means the chain could not confirm either way, which is not the same as \"no\".";
+
+const INFO = {
+  supply: {
+    about: "The combined market value of the 30 largest stablecoins, and how much of it the biggest one holds.",
+    data: "CoinGecko /coins/markets, stablecoins category.",
+  },
+  freeze: {
+    about: "How many of these stablecoins' issuers can freeze the tokens in your wallet on Solana, so you cannot move them.",
+    method: POWERS_METHOD,
+    data: "Solana mint accounts; the mint addresses come from CoinGecko /coins/list.",
+  },
+  takeBack: {
+    about: "How many issuers can take tokens out of any wallet (a permanent delegate) or pause all transfers on Solana.",
+    method: POWERS_METHOD,
+    data: "Solana mint accounts; the mint addresses come from CoinGecko /coins/list.",
+  },
+  table: {
+    about: "The 30 largest stablecoins by market value, with live price, 24-hour change, how many chains each lives on, and its Solana mint address to copy.",
+    method: "Prices older than 15 minutes are hidden, because CoinGecko can return stale prices without warning. Not every stablecoin targets $1: EURC follows the euro.",
+    data: "CoinGecko /coins/markets, /simple/price and /coins/list.",
+  },
+  chains: {
+    about: "How many blockchains each of the 15 largest stablecoins is issued on. More chains means more places the issuer controls a contract.",
+    data: "CoinGecko /coins/list with platform addresses.",
+  },
+  powers: {
+    about: "What each issuer can do to tokens held on Solana: freeze them, take them back, pause transfers, or mint more.",
+    method: POWERS_METHOD,
+    data: "Solana mint accounts; the mint addresses come from CoinGecko /coins/list.",
+  },
+} satisfies Record<string, Info>;
+
 function countPowers(powers: Record<string, TokenPowers>, power: keyof TokenPowers, answer: "yes" | "unknown") {
   return Object.values(powers).filter((entry) => entry[power] === answer).length;
 }
@@ -48,6 +85,7 @@ function PriceTable({ stablecoins, prices }: { stablecoins: Stablecoin[]; prices
             <th scope="col">24h</th>
             <th scope="col">Market cap</th>
             <th scope="col">Chains</th>
+            <th scope="col">Solana mint</th>
           </tr>
         </thead>
         <tbody>
@@ -59,7 +97,7 @@ function PriceTable({ stablecoins, prices }: { stablecoins: Stablecoin[]; prices
                   <div className={table.token}>
                     <Image className={table.logo} src={coin.imageUrl} alt="" width={32} height={32} />
                     <div>
-                      <Link href={`/stablecoins/${coin.id}`} className={`${table.name} ${table.rowLink}`}>
+                      <Link href={`/stablecoins/${coin.id}`} className={table.name}>
                         {coin.name}
                       </Link>
                       <span className={table.symbol}>{coin.symbol}</span>
@@ -68,14 +106,17 @@ function PriceTable({ stablecoins, prices }: { stablecoins: Stablecoin[]; prices
                 </td>
                 <td>{price ? formatPrice(price.usd) : <span className={table.muted}>No fresh price</span>}</td>
                 <td>
-                  {price?.change24h == null ? (
-                    <span className={table.muted}>None</span>
-                  ) : (
-                    <span className={price.change24h >= 0 ? table.up : table.down}>{formatPercent(price.change24h, true)}</span>
-                  )}
+                  <Change value={price?.change24h ?? null} />
                 </td>
                 <td>{coin.marketCapUsd === null ? <span className={table.muted}>Unknown</span> : formatUsd(coin.marketCapUsd)}</td>
                 <td>{Object.keys(coin.addressByChain).length}</td>
+                <td>
+                  {coin.addressByChain.solana ? (
+                    <CopyAddress address={coin.addressByChain.solana} label={`${coin.symbol} mint`} />
+                  ) : (
+                    <span className={table.muted}>Not on Solana</span>
+                  )}
+                </td>
               </tr>
             );
           })}
@@ -105,6 +146,7 @@ export default function StablecoinsPage() {
                   icon={DollarCircleIcon}
                   title="Stablecoin supply"
                   note={`${list[0].symbol} share`}
+                  info={INFO.supply}
                   badge={{ label: formatPercent(((list[0].marketCapUsd ?? 0) / total) * 100), tone: "brand" }}
                   metrics={[
                     { value: formatUsd(total), label: "Market cap" },
@@ -122,6 +164,7 @@ export default function StablecoinsPage() {
                 icon={SquareLock01Icon}
                 title="Freeze power"
                 note="Issuers on Solana"
+                info={INFO.freeze}
                 badge={{ label: `${countPowers(byCoin, "canFreeze", "unknown")} unknown`, tone: "neutral" }}
                 metrics={[
                   { value: String(countPowers(byCoin, "canFreeze", "yes")), label: "Can freeze" },
@@ -138,6 +181,7 @@ export default function StablecoinsPage() {
                 icon={Shield01Icon}
                 title="Take-back power"
                 note="Issuers on Solana"
+                info={INFO.takeBack}
                 badge={{ label: `${countPowers(byCoin, "canPause", "yes")} can pause`, tone: "warn" }}
                 metrics={[
                   { value: String(countPowers(byCoin, "canTakeBack", "yes")), label: "Can take back" },
@@ -148,14 +192,14 @@ export default function StablecoinsPage() {
           </StagePanel>
         </Suspense>
       </div>
-      <Panel icon={Coins01Icon} title="Largest stablecoins" source="CoinGecko /coins/markets, /simple/price">
+      <Panel icon={Coins01Icon} title="Largest stablecoins" info={INFO.table}>
         <Suspense fallback={<BlockSkeleton height={44 + 64 * 8.5} />}>
           <StagePanel stage="prices" load={Promise.all([stablecoins, prices])}>
             {([list, priceById]) => <PriceTable stablecoins={list} prices={priceById} />}
           </StagePanel>
         </Suspense>
       </Panel>
-      <Panel icon={ChartColumnIcon} title="Chains per stablecoin" source="CoinGecko /coins/list">
+      <Panel icon={ChartColumnIcon} title="Chains per stablecoin" info={INFO.chains}>
         <Suspense fallback={<BlockSkeleton height={360} />}>
           <StagePanel stage="list" load={stablecoins}>
             {(list) => {
@@ -179,14 +223,16 @@ export default function StablecoinsPage() {
           </StagePanel>
         </Suspense>
       </Panel>
-      <Panel icon={GridViewIcon} title="Issuer powers on Solana" source="Solana mint accounts, read onchain">
+      <Panel icon={GridViewIcon} title="Issuer powers on Solana" info={INFO.powers}>
         <Suspense fallback={<BlockSkeleton height={44 + 60 * 8.5} />}>
           <StagePanel stage="powers" load={listWithPowers}>
             {([list, byCoin]) => (
               <PowersMatrix
                 firstColumn="Stablecoin"
                 rows={list.flatMap((coin) =>
-                  byCoin[coin.id] ? [{ key: coin.id, name: coin.symbol, detail: coin.name, powers: byCoin[coin.id] }] : [],
+                  byCoin[coin.id]
+                    ? [{ key: coin.id, name: coin.symbol, detail: coin.name, address: coin.addressByChain.solana, powers: byCoin[coin.id] }]
+                    : [],
                 )}
               />
             )}

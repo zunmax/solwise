@@ -1,4 +1,5 @@
-import { formatPercent, formatUsd } from "@/lib/format";
+import { formatUsd } from "@/lib/format";
+import { Change } from "./Change";
 import table from "./DataTable.module.css";
 import styles from "./FundingTable.module.css";
 
@@ -58,7 +59,7 @@ export function FundingTable({ rows, periodHours }: { rows: FundingRow[]; period
                       style={{ width: `${(Math.abs(row.apr) / widest) * 50}%` }}
                     />
                   </span>
-                  <span className={row.apr >= 0 ? table.up : table.down}>{formatPercent(row.apr, true)}</span>
+                  <Change value={row.apr} />
                 </div>
               </td>
               <td>{row.basisPercent === null ? <span className={table.muted}>None</span> : formatRate(row.basisPercent)}</td>

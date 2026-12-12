@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { formatPercent, formatPrice } from "@/lib/format";
-import { Badge } from "./Badge";
+import { Badge, changeTone } from "./Badge";
 import styles from "./CoinList.module.css";
 
 export type CoinRow = { id: string; symbol: string; name: string; imageUrl: string; priceUsd: number; change24h: number | null; note?: string };
@@ -21,7 +21,7 @@ export function CoinList({ coins }: { coins: CoinRow[] }) {
           {coin.change24h === null ? (
             <Badge tone="neutral">None</Badge>
           ) : (
-            <Badge tone={coin.change24h >= 0 ? "good" : "bad"}>{formatPercent(coin.change24h, true)}</Badge>
+            <Badge tone={changeTone(coin.change24h)}>{formatPercent(coin.change24h, true)}</Badge>
           )}
         </li>
       ))}

@@ -37,7 +37,6 @@
 }
 
 .table tbody tr {
-  position: relative;
   height: 64px;
   border-top: 1.5px solid var(--line);
   transition: background-color 160ms ease;
@@ -92,17 +91,22 @@
   text-overflow: ellipsis;
 }
 
-.symbol {
-  display: block;
-  color: var(--text-muted);
-  font-size: 12.5px;
+a.name {
+  transition: color 160ms ease;
 }
 
-/** Stretches the row's link over the whole row. */
-.rowLink::after {
-  content: "";
-  position: absolute;
-  inset: 0;
+a.name:hover {
+  color: var(--brand-strong);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.symbol {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-muted);
+  font-size: 12.5px;
 }
 
 .muted {

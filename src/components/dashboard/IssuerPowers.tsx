@@ -1,5 +1,6 @@
 import type { Answer, TokenPowers } from "@/server/tokenPowers/types";
 import { Badge, type Tone } from "./Badge";
+import { CopyAddress } from "./CopyAddress";
 import styles from "./IssuerPowers.module.css";
 
 const POWERS: { key: keyof TokenPowers; label: string; yes: string; unknown: string }[] = [
@@ -28,7 +29,8 @@ export function PowerChips({ powers }: { powers: TokenPowers | null }) {
   );
 }
 
-type Row = { key: string; name: string; detail: string; powers: TokenPowers };
+/** `address` is the token's contract or mint on that row's chain, shown with a copy button. */
+type Row = { key: string; name: string; detail?: string; address?: string; powers: TokenPowers };
 
 /** One row per token or chain, one column per power. Scrolls inside its card past eight rows. */
 export function PowersMatrix({ rows, firstColumn }: { rows: Row[]; firstColumn: string }) {
@@ -50,7 +52,10 @@ export function PowersMatrix({ rows, firstColumn }: { rows: Row[]; firstColumn: 
             <tr key={row.key}>
               <th scope="row">
                 <span className={styles.name}>{row.name}</span>
-                <span className={styles.detail}>{row.detail}</span>
+                <span className={styles.meta}>
+                  {row.detail && <span className={styles.detail}>{row.detail}</span>}
+                  {row.address && <CopyAddress address={row.address} label={`${row.name} address`} />}
+                </span>
               </th>
               {POWERS.map((power) => (
                 <td key={power.key}>

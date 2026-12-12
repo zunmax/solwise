@@ -1,6 +1,7 @@
 import type { PoolOutcome } from "@/lib/lpPlan";
 import { formatPercent, formatUsd } from "@/lib/format";
 import { Badge } from "./Badge";
+import { CopyAddress } from "./CopyAddress";
 import table from "./DataTable.module.css";
 
 export type LpRow = PoolOutcome & {
@@ -42,6 +43,7 @@ export function LpTable({ rows }: { rows: LpRow[] }) {
               <td>
                 <span className={table.name}>{row.name}</span>
                 <span className={table.symbol}>{row.kind}</span>
+                <CopyAddress address={row.address} label={`${row.kind} pool address`} />
               </td>
               <td>{row.feeRate === null ? <span className={table.muted}>Unknown</span> : formatPercent(row.feeRate * 100)}</td>
               <td>{row.lpShare === null ? <span className={table.muted}>Unknown</span> : formatPercent(row.lpShare * 100)}</td>

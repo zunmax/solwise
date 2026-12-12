@@ -3,5 +3,6 @@
   flex-direction: column;
   gap: 16px;
   min-width: 0;
-  animation: rise 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  /** `backwards`, not `both`: a kept end transform would trap info popovers under the next block. */
+  animation: rise 420ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
 }

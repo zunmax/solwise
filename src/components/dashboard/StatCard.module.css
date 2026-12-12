@@ -1,5 +1,7 @@
+/** Grows to fill its grid cell, so cards in one row share the tallest card's height. */
 .card {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: 18px;
   min-width: 0;
@@ -10,7 +12,9 @@
   box-shadow: var(--shadow);
 }
 
+/** Positioned so the info popover opens just below the header. */
 .head {
+  position: relative;
   display: flex;
   gap: 14px;
   padding-bottom: 18px;
@@ -36,6 +40,9 @@
 }
 
 .title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   font-size: 21px;
   font-weight: 650;
   letter-spacing: -0.025em;
