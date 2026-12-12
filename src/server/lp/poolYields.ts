@@ -3,7 +3,7 @@ import "server-only";
 import { cacheLife } from "next/cache";
 import { coingecko } from "@/server/coingecko/client";
 import type { PoolFee } from "./poolFees";
-import { getDailyCandles, LP_DEX_IDS, toPool, type Pool, type PoolRow } from "./pools";
+import { getDailyCandles, LP_DEX_IDS, toPool, type IncludedToken, type Pool, type PoolRow } from "./pools";
 
 const MEGAFILTER_PAGES = 3;
 const MIN_RESERVE_USD = 250_000;
@@ -15,7 +15,6 @@ export const VOLUME_DAYS = 7;
 const MAX_DAILY_TURNOVER = 10;
 const DAYS_PER_YEAR = 365;
 
-type IncludedToken = { id: string; type: string; attributes: { coingecko_coin_id: string | null } };
 type MegafilterPage = { data: PoolRow[]; included?: IncludedToken[] };
 
 /** `baseCoinId` and `quoteCoinId` are both CoinGecko coin ids: pools with an unlisted token are left out. */

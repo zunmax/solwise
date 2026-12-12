@@ -90,9 +90,34 @@ export async function findPairPools(mintA: string, mintB: string): Promise<Pool[
     .slice(0, POOLS_COMPARED);
 }
 
-/** Addresses of the token's busiest pools on any DEX, in CoinGecko's order of volume and liquidity. */
+/** A token CoinGecko returns beside pools when asked to include them; `coingecko_coin_id` is null for unlisted tokens. */
+export type IncludedToken = { id: string; type: string; attributes: { coingecko_coin_id: string | null } };
+
+async function tokenPoolsWithTokens(mint: string): Promise<{ data: PoolRow[]; included?: IncludedToken[] }> {
+  "use cache";
+  cacheLife("history");
+
+  return coingecko(`/onchain/networks/solana/tokens/${mint}/pools`, {
+    include: "base_token,quote_token",
+    sort: "h24_volume_usd_liquidity_desc",
+    page: 1,
+  });
+}
+
+/**
+ * Addresses of the token's busiest pools on any DEX, in CoinGecko's order of volume and liquidity, leaving out pools
+ * whose other token CoinGecko does not list: spoofed pools pair a fake token valued at billions with a real one. */
 export async function getTokenPoolAddresses(mint: string, limit: number): Promise<string[]> {
-  return (await tokenPools(mint, 1)).slice(0, limit).map((row) => row.attributes.address);
+  const { data, included = [] } = await tokenPoolsWithTokens(mint);
+  const listed = new Set(included.filter((token) => token.attributes.coingecko_coin_id).map((token) => token.id));
+  const own = `${NETWORK_PREFIX}${mint}`;
+  return data
+    .filter((row) => {
+      const base = row.relationships.base_token.data.id;
+      return listed.has(base === own ? row.relationships.quote_token.data.id : base);
+    })
+    .slice(0, limit)
+    .map((row) => row.attributes.address);
 }
 
 /** CoinGecko accepts at least 30 addresses per `pools/multi` request. */

@@ -51,6 +51,7 @@ export async function getSaveReserves(): Promise<LendingReserve[]> {
     return {
       protocol: "Save",
       market: "Main",
+      primaryMarket: true,
       address: reserve.address,
       mint: liquidity.mintPubkey,
       supplyApy: aprToApy(parseRate(rates.supplyInterest)),

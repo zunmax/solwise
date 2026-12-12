@@ -31,6 +31,7 @@ export async function getProject0Reserves(): Promise<LendingReserve[]> {
       return {
         protocol: "Project 0",
         market: "Main",
+        primaryMarket: true,
         address: bank.address,
         mint: bank.mint,
         supplyApy: bank.rates.deposit_apy_pct + bank.rates.lending_emissions_apy_pct,

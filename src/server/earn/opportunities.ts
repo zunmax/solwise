@@ -29,8 +29,9 @@ const SOURCES: { name: string; exposures: Exposure[]; load: (exposure: Exposure)
 ];
 
 /**
- * A position takes the score of the weakest of the token it holds and the tokens it redeems into. When that is one it
- * redeems into, `scoredBy` names it: it is that token's safety, not the platform's. */
+ * A position holding a token takes that token's score, capped by a pause or depeg of what it redeems into. One with no
+ * token of its own (a lending deposit, vault share, PT or pool share) takes the score of the weakest token it redeems
+ * into, and `scoredBy` names that token: it is that token's safety, not the platform's. */
 export type ScoredOpportunity = Opportunity & { safety: Safety; scoredBy: string | null };
 export type FinderResult = { rows: ScoredOpportunity[]; unavailable: string[] };
 
@@ -81,20 +82,18 @@ export async function scoreOpportunities({ rows: chosen, incidents, unavailable 
 
   const rows = chosen
     .map((row): ScoredOpportunity => {
-      const exit =
-        row.heldMint && row.exit.kind === "sell" ? { kind: "sell" as const, liquidityUsd: inputs[row.heldMint].exitLiquidityUsd } : row.exit;
-      /** The held token comes first, so it decides a tie; a depeg of what it redeems into, such as hyUSD under its Earn Pool share, still shows. */
-      const candidates = [
-        ...(row.heldMint ? [{ label: null, safety: safetyOf(row.heldMint) }] : []),
-        ...row.underlyingMints.map((mint, index) => ({ label: row.underlyingLabels[index], safety: safetyOf(mint) })),
-      ];
-      const cappedUnscored = candidates.find((entry) => entry.safety.score === null && entry.safety.cap);
-      if (cappedUnscored) {
-        const cap = cappedUnscored.label ? `${cappedUnscored.label}: ${cappedUnscored.safety.cap}` : cappedUnscored.safety.cap;
-        return { ...row, exit, safety: notScored(cap), scoredBy: null };
+      const underlying = row.underlyingMints.map((mint, index) => ({ label: row.underlyingLabels[index], safety: safetyOf(mint) }));
+      if (row.heldMint) {
+        const exit = row.exit.kind === "sell" ? { kind: "sell" as const, liquidityUsd: inputs[row.heldMint].exitLiquidityUsd } : row.exit;
+        /** A held token keeps its own score; what it redeems into passes on only a pause or depeg, such as hyUSD under its Earn Pool share. */
+        const capped = underlying.find((entry) => entry.safety.cap);
+        const incident = incidents[row.heldMint] ?? (capped ? `${capped.label}: ${capped.safety.cap}` : null);
+        return { ...row, exit, safety: scoreSafety(inputs[row.heldMint], incident), scoredBy: null };
       }
-      const weakest = candidates.filter((entry) => entry.safety.score !== null).sort((a, b) => a.safety.score! - b.safety.score!)[0];
-      return weakest ? { ...row, exit, safety: weakest.safety, scoredBy: weakest.label } : { ...row, exit, safety: notScored(null), scoredBy: null };
+      const cappedUnscored = underlying.find((entry) => entry.safety.score === null && entry.safety.cap);
+      if (cappedUnscored) return { ...row, safety: notScored(`${cappedUnscored.label}: ${cappedUnscored.safety.cap}`), scoredBy: null };
+      const weakest = underlying.filter((entry) => entry.safety.score !== null).sort((a, b) => a.safety.score! - b.safety.score!)[0];
+      return weakest ? { ...row, safety: weakest.safety, scoredBy: weakest.label } : { ...row, safety: notScored(null), scoredBy: null };
     })
     .sort((a, b) => (rankingYield(b) ?? -Infinity) - (rankingYield(a) ?? -Infinity));
   return { rows, unavailable };

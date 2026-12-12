@@ -15,5 +15,4 @@ export const EARN_PLATFORMS = [
 ] as const;
 
 /** Option platform labels start with the platform's name, such as "Kamino, Main market" or "Orca Whirlpool". */
-export const platformCoinId = (platform: string): string | null =>
-  EARN_PLATFORMS.find((entry) => platform.startsWith(entry.name))?.coinId ?? null;
+export const platformOf = (platform: string) => EARN_PLATFORMS.find((entry) => platform.startsWith(entry.name)) ?? null;

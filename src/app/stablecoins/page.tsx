@@ -28,6 +28,7 @@ import { niceTicks } from "@/lib/chartScale";
 import { formatPercent, formatPrice, formatUsd } from "@/lib/format";
 import { getStablecoins, type Stablecoin } from "@/server/coingecko/listings";
 import { getFreshPrices } from "@/server/coingecko/prices";
+import { section } from "@/server/apiResponse";
 import { getSolanaPowersByCoin, getSolanaSupplyByCoin } from "@/server/stablecoins";
 import type { TokenPowers } from "@/server/tokenPowers/types";
 
@@ -151,6 +152,8 @@ export default function StablecoinsPage() {
   const prices = stablecoins.then((list) => getFreshPrices(list.map((coin) => coin.id)));
   const powers = stablecoins.then(getSolanaPowersByCoin);
   const solanaSupply = stablecoins.then(getSolanaSupplyByCoin);
+  /** The price table shows Solana supply as one column, so it still loads when that read fails. */
+  const tableSupply = section(solanaSupply.then((byCoin) => [byCoin])).then((result) => (result.status === "ok" ? result.items[0] : {}));
   const listWithPowers = Promise.all([stablecoins, powers]);
 
   return (
@@ -219,7 +222,7 @@ export default function StablecoinsPage() {
       </div>
       <Panel icon={Coins01Icon} title="Largest stablecoins" info={INFO.table}>
         <Suspense fallback={<BlockSkeleton height={44 + 64 * 8.5} />}>
-          <StagePanel stage="prices" load={Promise.all([stablecoins, prices, solanaSupply])}>
+          <StagePanel stage="prices" load={Promise.all([stablecoins, prices, tableSupply])}>
             {([list, priceById, onSolana]) => <PriceTable stablecoins={list} prices={priceById} solanaSupply={onSolana} />}
           </StagePanel>
         </Suspense>

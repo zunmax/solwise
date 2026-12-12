@@ -1,9 +1,8 @@
 import Link from "next/link";
 import { formatPercent, formatUsd } from "@/lib/format";
 import { isTightExit } from "@/lib/yieldFinder";
-import type { CoinDetails } from "@/server/coingecko/coinDetails";
 import { rankingYield, type ScoredOpportunity } from "@/server/earn/opportunities";
-import { platformCoinId } from "@/server/earn/platforms";
+import { platformOf } from "@/server/earn/platforms";
 import type { Exit, Fee, Opportunity } from "@/server/earn/types";
 import { Badge } from "./Badge";
 import table from "./DataTable.module.css";
@@ -96,11 +95,28 @@ function SafetyCell({ row }: { row: ScoredOpportunity }) {
   );
 }
 
+/** What CoinGecko says about a platform: its total value locked, and how long its own token has traded. */
+export type PlatformFacts = { tvlUsd: number | null; tokenAgeDays: number | null };
+
 type Props = {
   rows: ScoredOpportunity[];
-  /** CoinGecko details of the platforms' own tokens, by coin id, for each platform's total value locked. */
-  platforms: Record<string, CoinDetails>;
+  /** By the CoinGecko id of the platform's token. */
+  platforms: Record<string, PlatformFacts>;
 };
+
+const DAYS_PER_YEAR = 365;
+
+/** "Jupiter $1.75B TVL, token listed 2.1 years", naming the platform so its TVL is not read as the option's size. */
+function platformLine(platform: string, platforms: Record<string, PlatformFacts>): string | null {
+  const entry = platformOf(platform);
+  const facts = entry ? platforms[entry.coinId] : undefined;
+  if (!entry || !facts) return null;
+  const parts = [
+    facts.tvlUsd === null ? null : `${entry.name} ${formatUsd(facts.tvlUsd)} TVL`,
+    facts.tokenAgeDays === null ? null : `token listed ${(facts.tokenAgeDays / DAYS_PER_YEAR).toFixed(1)} years`,
+  ].filter(Boolean);
+  return parts.length ? parts.join(", ") : null;
+}
 
 /** Options with one exposure, highest yield first. Each links to its detail page. Rows arrive sorted. */
 export function OpportunityTable({ rows, platforms }: Props) {
@@ -119,8 +135,7 @@ export function OpportunityTable({ rows, platforms }: Props) {
         </thead>
         <tbody>
           {rows.map((row) => {
-            const coinId = platformCoinId(row.platform);
-            const tvl = coinId === null ? null : (platforms[coinId]?.tvlUsd ?? null);
+            const facts = platformLine(row.platform, platforms);
             return (
               <tr key={row.id}>
                 <td>
@@ -129,8 +144,9 @@ export function OpportunityTable({ rows, platforms }: Props) {
                   </Link>
                   <span className={table.symbol}>
                     {row.platform}
-                    {tvl !== null && ` · ${formatUsd(tvl)} TVL`}
+                    {row.isolatedMarket && " (isolated)"}
                   </span>
+                  {facts && <span className={table.symbol}>{facts}</span>}
                 </td>
                 <td>
                   <YieldCell row={row} />

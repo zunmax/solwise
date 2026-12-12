@@ -73,6 +73,7 @@ export async function lendingSource(exposure: Exposure): Promise<SourceResult> {
           heldMint: null,
           underlyingMints: [results[index].mint],
           underlyingLabels: [asset.label],
+          isolatedMarket: reserve.primaryMarket ? undefined : true,
           marketExposed: false,
           address: reserve.address,
         };

@@ -27,6 +27,8 @@ export type SafetyPart = {
   weight: number;
   /** 0 to 100, or null when CoinGecko has no figure for it. */
   score: number | null;
+  /** Scored from a default because the figure could not be read; it does not count towards the parts a score needs. */
+  assumed?: boolean;
   value: string;
   sentence: string;
 };
@@ -96,13 +98,12 @@ function holdersPart(holders: number | null): SafetyPart {
 
 /**
  * Taking tokens back from any wallet is the strongest power, then freezing a holder or pausing every transfer. Powers
- * the chain did not confirm leave the part unscored rather than counting as none. */
+ * the chain did not confirm count halfway, the same as freezing, so a failed read never raises a score. */
 function controlsPart(powers: TokenPowers | null, notice: string | null): SafetyPart {
   const base = { key: "controls", label: "Controls and warnings", weight: 10 } as const;
   const held = powers ? [powers.canTakeBack, powers.canFreeze, powers.canPause] : [];
   const known = held.length > 0 && !held.includes("unknown");
-  if (!known && notice === null) return { ...base, score: null, value: "Unknown", sentence: "Its mint account on Solana could not be read." };
-  const powerScore = !known ? 100 : powers!.canTakeBack === "yes" ? 20 : powers!.canFreeze === "yes" || powers!.canPause === "yes" ? 50 : 100;
+  const powerScore = !known ? 50 : powers!.canTakeBack === "yes" ? 20 : powers!.canFreeze === "yes" || powers!.canPause === "yes" ? 50 : 100;
   const score = Math.max(0, powerScore - (notice ? 30 : 0));
   const named = known
     ? [powers!.canTakeBack === "yes" && "take back", powers!.canFreeze === "yes" && "freeze", powers!.canPause === "yes" && "pause"].filter(Boolean)
@@ -110,16 +111,19 @@ function controlsPart(powers: TokenPowers | null, notice: string | null): Safety
   return {
     ...base,
     score,
-    value: [known ? (named.length ? `Issuer can ${named.join(", ")}` : "No issuer powers") : null, notice ? "CoinGecko warning" : null]
+    assumed: !known && !notice,
+    value: [known ? (named.length ? `Issuer can ${named.join(", ")}` : "No issuer powers") : "Powers unknown", notice ? "CoinGecko warning" : null]
       .filter(Boolean)
       .join(", "),
     sentence: notice
       ? `CoinGecko notes: ${notice}`
-      : powers?.canTakeBack === "yes"
-        ? "The issuer can move or burn tokens in any holder's wallet."
-        : named.length
-          ? "The issuer can freeze holders' tokens or pause transfers."
-          : "No one can freeze, pause or take back holders' tokens.",
+      : !known
+        ? "Its mint account on Solana could not be read, so its issuer's powers count as halfway."
+        : powers!.canTakeBack === "yes"
+          ? "The issuer can move or burn tokens in any holder's wallet."
+          : named.length
+            ? "The issuer can freeze holders' tokens or pause transfers."
+            : "No one can freeze, pause or take back holders' tokens.",
   };
 }
 
@@ -144,7 +148,7 @@ export function scoreSafety(inputs: SafetyInputs, incident: string | null): Safe
   const scored = parts.filter((part): part is SafetyPart & { score: number } => part.score !== null);
   const gap = inputs.priceGap;
   const cap = incident ?? (typeof gap === "number" && gap > DEPEG_GAP ? `Fell ${formatPercent(gap)} below its expected price` : null);
-  if (scored.length < MIN_PARTS) return { score: null, band: { label: "Not scored", tone: "neutral" }, parts, cap };
+  if (scored.filter((part) => !part.assumed).length < MIN_PARTS) return { score: null, band: { label: "Not scored", tone: "neutral" }, parts, cap };
   const weighted = scored.reduce((sum, part) => sum + part.score * part.weight, 0) / scored.reduce((sum, part) => sum + part.weight, 0);
   const score = Math.round(Math.min(weighted, cap ? CAP_SCORE : 100) / 5) * 5;
   return { score, band: bandOf(score), parts, cap };

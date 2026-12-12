@@ -47,6 +47,8 @@ export type Opportunity = {
   underlyingMints: string[];
   /** Symbols of `underlyingMints`, in the same order. */
   underlyingLabels: string[];
+  /** Set for lending in an isolated market, whose borrowers post riskier collateral than the platform's main market takes. */
+  isolatedMarket?: true;
   /** Price moves are part of the position, so a fall is exposure, not a safety failure. */
   marketExposed: boolean;
   /** Address to copy: the market, vault, pool or token. */

@@ -50,6 +50,7 @@ function toReserves(earnTokens: EarnToken[], vaults: Vault[]): LendingReserve[] 
     return {
       protocol: "Jupiter Lend",
       market: earn ? "Earn" : "Vaults",
+      primaryMarket: true,
       address: earn?.address ?? mint,
       mint,
       supplyApy,

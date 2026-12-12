@@ -6,6 +6,8 @@ export type LendingProtocol = "Kamino" | "Jupiter Lend" | "Save" | "Project 0";
 export type LendingReserve = {
   protocol: LendingProtocol;
   market: string;
+  /** False for an isolated market, whose borrowers post riskier collateral, such as Kamino's OnRe or xStocks markets. */
+  primaryMarket: boolean;
   /** The reserve or bank account; for Jupiter Lend the Earn receipt token, or the asset mint where it has none. */
   address: string;
   mint: string;

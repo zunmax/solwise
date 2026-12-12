@@ -18,12 +18,14 @@ import { formatPercent, formatUsd } from "@/lib/format";
 import { EXPOSURES, RISK_LEVELS, SAFETY_METHOD } from "@/lib/yieldFinder";
 import { section } from "@/server/apiResponse";
 import { getCoinDetails } from "@/server/coingecko/coinDetails";
+import { getTradingDays } from "@/server/coingecko/history";
 import { loadOpportunities, rankingYield, scoreOpportunities, type ScoredOpportunity } from "@/server/earn/opportunities";
 import { EARN_PLATFORMS } from "@/server/earn/platforms";
 
 export const metadata: Metadata = { title: "Yield finder" };
 
 const HEADLINE_SIZE_USD = 1_000_000;
+const SAFE_LEVEL = RISK_LEVELS.find((level) => level.id === "safe")!;
 
 const STAGES: Stage[] = [
   {
@@ -41,7 +43,7 @@ const INFO = {
       "The highest yield among the options shown that have a safety score, no warning and $1M or more in them. Check what the yield is based on before comparing it.",
   },
   safest: {
-    about: "The option with the highest safety score among those shown, leaving out options with a warning, under $1M in them, or whose price moves are not scored.",
+    about: "The option with the highest safety score among those shown that also passes the Safe level's rule.",
     method: SAFETY_METHOD,
   },
   count: {
@@ -72,21 +74,29 @@ async function Finder({ searchParams }: Pick<PageProps<"/earn">, "searchParams">
     .then((result) => ({ ...result, rows: result.rows.filter((row) => risk.includes(row)) }));
   const platforms = getCoinDetails(EARN_PLATFORMS.map((platform) => platform.coinId));
 
-  /** Platform TVL is an extra line on each row, so the table still loads when CoinGecko's coin pages fail. */
-  const tableData = Promise.all([options, section(platforms.then(Object.values))]).then(([result, coins]) => ({
+  /** Platform TVL and token age are an extra line on each row, so the table still loads when CoinGecko's coin pages fail. */
+  const tableData = Promise.all([
+    options,
+    section(platforms.then(Object.values)),
+    section(Promise.all(EARN_PLATFORMS.map((platform) => getTradingDays(platform.coinId)))),
+  ]).then(([result, coins, ages]) => ({
     rows: result.rows,
-    coins: coins.status === "ok" ? Object.fromEntries(coins.items.map((coin) => [coin.coinId, coin])) : {},
+    platformFacts: Object.fromEntries(
+      EARN_PLATFORMS.map((platform, index) => [
+        platform.coinId,
+        {
+          tvlUsd: coins.status === "ok" ? (coins.items.find((coin) => coin.coinId === platform.coinId)?.tvlUsd ?? null) : null,
+          tokenAgeDays: ages.status === "ok" ? ages.items[index] : null,
+        },
+      ]),
+    ),
   }));
 
-  /** Headline picks skip unscored, warned and thin options, which the table still lists. */
-  const headlineCandidates = (rows: ScoredOpportunity[]) =>
-    rows.filter((row) => row.safety.score !== null && !row.safety.cap && (row.sizeUsd ?? 0) >= HEADLINE_SIZE_USD);
-  const highest = (rows: ScoredOpportunity[]) => headlineCandidates(rows).find((row) => rankingYield(row) !== null);
-  /** A position whose price moves are not scored can look perfectly safe, so it is never the safest. */
+  /** The highest-yield card skips unscored, warned and thin options, which the table still lists. */
+  const highest = (rows: ScoredOpportunity[]) =>
+    rows.find((row) => rankingYield(row) !== null && row.safety.score !== null && !row.safety.cap && (row.sizeUsd ?? 0) >= HEADLINE_SIZE_USD);
   const safest = (rows: ScoredOpportunity[]) =>
-    headlineCandidates(rows)
-      .filter((row) => !row.marketExposed)
-      .sort((a, b) => b.safety.score! - a.safety.score! || (rankingYield(b) ?? 0) - (rankingYield(a) ?? 0))[0];
+    rows.filter(SAFE_LEVEL.includes).sort((a, b) => b.safety.score! - a.safety.score! || (rankingYield(b) ?? 0) - (rankingYield(a) ?? 0))[0];
 
   return (
     <StageProvider stages={STAGES}>
@@ -122,7 +132,7 @@ async function Finder({ searchParams }: Pick<PageProps<"/earn">, "searchParams">
                 <StatCard
                   icon={Shield01Icon}
                   title="Safest"
-                  note={top ? `${top.name}, ${top.platform}` : "No option qualifies: see how it is chosen"}
+                  note={top ? `${top.name}, ${top.platform}` : "No option here passes the Safe rule"}
                   info={INFO.safest}
                   metrics={
                     top
@@ -161,9 +171,9 @@ async function Finder({ searchParams }: Pick<PageProps<"/earn">, "searchParams">
       <Panel icon={SearchList01Icon} title={`${exposure.label} options by yield`} info={INFO.table}>
         <Suspense fallback={<BlockSkeleton height={44 + 64 * 8.5} />}>
           <StagePanel stage="options" load={tableData}>
-            {({ rows, coins }) =>
+            {({ rows, platformFacts }) =>
               rows.length ? (
-                <OpportunityTable rows={rows} platforms={coins} />
+                <OpportunityTable rows={rows} platforms={platformFacts} />
               ) : (
                 <EmptyState icon={SearchList01Icon}>No option matches this risk level</EmptyState>
               )

@@ -46,6 +46,7 @@ async function getMarketReserves(market: Market): Promise<LendingReserve[]> {
       return {
         protocol: "Kamino",
         market: label,
+        primaryMarket: market.isPrimary,
         address,
         mint: reserve.token,
         supplyApy: Number(reserve.supplyApyBreakdown.lending) * 100 + incentives,
