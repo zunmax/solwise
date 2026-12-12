@@ -28,8 +28,10 @@ export type Opportunity = {
   platform: string;
   exposure: Exposure;
   apy: number | null;
-  /** The part of `apy` paid in reward tokens, whose price can fall; null where the platform does not split it out. */
+  /** The part of `apy` from incentives, which can end at any time; null where the platform does not split it out. */
   rewardsApy: number | null;
+  /** The measured staking yield of a staking token lent out, which the lender keeps on top of the lending rate; part of `apy`. */
+  stakingApy?: number;
   /** What it paid on average over the last 7 days, rewards included; null where the platform publishes no average. */
   apy7d: number | null;
   apyBasis: string;

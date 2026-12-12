@@ -43,8 +43,10 @@ async function getValuations(tokens: Record<string, OnchainToken>): Promise<(min
 
 /**
  * Money on the other side of the token's busiest pools: what a seller can actually receive, which a pool's total hides
- * when one side is nearly empty. A pool claiming more of the token than its whole market cap is spoofed and skipped. */
-function exitFor(mint: string, sides: PoolSides[], marketCapUsd: number | null) {
+ * when one side is nearly empty. Spoofed pools are skipped: one claiming more of the token than its whole market cap,
+ * and one whose other side is a token CoinGecko does not list, such as a fake "MONERO" valued at billions against $141
+ * of USDC. */
+function exitFor(mint: string, sides: PoolSides[], marketCapUsd: number | null, poolTokens: Record<string, OnchainToken>) {
   let other = 0;
   let total = 0;
   for (const pool of sides) {
@@ -53,6 +55,7 @@ function exitFor(mint: string, sides: PoolSides[], marketCapUsd: number | null) 
     const own = isBase ? pool.baseUsd : pool.quoteUsd;
     const counter = isBase ? pool.quoteUsd : pool.baseUsd;
     if (marketCapUsd !== null && own > marketCapUsd * 1.05) continue;
+    if (!poolTokens[isBase ? pool.quoteMint : pool.baseMint]?.coinId) continue;
     other += counter;
     total += own + counter;
   }
@@ -84,6 +87,7 @@ export async function getSafetyInputs(mints: string[]): Promise<Record<string, S
       }),
     ),
   ]);
+  const poolTokens = await getOnchainTokens(sides.flatMap((pool) => [pool.baseMint, pool.quoteMint]));
   const detailById = Object.fromEntries(coinIds.map((coinId, index) => [coinId, details[index]?.[coinId] ?? null]));
   const daysById = Object.fromEntries(coinIds.map((coinId, index) => [coinId, tradingDays[index]]));
   return Object.fromEntries(
@@ -97,7 +101,7 @@ export async function getSafetyInputs(mints: string[]): Promise<Record<string, S
         mint,
         {
           priceGap: valuationOf(mint) === "market" ? "market" : history ? worstGapBelowTrend(history) : null,
-          ...exitFor(mint, sides, marketCapUsd),
+          ...exitFor(mint, sides, marketCapUsd, poolTokens),
           marketCapUsd,
           ageDays: coinId ? (daysById[coinId] ?? null) : null,
           holders: holders[index],

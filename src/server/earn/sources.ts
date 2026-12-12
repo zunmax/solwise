@@ -37,23 +37,36 @@ function measuredBasis(measured: FittedYield | null, basis: string): string {
   return isSteady(measured) ? "Price not rising: yield is paid as extra tokens" : `${basis}: price too noisy to read`;
 }
 
+/**
+ * Measured staking yield by mint for SOL lending, where a staking token keeps earning while lent out. Platforms quote
+ * the lending rate alone, so without it a JitoSOL deposit would rank far below plain SOL. */
+async function getLentStakingYields(exposure: Exposure): Promise<Record<string, number>> {
+  if (exposure !== "sol") return {};
+  const yields = await getStakingYields(await getLiquidStakingTokens());
+  return Object.fromEntries(Object.entries(yields).flatMap(([mint, measured]) => (isReliable(measured) ? [[mint, measured.apy]] : [])));
+}
+
 export async function lendingSource(exposure: Exposure): Promise<SourceResult> {
   const assets = LENDING_ASSETS.filter((asset) => asset.exposure === exposure);
-  const results = await Promise.all(assets.map(getAssetRates));
+  const [results, stakingYields] = await Promise.all([Promise.all(assets.map(getAssetRates)), getLentStakingYields(exposure)]);
   const rows = assets.flatMap((asset, index) =>
     results[index].reserves
       .filter((reserve) => reserve.supplyApy !== null && reserve.supplyApy >= MIN_LISTED_APY)
-      .map(
-        (reserve): Opportunity => ({
+      .map((reserve): Opportunity => {
+        const staking = stakingYields[results[index].mint] ?? 0;
+        return {
           id: `lend-${reserve.address}`,
           kind: "lending",
           name: `Lend ${asset.label}`,
           platform: `${reserve.protocol}, ${reserve.market} market`,
           exposure,
-          apy: reserve.supplyApy,
+          apy: reserve.supplyApy! + staking,
           rewardsApy: reserve.rewardsApy,
-          apy7d: reserve.supplyApy7d,
-          apyBasis: "Supply rate, after the protocol's cut",
+          stakingApy: staking || undefined,
+          apy7d: reserve.supplyApy7d === null ? null : reserve.supplyApy7d + staking,
+          apyBasis: staking
+            ? `Supply rate after the protocol's cut, plus ${asset.label}'s staking yield over ${STAKING_WINDOW_DAYS} days`
+            : "Supply rate, after the protocol's cut",
           fees: reserve.interestCut === null ? null : [{ label: "Protocol cut of interest", percent: reserve.interestCut, applies: "yield" }],
           sizeUsd: reserve.suppliedUsd,
           exit: { kind: "withdraw", availableUsd: reserve.availableUsd, utilization: reserve.utilization, queuedUsd: null },
@@ -62,8 +75,8 @@ export async function lendingSource(exposure: Exposure): Promise<SourceResult> {
           underlyingLabels: [asset.label],
           marketExposed: false,
           address: reserve.address,
-        }),
-      ),
+        };
+      }),
   );
   return { rows, unavailable: [...new Set(results.flatMap((result) => result.unavailable))] };
 }
@@ -171,11 +184,17 @@ export async function yieldDollarSource(): Promise<SourceResult> {
 }
 
 /**
- * What one token moves with: dollar stablecoins by CoinGecko's category, SOL and its staking tokens, and BTC for any
- * token priced within 2% of one bitcoin, since wrapped BTC such as Wormhole's WBTC is in no BTC category. Null for others. */
+ * What one token moves with: dollar stablecoins and yield-bearing dollars by CoinGecko's categories, SOL and its staking
+ * tokens, and BTC for any token priced within 2% of one bitcoin, since wrapped BTC such as Wormhole's WBTC is in no BTC
+ * category. Null for others. */
 async function getTokenFamilies(coinIds: string[]): Promise<(coinId: string) => Exposure | null> {
-  const [dollarIds, lsts, prices] = await Promise.all([getDollarStablecoinIds(), getLiquidStakingTokens(), getFreshPrices([BTC_COIN_ID, ...coinIds])]);
-  const dollar = new Set(dollarIds);
+  const [dollarIds, yieldDollars, lsts, prices] = await Promise.all([
+    getDollarStablecoinIds(),
+    getYieldDollars(),
+    getLiquidStakingTokens(),
+    getFreshPrices([BTC_COIN_ID, ...coinIds]),
+  ]);
+  const dollar = new Set([...dollarIds, ...yieldDollars.map((token) => token.id)]);
   const sol = new Set(["wrapped-solana", ...lsts.map((token) => token.id)]);
   const btcUsd = prices[BTC_COIN_ID]?.usd;
   const tracksBtc = (coinId: string) => btcUsd !== undefined && prices[coinId] !== undefined && Math.abs(prices[coinId].usd / btcUsd - 1) <= BTC_PRICE_TOLERANCE;
@@ -262,6 +281,8 @@ export async function jlpSource(): Promise<SourceResult> {
   const [pool, mints] = await Promise.all([getJlpPool(), getSolanaMints([JLP_COIN_ID])]);
   const mint = mints[JLP_COIN_ID];
   if (!mint) throw new Error("No Solana mint listed for JLP");
+  /** Jupiter keeps custodies it has emptied, at 0% weight; they are not in the basket. */
+  const basket = pool.assets.filter((asset) => asset.weight > 0);
   return {
     rows: [
       {
@@ -278,8 +299,8 @@ export async function jlpSource(): Promise<SourceResult> {
         sizeUsd: pool.aumUsd,
         exit: { kind: "sell", liquidityUsd: null },
         heldMint: mint,
-        underlyingMints: pool.assets.map((asset) => asset.mint),
-        underlyingLabels: pool.assets.map((asset) => asset.symbol),
+        underlyingMints: basket.map((asset) => asset.mint),
+        underlyingLabels: basket.map((asset) => asset.symbol),
         marketExposed: true,
         address: mint,
       },

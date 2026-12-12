@@ -11,7 +11,7 @@ export type LendingReserve = {
   mint: string;
   /** Null where the platform takes the token only as collateral, which earns nothing. Includes `rewardsApy`. */
   supplyApy: number | null;
-  /** The part of `supplyApy` paid in reward tokens; null where the platform does not split it out. */
+  /** The part of `supplyApy` from incentives; null where the platform does not split it out. */
   rewardsApy: number | null;
   /** The supply rate averaged over the last 7 days, plus current rewards; null where the platform publishes no average. */
   supplyApy7d: number | null;

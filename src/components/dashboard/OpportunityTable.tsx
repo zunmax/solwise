@@ -25,8 +25,9 @@ export function YieldCell({ row }: { row: Opportunity }) {
       <span className={table.muted}>
         {row.apy7d !== null && row.apy !== null ? `Average over 7 days, now ${formatPercent(row.apy)}` : row.apyBasis}
       </span>
+      {row.stakingApy !== undefined && <span className={table.muted}>Includes {formatPercent(row.stakingApy)} staking yield</span>}
       {row.rewardsApy !== null && row.rewardsApy > 0 && (
-        <span className={table.muted}>Includes {formatPercent(row.rewardsApy)} paid in reward tokens</span>
+        <span className={table.muted}>Includes {formatPercent(row.rewardsApy)} from incentives</span>
       )}
     </span>
   );

@@ -9,9 +9,9 @@ import { isFreshQuote, type CategoryCoin, type YieldToken } from "./yieldTokens"
 
 const CATEGORY = "yield-bearing-stablecoins";
 /**
- * Solana yield-bearing dollars that CoinGecko lists outside that category: Solstice eUSX, Huma PST-USDC and Jupiter
- * Lend's jlUSDC receipt token. */
-const UNTAGGED_COIN_IDS = ["solstice-eusx", "payfi-strategy-token-usdc", "jupiter-lend-usdc"];
+ * Solana yield-bearing dollars that CoinGecko lists outside that category: Solstice eUSX and Huma PST-USDC. Jupiter
+ * Lend's jlUSDC is left out, because the finder already lists it as lending USDC on Jupiter Lend. */
+const UNTAGGED_COIN_IDS = ["solstice-eusx", "payfi-strategy-token-usdc"];
 export const DOLLAR_WINDOW_DAYS = 90;
 const MIN_DAYS = 60;
 

@@ -5,7 +5,7 @@ import { coingecko } from "@/server/coingecko/client";
 
 const NETWORK_PREFIX = "solana_";
 const TOKEN_POOL_PAGES = 2;
-/** Pools smaller than this are too thin to plan a position in. */
+/** Pools smaller than this are too thin to plan a position in or to read a price from. */
 const MIN_RESERVE_USD = 50_000;
 const POOLS_COMPARED = 6;
 /** CoinGecko dex ids of venues anyone can provide liquidity to. Proprietary market makers such as HumidiFi are left out. */
@@ -134,12 +134,13 @@ export async function getPoolSides(addresses: string[]): Promise<PoolSides[]> {
 
 /**
  * Pools on any DEX that hold exactly `mint` and `otherMint`, busiest first, for reading the price of one in the other.
- * Small pools are kept: arbitrage holds their price in line, and the caller judges each price series by its noise. */
+ * A pool holding a few hundred dollars can drift from the market price for days, so pools below the reserve floor are
+ * skipped; the caller judges the rest by the noise of their price series. */
 export async function findPricePools(mint: string, otherMint: string, limit: number): Promise<Pool[]> {
   const pair = new Set([mint, otherMint]);
   return (await tokenPools(mint, 1))
     .map(toPool)
-    .filter((pool) => holdsPair(pool, pair))
+    .filter((pool) => holdsPair(pool, pair) && pool.reserveUsd >= MIN_RESERVE_USD)
     .slice(0, limit);
 }
 

@@ -44,7 +44,10 @@ const INFO = {
     about: "The option with the highest safety score among those shown, leaving out options with a warning, under $1M in them, or whose price moves are not scored.",
     method: SAFETY_METHOD,
   },
-  count: { about: "How many options match, and how much money sits in them." },
+  count: {
+    about:
+      "How many options match, and how much money sits in them on Solana. Curated vaults are left out of the total, because their deposits already sit in the lending markets listed.",
+  },
   table: {
     about:
       "Every way to earn with this exposure on Solana, highest yield first. Each yield is a yearly rate with compounding, and says what it is based on: a 7-day average where the platform publishes one, a current rate, what a token earned over 90 days, a fixed rate to maturity, or a pool's fees before impermanent loss. Exit shows how much can be withdrawn or sold at once. Fees are those the platform publishes and are already taken from the yield; ones Solwise cannot read say so. Open an option for its safety breakdown and details.",
@@ -145,7 +148,10 @@ async function Finder({ searchParams }: Pick<PageProps<"/earn">, "searchParams">
                 badge={unavailable.length ? { label: `${unavailable.join(", ")} unavailable`, tone: "warn" } : undefined}
                 metrics={[
                   { value: String(rows.length), label: "Options" },
-                  { value: formatUsd(rows.reduce((sum, row) => sum + (row.sizeUsd ?? 0), 0)), label: "In them" },
+                  {
+                    value: formatUsd(rows.reduce((sum, row) => sum + (row.kind === "vault" ? 0 : (row.sizeUsd ?? 0)), 0)),
+                    label: "In them",
+                  },
                 ]}
               />
             )}
