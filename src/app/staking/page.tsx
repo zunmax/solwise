@@ -1,4 +1,4 @@
-import { ChartColumnIcon, Coins01Icon, CrownIcon, DollarCircleIcon, Layers01Icon, StakeIcon } from "@hugeicons/core-free-icons";
+import { ChartColumnIcon, Coins01Icon, DollarCircleIcon, Layers01Icon, StakeIcon } from "@hugeicons/core-free-icons";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { BarChart } from "@/components/charts/BarChart";
@@ -31,10 +31,13 @@ const THIN_RESERVE_USD = 250_000;
 const ESTIMATE = "These are Bagcheck's own estimates from past data, not financial advice.";
 const NOISE_NOTE = `"Too noisy" means the price strays more than ${MAX_NOISE_BP} basis points a day from its trend, which hides a yield of a few basis points a day. "Price not rising" marks tokens that pay their yield as extra tokens instead, which a price cannot show.`;
 
-const STAKING_METHOD = `Bagcheck fits a line through ${STAKING_WINDOW_DAYS} days of the token's daily price in SOL, read from its SOL pools on CoinGecko, and uses the pool with the steadiest price. That is what holders earned over the period after the issuer's fee. MEV tips make it vary from week to week. ${NOISE_NOTE} ${ESTIMATE}`;
+const STAKING_METHOD = `Bagcheck fits a line through ${STAKING_WINDOW_DAYS} days of the token's daily price in SOL, read from its SOL pools on CoinGecko, and uses the pool with the steadiest price. That is what holders earned over the period after the issuer's fee. MEV tips make it vary from week to week. Pool prices can be off by about 0.2 percentage points, so tokens closer than that earn about the same. ${NOISE_NOTE} ${ESTIMATE}`;
 
 const INFO = {
-  best: { about: "The liquid staking token that earned the most over the last 90 days.", method: STAKING_METHOD },
+  range: {
+    about: "The highest and lowest yield liquid staking tokens earned over the last 90 days. The gap shows how much choosing a token matters.",
+    method: STAKING_METHOD,
+  },
   largest: {
     about: "The liquid staking token with the most SOL behind it. Larger tokens are easier to sell back to SOL without a discount.",
     method: STAKING_METHOD,
@@ -72,7 +75,7 @@ export default function StakingPage() {
         return {
           token,
           yield: measured?.yield ?? null,
-          price: measured ? formatRatio(measured.priceInSol, "SOL") : "No SOL pool",
+          price: measured ? formatRatio(measured.priceInSol, "SOL") : "None",
           last: { value: token.volume24hUsd === null ? "None" : formatUsd(token.volume24hUsd) },
         };
       }),
@@ -106,18 +109,18 @@ export default function StakingPage() {
         <Suspense fallback={<BlockSkeleton height={176} />}>
           <StagePanel stage="yields" load={stakingRows}>
             {(rows) => {
-              const best = rows.find((row) => isReliable(row.yield));
+              const yields = rows.flatMap((row) => (isReliable(row.yield) ? [row.yield.apy] : []));
               return (
                 <StatCard
-                  icon={CrownIcon}
-                  title="Highest yield"
-                  note={best ? best.token.name : "Liquid staking tokens"}
-                  info={INFO.best}
+                  icon={ChartColumnIcon}
+                  title="Yield range"
+                  note={`${yields.length} tokens measured`}
+                  info={INFO.range}
                   metrics={
-                    best && isReliable(best.yield)
+                    yields.length
                       ? [
-                          { value: formatPercent(best.yield.apy), label: `${STAKING_WINDOW_DAYS}-day yield` },
-                          { value: best.token.marketCapUsd === null ? "None" : formatUsd(best.token.marketCapUsd), label: "Market cap" },
+                          { value: formatPercent(Math.max(...yields)), label: "Highest" },
+                          { value: formatPercent(Math.min(...yields)), label: "Lowest" },
                         ]
                       : []
                   }

@@ -1,5 +1,5 @@
 import { formatPercent, formatUsd } from "@/lib/format";
-import type { PricedReserve } from "@/server/lending/rates";
+import type { AssetRates } from "@/server/lending/rates";
 import { Badge } from "./Badge";
 import table from "./DataTable.module.css";
 
@@ -9,10 +9,8 @@ const percentOrMissing = (value: number | null, missing: string) =>
   value === null ? <Missing>{missing}</Missing> : formatPercent(value);
 
 /** One row per platform and market for one token, best supply rate first. Marks the best place to lend and to borrow. */
-export function LendingTable({ reserves }: { reserves: PricedReserve[] }) {
-  const borrowable = reserves.filter((reserve) => reserve.borrowApy !== null);
-  const cheapest = borrowable.length ? Math.min(...borrowable.map((reserve) => reserve.borrowApy!)) : null;
-  const best = reserves[0]?.supplyApy ?? null;
+export function LendingTable({ rates }: { rates: AssetRates }) {
+  const { reserves, bestLend, cheapestBorrow } = rates;
   return (
     <div className={`${table.wrap} scroll-list`} tabIndex={0}>
       <table className={table.table}>
@@ -36,13 +34,13 @@ export function LendingTable({ reserves }: { reserves: PricedReserve[] }) {
               </td>
               <td>
                 <span className={table.cellWithBadge}>
-                  {best !== null && reserve.supplyApy === best && <Badge tone="brand">Best</Badge>}
+                  {reserve === bestLend && <Badge tone="brand">Best</Badge>}
                   {percentOrMissing(reserve.supplyApy, "Collateral only")}
                 </span>
               </td>
               <td>
                 <span className={table.cellWithBadge}>
-                  {cheapest !== null && reserve.borrowApy === cheapest && <Badge tone="good">Cheapest</Badge>}
+                  {reserve === cheapestBorrow && <Badge tone="good">Cheapest</Badge>}
                   {percentOrMissing(reserve.borrowApy, "Not borrowable")}
                 </span>
               </td>

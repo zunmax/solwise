@@ -27,15 +27,17 @@ const STAGES: Stage[] = [
   { id: "platforms", label: "Platform size", source: "CoinGecko /coins/{id}" },
 ];
 
-const RATES_METHOD = `Rates come from each platform and are turned into APY, the yearly return with interest compounded, so they compare like for like. Reward tokens a platform pays for lending are included. A staking token's own yield is left out, because it is the same on every platform. Markets with less than ${formatUsd(MIN_SUPPLIED_USD)} supplied are skipped, because one deposit would move their rate.`;
+const RATES_METHOD = `Rates come from each platform and are turned into APY, the yearly return with interest compounded, so they compare like for like. Reward tokens a platform pays for lending are included. A staking token's own yield is left out, because it is the same on every platform. Markets with less than ${formatUsd(MIN_SUPPLIED_USD)} supplied are skipped, because one deposit would move their rate, and so are fully borrowed markets, which no one can withdraw from or borrow.`;
 
 const INFO = {
   lend: {
-    about: "The platform and market that pay the most for lending this token right now. Rates move as people borrow and repay.",
+    about:
+      "The platform and market that pay the most for lending this token right now. Rates move as people borrow and repay. Staking tokens earn their staking yield wherever they sit, so lending them usually pays close to nothing on top.",
     method: RATES_METHOD,
   },
   borrow: {
-    about: "The cheapest place to borrow this token right now. A cheap rate on a nearly fully borrowed market can rise quickly.",
+    about:
+      "The cheapest place to borrow this token right now. A cheap rate on a nearly fully borrowed market can rise quickly, and a market named after a token, such as Kamino's JLP market, lends only against that market's collateral.",
     method: `${RATES_METHOD} On Jupiter Lend the borrow rate depends on the collateral, so its lowest rate is shown.`,
   },
   supplied: {
@@ -71,50 +73,42 @@ async function Lending({ searchParams }: Pick<PageProps<"/lending">, "searchPara
       <div className={grid.stats}>
         <Suspense fallback={<BlockSkeleton height={176} />}>
           <StagePanel stage="rates" load={rates}>
-            {({ reserves }) => {
-              const best = reserves.find((reserve) => reserve.supplyApy !== null);
-              return (
-                <StatCard
-                  icon={MoneyReceive01Icon}
-                  title="Best to lend"
-                  note={best ? marketLabel(best) : `${asset.label} supply`}
-                  info={INFO.lend}
-                  metrics={
-                    best
-                      ? [
-                          { value: formatPercent(best.supplyApy!), label: "Supply APY" },
-                          { value: best.suppliedUsd === null ? "No price" : formatUsd(best.suppliedUsd), label: "Supplied" },
-                        ]
-                      : []
-                  }
-                />
-              );
-            }}
+            {({ bestLend: best }) => (
+              <StatCard
+                icon={MoneyReceive01Icon}
+                title="Best to lend"
+                note={best ? marketLabel(best) : `No market pays to lend ${asset.label}`}
+                info={INFO.lend}
+                metrics={
+                  best
+                    ? [
+                        { value: formatPercent(best.supplyApy!), label: "Supply APY" },
+                        { value: best.suppliedUsd === null ? "No price" : formatUsd(best.suppliedUsd), label: "Supplied" },
+                      ]
+                    : [{ value: "0.00%", label: "Supply APY" }]
+                }
+              />
+            )}
           </StagePanel>
         </Suspense>
         <Suspense fallback={<BlockSkeleton height={176} />}>
           <StagePanel stage="rates" load={rates}>
-            {({ reserves }) => {
-              const cheapest = reserves
-                .filter((reserve) => reserve.borrowApy !== null)
-                .sort((a, b) => a.borrowApy! - b.borrowApy!)[0];
-              return (
-                <StatCard
-                  icon={MoneySend01Icon}
-                  title="Cheapest to borrow"
-                  note={cheapest ? marketLabel(cheapest) : `${asset.label} borrowing`}
-                  info={INFO.borrow}
-                  metrics={
-                    cheapest
-                      ? [
-                          { value: formatPercent(cheapest.borrowApy!), label: "Borrow APY" },
-                          { value: cheapest.utilization === null ? "Unknown" : formatPercent(cheapest.utilization), label: "Utilization" },
-                        ]
-                      : []
-                  }
-                />
-              );
-            }}
+            {({ cheapestBorrow: cheapest }) => (
+              <StatCard
+                icon={MoneySend01Icon}
+                title="Cheapest to borrow"
+                note={cheapest ? marketLabel(cheapest) : `No market lends ${asset.label}`}
+                info={INFO.borrow}
+                metrics={
+                  cheapest
+                    ? [
+                        { value: formatPercent(cheapest.borrowApy!), label: "Borrow APY" },
+                        { value: cheapest.utilization === null ? "Unknown" : formatPercent(cheapest.utilization), label: "Utilization" },
+                      ]
+                    : [{ value: "None", label: "Borrow APY" }]
+                }
+              />
+            )}
           </StagePanel>
         </Suspense>
         <Suspense fallback={<BlockSkeleton height={176} />}>
@@ -142,9 +136,9 @@ async function Lending({ searchParams }: Pick<PageProps<"/lending">, "searchPara
       <Panel icon={BankIcon} title={`Where to lend and borrow ${asset.label}`} info={INFO.table}>
         <Suspense fallback={<BlockSkeleton height={44 + 64 * 6} />}>
           <StagePanel stage="rates" load={rates}>
-            {({ reserves }) =>
-              reserves.length ? (
-                <LendingTable reserves={reserves} />
+            {(assetRates) =>
+              assetRates.reserves.length ? (
+                <LendingTable rates={assetRates} />
               ) : (
                 <EmptyState icon={BankIcon}>No market lends {asset.label} right now</EmptyState>
               )

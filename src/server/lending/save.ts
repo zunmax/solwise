@@ -8,8 +8,6 @@ import type { LendingReserve } from "./types";
 const API_URL = "https://api.save.finance/v1";
 /** Borrowed amounts are scaled by 10^18 on top of the token's decimals. */
 const WAD = 1e18;
-/** Fully borrowed reserves, often stuck with bad debt, quote the top of the rate curve; they are left out. */
-const MIN_AVAILABLE_SHARE = 0.001;
 
 type MarketConfig = { isPrimary: boolean; reserves: { address: string }[] };
 type ReserveState = {
@@ -45,10 +43,9 @@ export async function getSaveReserves(): Promise<LendingReserve[]> {
   return results.flatMap(({ reserve, rates }) => {
     const { liquidity } = reserve;
     const scale = 10 ** liquidity.mintDecimals;
-    const available = Number(liquidity.availableAmount) / scale;
     const borrowed = Number(liquidity.borrowedAmountWads) / WAD / scale;
-    const supplied = available + borrowed;
-    if (supplied <= 0 || available / supplied < MIN_AVAILABLE_SHARE) return [];
+    const supplied = Number(liquidity.availableAmount) / scale + borrowed;
+    if (supplied <= 0) return [];
     return {
       protocol: "Save",
       market: "Main",

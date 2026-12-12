@@ -39,7 +39,7 @@ function toReserves(earnTokens: EarnToken[], vaults: Vault[]): LendingReserve[] 
     const factors = asCollateral.map((vault) => Number(vault.collateralFactor) / FACTOR_SCALE);
     return {
       protocol: "Jupiter Lend",
-      market: earn ? "Earn" : "Collateral",
+      market: earn ? "Earn" : "Vaults",
       mint,
       supplyApy: earn ? aprToApy((Number(earn.supplyRate) + Number(earn.rewardsRate)) / BPS_PER_PERCENT) : null,
       borrowApy: borrowRates.length ? aprToApy(Math.min(...borrowRates) / BPS_PER_PERCENT) : null,
