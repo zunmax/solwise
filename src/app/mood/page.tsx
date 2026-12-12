@@ -37,12 +37,12 @@ import { SENTIMENT, sentimentOf } from "@/components/dashboard/sentiment";
 export const metadata: Metadata = { title: "Market mood" };
 
 const STAGES: Stage[] = [
-  { id: "global", label: "Market", source: "CoinGecko /global" },
-  { id: "fear", label: "Fear & Greed", source: "CoinGecko /global/fear_and_greed_chart" },
-  { id: "trending", label: "Trending", source: "CoinGecko /search/trending" },
-  { id: "movers", label: "Solana movers", source: "CoinGecko /coins/megafilter" },
-  { id: "sectors", label: "Sectors", source: "CoinGecko /coins/categories" },
-  { id: "news", label: "News", source: "CoinGecko /news" },
+  { id: "global", label: "Market", source: "CoinGecko global" },
+  { id: "fear", label: "Fear & Greed", source: "CoinGecko fear and greed" },
+  { id: "trending", label: "Trending", source: "CoinGecko trending" },
+  { id: "movers", label: "Solana movers", source: "CoinGecko megafilter" },
+  { id: "sectors", label: "Sectors", source: "CoinGecko categories" },
+  { id: "news", label: "News", source: "CoinGecko news" },
 ];
 
 const dayFormat = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" });

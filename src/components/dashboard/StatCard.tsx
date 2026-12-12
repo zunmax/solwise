@@ -11,9 +11,11 @@ type Props = {
   metrics: { value: string; label: string }[];
   /** Explains the numbers behind an info button next to the title. */
   info?: Info;
+  /** Shown when there are no metrics, saying why. */
+  empty?: string;
 };
 
-export function StatCard({ icon, title, note, badge, metrics, info }: Props) {
+export function StatCard({ icon, title, note, badge, metrics, info, empty = "No data available yet" }: Props) {
   return (
     <section className={styles.card}>
       <div className={styles.head}>
@@ -41,7 +43,7 @@ export function StatCard({ icon, title, note, badge, metrics, info }: Props) {
           ))}
         </dl>
       ) : (
-        <p className={styles.empty}>No data available yet</p>
+        <p className={styles.empty}>{empty}</p>
       )}
     </section>
   );

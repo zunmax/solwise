@@ -47,9 +47,9 @@ import styles from "../../earn.module.css";
 const HISTORY_DAYS = 90;
 
 const STAGES: Stage[] = [
-  { id: "option", label: "Option and safety", source: "The platform's API, CoinGecko onchain tokens and Solana mint accounts" },
-  { id: "history", label: "Price history", source: "CoinGecko /coins/{id}/market_chart" },
-  { id: "details", label: "Details", source: "The platform's API or its accounts onchain" },
+  { id: "option", label: "Option and safety", source: "Platform APIs, CoinGecko onchain tokens and Solana" },
+  { id: "history", label: "Price history", source: "CoinGecko price charts" },
+  { id: "details", label: "Details", source: "Platform APIs and Solana accounts" },
 ];
 
 const INFO = {
@@ -132,6 +132,15 @@ async function kindDetails(option: ScoredOpportunity): Promise<ReactNode> {
   }
 }
 
+/** At most three tokens are named, so the note keeps to one line; the detail panel lists them all. */
+const NAMED_TOKENS = 3;
+
+function redeemsInto(labels: string[]): string {
+  if (!labels.length) return "Token held";
+  const more = labels.length - NAMED_TOKENS;
+  return `Redeems into ${labels.slice(0, NAMED_TOKENS).join(", ")}${more > 0 ? ` and ${more} more` : ""}`;
+}
+
 /** How much can leave at once, as stat card figures. */
 function exitMetrics(exit: Exit): { value: string; label: string }[] {
   if (exit.kind === "pool") return [{ value: "Any time", label: "Remove liquidity" }];
@@ -197,7 +206,7 @@ async function OptionDetail({ params }: Pick<PageProps<"/earn/[exposure]/[id]">,
         <StatCard
           icon={Shield01Icon}
           title="Safety"
-          note={loaded.scoredBy ? `Score of ${loaded.scoredBy}, what it redeems into, not of the platform` : "Solwise's own score"}
+          note={loaded.scoredBy ? `Rates ${loaded.scoredBy}, not the platform` : "Solwise's own score"}
           info={INFO.safety}
           badge={{ label: loaded.safety.band.label, tone: loaded.safety.band.tone }}
           metrics={[{ value: loaded.safety.score === null ? "Not scored" : `${loaded.safety.score}%`, label: loaded.safety.cap ?? "Score" }]}
@@ -205,7 +214,7 @@ async function OptionDetail({ params }: Pick<PageProps<"/earn/[exposure]/[id]">,
         <StatCard
           icon={Layers01Icon}
           title="Size and exit"
-          note={loaded.underlyingLabels.length ? `Redeems into ${loaded.underlyingLabels.join(", ")}` : "Token held"}
+          note={redeemsInto(loaded.underlyingLabels)}
           info={INFO.size}
           metrics={[{ value: loaded.sizeUsd === null ? "Unknown" : formatUsd(loaded.sizeUsd), label: "In it" }, ...exitMetrics(loaded.exit)]}
         />

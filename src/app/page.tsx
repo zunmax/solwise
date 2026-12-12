@@ -30,8 +30,8 @@ import styles from "./overview.module.css";
 export const metadata: Metadata = { title: "Overview" };
 
 const STAGES: Stage[] = [
-  { id: "market", label: "Market", source: "CoinGecko /global" },
-  { id: "stablecoins", label: "Stablecoins", source: "CoinGecko /coins/markets" },
+  { id: "market", label: "Market", source: "CoinGecko global" },
+  { id: "stablecoins", label: "Stablecoins", source: "CoinGecko markets" },
 ];
 
 const INFO = {
@@ -44,18 +44,13 @@ const INFO = {
 } satisfies Record<string, Info>;
 
 const SECTIONS = [
-  { href: "/lp", icon: DropletIcon, title: "LP planner", text: "Compare Orca, Raydium and Meteora pools for a pair: fees against impermanent loss." },
-  { href: "/funding", icon: PercentSquareIcon, title: "Funding & basis", text: "Perp funding on one period across venues, with basis and open interest." },
-  {
-    href: "/earn",
-    icon: PiggyBankIcon,
-    title: "Yield finder",
-    text: "Every way to earn on Solana, compared on yield, fees and a CoinGecko-based safety score.",
-  },
-  { href: "/stablecoins", icon: Coins01Icon, title: "Stablecoins", text: "Supply, prices and which issuers can freeze or take back tokens." },
-  { href: "/mood", icon: Activity01Icon, title: "Market mood", text: "Fear & Greed, trending coins, Solana movers, sectors and news." },
-  { href: "/wallet", icon: Wallet01Icon, title: "Holdings", text: "A wallet's tokens, lookalikes, issuer powers and real exit value." },
-  { href: "/wallet?section=loans", icon: BankIcon, title: "Loans", text: "Kamino and Jupiter Lend health, and what to repay to stay safe." },
+  { href: "/lp", icon: DropletIcon, title: "LP planner", text: "Pool fees against impermanent loss, by pair." },
+  { href: "/funding", icon: PercentSquareIcon, title: "Funding & basis", text: "Perp funding, basis and open interest by venue." },
+  { href: "/earn", icon: PiggyBankIcon, title: "Yield finder", text: "Earn options on Solana, with safety and fees." },
+  { href: "/stablecoins", icon: Coins01Icon, title: "Stablecoins", text: "Supply on Solana, and who can freeze or take back." },
+  { href: "/mood", icon: Activity01Icon, title: "Market mood", text: "Fear & Greed, trending coins, movers and news." },
+  { href: "/wallet", icon: Wallet01Icon, title: "Holdings", text: "Tokens, lookalikes, issuer powers and idle money." },
+  { href: "/wallet?section=loans", icon: BankIcon, title: "Loans", text: "Kamino and Jupiter Lend health, and what to repay." },
 ];
 
 export default function OverviewPage() {

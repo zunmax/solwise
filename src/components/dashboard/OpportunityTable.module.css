@@ -1,16 +1,31 @@
-/** Cells with a figure and small lines saying what it is based on. */
+/** Cells with a figure on the first line and what it is based on on the second; neither line wraps. */
 .stack {
   display: inline-flex;
   flex-direction: column;
   align-items: flex-end;
   gap: 2px;
-  max-width: 260px;
-  white-space: normal;
   font-size: 13px;
+  white-space: nowrap;
 }
 
 .stack strong {
   font-size: 14px;
+}
+
+/** Long platform names are cut with an ellipsis; the full line is in the title. */
+.platform {
+  display: block;
+  max-width: 320px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/** On phones the option column is pinned while the table scrolls, so it stays narrow. */
+@media (max-width: 600px) {
+  .platform {
+    max-width: 150px;
+  }
 }
 
 /** A cost set against the yield shown, in the warning colour so it is not read as part of the yield. */
@@ -20,8 +35,12 @@
   font-weight: 600;
 }
 
+/** A score cap can be a long sentence; it is cut to the column and shown in full as the title. */
 .cap {
+  max-width: 220px;
+  overflow: hidden;
   color: var(--bad);
   font-size: 12.5px;
   font-weight: 600;
+  text-overflow: ellipsis;
 }

@@ -154,7 +154,7 @@
   gap: 10px;
 }
 
-.labels span {
+.labels > span {
   flex: 1 1 0;
   min-width: 0;
   overflow: hidden;
@@ -166,7 +166,7 @@
 }
 
 /** Labelled bars sit between unlabelled ones, so their text may spill into the neighbours' space. */
-.sparse span {
+.sparse > span {
   overflow: visible;
   text-overflow: clip;
 }
@@ -196,14 +196,21 @@
     gap: 4px;
   }
 
-  /** Every other label is hidden, so the shown ones may spill into their hidden neighbours' space. */
-  .labels:not(.sparse) span:nth-child(even) {
+  /** Every other label is hidden, so each shown one gets the width of two slots, centred under its own bar. */
+  .labels:not(.sparse) > span:nth-child(even) {
     visibility: hidden;
   }
 
-  .labels span {
+  .labels > span {
     overflow: visible;
-    text-overflow: clip;
+  }
+
+  .labels:not(.sparse) .labelText {
+    display: block;
+    width: calc(200% + 4px);
+    margin-left: calc(-50% - 2px);
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .tooltip strong {

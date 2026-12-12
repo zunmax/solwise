@@ -15,35 +15,36 @@ const APPLIES: Record<Fee["applies"], string> = {
   withdraw: "to exit",
   swap: "per swap, paid by traders",
 };
-const TAKEN_FROM_YIELD = new Set<Fee["applies"]>(["yield", "year"]);
 
 export const describeFee = (fee: Fee) =>
   `${fee.label} ${formatPercent(fee.percent)} ${APPLIES[fee.applies]}${fee.note ? `, ${fee.note}` : ""}`;
 
-/** The headline yield, what it is based on, and how much of it is paid in reward tokens. */
-export function YieldCell({ row }: { row: Opportunity }) {
+/** The headline yield and what is in it on the first line; what it is based on, or what price moves cost, on the second. */
+function YieldCell({ row }: { row: Opportunity }) {
   const headline = rankingYield(row);
+  const part =
+    row.stakingApy !== undefined
+      ? `incl. ${formatPercent(row.stakingApy)} staking`
+      : row.rewardsApy !== null && row.rewardsApy > 0
+        ? `incl. ${formatPercent(row.rewardsApy)} incentives`
+        : null;
   return (
     <span className={styles.stack}>
-      <strong>
-        {headline === null ? "No figure" : formatPercent(headline)}
+      <span>
+        <strong>{headline === null ? "No figure" : formatPercent(headline)}</strong>
         {row.apyUncertainty !== undefined && <span className={table.muted}> ±{row.apyUncertainty.toFixed(2)}</span>}
-      </strong>
-      <span className={table.muted}>
-        {row.apy7d !== null && row.apy !== null ? `Average over 7 days, now ${formatPercent(row.apy)}` : row.apyBasis}
+        {part && <span className={table.muted}> {part}</span>}
       </span>
-      {row.stakingApy !== undefined && <span className={table.muted}>Includes {formatPercent(row.stakingApy)} staking yield</span>}
-      {row.priceMoveLoss !== undefined && (
-        <span className={styles.loss}>Price moves cost about {formatPercent(row.priceMoveLoss)} a year at full range</span>
-      )}
-      {row.rewardsApy !== null && row.rewardsApy > 0 && (
-        <span className={table.muted}>Includes {formatPercent(row.rewardsApy)} from incentives</span>
+      {row.priceMoveLoss !== undefined ? (
+        <span className={styles.loss}>Price moves −{formatPercent(row.priceMoveLoss)} a year</span>
+      ) : (
+        <span className={table.muted}>{row.apy7d !== null && row.apy !== null ? `7-day average, now ${formatPercent(row.apy)}` : row.apyBasis}</span>
       )}
     </span>
   );
 }
 
-export function ExitCell({ exit }: { exit: Exit }) {
+function ExitCell({ exit }: { exit: Exit }) {
   if (exit.kind === "pool") {
     return (
       <span className={styles.stack}>
@@ -62,51 +63,64 @@ export function ExitCell({ exit }: { exit: Exit }) {
       </span>
     );
   }
-  const tight = isTightExit(exit);
+  const queued = exit.queuedUsd !== null && exit.queuedUsd > 0 ? `${formatUsd(exit.queuedUsd)} queued` : null;
   return (
     <span className={styles.stack}>
       <span className={table.cellWithBadge}>
-        {exit.availableUsd === null ? <span className={table.muted}>Through its markets</span> : formatUsd(exit.availableUsd)}
-        {tight && <Badge tone="warn">Tight</Badge>}
+        {isTightExit(exit) && <Badge tone="warn">Tight</Badge>}
+        {exit.availableUsd === null ? <span className={table.muted}>Via its markets</span> : formatUsd(exit.availableUsd)}
       </span>
-      {exit.availableUsd !== null && <span className={table.muted}>can leave now</span>}
-      {exit.utilization !== null && <span className={table.muted}>{formatPercent(exit.utilization)} lent out</span>}
-      {exit.queuedUsd !== null && exit.queuedUsd > 0 && <span className={table.muted}>{formatUsd(exit.queuedUsd)} waiting to withdraw</span>}
+      <span className={table.muted}>
+        {queued ?? (exit.utilization !== null ? `free, ${formatPercent(exit.utilization)} lent out` : exit.availableUsd !== null ? "free to withdraw" : "no queue")}
+      </span>
     </span>
   );
 }
 
+const ONGOING = new Set<Fee["applies"]>(["yield", "year", "swap"]);
+const SHORT: Record<Fee["applies"], string> = { yield: "of yield", year: "a year", swap: "swap fee", deposit: "in", withdraw: "out" };
+
+/** Lowest to highest of the given fees, such as "0.10%" or "0.10–0.38%". */
+function range(fees: Fee[]): string {
+  const percents = fees.map((fee) => fee.percent);
+  const low = Math.min(...percents);
+  const high = Math.max(...percents);
+  return low === high ? formatPercent(low) : `${formatPercent(low)}–${formatPercent(high)}`;
+}
+
+/** Ongoing fees on the first line; entry and exit fees, or that the ongoing ones are already in the yield, on the second. */
 function FeeCell({ fees }: { fees: Fee[] | null }) {
   if (fees === null) return <span className={table.muted}>Not read</span>;
   if (!fees.length) return <>No fees</>;
+  const ongoing = fees.filter((fee) => ONGOING.has(fee.applies));
+  const entry = fees.filter((fee) => fee.applies === "deposit");
+  const exit = fees.filter((fee) => fee.applies === "withdraw");
+  const moves = [entry.length ? `in ${range(entry)}` : null, exit.length ? `out ${range(exit)}` : null].filter(Boolean).join(", ");
+  const first = ongoing.length ? ongoing.map((fee) => `${formatPercent(fee.percent)} ${SHORT[fee.applies]}`).join(", ") : moves;
+  const second = ongoing.length ? moves || (ongoing.some((fee) => fee.applies !== "swap") ? "already in the yield" : null) : null;
   return (
-    <span className={styles.stack}>
-      {fees.map((fee) => (
-        <span key={fee.label}>
-          {formatPercent(fee.percent)}{" "}
-          <span className={table.muted}>{TAKEN_FROM_YIELD.has(fee.applies) || fee.applies === "swap" ? APPLIES[fee.applies] : fee.label}</span>
-        </span>
-      ))}
-      {fees.some((fee) => TAKEN_FROM_YIELD.has(fee.applies)) && (
-        <span className={table.muted}>
-          {fees.every((fee) => TAKEN_FROM_YIELD.has(fee.applies) || fee.applies === "swap") ? "Already taken from the yield" : "Ongoing ones already taken from the yield"}
-        </span>
-      )}
+    <span className={styles.stack} title={fees.map(describeFee).join("\n")}>
+      {first}
+      {second && <span className={table.muted}>{second}</span>}
     </span>
   );
 }
 
+/** Score and band on the first line; the one note that matters most on the second: a cap, unscored price moves, or which token it rates. */
 function SafetyCell({ row }: { row: ScoredOpportunity }) {
   const { safety } = row;
+  const note = safety.cap ?? (row.marketExposed ? "Price moves not scored" : row.scoredBy ? `By ${row.scoredBy}` : null);
   return (
     <span className={styles.stack}>
       <span className={table.cellWithBadge}>
         {safety.score !== null && <strong>{safety.score}%</strong>}
         <Badge tone={safety.band.tone}>{safety.band.label}</Badge>
       </span>
-      {safety.cap && <span className={styles.cap}>{safety.cap}</span>}
-      {row.scoredBy && <span className={table.muted}>By {row.scoredBy}</span>}
-      {row.marketExposed && <span className={table.muted}>Price moves not scored</span>}
+      {note && (
+        <span className={safety.cap ? styles.cap : table.muted} title={safety.cap ?? undefined}>
+          {note}
+        </span>
+      )}
     </span>
   );
 }
@@ -122,19 +136,19 @@ type Props = {
 
 const DAYS_PER_YEAR = 365;
 
-/** "Jupiter $1.75B TVL, token listed 2.1 years", naming the platform so its TVL is not read as the option's size. */
-function platformLine(platform: string, platforms: Record<string, PlatformFacts>): string | null {
+/** "$962M TVL, token 2.6 yrs": the platform's TVL and how long its token has traded, so its TVL is not read as the option's size. */
+function platformFacts(platform: string, platforms: Record<string, PlatformFacts>): string | null {
   const entry = platformOf(platform);
   const facts = entry ? platforms[entry.coinId] : undefined;
   if (!entry || !facts) return null;
   const parts = [
-    facts.tvlUsd === null ? null : `${entry.name} ${formatUsd(facts.tvlUsd)} TVL`,
-    facts.tokenAgeDays === null ? null : `token listed ${(facts.tokenAgeDays / DAYS_PER_YEAR).toFixed(1)} years`,
+    facts.tvlUsd === null ? null : `${formatUsd(facts.tvlUsd)} TVL`,
+    facts.tokenAgeDays === null ? null : `token ${(facts.tokenAgeDays / DAYS_PER_YEAR).toFixed(1)} yrs`,
   ].filter(Boolean);
   return parts.length ? parts.join(", ") : null;
 }
 
-/** Options with one exposure, highest yield first. Each links to its detail page. Rows arrive sorted. */
+/** Options with one exposure, highest yield first. Each links to its detail page. Rows arrive sorted, and every cell keeps to two lines. */
 export function OpportunityTable({ rows, platforms }: Props) {
   return (
     <div className={`${table.wrap} scroll-list`} tabIndex={0}>
@@ -151,18 +165,18 @@ export function OpportunityTable({ rows, platforms }: Props) {
         </thead>
         <tbody>
           {rows.map((row) => {
-            const facts = platformLine(row.platform, platforms);
+            const facts = platformFacts(row.platform, platforms);
+            const platform = `${row.platform}${row.isolatedMarket ? " (isolated)" : ""}`;
             return (
               <tr key={row.id}>
                 <td>
-                  <Link className={table.name} href={`/earn/${row.exposure}/${row.id}`}>
+                  <Link className={table.name} href={`/earn/${row.exposure}/${row.id}`} title={row.name}>
                     {row.name}
                   </Link>
-                  <span className={table.symbol}>
-                    {row.platform}
-                    {row.isolatedMarket && " (isolated)"}
+                  <span className={`${table.symbol} ${styles.platform}`} title={facts ? `${platform} · ${facts}` : platform}>
+                    {platform}
+                    {facts && ` · ${facts}`}
                   </span>
-                  {facts && <span className={table.symbol}>{facts}</span>}
                 </td>
                 <td>
                   <YieldCell row={row} />

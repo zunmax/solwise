@@ -121,6 +121,41 @@ a.name:hover {
   gap: 8px;
 }
 
+/**
+ * On narrow screens a wide table scrolls sideways inside its box; its first column stays pinned with a solid
+ * background, so each row keeps its name in view while the figures scroll under it. */
+@media (max-width: 960px) {
+  .table th:first-child,
+  .table td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--card);
+    box-shadow: 1.5px 0 0 var(--line);
+  }
+
+  .table thead th:first-child {
+    z-index: 2;
+    background: var(--frame);
+  }
+
+  .table tbody tr:hover td:first-child {
+    background: var(--frame);
+  }
+}
+
+@media (max-width: 600px) {
+  .name {
+    max-width: 150px;
+  }
+
+  .table td,
+  .table thead th {
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+}
+
 .up {
   color: var(--good);
 }

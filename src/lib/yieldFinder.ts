@@ -43,7 +43,7 @@ export const RISK_LEVELS = [
   {
     id: "safe",
     label: "Safe",
-    rule: `Safety ${SAFE_SCORE}% or more, $10M or more in it, money free to withdraw; no isolated markets, curated vaults or unscored price moves`,
+    rule: `Safety ${SAFE_SCORE}%+, $10M+ in it, free to exit`,
     includes: (row: RankedRow) =>
       row.safety.score !== null &&
       row.safety.score >= SAFE_SCORE &&
@@ -57,7 +57,7 @@ export const RISK_LEVELS = [
   {
     id: "balanced",
     label: "Balanced",
-    rule: `Safety ${BALANCED_SCORE}% or more, or not scored with no warning; $1M or more in it`,
+    rule: `Safety ${BALANCED_SCORE}%+ or unscored, $1M+ in it`,
     includes: (row: RankedRow) =>
       (row.safety.score === null ? !row.safety.cap : row.safety.score >= BALANCED_SCORE) && (row.sizeUsd ?? 0) >= BALANCED_SIZE_USD,
   },

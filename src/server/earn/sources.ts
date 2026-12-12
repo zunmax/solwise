@@ -37,11 +37,13 @@ const MAX_POOL_DISCOUNT = 2;
  * names platforms whose data failed inside the source. */
 export type SourceResult = { rows: Opportunity[]; incidents?: Record<string, string>; unavailable?: string[] };
 
-/** Why a measured yield is missing: a price too noisy to read, or one that does not rise because yield is paid in tokens. */
+/**
+ * Why a measured yield is missing: too little history, a price too noisy to read, or one that does not rise because
+ * yield is paid as extra tokens. Bases stay short, because the finder shows each on one line. */
 function measuredBasis(measured: FittedYield | null, basis: string): string {
   if (isReliable(measured)) return basis;
-  if (!measured) return `${basis}: not enough history`;
-  return isSteady(measured) ? "Price not rising: yield is paid as extra tokens" : `${basis}: price too noisy to read`;
+  if (!measured) return "Too little price history";
+  return isSteady(measured) ? "Paid as extra tokens" : "Price too noisy to read";
 }
 
 /**
@@ -71,9 +73,7 @@ export async function lendingSource(exposure: Exposure): Promise<SourceResult> {
           rewardsApy: reserve.rewardsApy,
           stakingApy: staking || undefined,
           apy7d: reserve.supplyApy7d === null ? null : reserve.supplyApy7d + staking,
-          apyBasis: staking
-            ? `Supply rate after the protocol's cut, plus ${asset.label}'s staking yield over ${STAKING_WINDOW_DAYS} days`
-            : "Supply rate, after the protocol's cut",
+          apyBasis: staking ? `Supply rate + ${asset.label} staking` : "Supply rate",
           fees: reserve.interestCut === null ? null : [{ label: "Protocol cut of interest", percent: reserve.interestCut, applies: "yield" }],
           sizeUsd: reserve.suppliedUsd,
           exit: { kind: "withdraw", availableUsd: reserve.availableUsd, utilization: reserve.utilization, queuedUsd: null },
@@ -111,7 +111,7 @@ export async function vaultSource(exposure: Exposure): Promise<SourceResult> {
         apy: vault.apy + vault.rewardsApy,
         rewardsApy: vault.rewardsApy,
         apy7d: vault.apy7d,
-        apyBasis: "Lending rate plus rewards, after curator fees",
+        apyBasis: "Rate after curator fees",
         fees: vaultFees(vault.performanceFee, vault.managementFee),
         sizeUsd: vault.sizeUsd,
         /** A vault withdraws from the markets it lends into, so what can leave at once depends on them; a queue shows strain. */
@@ -173,7 +173,7 @@ export async function stakingSource(): Promise<SourceResult> {
       apy: isReliable(measured) ? measured.apy : null,
       rewardsApy: null,
       apy7d: null,
-      apyBasis: measuredBasis(measured, `Earned over ${STAKING_WINDOW_DAYS} days, measured in SOL`),
+      apyBasis: measuredBasis(measured, `${STAKING_WINDOW_DAYS}-day yield, in SOL`),
       apyUncertainty: isReliable(measured) ? measured.uncertainty : undefined,
       fees: pools[token.mint] ? stakePoolFees(pools[token.mint]) : null,
       sizeUsd: onchain[token.mint]?.solanaValueUsd ?? null,
@@ -202,7 +202,7 @@ export async function yieldDollarSource(): Promise<SourceResult> {
       apy: isReliable(measured) ? measured.apy : null,
       rewardsApy: null,
       apy7d: null,
-      apyBasis: measuredBasis(measured, `Earned over ${DOLLAR_WINDOW_DAYS} days`),
+      apyBasis: measuredBasis(measured, `${DOLLAR_WINDOW_DAYS}-day yield`),
       apyUncertainty: isReliable(measured) ? measured.uncertainty : undefined,
       fees: null,
       sizeUsd: solanaValue(token.mint),
@@ -243,7 +243,7 @@ export async function poolSource(exposure: Exposure): Promise<SourceResult> {
       apy: pool.feeApr,
       rewardsApy: null,
       apy7d: null,
-      apyBasis: `${pool.fee.feeIsMinimum ? "At least: " : ""}fees over ${VOLUME_DAYS} days, before impermanent loss`,
+      apyBasis: `Fees over ${VOLUME_DAYS} days${pool.fee.feeIsMinimum ? ", at least" : ""}`,
       fees: [
         { label: "Swap fee", percent: pool.fee.feeRate * 100, applies: "swap" },
         { label: "Protocol share of fees", percent: (1 - pool.fee.lpShare) * 100, applies: "yield" },
@@ -285,7 +285,7 @@ export async function fixedSource(exposure: Exposure): Promise<SourceResult> {
         apy: market.fixedApy,
         rewardsApy: null,
         apy7d: null,
-        apyBasis: `Fixed if held to ${formatDate(market.maturity)}`,
+        apyBasis: `Fixed to ${formatDate(market.maturity)}`,
         fees: null,
         sizeUsd: market.liquidityUsd,
         /** Before maturity, a PT is sold back into its Exponent market at the going price. */
@@ -318,7 +318,7 @@ export async function jlpSource(): Promise<SourceResult> {
         apy: pool.apy,
         rewardsApy: null,
         apy7d: null,
-        apyBasis: "Fees only, stated by Jupiter; price moves and traders' results come on top",
+        apyBasis: "Fees only, stated by Jupiter",
         fees: [
           { label: "Jupiter's share of pool fees", percent: fees.protocolShare, applies: "yield" },
           { label: "Mint JLP", percent: fees.mintBurnFee, applies: "deposit", note: weightTax },
@@ -356,7 +356,7 @@ export async function hyloSource(): Promise<SourceResult> {
         apy: null,
         rewardsApy: null,
         apy7d: null,
-        apyBasis: state.protocolPaused ? "No yield while Hylo is paused" : "Hylo publishes no yield Solwise can read",
+        apyBasis: state.protocolPaused ? "Paused: no yield" : "No yield published",
         fees: null,
         sizeUsd: state.hyUsdPriceUsd === null ? null : earnPool.hyUsd * state.hyUsdPriceUsd,
         exit: { kind: "sell", liquidityUsd: null },

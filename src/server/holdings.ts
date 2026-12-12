@@ -15,6 +15,8 @@ const MAX_DEPTH_LOOKUPS = 25;
 const BALANCES_PER_PAGE = 100;
 /** Balances arrive largest first, so a wallet with more than 500 tokens loses only its smallest ones. */
 const MAX_BALANCE_PAGES = 5;
+/** A wallet with this many holdings may hold more, all of them worth less than the smallest shown. */
+export const MAX_HOLDINGS = BALANCES_PER_PAGE * MAX_BALANCE_PAGES;
 
 type Balance = {
   address: string;

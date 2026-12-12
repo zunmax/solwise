@@ -8,7 +8,6 @@ import { EmptyState } from "./EmptyState";
 import table from "./DataTable.module.css";
 import { PowerChips } from "./IssuerPowers";
 
-
 export function TokenCell({ holding }: { holding: Holding }) {
   return (
     <div className={table.token}>

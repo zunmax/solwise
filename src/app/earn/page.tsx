@@ -28,13 +28,9 @@ const HEADLINE_SIZE_USD = 1_000_000;
 const SAFE_LEVEL = RISK_LEVELS.find((level) => level.id === "safe")!;
 
 const STAGES: Stage[] = [
-  {
-    id: "rates",
-    label: "Platform rates",
-    source: "Kamino, Jupiter, Save, Project 0 and Exponent APIs, Hylo and pool accounts onchain, CoinGecko pools and categories",
-  },
-  { id: "options", label: "Safety scores", source: "CoinGecko onchain tokens and price history, Solana mint accounts" },
-  { id: "platforms", label: "Platforms", source: "CoinGecko /coins/{id}" },
+  { id: "rates", label: "Platform rates", source: "Kamino, Jupiter, Save, Project 0, Exponent, Hylo and Solana" },
+  { id: "options", label: "Safety scores", source: "CoinGecko onchain tokens" },
+  { id: "platforms", label: "Platforms", source: "CoinGecko coin pages" },
 ];
 
 const INFO = {
@@ -49,6 +45,8 @@ const INFO = {
   count: {
     about:
       "How many options match, and how much money sits in them on Solana. Curated vaults are left out of the total, because their deposits already sit in the lending markets listed.",
+    method:
+      "Safe: a safety score of 75% or more, $10M or more in it, and money free to leave: a lending market under 95% lent out with $1M or more available. Isolated lending markets, curated vaults, fixed-yield tokens and positions whose price moves are not scored never count as Safe. Balanced: a score of 55% or more, or no score and no warning, and $1M or more in it. Everything: every option, warnings included.",
   },
   table: {
     about:
@@ -119,6 +117,7 @@ async function Finder({ searchParams }: Pick<PageProps<"/earn">, "searchParams">
                   info={INFO.best}
                   badge={best ? { label: best.safety.score === null ? "Not scored" : `Safety ${best.safety.score}%`, tone: best.safety.band.tone } : undefined}
                   metrics={best ? [{ value: formatPercent(rankingYield(best)!), label: "Yield" }] : []}
+                  empty="No option to show"
                 />
               );
             }}
@@ -142,6 +141,7 @@ async function Finder({ searchParams }: Pick<PageProps<"/earn">, "searchParams">
                         ]
                       : []
                   }
+                  empty="No option to show"
                 />
               );
             }}

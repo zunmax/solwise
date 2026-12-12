@@ -26,9 +26,9 @@ import type { Pool } from "@/server/lp/pools";
 export const metadata: Metadata = { title: "LP planner" };
 
 const STAGES: Stage[] = [
-  { id: "pools", label: "Pools", source: "CoinGecko /onchain/search/pools" },
-  { id: "fees", label: "Fee rates", source: "pool accounts, read onchain" },
-  { id: "history", label: "Volume and price", source: "CoinGecko /onchain/.../pools/{pool}/ohlcv/day" },
+  { id: "pools", label: "Pools", source: "CoinGecko pool search" },
+  { id: "fees", label: "Fee rates", source: "Solana pool accounts" },
+  { id: "history", label: "Volume and price", source: "CoinGecko pool candles" },
 ];
 const ESTIMATE = "These are Solwise's own estimates from past data, not financial advice.";
 

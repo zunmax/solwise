@@ -35,9 +35,9 @@ import type { TokenPowers } from "@/server/tokenPowers/types";
 export const metadata: Metadata = { title: "Stablecoins" };
 
 const STAGES: Stage[] = [
-  { id: "list", label: "Stablecoins", source: "CoinGecko /coins/markets" },
-  { id: "prices", label: "Prices", source: "CoinGecko /simple/price" },
-  { id: "solana", label: "Solana supply", source: "CoinGecko /onchain/networks/solana/tokens/multi" },
+  { id: "list", label: "Stablecoins", source: "CoinGecko markets" },
+  { id: "prices", label: "Prices", source: "CoinGecko prices" },
+  { id: "solana", label: "Solana supply", source: "CoinGecko onchain tokens" },
   { id: "powers", label: "Issuer powers", source: "Solana mint accounts" },
 ];
 const CHART_COINS = 15;

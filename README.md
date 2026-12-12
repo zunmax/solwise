@@ -256,6 +256,7 @@ flowchart LR
 
 ## Points that cause confusion
 
+- **Table rows keep to two lines and 64px.** Cell text never wraps (`white-space: nowrap`); a cell holds a figure and at most one short line under it, and longer detail goes in a hover title or the option's page. That keeps each table's scroll height at eight and a half rows. A table wider than its card scrolls sideways inside it, and at 960px and below its first column stays pinned. A wallet's token count ends in "+" when it reaches the 500 holdings read.
 - **Health factor uses the lending protocol's own prices**, because those decide liquidation. Most Jupiter Lend vaults price the collateral straight in the borrowed token (JLP in USDC, INF in SOL through its stake pool), so a move in the borrowed token's own price, such as a USDC depeg, does not change its health factor. Kamino uses market prices. `debtHasPriceFeed` carries this.
 - **Kamino's onchain loan values are cached, not live.** An obligation's `borrowed_assets_market_value_sf` only updates when the loan is used: one checked on 13 Dec read $20,000 of debt from a refresh two weeks earlier while it owed 38,000 USDG. The loans page uses Kamino's API, which refreshes, and it matched the onchain borrowed amounts for three wallets.
 - **Kamino's `ltv` includes borrow factors.** It can be higher than borrows divided by deposits.

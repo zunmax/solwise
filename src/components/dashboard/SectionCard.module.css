@@ -43,9 +43,14 @@
   letter-spacing: -0.02em;
 }
 
+/** At most two lines, so the cards in a row keep one height on narrow screens. */
 .text {
+  display: -webkit-box;
+  overflow: hidden;
   color: var(--text-muted);
   font-size: 14px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .arrow {

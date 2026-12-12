@@ -21,15 +21,15 @@ import { niceTicks } from "@/lib/chartScale";
 import { formatAmount, formatPercent, formatPrice, formatUsd } from "@/lib/format";
 import { SAFETY_METHOD } from "@/lib/yieldFinder";
 import { getIdleSuggestions } from "@/server/earn/idle";
-import { getHoldings, getSellableByMint, totalValueUsd, type Holding } from "@/server/holdings";
+import { getHoldings, getSellableByMint, MAX_HOLDINGS, totalValueUsd, type Holding } from "@/server/holdings";
 import { openWallet } from "./openWallet";
 
 export const metadata: Metadata = { title: "Holdings" };
 
 const STAGES: Stage[] = [
-  { id: "balances", label: "Balances", source: "CoinGecko /onchain/wallets/{address}/balances" },
-  { id: "idle", label: "Idle money", source: "Solwise yield finder at the Safe level" },
-  { id: "exit", label: "Exit depth", source: "CoinGecko /coins/{id}/tickers" },
+  { id: "balances", label: "Balances", source: "CoinGecko wallet balances" },
+  { id: "idle", label: "Idle money", source: "Solwise yield finder" },
+  { id: "exit", label: "Exit depth", source: "CoinGecko tickers" },
 ];
 const CHART_HOLDINGS = 12;
 
@@ -38,7 +38,7 @@ const PRICE_METHOD =
 
 const INFO = {
   value: {
-    about: "What the tokens in this wallet are worth now, and how that changed over 24 hours.",
+    about: `What the tokens in this wallet are worth now, and how that changed over 24 hours. The ${MAX_HOLDINGS} largest holdings are read; a "+" after the count means the wallet holds more, each worth less than the smallest shown.`,
     method: PRICE_METHOD,
   },
   risks: {
@@ -110,7 +110,7 @@ async function HoldingsSection({ params }: Pick<PageProps<"/wallet/[address]">, 
                   badge={change === null ? undefined : { label: formatPercent(change, true), tone: changeTone(change) }}
                   metrics={[
                     { value: formatUsd(totalValueUsd(items)), label: "Value" },
-                    { value: String(items.length - lookalikes), label: "Tokens" },
+                    { value: `${items.length - lookalikes}${items.length >= MAX_HOLDINGS ? "+" : ""}`, label: "Tokens" },
                   ]}
                 />
               );

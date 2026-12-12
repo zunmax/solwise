@@ -25,9 +25,9 @@ import { getPerpTickers, type PerpTicker } from "@/server/funding/perps";
 export const metadata: Metadata = { title: "Funding & basis" };
 
 const STAGES: Stage[] = [
-  { id: "perps", label: "Perpetuals", source: "CoinGecko /derivatives" },
-  { id: "intervals", label: "Funding intervals", source: "Binance, Bybit, OKX, Gate, Bitget and WhiteBIT public APIs" },
-  { id: "spot", label: "Spot price", source: "CoinGecko /simple/price" },
+  { id: "perps", label: "Perpetuals", source: "CoinGecko derivatives" },
+  { id: "intervals", label: "Funding intervals", source: "Binance, Bybit, OKX, Gate, Bitget, WhiteBIT" },
+  { id: "spot", label: "Spot price", source: "CoinGecko prices" },
 ];
 const VENUES_CHARTED = 12;
 /** Contracts priced this far from spot cover more than one token, such as 1000BONK, and are left out of the spot comparison. */

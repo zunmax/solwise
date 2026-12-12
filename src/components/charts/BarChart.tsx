@@ -72,7 +72,7 @@ export function BarChart({ bars, ticks, description, labelEvery }: Props) {
       <div className={labelEvery ? `${styles.labels} ${styles.sparse}` : styles.labels} aria-hidden="true">
         {bars.map((bar, index) => (
           <span key={bar.id} className={labelEvery && (bars.length - 1 - index) % labelEvery ? styles.unlabeled : undefined}>
-            {bar.label}
+            <span className={styles.labelText}>{bar.label}</span>
           </span>
         ))}
       </div>

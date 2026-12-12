@@ -26,7 +26,7 @@ import styles from "../../wallet.module.css";
 export const metadata: Metadata = { title: "Loans" };
 
 const STAGES: Stage[] = [
-  { id: "kamino", label: "Kamino", source: "Kamino API /portfolio/{wallet}" },
+  { id: "kamino", label: "Kamino", source: "Kamino portfolio API" },
   { id: "jupiter", label: "Jupiter Lend", source: "Jupiter Lend API" },
 ];
 const HEALTH_METHOD =

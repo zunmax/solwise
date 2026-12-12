@@ -26,9 +26,9 @@ import { getFreshPrices } from "@/server/coingecko/prices";
 import { findStablecoin, getPowersByChain, getStablecoinHistory, getVenueSummary } from "@/server/stablecoins";
 
 const STAGES: Stage[] = [
-  { id: "history", label: "Price history", source: "CoinGecko /coins/{id}/market_chart" },
-  { id: "venues", label: "Venues", source: "CoinGecko /coins/{id}/tickers" },
-  { id: "powers", label: "Issuer powers", source: "Solana and EVM contracts, read onchain" },
+  { id: "history", label: "Price history", source: "CoinGecko price charts" },
+  { id: "venues", label: "Venues", source: "CoinGecko tickers" },
+  { id: "powers", label: "Issuer powers", source: "Solana and EVM contracts" },
 ];
 
 const INFO = {

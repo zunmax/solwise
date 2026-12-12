@@ -39,7 +39,9 @@ export function NewsList({ items }: { items: NewsItem[] }) {
       {items.map((item) => (
         <li key={item.url} className={styles.row}>
           <a className={styles.main} href={item.url} target="_blank" rel="noopener noreferrer">
-            <span className={styles.headline}>{item.title}</span>
+            <span className={styles.headline} title={item.title}>
+              {item.title}
+            </span>
             <span className={styles.meta}>
               {item.source} · {postedFormat.format(new Date(item.postedAt))}
             </span>
