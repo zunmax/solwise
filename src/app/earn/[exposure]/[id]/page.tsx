@@ -47,9 +47,9 @@ import styles from "../../earn.module.css";
 const HISTORY_DAYS = 90;
 
 const STAGES: Stage[] = [
-  { id: "option", label: "Option and safety", source: "Platform APIs, Solana and CoinGecko onchain data" },
+  { id: "option", label: "Option and safety", source: "The platform's API, CoinGecko onchain tokens and Solana mint accounts" },
   { id: "history", label: "Price history", source: "CoinGecko /coins/{id}/market_chart" },
-  { id: "details", label: "Details", source: "The option's platform" },
+  { id: "details", label: "Details", source: "The platform's API or its accounts onchain" },
 ];
 
 const INFO = {

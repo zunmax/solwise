@@ -31,6 +31,11 @@ export function Sidebar() {
     <>
       <header className={styles.topbar}>
         {brand}
+        {/* The sidebar is hidden on narrow screens, so the top bar carries the attribution there. */}
+        <a className={styles.topCredit} href={COINGECKO_URL} target="_blank" rel="noopener noreferrer">
+          <Image src="/brand/coingecko-symbol.svg" alt="" width={20} height={20} unoptimized />
+          Powered by Coingecko API
+        </a>
         <button type="button" className={styles.menuButton} onClick={() => setOpen(true)} aria-label="Open menu">
           <HugeiconsIcon icon={Menu01Icon} size={22} strokeWidth={1.8} />
         </button>
@@ -46,12 +51,12 @@ export function Sidebar() {
         <Suspense fallback={<NavList activePath={null} activeSection={null} wallet={null} />}>
           <ActiveNav />
         </Suspense>
-        {/* CoinGecko's attribution guide asks for its official logo, linked, with "Data powered by" beside it. */}
+        {/* CoinGecko's attribution guide asks for its official logo, linked, with one of its texts such as "Powered by Coingecko API". */}
         <a className={styles.attribution} href={COINGECKO_URL} target="_blank" rel="noopener noreferrer">
           <Image className={styles.geckoMark} src="/brand/coingecko-symbol.svg" alt="" width={32} height={32} unoptimized />
           <span className={styles.credit}>
-            <span className={styles.poweredBy}>Data powered by</span>
-            <span className={styles.geckoName}>CoinGecko</span>
+            <span className={styles.poweredBy}>Powered by</span>
+            <span className={styles.geckoName}>Coingecko API</span>
           </span>
         </a>
       </aside>

@@ -159,6 +159,23 @@
   display: none;
 }
 
+.topCredit {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  margin-right: 10px;
+  max-width: 140px;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.topCredit:hover {
+  color: var(--brand-strong);
+}
+
 @media (max-width: 960px) {
   .topbar {
     position: sticky;

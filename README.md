@@ -6,7 +6,7 @@ Solwise is a Solana trading and risk dashboard built on CoinGecko data. It plans
 
 1. Install Node 22 or newer and pnpm 10.
 2. Run `pnpm install`.
-3. Create `.env` in this folder:
+3. Run `cp env.example .env` and fill in:
 
    | Variable | Purpose |
    |---|---|
@@ -202,7 +202,7 @@ flowchart LR
 - **Price stability is judged against the token's own trend** after one-day bad ticks are replaced (`src/lib/priceStability.ts`), in SOL for tokens worth a set amount of SOL. Tokens that move with the market leave it out, because a fall there is exposure, not failure.
 - **Each token is valued once, from CoinGecko's categories**, whatever position mentions it: dollar stablecoins and yield-bearing dollars in USD, liquid staking tokens in SOL, everything else as moving with the market.
 - **Exit liquidity is the other side of a token's five busiest pools** (`/onchain/networks/solana/pools/multi?include_composition=true`), not the pool total: hyUSD's main pool held $961k of hyUSD against $2 of USDC. `tokens/multi` returns only one top pool per token, so it is not used for this. A pool claiming more of a token than its market cap is ignored as spoofed.
-- **Positions with no traded token of their own take the score of the weakest token they redeem into**: lending deposits, vault shares, PTs and pool shares. The row says "By" that token, because it rates the token, not the platform. A pause or depeg of that token caps the row.
+- **A position takes the score of the weakest of the token it holds and the tokens it redeems into**: lending deposits, vault shares, PTs and pool shares have only the latter. When an underlying token decides it, the row says "By" that token, because it rates the token, not the platform. A pause or depeg of any of them caps the row, so hyUSD's depeg shows on the Hylo Earn Pool share even though CoinGecko prices the share as a market token.
 - **Tokens that move with the market leave price stability out**, so the row says "Price moves not scored" and it never counts as Safe.
 - **Fees are only those read live**: Kamino's and Save's cut of interest, Kamino vault curator fees, and a pool's swap fee and protocol share. Anything else says "Not read", never 0%. CoinGecko has no fee data for Solana pools. Fees on yield and yearly fees are already taken from the yield shown: supply rates are paid after the protocol's cut, Kamino's vault `apy` is the net APY of its SDK, and pool fee APR counts only the LPs' share. A swap fee is paid by traders.
 - **Entry and exit fees are not read yet.** JLP's mint and burn fee and an LST's instant-unstake fee are not in the platforms' APIs; the exit liquidity shows what selling can absorb instead.
@@ -229,8 +229,10 @@ flowchart LR
 ## How Solana is used
 
 - Holdings and loans are read for a Solana wallet.
-- Freeze, mint, pause and permanent delegate authorities are read from each token's mint account.
-- LP fee rates and protocol cuts are read from each pool account (Orca Whirlpool and legacy, Raydium CLMM, CPMM and AMM v4, Meteora DLMM, DAMM v1 and v2), with Raydium's fee config read from a second account.
+- Freeze, mint, pause and permanent delegate (take back) authorities are read from each token's mint account, including Token-2022 extensions. They feed the stablecoin issuer matrix, the wallet's freezable count and the controls part of the yield finder's safety score.
+- LP fee rates and protocol cuts are read from each pool account (Orca Whirlpool and legacy, Raydium CLMM, CPMM and AMM v4, Meteora DLMM, DAMM v1 and v2), with Raydium's fee config read from a second account. They set the fee APR of every pool in the LP planner and the yield finder.
+- Hylo's state is decoded from its program accounts in three rounds of `getMultipleAccounts` (`src/server/hylo/state.ts`): the exchange, token mints, pool config and collateral registry; then each collateral pair, its mint and leveraged token, and the LST headers; then the collateral vaults, the LST stake pools and the Earn Pool's hyUSD account. This gives collateral ratios, leveraged-token backing and the protocol pause that caps every Hylo-minted token's score.
+- Lending, vault, fixed-yield and JLP figures come from the Solana programs' own public APIs (Kamino, Jupiter Lend, Save, Project 0, Exponent, Jupiter Perps), and every position is matched to its Solana mint.
 
 ## Points that cause confusion
 

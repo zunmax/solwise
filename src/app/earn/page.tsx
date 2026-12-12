@@ -26,8 +26,12 @@ export const metadata: Metadata = { title: "Yield finder" };
 const HEADLINE_SIZE_USD = 1_000_000;
 
 const STAGES: Stage[] = [
-  { id: "rates", label: "Platform rates", source: "Lending, staking, pool, vault and fixed-yield platforms" },
-  { id: "options", label: "Safety scores", source: "CoinGecko onchain token data and price history" },
+  {
+    id: "rates",
+    label: "Platform rates",
+    source: "Kamino, Jupiter, Save, Project 0 and Exponent APIs, Hylo and pool accounts onchain, CoinGecko pools and categories",
+  },
+  { id: "options", label: "Safety scores", source: "CoinGecko onchain tokens and price history, Solana mint accounts" },
   { id: "platforms", label: "Platforms", source: "CoinGecko /coins/{id}" },
 ];
 

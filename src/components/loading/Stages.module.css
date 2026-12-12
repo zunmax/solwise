@@ -79,10 +79,13 @@
   background: var(--warn-soft);
 }
 
+/** Takes the room beside the steps and wraps there, since a page's sources can run long. */
 .now {
+  flex: 1 1 260px;
   padding-right: 10px;
   color: var(--text-muted);
   font-size: 13px;
+  text-align: right;
 }
 
 @media (max-width: 600px) {
@@ -94,5 +97,6 @@
 
   .now {
     padding: 0 6px 4px;
+    text-align: left;
   }
 }

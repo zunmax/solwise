@@ -7,7 +7,7 @@ import { Elapsed } from "./Elapsed";
 import { Spinner } from "./Spinner";
 import styles from "./Stages.module.css";
 
-/** One data load on a page. `source` names the request behind it, such as "CoinGecko /coins/markets". */
+/** One data load on a page. `source` names the request behind it, such as "CoinGecko /coins/markets"; it stays shown as the page's credit. */
 export type Stage = { id: string; label: string; source: string };
 type Outcome = "done" | "failed";
 
@@ -64,9 +64,9 @@ export function StageBar() {
             Loading {current.label.toLowerCase()} · {current.source}
             <Elapsed key={current.id} />
           </>
-        ) : failed
-            ? `${failed} of ${stages.length} sources unavailable`
-            : `All ${stages.length} sources loaded`}
+        ) : (
+          `${failed ? `${failed} of ${stages.length} sources unavailable. ` : ""}Data from ${[...new Set(stages.map((stage) => stage.source))].join("; ")}`
+        )}
       </p>
     </div>
   );
