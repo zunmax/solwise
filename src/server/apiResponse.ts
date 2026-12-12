@@ -9,7 +9,7 @@ const logFailure = (error: unknown) => console.error(String(error).slice(0, MAX_
 
 /** Runs a read-only handler behind the request limit. `load` returns null when the requested item does not exist. */
 export async function respond(request: Request, load: () => Promise<object | null>): Promise<Response> {
-  if (isOverLimit(request)) return errorResponse(429, "Too many requests");
+  if (isOverLimit(request.headers)) return errorResponse(429, "Too many requests");
   try {
     const body = await load();
     return body ? Response.json(body) : errorResponse(404, "Not found");

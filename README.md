@@ -21,7 +21,11 @@ Bagcheck reads a Solana wallet and shows what could put its money at risk: stabl
 
 | Path | Holds |
 |---|---|
+| `src/app` | Pages, plus the root layout with the sidebar. Each page streams its data inside `<Suspense>`. |
 | `src/app/api` | JSON routes. They validate input and shape the response, nothing else. |
+| `src/components/shell` | Sidebar, page header and the wallet address search. |
+| `src/components/dashboard` | Stat cards, panels, tables, issuer-power matrix, loan cards, empty and loading states. |
+| `src/components/charts` | The pill bar chart and the price line chart, both plain SVG and CSS. |
 | `src/server/coingecko` | CoinGecko client, prices, exchange depth, coin lists. |
 | `src/server/loans` | Kamino and Jupiter Lend loans in one shared shape. |
 | `src/server/tokenPowers` | Who can freeze, take back, pause or mint a token, read from the chain. |
@@ -29,6 +33,20 @@ Bagcheck reads a Solana wallet and shows what could put its money at risk: stabl
 | `src/lib` | Calculations shared by the server and the browser. |
 
 Cache times are in `next.config.ts`.
+
+## Pages
+
+| Page | Shows |
+|---|---|
+| `/` | Stablecoin supply, freeze and take-back counts on Solana, market cap by coin, issuer powers matrix. |
+| `/stablecoins` | The 30 largest stablecoins with price, market cap, chain count and issuer powers on Solana. |
+| `/stablecoins/{id}` | Price now and over 30 days, price range across venues, sell depth, issuer powers per chain. |
+| `/wallet` | The address form. |
+| `/wallet/{address}` | Wallet value, exit value, loan health, holdings chart and table, Kamino and Jupiter Lend loans. |
+
+Pages call the server modules directly instead of the API routes. The wallet page applies the same request limit as the API, so both share one count per client.
+
+The look follows CoinGecko's palette: brand green `#4BCC00`, dark green `#239200`, slate neutrals. Colors, radii and dark-mode values are CSS variables in `src/app/globals.css`. Icons come from Hugeicons (free set), the font is Plus Jakarta Sans.
 
 ## Routes
 
@@ -41,6 +59,10 @@ Cache times are in `next.config.ts`.
 ```mermaid
 flowchart LR
   B[Browser] --> R[API routes]
+  B --> P[Pages]
+  P --> H
+  P --> L
+  P --> S
   R --> H[holdings]
   R --> L[loans]
   R --> S[stablecoins]
@@ -77,5 +99,6 @@ Holdings and loans are read for a Solana wallet. Freeze, mint, pause and permane
 - **CoinGecko ignores unknown query parameters**, so a misspelled filter returns unfiltered results.
 - **The onchain price of a token comes from its largest pool**, and fake pools report enormous sizes. A fresh coin price always wins.
 - **Unlisted tokens can copy a known symbol and its price.** They are marked as lookalikes and left out of the wallet total.
+- **Not every stablecoin targets $1.** EURC follows the euro and REUSD grows in value, and CoinGecko's stablecoin list has no peg field, so the pages show prices but never call a coin depegged from $1.
 - **"unknown" is not "no".** Ethereum-style contracts name freeze functions differently, so a missing function proves nothing.
 - **The request limit is counted per server instance.**

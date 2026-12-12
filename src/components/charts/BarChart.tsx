@@ -1,0 +1,76 @@
+"use client";
+
+import { useState, type CSSProperties } from "react";
+import styles from "./BarChart.module.css";
+
+export type Bar = { id: string; label: string; value: number; tooltip: { title: string; lines: string[] } };
+
+/** Bars taller than this share of the chart get their tooltip beside them instead of above. */
+const TALL_BAR_PERCENT = 55;
+
+/** Above a short bar, centred; beside a tall bar, on the side with more room. */
+function tooltipPosition(index: number, count: number, heightPercent: number): { className: string; style: CSSProperties } {
+  const center = (index + 0.5) / count;
+  if (heightPercent > TALL_BAR_PERCENT) {
+    const top = `${100 - heightPercent}%`;
+    return center > 0.6
+      ? { className: styles.besideLeft, style: { left: `calc(${(index / count) * 100}% - 8px)`, top } }
+      : { className: styles.besideRight, style: { left: `calc(${((index + 1) / count) * 100}% + 8px)`, top } };
+  }
+  const className = center < 0.2 ? styles.alignStart : center > 0.8 ? styles.alignEnd : "";
+  return { className, style: { left: `${center * 100}%`, bottom: `calc(${heightPercent}% + 26px)` } };
+}
+
+/** Ticks start at zero; the last tick is the top of the chart. */
+type Props = { bars: Bar[]; ticks: { value: number; label: string }[]; description: string };
+
+export function BarChart({ bars, ticks, description }: Props) {
+  const top = ticks[ticks.length - 1].value;
+  const largest = bars.reduce((best, bar, index) => (bar.value > bars[best].value ? index : best), 0);
+  const [active, setActive] = useState(largest);
+  const activeBar = bars[active];
+  const activeHeight = (activeBar.value / top) * 100;
+  const tooltipPlace = tooltipPosition(active, bars.length, activeHeight);
+
+  return (
+    <figure className={styles.chart} aria-label={description}>
+      <div className={styles.axis} aria-hidden="true">
+        {ticks.map((tick) => (
+          <span key={tick.value} className="tabular" style={{ bottom: `${(tick.value / top) * 100}%` }}>
+            {tick.label}
+          </span>
+        ))}
+      </div>
+      <div className={styles.plot} onMouseLeave={() => setActive(largest)}>
+        {ticks.map((tick) => (
+          <span key={tick.value} className={styles.grid} style={{ bottom: `${(tick.value / top) * 100}%` }} />
+        ))}
+        <div className={styles.bars}>
+          {bars.map((bar, index) => (
+            <button
+              key={bar.id}
+              type="button"
+              className={index === active ? `${styles.bar} ${styles.active}` : styles.bar}
+              onMouseEnter={() => setActive(index)}
+              onFocus={() => setActive(index)}
+              aria-label={`${bar.label}: ${bar.tooltip.title}`}
+            >
+              <span className={styles.fill} style={{ height: `${(bar.value / top) * 100}%` }} />
+            </button>
+          ))}
+        </div>
+        <div className={`${styles.tooltip} ${tooltipPlace.className}`} style={tooltipPlace.style} role="status">
+          <strong className="tabular">{activeBar.tooltip.title}</strong>
+          {activeBar.tooltip.lines.map((line) => (
+            <span key={line}>{line}</span>
+          ))}
+        </div>
+      </div>
+      <div className={styles.labels} aria-hidden="true">
+        {bars.map((bar) => (
+          <span key={bar.id}>{bar.label}</span>
+        ))}
+      </div>
+    </figure>
+  );
+}

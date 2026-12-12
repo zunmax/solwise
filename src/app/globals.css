@@ -1,17 +1,64 @@
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+  --page: #e9eee5;
+  --frame: #f4f7f1;
+  --sidebar: #fbfcfa;
+  --card: #ffffff;
+  --line: #e1e8da;
+  --text: #0f172a;
+  --text-muted: #5b6878;
+  --text-faint: #8a96a6;
+  --brand: #4bcc00;
+  --brand-strong: #239200;
+  --brand-soft: #e8fcc9;
+  --brand-ink: #0b1a03;
+  --bar: #edf1e8;
+  --bar-hover: #dfe8d5;
+  --good: #00873a;
+  --good-soft: #def7e6;
+  --warn: #b25d00;
+  --warn-soft: #fff0dc;
+  --bad: #d42a24;
+  --bad-soft: #ffe4e2;
+  --neutral-soft: #eef1f4;
+  --shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px rgb(15 23 42 / 0.04);
+  --radius-lg: 28px;
+  --radius-md: 20px;
+  --radius-sm: 12px;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    color-scheme: dark;
+    --page: #080c10;
+    --frame: #0d1217;
+    --sidebar: #11171d;
+    --card: #151c23;
+    --line: #232d37;
+    --text: #e8eef4;
+    --text-muted: #9aa8b8;
+    --text-faint: #6c7b8c;
+    --brand: #4bcc00;
+    --brand-strong: #80e038;
+    --brand-soft: #1b2b10;
+    --brand-ink: #0b1a03;
+    --bar: #1f2831;
+    --bar-hover: #2a3540;
+    --good: #32ca5b;
+    --good-soft: #10291a;
+    --warn: #f09d4e;
+    --warn-soft: #2f2011;
+    --bad: #ff5a52;
+    --bad-soft: #351514;
+    --neutral-soft: #1f2831;
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.3);
   }
 }
 
-html {
-  height: 100%;
+* {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
 }
 
 html,
@@ -21,20 +68,14 @@ body {
 }
 
 body {
-  min-height: 100%;
-  display: flex;
-  flex-direction: column;
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+  min-height: 100dvh;
+  color: var(--text);
+  background: var(--page);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.45;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-}
-
-* {
-  box-sizing: border-box;
-  padding: 0;
-  margin: 0;
 }
 
 a {
@@ -42,8 +83,48 @@ a {
   text-decoration: none;
 }
 
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+/** Applied to every list that scrolls inside its own container. */
+.scroll-list {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.scroll-list::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.scroll-list::-webkit-scrollbar-button {
+  display: none;
+}
+
+.scroll-list::-webkit-scrollbar-thumb {
+  background: var(--bar-hover);
+  border-radius: 999px;
+}
+
+.scroll-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .scroll-list {
+    scrollbar-width: thin;
+    scrollbar-color: var(--bar-hover) transparent;
   }
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
 }

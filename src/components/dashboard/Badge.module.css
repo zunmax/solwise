@@ -1,0 +1,38 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 10px;
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.brand {
+  color: var(--brand-strong);
+  background: var(--brand-soft);
+}
+
+.good {
+  color: var(--good);
+  background: var(--good-soft);
+}
+
+.warn {
+  color: var(--warn);
+  background: var(--warn-soft);
+}
+
+.bad {
+  color: var(--bad);
+  background: var(--bad-soft);
+}
+
+.neutral {
+  color: var(--text-muted);
+  background: var(--neutral-soft);
+  border-color: var(--line);
+}

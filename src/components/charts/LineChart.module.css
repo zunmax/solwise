@@ -1,0 +1,135 @@
+.chart {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  column-gap: 12px;
+  row-gap: 14px;
+}
+
+/** The top margin leaves room for the tooltip. */
+.axis,
+.plot {
+  position: relative;
+  height: 300px;
+  margin-top: 72px;
+}
+
+.axis span {
+  position: absolute;
+  right: 0;
+  transform: translateY(50%);
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.plot {
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+
+.grid {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1.5px;
+  background: var(--line);
+}
+
+.svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.area {
+  fill: var(--brand-soft);
+  opacity: 0.8;
+}
+
+.line {
+  fill: none;
+  stroke: var(--brand-strong);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.crosshair {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1.5px;
+  background: var(--text-faint);
+  opacity: 0.5;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.marker {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border: 3px solid var(--card);
+  border-radius: 50%;
+  background: var(--brand-strong);
+  transform: translate(-50%, 50%);
+  pointer-events: none;
+}
+
+.tooltip {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 160px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: 0 12px 32px rgb(15 23 42 / 0.12);
+  color: var(--text-muted);
+  font-size: 13px;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.tooltip strong {
+  color: var(--text);
+  font-size: 20px;
+  font-weight: 650;
+}
+
+.alignStart {
+  transform: translateX(-20px);
+}
+
+.alignEnd {
+  transform: translateX(calc(-100% + 20px));
+}
+
+.labels {
+  grid-column: 2;
+  display: flex;
+  justify-content: space-between;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+@media (max-width: 600px) {
+  .chart {
+    grid-template-columns: 60px minmax(0, 1fr);
+    column-gap: 8px;
+  }
+
+  .axis,
+  .plot {
+    height: 220px;
+  }
+
+  .axis span,
+  .labels {
+    font-size: 11px;
+  }
+}

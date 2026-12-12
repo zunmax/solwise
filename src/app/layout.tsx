@@ -1,5 +1,10 @@
 import type { Metadata } from "next";
+import { Plus_Jakarta_Sans } from "next/font/google";
+import { Sidebar } from "@/components/shell/Sidebar";
+import styles from "./layout.module.css";
 import "./globals.css";
+
+const sans = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
 
 export const metadata: Metadata = {
   title: "Bagcheck",
@@ -8,8 +13,13 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en">
-      <body>{children}</body>
+    <html lang="en" className={sans.variable}>
+      <body>
+        <div className={styles.frame}>
+          <Sidebar />
+          <main className={styles.main}>{children}</main>
+        </div>
+      </body>
     </html>
   );
 }

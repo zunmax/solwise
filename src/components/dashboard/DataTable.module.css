@@ -1,0 +1,116 @@
+/** Row height 64px: eight rows and half of the ninth, plus the 44px header. */
+.wrap {
+  max-height: calc(44px + 64px * 8.5);
+  overflow-x: auto;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-md);
+}
+
+.table {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: collapse;
+}
+
+.table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: 44px;
+  padding: 0 14px;
+  background: var(--frame);
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.table th:first-child,
+.table td:first-child,
+.table .left {
+  text-align: left;
+}
+
+.table thead th:first-child {
+  padding-left: 18px;
+}
+
+.table tbody tr {
+  position: relative;
+  height: 64px;
+  border-top: 1.5px solid var(--line);
+  transition: background-color 160ms ease;
+}
+
+.table tbody tr:hover {
+  background: var(--frame);
+}
+
+.table td {
+  padding: 8px 14px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.table td:first-child {
+  padding-left: 18px;
+}
+
+.token {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo {
+  flex: none;
+  border-radius: 50%;
+}
+
+.avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.name {
+  display: block;
+  max-width: 220px;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+}
+
+.symbol {
+  display: block;
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+/** Stretches the row's link over the whole row. */
+.rowLink::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.muted {
+  color: var(--text-faint);
+}
+
+.up {
+  color: var(--good);
+}
+
+.down {
+  color: var(--bad);
+}

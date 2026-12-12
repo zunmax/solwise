@@ -5,6 +5,18 @@ export function healthFactor({ collateralUsd, debtUsd, liquidationThreshold }: L
   return debtUsd > 0 ? (collateralUsd * liquidationThreshold) / debtUsd : Infinity;
 }
 
+export type HealthStatus = "Liquidation" | "At risk" | "Watch" | "Healthy";
+
+/** Health the wallet page asks a loan to reach before it stops flagging it. */
+export const COMFORTABLE_HEALTH = 1.5;
+
+export function healthStatus(health: number): HealthStatus {
+  if (health < 1) return "Liquidation";
+  if (health < 1.1) return "At risk";
+  if (health < COMFORTABLE_HEALTH) return "Watch";
+  return "Healthy";
+}
+
 /** Debt to repay, in USD, for the loan to reach `targetHealth`. Zero when it is already there. */
 export function repaymentForHealth(loan: LoanHealthInput, targetHealth: number): number {
   return Math.max(0, loan.debtUsd - (loan.collateralUsd * loan.liquidationThreshold) / targetHealth);

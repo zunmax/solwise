@@ -3,6 +3,10 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  /** CoinGecko logo URLs end in a version query string, so `search` is left open. */
+  images: {
+    remotePatterns: [{ protocol: "https", hostname: "coin-images.coingecko.com", port: "", pathname: "/coins/images/**" }],
+  },
   /** Times are in seconds. After `expire`, a request waits for fresh values instead of getting old ones. */
   cacheLife: {
     prices: { stale: 15, revalidate: 20, expire: 60 },

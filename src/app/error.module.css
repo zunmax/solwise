@@ -1,0 +1,12 @@
+.retry {
+  display: block;
+  margin: 14px auto 0;
+  height: 42px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--brand);
+  color: var(--brand-ink);
+  font-weight: 600;
+  cursor: pointer;
+}
