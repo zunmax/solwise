@@ -1,10 +1,10 @@
 import Image from "next/image";
 import { formatUsd } from "@/lib/format";
-import type { PlatformToken } from "@/server/coingecko/protocols";
+import type { CoinDetails } from "@/server/coingecko/coinDetails";
 import { Change } from "./Change";
 import table from "./DataTable.module.css";
 
-export type PlatformRow = { name: string; note?: string; token: PlatformToken | null };
+export type PlatformRow = { name: string; note?: string; token: CoinDetails | null };
 
 const Missing = () => <span className={table.muted}>None</span>;
 

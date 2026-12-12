@@ -1,0 +1,129 @@
+import { formatAmount, formatPercent, formatUsd } from "./format";
+
+/** Matches the dashboard's badge tones. */
+type Tone = "good" | "brand" | "warn" | "bad" | "neutral";
+
+/**
+ * What Bagcheck reads from CoinGecko about the token a position leaves you holding. Null means CoinGecko has no
+ * figure; that part is then left out and the others are reweighted. */
+export type SafetyInputs = {
+  /** Furthest fall below its own 90-day trend, in percent. Null for tokens that move with the market. */
+  priceGap: number | null;
+  exitLiquidityUsd: number | null;
+  exitShare: number | null;
+  marketCapUsd: number | null;
+  ageDays: number | null;
+  holders: number | null;
+  canFreeze: boolean | null;
+  notice: string | null;
+};
+
+export type SafetyPart = {
+  key: "stability" | "exit" | "size" | "holders" | "controls";
+  label: string;
+  weight: number;
+  /** 0 to 100, or null when CoinGecko has no figure for it. */
+  score: number | null;
+  value: string;
+  sentence: string;
+};
+
+export type Safety = {
+  /** 0 to 100, rounded to 5; null when fewer than three parts could be scored. */
+  score: number | null;
+  band: { label: string; tone: Tone };
+  parts: SafetyPart[];
+  /** Why the score was capped, such as a pause or a depeg; null when it was not. */
+  cap: string | null;
+};
+
+/** A score built from fewer parts than this would rest on one or two numbers, so the position shows "Not scored". */
+const MIN_PARTS = 3;
+/** A depeg or an incident caps the score here, so good holder numbers cannot average away a broken token. */
+const CAP_SCORE = 20;
+/** A fall this far below trend is a depeg. */
+const DEPEG_GAP = 5;
+
+const step = (value: number, levels: [number, number][], otherwise: number) =>
+  levels.find(([threshold]) => value >= threshold)?.[1] ?? otherwise;
+
+function stabilityPart(gap: number | null): SafetyPart {
+  const base = { key: "stability", label: "Price stability", weight: 30 } as const;
+  if (gap === null) return { ...base, score: null, value: "Moves with the market", sentence: "Its price follows the market, so a fall is exposure rather than a failure; this part is left out." };
+  const score = gap <= 0.5 ? 100 : gap <= 2 ? 70 : gap <= 5 ? 40 : 0;
+  return { ...base, score, value: `${formatPercent(gap)} below trend`, sentence: score >= 70 ? "It has held its expected price over the last 90 days." : "It has fallen below its expected price in the last 90 days." };
+}
+
+function exitPart(liquidity: number | null, share: number | null): SafetyPart {
+  const base = { key: "exit", label: "Exit liquidity", weight: 25 } as const;
+  if (liquidity === null) return { ...base, score: null, value: "No pools", sentence: "CoinGecko lists no pool to sell it into." };
+  const thin = share !== null && share < 0.05;
+  const score = Math.min(step(liquidity, [[1_000_000, 100], [250_000, 70], [50_000, 40]], 10), thin ? 20 : 100);
+  return {
+    ...base,
+    score,
+    value: `${formatUsd(liquidity)} to sell into`,
+    sentence: thin ? "Its pools hold almost only this token, so selling it moves the price a lot." : score >= 70 ? "There is real money in its pools to sell into." : "Its pools are thin, so a large sale would move the price.",
+  };
+}
+
+function sizePart(marketCap: number | null, ageDays: number | null): SafetyPart {
+  const base = { key: "size", label: "Size and track record", weight: 20 } as const;
+  if (marketCap === null && ageDays === null) return { ...base, score: null, value: "Unknown", sentence: "CoinGecko has no size or history for it." };
+  const sizeScore = marketCap === null ? null : step(marketCap, [[500e6, 100], [100e6, 75], [10e6, 50], [1e6, 25]], 0);
+  const ageScore = ageDays === null ? null : step(ageDays, [[730, 100], [365, 70], [182, 40]], 10);
+  const scores = [sizeScore === null ? null : [sizeScore, 12], ageScore === null ? null : [ageScore, 8]].filter((entry): entry is number[] => entry !== null);
+  const score = scores.reduce((sum, [value, weight]) => sum + value * weight, 0) / scores.reduce((sum, [, weight]) => sum + weight, 0);
+  const age = ageDays === null ? null : ageDays >= 365 ? `${(ageDays / 365).toFixed(1)} years` : `${Math.round(ageDays)} days`;
+  return {
+    ...base,
+    score,
+    value: [marketCap === null ? null : formatUsd(marketCap), age].filter(Boolean).join(", "),
+    sentence: score >= 70 ? "A lot of money has trusted it for a long time." : "It is small or young, so it has less of a record.",
+  };
+}
+
+function holdersPart(holders: number | null): SafetyPart {
+  const base = { key: "holders", label: "Holders", weight: 15 } as const;
+  if (holders === null) return { ...base, score: null, value: "Unknown", sentence: "CoinGecko has no holder count for it." };
+  const score = step(holders, [[50_000, 100], [5_000, 70], [1_000, 40]], 10);
+  return { ...base, score, value: `${formatAmount(holders)} wallets`, sentence: score >= 70 ? "Ownership is spread across many wallets." : "Few wallets hold it." };
+}
+
+function controlsPart(canFreeze: boolean | null, notice: string | null): SafetyPart {
+  const base = { key: "controls", label: "Controls and warnings", weight: 10 } as const;
+  if (canFreeze === null && notice === null) return { ...base, score: null, value: "Unknown", sentence: "CoinGecko has not read its authorities." };
+  const score = Math.max(0, (canFreeze ? 50 : 100) - (notice ? 30 : 0));
+  return {
+    ...base,
+    score,
+    value: [canFreeze ? "Issuer can freeze" : canFreeze === false ? "No freeze power" : null, notice ? "CoinGecko warning" : null].filter(Boolean).join(", "),
+    sentence: notice ? `CoinGecko notes: ${notice}` : canFreeze ? "The issuer can freeze any holder's tokens." : "No one can freeze holders' tokens.",
+  };
+}
+
+function bandOf(score: number): Safety["band"] {
+  if (score >= 75) return { label: "Strong", tone: "good" };
+  if (score >= 55) return { label: "Fair", tone: "brand" };
+  if (score >= 35) return { label: "Weak", tone: "warn" };
+  return { label: "Poor", tone: "bad" };
+}
+
+/**
+ * Bagcheck's own safety score, from CoinGecko data only. Published weights: price stability 30, exit liquidity 25,
+ * size and track record 20, holders 15, controls and warnings 10. `incident` (a protocol pause) and a depeg cap it. */
+export function scoreSafety(inputs: SafetyInputs, incident: string | null): Safety {
+  const parts = [
+    stabilityPart(inputs.priceGap),
+    exitPart(inputs.exitLiquidityUsd, inputs.exitShare),
+    sizePart(inputs.marketCapUsd, inputs.ageDays),
+    holdersPart(inputs.holders),
+    controlsPart(inputs.canFreeze, inputs.notice),
+  ];
+  const scored = parts.filter((part): part is SafetyPart & { score: number } => part.score !== null);
+  const cap = incident ?? (inputs.priceGap !== null && inputs.priceGap > DEPEG_GAP ? `Fell ${formatPercent(inputs.priceGap)} below its expected price` : null);
+  if (scored.length < MIN_PARTS) return { score: null, band: { label: "Not scored", tone: "neutral" }, parts, cap };
+  const weighted = scored.reduce((sum, part) => sum + part.score * part.weight, 0) / scored.reduce((sum, part) => sum + part.weight, 0);
+  const score = Math.round(Math.min(weighted, cap ? CAP_SCORE : 100) / 5) * 5;
+  return { score, band: bandOf(score), parts, cap };
+}

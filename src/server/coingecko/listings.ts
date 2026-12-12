@@ -63,6 +63,20 @@ export async function getSolanaMints(coinIds: string[]): Promise<Record<string, 
   return Object.fromEntries(coinIds.flatMap((id) => (addresses[id]?.solana ? [[id, addresses[id].solana]] : [])));
 }
 
+/** Coin ids of stablecoins that follow the US dollar, as CoinGecko categorises them; euro and other pegs are left out. */
+export async function getDollarStablecoinIds(): Promise<string[]> {
+  "use cache";
+  cacheLife("listings");
+
+  const markets = await coingecko<Market[]>("/coins/markets", {
+    vs_currency: "usd",
+    category: "usd-stablecoin",
+    order: "market_cap_desc",
+    per_page: 250,
+  });
+  return markets.map((market) => market.id);
+}
+
 /** Upper-case symbols of the largest coins, used to spot unlisted tokens that borrow a known symbol. */
 export async function getWellKnownSymbols(): Promise<string[]> {
   "use cache";

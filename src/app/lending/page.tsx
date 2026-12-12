@@ -26,7 +26,7 @@ import { PageHeader } from "@/components/shell/PageHeader";
 import { niceTicks } from "@/lib/chartScale";
 import { formatPercent, formatUsd } from "@/lib/format";
 import { LENDING_ASSETS } from "@/lib/lendingAssets";
-import { getPlatformTokens } from "@/server/coingecko/protocols";
+import { getCoinDetails as getPlatformTokens } from "@/server/coingecko/coinDetails";
 import { getAssetVaults } from "@/server/lending/kaminoVaults";
 import { getAssetRates, LENDING_PLATFORMS, MIN_SUPPLIED_USD, type PricedReserve } from "@/server/lending/rates";
 

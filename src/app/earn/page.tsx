@@ -1,0 +1,168 @@
+import { Building03Icon, CrownIcon, Layers01Icon, SearchList01Icon, Shield01Icon } from "@hugeicons/core-free-icons";
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { EmptyState } from "@/components/dashboard/EmptyState";
+import type { Info } from "@/components/dashboard/InfoButton";
+import { OpportunityTable } from "@/components/dashboard/OpportunityTable";
+import grid from "@/components/dashboard/PageGrid.module.css";
+import { Panel } from "@/components/dashboard/Panel";
+import { PlannerControls } from "@/components/dashboard/PlannerControls";
+import { PlatformTable } from "@/components/dashboard/PlatformTable";
+import { StatCard } from "@/components/dashboard/StatCard";
+import { BlockSkeleton, StatsSkeleton } from "@/components/loading/Skeletons";
+import { StagePanel } from "@/components/loading/StagePanel";
+import { StageBar, StageProvider, type Stage } from "@/components/loading/Stages";
+import { PageHeader } from "@/components/shell/PageHeader";
+import { formatPercent, formatUsd } from "@/lib/format";
+import { EXPOSURES, RISK_LEVELS, SAFETY_METHOD } from "@/lib/yieldFinder";
+import { getCoinDetails } from "@/server/coingecko/coinDetails";
+import { getOpportunities, type ScoredOpportunity } from "@/server/earn/opportunities";
+import { EARN_PLATFORMS } from "@/server/earn/platforms";
+
+export const metadata: Metadata = { title: "Yield finder" };
+
+const STAGES: Stage[] = [
+  { id: "options", label: "Options and safety", source: "Platform APIs, Solana and CoinGecko onchain data" },
+  { id: "platforms", label: "Platforms", source: "CoinGecko /coins/{id}" },
+];
+
+const INFO = {
+  best: { about: "The highest APY among the options shown. Check its safety and what the APY is based on before comparing it." },
+  safest: { about: "The option with the highest safety score among those shown, and what it pays.", method: SAFETY_METHOD },
+  count: { about: "How many options match, and how much money sits in them." },
+  table: {
+    about:
+      "Every way to earn with this exposure on Solana, highest APY first. Each APY says what it is based on: a current rate, what a token earned over 90 days, a fixed rate to maturity, or a pool's fees before impermanent loss. Fees are those the platform publishes; ones Bagcheck cannot read say so. Open an option for its safety breakdown and details.",
+    method: SAFETY_METHOD,
+  },
+  platforms: {
+    about: "The platforms behind these options, largest first, with the market value of their own token. A bigger platform has more at stake, but size is not proof of safety.",
+    method: "Total value locked and market cap ÷ TVL of each platform, as CoinGecko lists them.",
+  },
+} satisfies Record<string, Info>;
+
+const pick = <T extends { id: string }>(choices: readonly T[], value: string | string[] | undefined, fallback: T) =>
+  choices.find((choice) => choice.id === value) ?? fallback;
+
+async function Finder({ searchParams }: Pick<PageProps<"/earn">, "searchParams">) {
+  const query = await searchParams;
+  const exposure = pick(EXPOSURES, query.exposure, EXPOSURES[0]);
+  const risk = pick(RISK_LEVELS, query.risk, RISK_LEVELS[1]);
+  const options = getOpportunities(exposure.id).then((result) => ({ ...result, rows: result.rows.filter((row) => risk.includes(row)) }));
+  const platforms = getCoinDetails(EARN_PLATFORMS.map((platform) => platform.coinId));
+
+  const safest = (rows: ScoredOpportunity[]) =>
+    rows.filter((row) => row.safety.score !== null).sort((a, b) => b.safety.score! - a.safety.score! || (b.apy ?? 0) - (a.apy ?? 0))[0];
+
+  return (
+    <StageProvider stages={STAGES}>
+      <PlannerControls path="/earn" param="exposure" choices={EXPOSURES} selected={exposure.id} keep={{ risk: risk.id }} />
+      <PlannerControls path="/earn" param="risk" choices={RISK_LEVELS} selected={risk.id} keep={{ exposure: exposure.id }} />
+      <StageBar />
+      <div className={grid.stats}>
+        <Suspense fallback={<BlockSkeleton height={176} />}>
+          <StagePanel stage="options" load={options}>
+            {({ rows }) => {
+              const best = rows.find((row) => row.apy !== null);
+              return (
+                <StatCard
+                  icon={CrownIcon}
+                  title="Highest APY"
+                  note={best ? `${best.name}, ${best.platform}` : exposure.label}
+                  info={INFO.best}
+                  badge={best ? { label: best.safety.score === null ? "Not scored" : `Safety ${best.safety.score}%`, tone: best.safety.band.tone } : undefined}
+                  metrics={best ? [{ value: formatPercent(best.apy!), label: "APY" }] : []}
+                />
+              );
+            }}
+          </StagePanel>
+        </Suspense>
+        <Suspense fallback={<BlockSkeleton height={176} />}>
+          <StagePanel stage="options" load={options}>
+            {({ rows }) => {
+              const top = safest(rows);
+              return (
+                <StatCard
+                  icon={Shield01Icon}
+                  title="Safest"
+                  note={top ? `${top.name}, ${top.platform}` : "No scored option"}
+                  info={INFO.safest}
+                  metrics={
+                    top
+                      ? [
+                          { value: `${top.safety.score}%`, label: "Safety" },
+                          { value: top.apy === null ? "None" : formatPercent(top.apy), label: "APY" },
+                        ]
+                      : []
+                  }
+                />
+              );
+            }}
+          </StagePanel>
+        </Suspense>
+        <Suspense fallback={<BlockSkeleton height={176} />}>
+          <StagePanel stage="options" load={options}>
+            {({ rows, unavailable }) => (
+              <StatCard
+                icon={Layers01Icon}
+                title="Options"
+                note={risk.rule}
+                info={INFO.count}
+                badge={unavailable.length ? { label: `${unavailable.join(", ")} unavailable`, tone: "warn" } : undefined}
+                metrics={[
+                  { value: String(rows.length), label: "Options" },
+                  { value: formatUsd(rows.reduce((sum, row) => sum + (row.sizeUsd ?? 0), 0)), label: "In them" },
+                ]}
+              />
+            )}
+          </StagePanel>
+        </Suspense>
+      </div>
+      <Panel icon={SearchList01Icon} title={`${exposure.label} options by APY`} info={INFO.table}>
+        <Suspense fallback={<BlockSkeleton height={44 + 64 * 8.5} />}>
+          <StagePanel stage="options" load={options}>
+            {({ rows }) =>
+              rows.length ? (
+                <OpportunityTable rows={rows} />
+              ) : (
+                <EmptyState icon={SearchList01Icon}>No option matches this risk level</EmptyState>
+              )
+            }
+          </StagePanel>
+        </Suspense>
+      </Panel>
+      <Panel icon={Building03Icon} title="Platforms by TVL" info={INFO.platforms}>
+        <Suspense fallback={<BlockSkeleton height={44 + 64 * 8.5} />}>
+          <StagePanel stage="platforms" load={platforms}>
+            {(coins) => (
+              <PlatformTable
+                rows={[...EARN_PLATFORMS]
+                  .sort((a, b) => (coins[b.coinId]?.tvlUsd ?? 0) - (coins[a.coinId]?.tvlUsd ?? 0))
+                  .map((platform) => ({ name: platform.name, note: platform.does, token: coins[platform.coinId] ?? null }))}
+              />
+            )}
+          </StagePanel>
+        </Suspense>
+      </Panel>
+    </StageProvider>
+  );
+}
+
+export default function EarnPage({ searchParams }: PageProps<"/earn">) {
+  return (
+    <>
+      <PageHeader title="Yield finder" />
+      <Suspense
+        fallback={
+          <>
+            <BlockSkeleton height={112} />
+            <StatsSkeleton />
+            <BlockSkeleton height={480} />
+          </>
+        }
+      >
+        <Finder searchParams={searchParams} />
+      </Suspense>
+    </>
+  );
+}

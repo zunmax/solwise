@@ -3,8 +3,8 @@ import "server-only";
 import { cacheLife } from "next/cache";
 import { coingecko } from "./client";
 
-/** A DeFi platform's own token, with the total value locked that CoinGecko lists for the platform. */
-export type PlatformToken = {
+/** A coin's page on CoinGecko: market figures, the total value locked of the platform it belongs to, and any warning. */
+export type CoinDetails = {
   coinId: string;
   symbol: string;
   imageUrl: string;
@@ -13,20 +13,27 @@ export type PlatformToken = {
   /** Market cap ÷ TVL. Below 1, the token is valued at less than the money the platform holds. */
   marketCapToTvl: number | null;
   change24h: number | null;
+  /** CoinGecko's own warning on the coin, such as a security scan finding or a migration; null when there is none. */
+  notice: string | null;
 };
 
 type CoinResponse = {
   symbol: string;
   image: { small: string };
+  public_notice: string | null;
+  additional_notices: string[] | null;
   market_data: {
     total_value_locked: { usd: number } | null;
     mcap_to_tvl_ratio: number | null;
-    market_cap: { usd: number | null };
+    market_cap: { usd: number | null } | null;
     price_change_percentage_24h: number | null;
   };
 };
 
-async function getPlatformToken(coinId: string): Promise<PlatformToken> {
+/** CoinGecko writes notices as HTML; the page shows them as plain text. */
+const plainText = (html: string) => html.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+
+async function getCoinDetail(coinId: string): Promise<CoinDetails> {
   "use cache";
   cacheLife("market");
 
@@ -38,18 +45,20 @@ async function getPlatformToken(coinId: string): Promise<PlatformToken> {
     sparkline: false,
   });
   const data = coin.market_data;
+  const notice = coin.public_notice || coin.additional_notices?.[0] || null;
   return {
     coinId,
     symbol: coin.symbol.toUpperCase(),
     imageUrl: coin.image.small,
     tvlUsd: data.total_value_locked?.usd ?? null,
-    marketCapUsd: data.market_cap.usd || null,
+    marketCapUsd: data.market_cap?.usd || null,
     marketCapToTvl: data.mcap_to_tvl_ratio,
     change24h: data.price_change_percentage_24h,
+    notice: notice ? plainText(notice) : null,
   };
 }
 
-export async function getPlatformTokens(coinIds: string[]): Promise<Record<string, PlatformToken>> {
-  const tokens = await Promise.all(coinIds.map(getPlatformToken));
-  return Object.fromEntries(tokens.map((token) => [token.coinId, token]));
+export async function getCoinDetails(coinIds: string[]): Promise<Record<string, CoinDetails>> {
+  const coins = await Promise.all([...new Set(coinIds)].map(getCoinDetail));
+  return Object.fromEntries(coins.map((coin) => [coin.coinId, coin]));
 }

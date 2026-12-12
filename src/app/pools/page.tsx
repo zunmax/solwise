@@ -18,7 +18,7 @@ import { niceTicks } from "@/lib/chartScale";
 import { formatPercent, formatUsd } from "@/lib/format";
 import { median } from "@/lib/median";
 import { getStablecoins } from "@/server/coingecko/listings";
-import { getPlatformTokens } from "@/server/coingecko/protocols";
+import { getCoinDetails as getPlatformTokens } from "@/server/coingecko/coinDetails";
 import { getPoolFees } from "@/server/lp/poolFees";
 import {
   getAverageVolumes,

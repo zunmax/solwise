@@ -32,6 +32,7 @@ export type HyloPool = {
 
 /** Earn Pool shares (eHYUSD, shown as sHYUSD onchain) are claims on the hyUSD in the pool, which absorbs pool losses first. */
 export type EarnPool = {
+  shareMint: string;
   hyUsd: number;
   shares: number;
   sharePriceUsd: number | null;
@@ -171,6 +172,7 @@ export async function getHyloState(): Promise<HyloState> {
     hyUsdPriceUsd: priceOf(core.hyUsdMint),
     pools: [solPool, ...exoPools],
     earnPool: {
+      shareMint: core.earnShareMint,
       hyUsd: pooledHyUsd,
       shares,
       sharePriceUsd: priceOf(core.earnShareMint),

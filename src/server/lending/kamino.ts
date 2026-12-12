@@ -16,6 +16,7 @@ type ReserveStats = {
   supplyApyBreakdown: { lending: string; incentives: string };
   utilization: { current: string };
   maxLTV: string;
+  protocolTakeRatePct: number;
   totalSupply: string;
   totalBorrow: string;
 };
@@ -35,11 +36,12 @@ async function getMarketReserves(market: Market): Promise<LendingReserve[]> {
   url.searchParams.set("market", market.lendingMarket);
   const stats = await readJson<Record<string, ReserveStats>>("Kamino", url);
   const label = market.isPrimary ? "Main" : market.name.replace(/ Market$/, "");
-  return Object.values(stats)
-    .filter((reserve) => reserve.status === "Active" && reserve.rateType === "variable")
-    .map((reserve) => ({
+  return Object.entries(stats)
+    .filter(([, reserve]) => reserve.status === "Active" && reserve.rateType === "variable")
+    .map(([address, reserve]) => ({
       protocol: "Kamino",
       market: label,
+      address,
       mint: reserve.token,
       supplyApy: (Number(reserve.supplyApyBreakdown.lending) + Number(reserve.supplyApyBreakdown.incentives)) * 100,
       borrowApy: Number(reserve.borrowApy.current) * 100,
@@ -47,6 +49,7 @@ async function getMarketReserves(market: Market): Promise<LendingReserve[]> {
       maxLtv: Number(reserve.maxLTV),
       suppliedTokens: Number(reserve.totalSupply),
       borrowedTokens: Number(reserve.totalBorrow),
+      interestCut: reserve.protocolTakeRatePct,
     }));
 }
 

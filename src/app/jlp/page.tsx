@@ -16,7 +16,7 @@ import { niceTicks } from "@/lib/chartScale";
 import { formatAmount, formatPercent, formatPrice, formatUsd } from "@/lib/format";
 import { getDailyPrices } from "@/server/coingecko/history";
 import { getSolanaMints } from "@/server/coingecko/listings";
-import { getHolderCount } from "@/server/coingecko/onchainTokens";
+import { getTokenInfo } from "@/server/coingecko/onchainTokens";
 import { getJlpPool } from "@/server/perps/jlp";
 import { getVenueSummary } from "@/server/stablecoins";
 
@@ -63,7 +63,7 @@ export default function JlpPage() {
   const pool = getJlpPool();
   const market = Promise.all([
     getVenueSummary(JLP_COIN_ID),
-    getSolanaMints([JLP_COIN_ID]).then((mints) => (mints[JLP_COIN_ID] ? getHolderCount(mints[JLP_COIN_ID]) : null)),
+    getSolanaMints([JLP_COIN_ID]).then(async (mints) => (mints[JLP_COIN_ID] ? (await getTokenInfo(mints[JLP_COIN_ID])).holders : null)),
   ]);
   const history = getDailyPrices(JLP_COIN_ID, HISTORY_DAYS);
 

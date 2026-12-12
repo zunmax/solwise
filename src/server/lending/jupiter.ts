@@ -12,7 +12,7 @@ const BPS_PER_PERCENT = 100;
 const FACTOR_SCALE = 1000;
 
 type Token = { address: string; decimals: number };
-type EarnToken = { asset: Token; supplyRate: string; rewardsRate: string; totalAssets: string };
+type EarnToken = { address: string; asset: Token; supplyRate: string; rewardsRate: string; totalAssets: string };
 type Vault = {
   supplyToken: Token;
   borrowToken: Token;
@@ -40,6 +40,7 @@ function toReserves(earnTokens: EarnToken[], vaults: Vault[]): LendingReserve[] 
     return {
       protocol: "Jupiter Lend",
       market: earn ? "Earn" : "Vaults",
+      address: earn?.address ?? mint,
       mint,
       supplyApy: earn ? aprToApy((Number(earn.supplyRate) + Number(earn.rewardsRate)) / BPS_PER_PERCENT) : null,
       borrowApy: borrowRates.length ? aprToApy(Math.min(...borrowRates) / BPS_PER_PERCENT) : null,
@@ -50,6 +51,7 @@ function toReserves(earnTokens: EarnToken[], vaults: Vault[]): LendingReserve[] 
         : asCollateral.reduce((sum, vault) => sum + toAmount(vault.totalSupply, vault.supplyToken), 0),
       /** Vault debt is drawn from a liquidity layer that also holds vault collateral, so it can exceed Earn deposits. */
       borrowedTokens: null,
+      interestCut: null,
     };
   });
 }

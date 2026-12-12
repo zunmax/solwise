@@ -4,6 +4,35 @@ const DAYS_PER_YEAR = 365;
 /** Lending protocols accrue interest every slot, so a yearly rate (APR) compounds continuously. Both in percent. */
 export const aprToApy = (aprPercent: number) => (Math.exp(aprPercent / 100) - 1) * 100;
 
+export type PricePoint = { time: number; price: number };
+
+/** A straight line through the logarithm of a price: `trendAt(time)` is the price the line expects at that time. */
+export type LogTrend = { slopePerDay: number; slopeError: number; trendAt: (time: number) => number };
+
+/** Least-squares line through log price against days; null with fewer than three positive prices. */
+export function fitLogTrend(points: PricePoint[]): LogTrend | null {
+  const usable = points.filter((point) => point.price > 0);
+  if (usable.length < 3) return null;
+  const xs = usable.map((point) => point.time / DAY_MS);
+  const ys = usable.map((point) => Math.log(point.price));
+  const meanX = xs.reduce((sum, x) => sum + x, 0) / xs.length;
+  const meanY = ys.reduce((sum, y) => sum + y, 0) / ys.length;
+  let covariance = 0;
+  let variance = 0;
+  xs.forEach((x, index) => {
+    covariance += (x - meanX) * (ys[index] - meanY);
+    variance += (x - meanX) ** 2;
+  });
+  const slopePerDay = covariance / variance;
+  const squaredResiduals = xs.reduce((sum, x, index) => sum + (ys[index] - (meanY + slopePerDay * (x - meanX))) ** 2, 0);
+  return {
+    slopePerDay,
+    /** Two degrees of freedom go to the line's level and slope. */
+    slopeError: Math.sqrt(squaredResiduals / (usable.length - 2) / variance),
+    trendAt: (time) => Math.exp(meanY + slopePerDay * (time / DAY_MS - meanX)),
+  };
+}
+
 export type FittedYield = {
   /** Percent a year, compounded. */
   apy: number;
@@ -20,27 +49,13 @@ export const isSteady = (fitted: FittedYield) => fitted.uncertainty <= MAX_UNCER
 export const isReliable = (fitted: FittedYield | null): fitted is FittedYield => fitted !== null && isSteady(fitted) && fitted.apy > 0;
 
 /**
- * Fits a straight line through the logarithm of a price that grows by itself (a staking or yield token), so one noisy
- * day barely moves the result. `points` are daily, oldest first; returns null with fewer than three points. */
-export function fitAnnualYield(points: { time: number; price: number }[]): FittedYield | null {
-  const usable = points.filter((point) => point.price > 0);
-  if (usable.length < 3) return null;
-  const xs = usable.map((point) => point.time / DAY_MS);
-  const ys = usable.map((point) => Math.log(point.price));
-  const meanX = xs.reduce((sum, x) => sum + x, 0) / xs.length;
-  const meanY = ys.reduce((sum, y) => sum + y, 0) / ys.length;
-  let covariance = 0;
-  let variance = 0;
-  xs.forEach((x, index) => {
-    covariance += (x - meanX) * (ys[index] - meanY);
-    variance += (x - meanX) ** 2;
-  });
-  const slopePerDay = covariance / variance;
-  const squaredResiduals = xs.reduce((sum, x, index) => sum + (ys[index] - (meanY + slopePerDay * (x - meanX))) ** 2, 0);
-  /** Two degrees of freedom go to the line's level and slope. */
-  const slopeError = Math.sqrt(squaredResiduals / (usable.length - 2) / variance);
+ * The yearly growth of a price that grows by itself (a staking or yield token), from a line fitted through its
+ * logarithm, so one noisy day barely moves the result. `points` are daily, oldest first. */
+export function fitAnnualYield(points: PricePoint[]): FittedYield | null {
+  const trend = fitLogTrend(points);
+  if (!trend) return null;
   return {
-    apy: (Math.exp(slopePerDay * DAYS_PER_YEAR) - 1) * 100,
-    uncertainty: slopeError * DAYS_PER_YEAR * 100,
+    apy: (Math.exp(trend.slopePerDay * DAYS_PER_YEAR) - 1) * 100,
+    uncertainty: trend.slopeError * DAYS_PER_YEAR * 100,
   };
 }

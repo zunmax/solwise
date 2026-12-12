@@ -12,8 +12,9 @@ const WAD = 1e18;
 type MarketConfig = { isPrimary: boolean; reserves: { address: string }[] };
 type ReserveState = {
   reserve: {
+    address: string;
     liquidity: { mintPubkey: string; mintDecimals: number; availableAmount: string; borrowedAmountWads: string };
-    config: { loanToValueRatio: number };
+    config: { loanToValueRatio: number; protocolTakeRate: number };
   };
   /**
    * Percent APR as text, sometimes with thousands separators ("1,079.52"). Supply = borrow × utilization × (1 − the
@@ -49,6 +50,7 @@ export async function getSaveReserves(): Promise<LendingReserve[]> {
     return {
       protocol: "Save",
       market: "Main",
+      address: reserve.address,
       mint: liquidity.mintPubkey,
       supplyApy: aprToApy(parseRate(rates.supplyInterest)),
       borrowApy: aprToApy(parseRate(rates.borrowInterest)),
@@ -56,6 +58,7 @@ export async function getSaveReserves(): Promise<LendingReserve[]> {
       maxLtv: reserve.config.loanToValueRatio / 100,
       suppliedTokens: supplied,
       borrowedTokens: borrowed,
+      interestCut: reserve.config.protocolTakeRate,
     };
   });
 }

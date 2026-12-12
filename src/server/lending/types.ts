@@ -6,6 +6,8 @@ export type LendingProtocol = "Kamino" | "Jupiter Lend" | "Save" | "Project 0";
 export type LendingReserve = {
   protocol: LendingProtocol;
   market: string;
+  /** The reserve or bank account; for Jupiter Lend the Earn receipt token, or the asset mint where it has none. */
+  address: string;
   mint: string;
   /** Null where the platform takes the token only as collateral, which earns nothing. */
   supplyApy: number | null;
@@ -18,4 +20,6 @@ export type LendingReserve = {
   suppliedTokens: number;
   /** Null where the platform does not report borrowing against this supply alone. */
   borrowedTokens: number | null;
+  /** Percent of borrowers' interest the protocol keeps before paying lenders; null where the platform does not publish it. */
+  interestCut: number | null;
 };

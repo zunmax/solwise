@@ -9,6 +9,7 @@ const API_URL = "https://ai.0.xyz/v1/banks?venue=P0";
 
 /** Rates are percent APY. Sizes come only in dollars, at Project 0's own price. */
 type Bank = {
+  address: string;
   mint: string;
   operational_state: string;
   price_usd: string;
@@ -30,6 +31,7 @@ export async function getProject0Reserves(): Promise<LendingReserve[]> {
       return {
         protocol: "Project 0",
         market: "Main",
+        address: bank.address,
         mint: bank.mint,
         supplyApy: bank.rates.deposit_apy_pct + bank.rates.lending_emissions_apy_pct,
         borrowApy: bank.rates.borrow_apy_pct,
@@ -37,6 +39,7 @@ export async function getProject0Reserves(): Promise<LendingReserve[]> {
         maxLtv: bank.weights.asset_weight_init,
         suppliedTokens: Number(bank.size.deposits_usd) / price,
         borrowedTokens: Number(bank.size.borrows_usd) / price,
+        interestCut: null,
       };
     });
 }
