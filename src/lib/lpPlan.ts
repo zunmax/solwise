@@ -22,8 +22,9 @@ export type PoolOutcome = {
 
 /**
  * Replays the last window of daily closes for a deposit made at the first close. A full-range pool earns the
- * pool-average fee yield every day. A concentrated position earns it only on days that close inside its range,
- * which understates what a tight range earns while in range, because its share of the pool's liquidity is unknown. */
+ * pool-average fee yield every day. A concentrated position earns it only on days that close inside its range, which
+ * assumes the range is about as wide as the pool's typical position: a narrower one earns more per day in range and
+ * loses more once the price leaves it. The pool's spread of ranges is not public, so it cannot be measured. */
 export function planPosition(pool: PlanPool, closes: number[], depositUsd: number, rangePercent: number): PoolOutcome {
   const range: RangeWidth = pool.shape === "concentrated" ? rangePercent / 100 : null;
   const days = pool.dailyVolumesUsd.length;

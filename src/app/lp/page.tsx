@@ -48,7 +48,7 @@ const INFO = {
   table: {
     about:
       "What a deposit made 30 days ago would have earned in each pool. Fees earned minus impermanent loss gives the net result.",
-    method: `Fees = deposit × the pool's 30-day fees to liquidity providers ÷ the pool's reserve. Concentrated pools (Orca Whirlpool, Raydium CLMM, Meteora DLMM) earn only on days the price closes inside your range. Impermanent loss compares the position with simply holding both tokens. ${ESTIMATE}`,
+    method: `Fees = deposit × the pool's 30-day fees to liquidity providers ÷ the pool's reserve. Concentrated pools (Orca Whirlpool, Raydium CLMM, Meteora DLMM) earn only on days the price closes inside your range, at the pool's average rate. That assumes your range is about as wide as a typical position in the pool: a narrower range earns more while in range and loses more once the price leaves it. Impermanent loss compares the position with simply holding both tokens. ${ESTIMATE}`,
   },
   feesChart: {
     about: "The fees each pool would have paid on your deposit over the last 30 days, before impermanent loss.",

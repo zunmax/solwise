@@ -7,8 +7,10 @@ import type { PerpTicker } from "./perps";
 
 /** Binance pays every 8 hours unless its fundingInfo list names another interval for the symbol. */
 const BINANCE_DEFAULT_HOURS = 8;
-/** These venues settle funding every hour for every market. */
-const HOURLY_VENUES = new Set(["hyperliquid", "dydx_chain"]);
+/**
+ * These venues settle funding every hour for every market. Phoenix and Pacifica, both on Solana, pay one eighth of an
+ * 8-hour rate each hour, per their docs, and CoinGecko reports that hourly figure. */
+const HOURLY_VENUES = new Set(["hyperliquid", "dydx_chain", "phoenix", "pacifica"]);
 const HOUR_MS = 3_600_000;
 
 async function getBinanceIntervals(): Promise<Record<string, number>> {
