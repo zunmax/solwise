@@ -47,7 +47,7 @@ Cache times are in `next.config.ts`.
 | `/stablecoins` | Supply, prices, chains and issuer powers on Solana for the 30 largest stablecoins. |
 | `/stablecoins/{id}` | 30-day price, price range across venues, sell depth, issuer powers per chain. |
 | `/mood` Market mood | Market cap, Fear & Greed history, trending coins, Solana gainers and losers, sectors, Solana news. |
-| `/wallet` | The address form. |
+| `/wallet?section=` | The address form; `section=loans` leads to Loans instead of Holdings. |
 | `/wallet/{address}` Holdings | Wallet value, token risks, holdings chart and table, exit value per token. |
 | `/wallet/{address}/loans` Loans | Kamino and Jupiter Lend loans with health, collateral, debt and the repayment to reach health 1.5. |
 
@@ -100,7 +100,7 @@ flowchart LR
   H --> CG
   S --> CG
   LP --> SOL[Solana RPC]
-  F --> V[Binance, Bybit, OKX]
+  F --> V[Binance, Bybit, OKX, Gate, Bitget, WhiteBIT]
   L --> K[Kamino API]
   L --> J[Jupiter Lend API]
   H --> T[tokenPowers]
@@ -147,7 +147,7 @@ Every panel names its source, and the sidebar links "Data provided by CoinGecko"
 - **Not every stablecoin targets $1.** EURC follows the euro and REUSD grows in value, and CoinGecko's stablecoin list has no peg field, so the pages show prices but never call a coin depegged from $1.
 - **"unknown" is not "no".** Ethereum-style contracts name freeze functions differently, so a missing function proves nothing.
 - **CoinGecko's perp `basis` has the reverse sign.** It is (index − last) / last. The premium is −b / (1 + b/100), and the perp price is index / (1 + b/100); `price` is rounded to cents in USD and is not used.
-- **Funding intervals are set per symbol, not per venue.** On Binance SOL pays every 8 hours and JUP every 4. Rates are compared only where the interval is read from the venue (Binance, Bybit, OKX) or fixed (Hyperliquid and dYdX, 1 hour).
+- **Funding intervals are set per symbol, not per venue.** On Binance SOL pays every 8 hours and JUP every 4. Rates are compared only where the interval is read from the venue (Binance, Bybit, OKX, Gate, Bitget, WhiteBIT) or fixed (Hyperliquid and dYdX, 1 hour); the page counts the markets it leaves out.
 - **Some venues' open interest comes out at about half their own figure** in CoinGecko (Bybit, Bitget, MEXC, Hyperliquid). It is shown as reported, with a note.
 - **LP results are estimates.** A concentrated position is credited the pool-average fee yield only on days that close inside its range, which understates a tight range while it is in range. Meteora DLMM fees use the base fee; the variable fee comes on top. DAMM v2 pools with a fee scheduler are skipped.
 - **Panels must not swallow cancelled renders.** `rethrowUnlessDataFailure` lets Next.js errors and aborted cache fills through, so an aborted prerender is never saved as "unavailable".

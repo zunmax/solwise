@@ -48,6 +48,7 @@ export async function getPerpTickers(coinId: string): Promise<PerpTicker[]> {
   const rows = await coingecko<DerivativeTicker[]>("/derivatives", {
     coin_ids: coinId,
     contract_type: "perpetual",
+    order: "open_interest_desc",
     per_page: TICKERS_PER_PAGE,
   });
   return rows

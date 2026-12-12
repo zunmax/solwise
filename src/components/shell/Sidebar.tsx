@@ -41,7 +41,7 @@ export function Sidebar() {
             <HugeiconsIcon icon={Cancel01Icon} size={20} strokeWidth={1.8} />
           </button>
         </div>
-        <Suspense fallback={<NavList activePath={null} wallet={null} />}>
+        <Suspense fallback={<NavList activePath={null} activeSection={null} wallet={null} />}>
           <ActiveNav />
         </Suspense>
         <a className={styles.attribution} href="https://www.coingecko.com/en/api" target="_blank" rel="noopener noreferrer">

@@ -16,10 +16,9 @@ type NavItem = {
   icon: IconSvgElement;
   /** Wallet items open the remembered wallet, or the address form when there is none. */
   href: (wallet: string | null) => string;
-  matches: (path: string) => boolean;
+  /** `section` is the address form's `?section=` value, which says which wallet page it leads to. */
+  matches: (path: string, section: string | null) => boolean;
 };
-
-const walletPath = (path: string) => /^\/wallet\/[^/]+$/.test(path) || path === "/wallet";
 
 const SECTIONS: { title: string | null; items: NavItem[] }[] = [
   {
@@ -47,27 +46,29 @@ const SECTIONS: { title: string | null; items: NavItem[] }[] = [
         label: "Holdings",
         icon: Wallet01Icon,
         href: (wallet) => (wallet ? `/wallet/${wallet}` : "/wallet"),
-        matches: walletPath,
+        matches: (path, section) => /^\/wallet\/[^/]+$/.test(path) || (path === "/wallet" && section !== "loans"),
       },
       {
         label: "Loans",
         icon: BankIcon,
-        href: (wallet) => (wallet ? `/wallet/${wallet}/loans` : "/wallet"),
-        matches: (path) => path.endsWith("/loans"),
+        href: (wallet) => (wallet ? `/wallet/${wallet}/loans` : "/wallet?section=loans"),
+        matches: (path, section) => path.endsWith("/loans") || (path === "/wallet" && section === "loans"),
       },
     ],
   },
 ];
 
+type Props = { activePath: string | null; activeSection: string | null; wallet: string | null };
+
 /** `activePath` is null while the current URL is not known yet, so no item is highlighted. */
-export function NavList({ activePath, wallet }: { activePath: string | null; wallet: string | null }) {
+export function NavList({ activePath, activeSection, wallet }: Props) {
   return (
     <nav className={styles.nav} aria-label="Main">
       {SECTIONS.map((section) => (
         <div key={section.title ?? "main"} className={styles.section}>
           {section.title && <p className={styles.sectionTitle}>{section.title}</p>}
           {section.items.map((item) => {
-            const active = activePath !== null && item.matches(activePath);
+            const active = activePath !== null && item.matches(activePath, activeSection);
             return (
               <Link
                 key={item.label}

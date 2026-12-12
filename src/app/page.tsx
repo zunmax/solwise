@@ -34,7 +34,7 @@ const SECTIONS = [
   { href: "/stablecoins", icon: Coins01Icon, title: "Stablecoins", text: "Supply, prices and which issuers can freeze or take back tokens." },
   { href: "/mood", icon: Activity01Icon, title: "Market mood", text: "Fear & Greed, trending coins, Solana movers, sectors and news." },
   { href: "/wallet", icon: Wallet01Icon, title: "Holdings", text: "A wallet's tokens, lookalikes, issuer powers and real exit value." },
-  { href: "/wallet", icon: BankIcon, title: "Loans", text: "Kamino and Jupiter Lend health, and what to repay to stay safe." },
+  { href: "/wallet?section=loans", icon: BankIcon, title: "Loans", text: "Kamino and Jupiter Lend health, and what to repay to stay safe." },
 ];
 
 export default function OverviewPage() {

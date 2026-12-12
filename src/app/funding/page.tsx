@@ -20,7 +20,7 @@ import { getPerpTickers, type PerpTicker } from "@/server/funding/perps";
 
 const STAGES: Stage[] = [
   { id: "perps", label: "Perpetuals", source: "CoinGecko /derivatives" },
-  { id: "intervals", label: "Funding intervals", source: "Binance, Bybit and OKX public APIs" },
+  { id: "intervals", label: "Funding intervals", source: "Binance, Bybit, OKX, Gate, Bitget and WhiteBIT public APIs" },
   { id: "spot", label: "Spot price", source: "CoinGecko /simple/price" },
 ];
 const VENUES_CHARTED = 12;

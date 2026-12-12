@@ -45,6 +45,47 @@ async function getOkxInterval(instrument: string): Promise<number | null> {
   return row ? (Number(row.fundingTime) - Number(row.prevFundingTime)) / HOUR_MS : null;
 }
 
+async function getGateInterval(contract: string): Promise<number | null> {
+  "use cache";
+  cacheLife("history");
+
+  const { funding_interval } = await readJson<{ funding_interval: number }>(
+    "Gate",
+    `https://api.gateio.ws/api/v4/futures/usdt/contracts/${encodeURIComponent(contract)}`,
+  );
+  return funding_interval / 3600;
+}
+
+/** CoinGecko lists Bitget USDT perps as SOLUSDT_UMCBL; Bitget's API calls the same market SOLUSDT. */
+async function getBitgetInterval(symbol: string): Promise<number | null> {
+  "use cache";
+  cacheLife("history");
+
+  const { data } = await readJson<{ data: { fundingRateInterval: string }[] }>(
+    "Bitget",
+    `https://api.bitget.com/api/v2/mix/market/current-fund-rate?symbol=${encodeURIComponent(symbol.replace(/_UMCBL$/, ""))}&productType=usdt-futures`,
+  );
+  return data[0] ? Number(data[0].fundingRateInterval) : null;
+}
+
+async function getWhitebitIntervals(): Promise<Record<string, number>> {
+  "use cache";
+  cacheLife("history");
+
+  const { result } = await readJson<{ result: { ticker_id: string; funding_interval_minutes: number }[] }>(
+    "WhiteBIT",
+    "https://whitebit.com/api/v4/public/futures",
+  );
+  return Object.fromEntries(result.map((row) => [row.ticker_id, row.funding_interval_minutes / 60]));
+}
+
+/** Venues read one market at a time, with the CoinGecko symbols each can answer for. */
+const PER_SYMBOL_VENUES: Record<string, { accepts: (symbol: string) => boolean; read: (symbol: string) => Promise<number | null> }> = {
+  okex_swap: { accepts: () => true, read: getOkxInterval },
+  gate_futures: { accepts: (symbol) => symbol.endsWith("_USDT"), read: getGateInterval },
+  bitget_futures: { accepts: (symbol) => symbol.endsWith("USDT_UMCBL"), read: getBitgetInterval },
+};
+
 /** A venue that blocks or fails leaves only its own tickers without an interval. */
 async function orWhenUnavailable<T>(load: Promise<T>, unavailable: T): Promise<T> {
   try {
@@ -61,24 +102,26 @@ async function orWhenUnavailable<T>(load: Promise<T>, unavailable: T): Promise<T
  * per symbol, so it is read from each venue. Tickers from venues Bagcheck cannot confirm are absent. */
 export async function getFundingIntervals(tickers: PerpTicker[]): Promise<Record<string, number>> {
   const needs = (exchangeId: string) => tickers.some((ticker) => ticker.exchangeId === exchangeId);
-  const okxInstruments = tickers.filter((ticker) => ticker.exchangeId === "okex_swap").map((ticker) => ticker.symbol);
+  const keyOf = (ticker: PerpTicker) => `${ticker.exchangeId}:${ticker.symbol}`;
+  const perSymbol = tickers.filter((ticker) => PER_SYMBOL_VENUES[ticker.exchangeId]?.accepts(ticker.symbol));
   const none: Record<string, number> = {};
-  const [binance, bybit, okx] = await Promise.all([
+  const [binance, bybit, whitebit, perSymbolHours] = await Promise.all([
     needs("binance_futures") ? orWhenUnavailable(getBinanceIntervals(), none) : none,
     needs("bybit") ? orWhenUnavailable(getBybitIntervals(), none) : none,
-    Promise.all(okxInstruments.map((instrument) => orWhenUnavailable(getOkxInterval(instrument), null))),
+    needs("whitebit_futures") ? orWhenUnavailable(getWhitebitIntervals(), none) : none,
+    Promise.all(perSymbol.map((ticker) => orWhenUnavailable(PER_SYMBOL_VENUES[ticker.exchangeId].read(ticker.symbol), null))),
   ]);
-  const okxByInstrument = Object.fromEntries(okxInstruments.map((instrument, index) => [instrument, okx[index]]));
+  const perSymbolByKey = Object.fromEntries(perSymbol.map((ticker, index) => [keyOf(ticker), perSymbolHours[index]]));
 
   const intervals: Record<string, number> = {};
   for (const ticker of tickers) {
-    const key = `${ticker.exchangeId}:${ticker.symbol}`;
-    let hours: number | null | undefined;
+    const key = keyOf(ticker);
+    let hours: number | null | undefined = perSymbolByKey[key];
     if (HOURLY_VENUES.has(ticker.exchangeId)) hours = 1;
     /** Coin-margined Binance symbols such as SOLUSD_PERP are not in fundingInfo, so their interval is unknown. */
     else if (ticker.exchangeId === "binance_futures" && !ticker.symbol.includes("_")) hours = binance[ticker.symbol] ?? BINANCE_DEFAULT_HOURS;
     else if (ticker.exchangeId === "bybit") hours = bybit[ticker.symbol];
-    else if (ticker.exchangeId === "okex_swap") hours = okxByInstrument[ticker.symbol];
+    else if (ticker.exchangeId === "whitebit_futures") hours = whitebit[ticker.symbol];
     if (hours && hours > 0) intervals[key] = hours;
   }
   return intervals;

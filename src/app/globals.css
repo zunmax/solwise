@@ -1,6 +1,5 @@
 :root {
   color-scheme: light;
-  --page: #e9eee5;
   --frame: #f4f7f1;
   --sidebar: #fbfcfa;
   --card: #ffffff;
@@ -31,7 +30,6 @@
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --page: #080c10;
     --frame: #0d1217;
     --sidebar: #11171d;
     --card: #151c23;

@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useSyncExternalStore } from "react";
 import { NavList } from "./NavList";
 
@@ -14,6 +14,7 @@ const subscribe = (onChange: () => void) => {
 
 export function ActiveNav() {
   const pathname = usePathname();
+  const section = useSearchParams().get("section");
   const stored = useSyncExternalStore(
     subscribe,
     () => localStorage.getItem(WALLET_KEY),
@@ -25,5 +26,5 @@ export function ActiveNav() {
     if (open) localStorage.setItem(WALLET_KEY, open);
   }, [open]);
 
-  return <NavList activePath={pathname} wallet={open ?? stored} />;
+  return <NavList activePath={pathname} activeSection={section} wallet={open ?? stored} />;
 }
