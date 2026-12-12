@@ -185,8 +185,14 @@
     gap: 4px;
   }
 
+  /** Every other label is hidden, so the shown ones may spill into their hidden neighbours' space. */
   .labels span:nth-child(even) {
     visibility: hidden;
+  }
+
+  .labels span {
+    overflow: visible;
+    text-overflow: clip;
   }
 
   .tooltip strong {

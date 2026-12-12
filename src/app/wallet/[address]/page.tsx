@@ -78,7 +78,7 @@ async function WalletReport({ params }: Pick<PageProps<"/wallet/[address]">, "pa
   const change = walletChange24h(items);
   const checked = items.filter((holding) => holding.sellableUsd !== null && !holding.isLookalike);
   const sellable = checked.reduce((total, holding) => total + holding.sellableUsd!, 0);
-  const checkedValue = checked.reduce((total, holding) => total + (holding.valueUsd ?? 0), 0);
+  const totalUsd = totalValueUsd(items);
 
   const loans = [...(kamino.status === "ok" ? kamino.items : []), ...(jupiterLend.status === "ok" ? jupiterLend.items : [])];
   const unavailableLenders = [kamino.status === "unavailable" && "Kamino", jupiterLend.status === "unavailable" && "Jupiter Lend"].filter(
@@ -107,7 +107,7 @@ async function WalletReport({ params }: Pick<PageProps<"/wallet/[address]">, "pa
           note="Last 24 hours"
           badge={change === null ? undefined : { label: formatPercent(change, true), tone: change >= 0 ? "good" : "bad" }}
           metrics={[
-            { value: holdings.status === "ok" ? formatUsd(totalValueUsd(items)) : "Unavailable", label: "Value" },
+            { value: holdings.status === "ok" ? formatUsd(totalUsd) : "Unavailable", label: "Value" },
             { value: String(items.length - lookalikes), label: "Tokens" },
           ]}
         />
@@ -115,7 +115,7 @@ async function WalletReport({ params }: Pick<PageProps<"/wallet/[address]">, "pa
           icon={Exchange01Icon}
           title="Exit value"
           note="Within a 2% drop"
-          badge={checkedValue > 0 ? { label: `${formatPercent((sellable / checkedValue) * 100)} of value`, tone: "brand" } : undefined}
+          badge={totalUsd > 0 ? { label: `${formatPercent((sellable / totalUsd) * 100)} of wallet`, tone: "brand" } : undefined}
           metrics={[
             { value: formatUsd(sellable), label: "Sellable" },
             { value: String(checked.length), label: "Checked" },

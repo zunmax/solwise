@@ -24,8 +24,8 @@ async function StablecoinOverview() {
     onSolana.filter((coin) => coin.powers[power] === answer).length;
   const largest = stablecoins[0];
 
-  const charted = stablecoins.filter((coin) => coin.marketCapUsd).slice(0, CHART_COINS);
-  const ticks = niceTicks(0, Math.max(...charted.map((coin) => coin.marketCapUsd!)));
+  const charted = stablecoins.slice(0, CHART_COINS).map((coin) => ({ ...coin, chains: Object.keys(coin.addressByChain).length }));
+  const ticks = niceTicks(0, Math.max(...charted.map((coin) => coin.chains)));
 
   return (
     <>
@@ -67,20 +67,20 @@ async function StablecoinOverview() {
           ]}
         />
       </div>
-      <Panel icon={ChartColumnIcon} title="Market cap by stablecoin">
+      <Panel icon={ChartColumnIcon} title="Chains per stablecoin">
         <BarChart
-          description={`Market cap of the ${charted.length} largest stablecoins`}
-          ticks={ticks.map((value) => ({ value, label: formatUsd(value) }))}
+          description={`Number of chains each of the ${charted.length} largest stablecoins is issued on`}
+          ticks={ticks.map((value) => ({ value, label: String(value) }))}
           bars={charted.map((coin) => ({
             id: coin.id,
             label: coin.symbol,
-            value: coin.marketCapUsd!,
+            value: coin.chains,
             tooltip: {
-              title: formatUsd(coin.marketCapUsd!),
+              title: `${coin.chains} ${coin.chains === 1 ? "chain" : "chains"}`,
               lines: [
                 coin.name,
+                coin.marketCapUsd === null ? "Market cap unknown" : `Market cap ${formatUsd(coin.marketCapUsd)}`,
                 coin.priceUsd === null ? "No fresh price" : `Price ${formatPrice(coin.priceUsd)}`,
-                `${formatPercent((coin.marketCapUsd! / totalCap) * 100)} of tracked supply`,
               ],
             },
           }))}
