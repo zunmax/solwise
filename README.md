@@ -27,7 +27,7 @@ Solwise is a Solana trading and risk dashboard built on the Coingecko API. It ra
 
 4. Run `pnpm dev` and open http://localhost:3000.
 
-`pnpm lint` and `pnpm exec tsc --noEmit` check the code.
+`pnpm lint` and `pnpm exec tsc --noEmit` check the code. For production, set both variables before `pnpm build`, then run `pnpm start`: static pages such as `/stablecoins` are prerendered at build time and keep that data until they revalidate (up to 6 hours).
 
 ## Structure
 
