@@ -38,10 +38,13 @@
   color: var(--brand-ink);
 }
 
+/** Takes the height left between the brand and the CoinGecko credit, and scrolls on short screens so the credit stays visible. */
 .nav {
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
   gap: 18px;
+  min-height: 0;
 }
 
 .section {
@@ -103,6 +106,7 @@
 
 .attribution {
   display: flex;
+  flex: none;
   align-items: center;
   gap: 12px;
   margin-top: auto;

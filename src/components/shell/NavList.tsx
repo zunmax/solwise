@@ -85,7 +85,7 @@ type Props = { activePath: string | null; activeSection: string | null; wallet: 
 /** `activePath` is null while the current URL is not known yet, so no item is highlighted. */
 export function NavList({ activePath, activeSection, wallet }: Props) {
   return (
-    <nav className={styles.nav} aria-label="Main">
+    <nav className={`${styles.nav} scroll-list`} aria-label="Main">
       {SECTIONS.map((section) => (
         <div key={section.title ?? "main"} className={styles.section}>
           {section.title && <p className={styles.sectionTitle}>{section.title}</p>}
