@@ -22,8 +22,8 @@ const SOURCES: { name: string; exposures: Exposure[]; load: (exposure: Exposure)
   { name: "Kamino vaults", exposures: ["dollar", "sol", "btc"], load: vaultSource },
   { name: "Liquid staking", exposures: ["sol"], load: stakingSource },
   { name: "Yield-bearing dollars", exposures: ["dollar"], load: yieldDollarSource },
-  { name: "DEX pools", exposures: ["dollar", "sol", "mixed"], load: poolSource },
-  { name: "Exponent fixed yield", exposures: ["dollar", "sol", "mixed"], load: fixedSource },
+  { name: "DEX pools", exposures: ["dollar", "sol", "btc", "mixed"], load: poolSource },
+  { name: "Exponent fixed yield", exposures: ["dollar", "sol", "btc", "mixed"], load: fixedSource },
   { name: "Jupiter JLP", exposures: ["mixed"], load: jlpSource },
   { name: "Hylo", exposures: ["dollar", "sol", "btc", "mixed"], load: hyloSource },
 ];

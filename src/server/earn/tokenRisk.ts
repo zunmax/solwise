@@ -6,10 +6,11 @@ import { logFailure, rethrowUnlessDataFailure } from "@/server/apiResponse";
 import { getCoinDetails } from "@/server/coingecko/coinDetails";
 import { getDailyPrices, getTradingDays } from "@/server/coingecko/history";
 import { getDollarStablecoinIds } from "@/server/coingecko/listings";
-import { getOnchainTokens, getTokenInfo, type OnchainToken } from "@/server/coingecko/onchainTokens";
+import { getOnchainTokens, getTokenHolders, type OnchainToken } from "@/server/coingecko/onchainTokens";
 import { getPoolSides, getTokenPoolAddresses, type PoolSides } from "@/server/lp/pools";
 import { getLiquidStakingTokens } from "@/server/staking/liquidStaking";
 import { getYieldDollars } from "@/server/staking/yieldDollars";
+import { getSolanaPowers } from "@/server/tokenPowers/solana";
 
 const STABILITY_WINDOW_DAYS = 90;
 /** Exit liquidity counts the other side of this many of the token's busiest pools. */
@@ -58,13 +59,16 @@ function exitFor(mint: string, sides: PoolSides[], marketCapUsd: number | null) 
   return total > 0 ? { exitLiquidityUsd: other, exitShare: other / total } : { exitLiquidityUsd: null, exitShare: null };
 }
 
-/** CoinGecko's safety inputs for each mint. A mint CoinGecko does not track gets nulls throughout. */
+/**
+ * Safety inputs for each mint: CoinGecko's market data, and issuer powers from the mint account on Solana. A mint
+ * CoinGecko does not track gets nulls for its market figures. */
 export async function getSafetyInputs(mints: string[]): Promise<Record<string, SafetyInputs>> {
   const unique = [...new Set(mints)];
-  const [tokens, infos, poolLists] = await Promise.all([
+  const [tokens, holders, poolLists, powers] = await Promise.all([
     getOnchainTokens(unique),
-    Promise.all(unique.map((mint) => orNull(getTokenInfo(mint)))),
+    Promise.all(unique.map((mint) => orNull(getTokenHolders(mint)))),
     Promise.all(unique.map((mint) => orNull(getTokenPoolAddresses(mint, EXIT_POOLS)))),
+    orNull(getSolanaPowers(unique)),
   ]);
   const valuationOf = await getValuations(tokens);
   const coinIds = [...new Set(unique.flatMap((mint) => tokens[mint]?.coinId ?? []))];
@@ -96,8 +100,8 @@ export async function getSafetyInputs(mints: string[]): Promise<Record<string, S
           ...exitFor(mint, sides, marketCapUsd),
           marketCapUsd,
           ageDays: coinId ? (daysById[coinId] ?? null) : null,
-          holders: infos[index]?.holders ?? null,
-          canFreeze: infos[index]?.canFreeze ?? null,
+          holders: holders[index],
+          powers: powers?.[mint] ?? null,
           notice: detail?.notice ?? null,
         },
       ];

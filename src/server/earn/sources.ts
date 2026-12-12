@@ -5,6 +5,7 @@ import { formatDate } from "@/lib/format";
 import { LENDING_ASSETS } from "@/lib/lendingAssets";
 import { getDollarStablecoinIds, getSolanaMints } from "@/server/coingecko/listings";
 import { getOnchainTokens } from "@/server/coingecko/onchainTokens";
+import { getFreshPrices } from "@/server/coingecko/prices";
 import { getFixedYieldMarkets, type FixedYieldMarket } from "@/server/fixedYield/exponent";
 import { getHyloState } from "@/server/hylo/state";
 import { getAssetVaults } from "@/server/lending/kaminoVaults";
@@ -20,6 +21,9 @@ const JLP_COIN_ID = "jupiter-perpetuals-liquidity-provider-token";
 /** A supply rate below this rounds to 0.00%, so the market is not worth listing as a way to earn. */
 const MIN_LISTED_APY = 0.005;
 const DOLLAR_QUOTES = new Set(["USD", "USDC"]);
+const BTC_COIN_ID = "bitcoin";
+/** Wrapped BTC trades within a fraction of a percent of bitcoin; 2% leaves room for a stale quote without catching other coins. */
+const BTC_PRICE_TOLERANCE = 0.02;
 
 /**
  * What one source adds: its opportunities, and mints in trouble (a paused protocol) with the reason. `unavailable`
@@ -160,13 +164,26 @@ export async function yieldDollarSource(): Promise<SourceResult> {
   return { rows };
 }
 
-/** A pool is a dollar position when both tokens are dollar stablecoins and a SOL position when both are SOL or SOL staking tokens. */
+/**
+ * What one token moves with: dollar stablecoins by CoinGecko's category, SOL and its staking tokens, and BTC for any
+ * token priced within 2% of one bitcoin, since wrapped BTC such as Wormhole's WBTC is in no BTC category. Null for others. */
+async function getTokenFamilies(coinIds: string[]): Promise<(coinId: string) => Exposure | null> {
+  const [dollarIds, lsts, prices] = await Promise.all([getDollarStablecoinIds(), getLiquidStakingTokens(), getFreshPrices([BTC_COIN_ID, ...coinIds])]);
+  const dollar = new Set(dollarIds);
+  const sol = new Set(["wrapped-solana", ...lsts.map((token) => token.id)]);
+  const btcUsd = prices[BTC_COIN_ID]?.usd;
+  const tracksBtc = (coinId: string) => btcUsd !== undefined && prices[coinId] !== undefined && Math.abs(prices[coinId].usd / btcUsd - 1) <= BTC_PRICE_TOLERANCE;
+  return (coinId) => (dollar.has(coinId) ? "dollar" : sol.has(coinId) ? "sol" : tracksBtc(coinId) ? "btc" : null);
+}
+
+/** A pool has an exposure other than mixed when both its tokens are in the same family. */
 export async function poolSource(exposure: Exposure): Promise<SourceResult> {
-  const [pools, dollarIds, lsts] = await Promise.all([getTopPools(), getDollarStablecoinIds(), getLiquidStakingTokens()]);
-  const stable = new Set(dollarIds);
-  const solFamily = new Set(["wrapped-solana", ...lsts.map((token) => token.id)]);
-  const classify = (base: string, quote: string): Exposure =>
-    stable.has(base) && stable.has(quote) ? "dollar" : solFamily.has(base) && solFamily.has(quote) ? "sol" : "mixed";
+  const pools = await getTopPools();
+  const familyOf = await getTokenFamilies(pools.flatMap((pool) => [pool.baseCoinId, pool.quoteCoinId]));
+  const classify = (base: string, quote: string): Exposure => {
+    const family = familyOf(base);
+    return family !== null && family === familyOf(quote) ? family : "mixed";
+  };
   const chosen = pools.filter((pool) => classify(pool.baseCoinId, pool.quoteCoinId) === exposure);
   const [fees, volumes] = await Promise.all([getPoolFees(chosen.map((pool) => pool.address)), getAverageVolumes(chosen)]);
   const rows = rankPools(chosen, fees, volumes).map(
@@ -197,20 +214,16 @@ export async function poolSource(exposure: Exposure): Promise<SourceResult> {
   return { rows };
 }
 
-/** A market quoted in a dollar token is a dollar position and one quoted in SOL or a SOL staking token a SOL position. */
+/** A market's exposure is that of the token it is quoted in. */
 export async function fixedSource(exposure: Exposure): Promise<SourceResult> {
   const markets = await getFixedYieldMarkets();
-  const [quotes, dollarIds, lsts] = await Promise.all([
-    getOnchainTokens(markets.map((market) => market.quoteMint)),
-    getDollarStablecoinIds(),
-    getLiquidStakingTokens(),
-  ]);
-  const dollar = new Set(dollarIds);
-  const solFamily = new Set(["wrapped-solana", ...lsts.map((token) => token.id)]);
+  const quotes = await getOnchainTokens(markets.map((market) => market.quoteMint));
+  const familyOf = await getTokenFamilies(markets.flatMap((market) => quotes[market.quoteMint]?.coinId ?? []));
   const exposureOf = (market: FixedYieldMarket): Exposure => {
-    const coinId = quotes[market.quoteMint]?.coinId ?? "";
-    if (DOLLAR_QUOTES.has(market.quoteSymbol) || dollar.has(coinId)) return "dollar";
-    return market.quoteSymbol === "SOL" || solFamily.has(coinId) ? "sol" : "mixed";
+    if (DOLLAR_QUOTES.has(market.quoteSymbol)) return "dollar";
+    if (market.quoteSymbol === "SOL") return "sol";
+    const coinId = quotes[market.quoteMint]?.coinId;
+    return (coinId && familyOf(coinId)) || "mixed";
   };
   const rows = markets
     .filter((market) => exposureOf(market) === exposure)

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { formatPercent, formatUsd } from "@/lib/format";
+import { isTightExit } from "@/lib/yieldFinder";
 import type { CoinDetails } from "@/server/coingecko/coinDetails";
 import { rankingYield, type ScoredOpportunity } from "@/server/earn/opportunities";
 import { platformCoinId } from "@/server/earn/platforms";
@@ -9,8 +10,6 @@ import table from "./DataTable.module.css";
 import styles from "./OpportunityTable.module.css";
 
 const APPLIES: Record<Fee["applies"], string> = { yield: "of yield", year: "a year", swap: "per swap, paid by traders" };
-/** Above this share lent out, withdrawals can wait for borrowers to repay. */
-const TIGHT_UTILIZATION = 95;
 
 export const describeFee = (fee: Fee) => `${fee.label} ${formatPercent(fee.percent)} ${APPLIES[fee.applies]}`;
 
@@ -52,7 +51,7 @@ export function ExitCell({ exit }: { exit: Exit }) {
       </span>
     );
   }
-  const tight = (exit.utilization !== null && exit.utilization >= TIGHT_UTILIZATION) || (exit.queuedUsd ?? 0) > 0;
+  const tight = isTightExit(exit);
   return (
     <span className={styles.stack}>
       <span className={table.cellWithBadge}>

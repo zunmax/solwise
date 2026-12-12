@@ -23,6 +23,8 @@ import { EARN_PLATFORMS } from "@/server/earn/platforms";
 
 export const metadata: Metadata = { title: "Yield finder" };
 
+const HEADLINE_SIZE_USD = 1_000_000;
+
 const STAGES: Stage[] = [
   { id: "rates", label: "Platform rates", source: "Lending, staking, pool, vault and fixed-yield platforms" },
   { id: "options", label: "Safety scores", source: "CoinGecko onchain token data and price history" },
@@ -30,8 +32,14 @@ const STAGES: Stage[] = [
 ];
 
 const INFO = {
-  best: { about: "The highest yield among the options shown. Check its safety and what the yield is based on before comparing it." },
-  safest: { about: "The option with the highest safety score among those shown, and what it pays.", method: SAFETY_METHOD },
+  best: {
+    about:
+      "The highest yield among the options shown that have a safety score, no warning and $1M or more in them. Check what the yield is based on before comparing it.",
+  },
+  safest: {
+    about: "The option with the highest safety score among those shown, leaving out options with a warning, under $1M in them, or whose price moves are not scored.",
+    method: SAFETY_METHOD,
+  },
   count: { about: "How many options match, and how much money sits in them." },
   table: {
     about:
@@ -63,9 +71,14 @@ async function Finder({ searchParams }: Pick<PageProps<"/earn">, "searchParams">
     coins: coins.status === "ok" ? Object.fromEntries(coins.items.map((coin) => [coin.coinId, coin])) : {},
   }));
 
+  /** Headline picks skip unscored, warned and thin options, which the table still lists. */
+  const headlineCandidates = (rows: ScoredOpportunity[]) =>
+    rows.filter((row) => row.safety.score !== null && !row.safety.cap && (row.sizeUsd ?? 0) >= HEADLINE_SIZE_USD);
+  const highest = (rows: ScoredOpportunity[]) => headlineCandidates(rows).find((row) => rankingYield(row) !== null);
+  /** A position whose price moves are not scored can look perfectly safe, so it is never the safest. */
   const safest = (rows: ScoredOpportunity[]) =>
-    rows
-      .filter((row) => row.safety.score !== null)
+    headlineCandidates(rows)
+      .filter((row) => !row.marketExposed)
       .sort((a, b) => b.safety.score! - a.safety.score! || (rankingYield(b) ?? 0) - (rankingYield(a) ?? 0))[0];
 
   return (
@@ -80,12 +93,12 @@ async function Finder({ searchParams }: Pick<PageProps<"/earn">, "searchParams">
         <Suspense fallback={<BlockSkeleton height={176} />}>
           <StagePanel stage="options" load={options}>
             {({ rows }) => {
-              const best = rows.find((row) => rankingYield(row) !== null);
+              const best = highest(rows);
               return (
                 <StatCard
                   icon={CrownIcon}
                   title="Highest yield"
-                  note={best ? `${best.name}, ${best.platform}` : exposure.label}
+                  note={best ? `${best.name}, ${best.platform}` : "No scored option of $1M or more"}
                   info={INFO.best}
                   badge={best ? { label: best.safety.score === null ? "Not scored" : `Safety ${best.safety.score}%`, tone: best.safety.band.tone } : undefined}
                   metrics={best ? [{ value: formatPercent(rankingYield(best)!), label: "Yield" }] : []}
@@ -102,7 +115,7 @@ async function Finder({ searchParams }: Pick<PageProps<"/earn">, "searchParams">
                 <StatCard
                   icon={Shield01Icon}
                   title="Safest"
-                  note={top ? `${top.name}, ${top.platform}` : "No scored option"}
+                  note={top ? `${top.name}, ${top.platform}` : "No scored option of $1M or more"}
                   info={INFO.safest}
                   metrics={
                     top

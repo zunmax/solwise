@@ -1,11 +1,13 @@
+import type { TokenPowers } from "@/server/tokenPowers/types";
 import { formatAmount, formatPercent, formatUsd } from "./format";
 
 /** Matches the dashboard's badge tones. */
 type Tone = "good" | "brand" | "warn" | "bad" | "neutral";
 
 /**
- * What Solwise reads from CoinGecko about the token a position leaves you holding. Null means CoinGecko has no
- * figure; that part is then left out and the others are reweighted. */
+ * What Solwise reads about the token a position leaves you holding: market figures from CoinGecko and the issuer's
+ * powers from the token's mint account on Solana. Null means there is no figure; that part is then left out and the
+ * others are reweighted. */
 export type SafetyInputs = {
   /** Furthest fall below its own 90-day trend, in percent; "market" for tokens that move with the market; null with no history. */
   priceGap: number | "market" | null;
@@ -14,7 +16,8 @@ export type SafetyInputs = {
   marketCapUsd: number | null;
   ageDays: number | null;
   holders: number | null;
-  canFreeze: boolean | null;
+  /** Null when the mint account could not be read. */
+  powers: TokenPowers | null;
   notice: string | null;
 };
 
@@ -91,15 +94,32 @@ function holdersPart(holders: number | null): SafetyPart {
   return { ...base, score, value: `${formatAmount(holders)} wallets`, sentence: score >= 70 ? "Ownership is spread across many wallets." : "Few wallets hold it." };
 }
 
-function controlsPart(canFreeze: boolean | null, notice: string | null): SafetyPart {
+/**
+ * Taking tokens back from any wallet is the strongest power, then freezing a holder or pausing every transfer. Powers
+ * the chain did not confirm leave the part unscored rather than counting as none. */
+function controlsPart(powers: TokenPowers | null, notice: string | null): SafetyPart {
   const base = { key: "controls", label: "Controls and warnings", weight: 10 } as const;
-  if (canFreeze === null && notice === null) return { ...base, score: null, value: "Unknown", sentence: "CoinGecko has not read its authorities." };
-  const score = Math.max(0, (canFreeze ? 50 : 100) - (notice ? 30 : 0));
+  const held = powers ? [powers.canTakeBack, powers.canFreeze, powers.canPause] : [];
+  const known = held.length > 0 && !held.includes("unknown");
+  if (!known && notice === null) return { ...base, score: null, value: "Unknown", sentence: "Its mint account on Solana could not be read." };
+  const powerScore = !known ? 100 : powers!.canTakeBack === "yes" ? 20 : powers!.canFreeze === "yes" || powers!.canPause === "yes" ? 50 : 100;
+  const score = Math.max(0, powerScore - (notice ? 30 : 0));
+  const named = known
+    ? [powers!.canTakeBack === "yes" && "take back", powers!.canFreeze === "yes" && "freeze", powers!.canPause === "yes" && "pause"].filter(Boolean)
+    : [];
   return {
     ...base,
     score,
-    value: [canFreeze ? "Issuer can freeze" : canFreeze === false ? "No freeze power" : null, notice ? "CoinGecko warning" : null].filter(Boolean).join(", "),
-    sentence: notice ? `CoinGecko notes: ${notice}` : canFreeze ? "The issuer can freeze any holder's tokens." : "No one can freeze holders' tokens.",
+    value: [known ? (named.length ? `Issuer can ${named.join(", ")}` : "No issuer powers") : null, notice ? "CoinGecko warning" : null]
+      .filter(Boolean)
+      .join(", "),
+    sentence: notice
+      ? `CoinGecko notes: ${notice}`
+      : powers?.canTakeBack === "yes"
+        ? "The issuer can move or burn tokens in any holder's wallet."
+        : named.length
+          ? "The issuer can freeze holders' tokens or pause transfers."
+          : "No one can freeze, pause or take back holders' tokens.",
   };
 }
 
@@ -111,7 +131,7 @@ function bandOf(score: number): Safety["band"] {
 }
 
 /**
- * Solwise's own safety score, from CoinGecko data only. Published weights: price stability 30, exit liquidity 25,
+ * Solwise's own safety score, from CoinGecko data and the token's mint account on Solana. Published weights: price stability 30, exit liquidity 25,
  * size and track record 20, holders 15, controls and warnings 10. `incident` (a protocol pause) and a depeg cap it. */
 export function scoreSafety(inputs: SafetyInputs, incident: string | null): Safety {
   const parts = [
@@ -119,7 +139,7 @@ export function scoreSafety(inputs: SafetyInputs, incident: string | null): Safe
     exitPart(inputs.exitLiquidityUsd, inputs.exitShare),
     sizePart(inputs.marketCapUsd, inputs.ageDays),
     holdersPart(inputs.holders),
-    controlsPart(inputs.canFreeze, inputs.notice),
+    controlsPart(inputs.powers, inputs.notice),
   ];
   const scored = parts.filter((part): part is SafetyPart & { score: number } => part.score !== null);
   const gap = inputs.priceGap;

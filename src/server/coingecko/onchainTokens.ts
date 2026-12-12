@@ -54,22 +54,20 @@ export async function getOnchainTokens(mints: string[]): Promise<Record<string, 
   );
 }
 
-type TokenDetails = { data: { attributes: { holders: { count: number | null } | null; freeze_authority: string | null } } };
+type TokenDetails = { data: { attributes: { holders: { count: number | null } | null } } };
 
-/** Holder count and whether the issuer can freeze holders' tokens, as CoinGecko last read them; null where unknown. */
-export type TokenInfo = { holders: number | null; canFreeze: boolean | null };
-
-/** CoinGecko answers 404 for a token it does not index, which is an empty answer, not a failure. */
-export async function getTokenInfo(mint: string): Promise<TokenInfo> {
+/**
+ * How many wallets hold the token, as CoinGecko last counted; null where unknown. CoinGecko answers 404 for a token it
+ * does not index, which is an empty answer, not a failure. */
+export async function getTokenHolders(mint: string): Promise<number | null> {
   "use cache";
   cacheLife("history");
 
   try {
     const { data } = await coingecko<TokenDetails>(`/onchain/networks/solana/tokens/${mint}/info`);
-    const freeze = data.attributes.freeze_authority;
-    return { holders: data.attributes.holders?.count ?? null, canFreeze: freeze === "yes" ? true : freeze === "no" ? false : null };
+    return data.attributes.holders?.count ?? null;
   } catch (error) {
-    if (error instanceof UpstreamError && error.status === 404) return { holders: null, canFreeze: null };
+    if (error instanceof UpstreamError && error.status === 404) return null;
     throw error;
   }
 }
