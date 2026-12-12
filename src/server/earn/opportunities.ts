@@ -46,17 +46,31 @@ async function settle(name: string, load: Promise<SourceResult>): Promise<Source
 
 const notScored = (cap: string | null): Safety => ({ score: null, band: { label: "Not scored", tone: "neutral" }, parts: [], cap });
 
-/** Every opportunity with this exposure, scored, highest APY first. A failing source is named in `unavailable`. */
-export async function getOpportunities(exposure: Exposure): Promise<FinderResult> {
+/** The opportunities with one exposure before scoring, the incidents that cap scores, and the sources that failed. */
+export type SourcedOpportunities = { rows: Opportunity[]; incidents: Record<string, string>; unavailable: string[] };
+
+/** Step one: every source's rates for this exposure. A failing source is named in `unavailable`. */
+export async function loadOpportunities(exposure: Exposure): Promise<SourcedOpportunities> {
   const sources = SOURCES.filter((source) => source.exposures.includes(exposure));
   const results = await Promise.all(sources.map((source) => settle(source.name, source.load(exposure))));
   const loaded = results.filter((result): result is SourceResult => !("failed" in result));
-  const unavailable = [
-    ...results.flatMap((result) => ("failed" in result ? [result.failed] : [])),
-    ...loaded.flatMap((result) => result.unavailable ?? []),
-  ];
-  const incidents: Record<string, string> = Object.assign({}, ...loaded.map((result) => result.incidents ?? {}));
-  const chosen = loaded.flatMap((result) => result.rows).filter((row) => row.exposure === exposure);
+  return {
+    rows: loaded.flatMap((result) => result.rows).filter((row) => row.exposure === exposure),
+    incidents: Object.assign({}, ...loaded.map((result) => result.incidents ?? {})),
+    unavailable: [
+      ...results.flatMap((result) => ("failed" in result ? [result.failed] : [])),
+      ...loaded.flatMap((result) => result.unavailable ?? []),
+    ],
+  };
+}
+
+/** Every opportunity with this exposure, scored, highest APY first. */
+export async function getOpportunities(exposure: Exposure): Promise<FinderResult> {
+  return scoreOpportunities(await loadOpportunities(exposure));
+}
+
+/** Step two: scores each opportunity from CoinGecko data on the token it holds or redeems into. */
+export async function scoreOpportunities({ rows: chosen, incidents, unavailable }: SourcedOpportunities): Promise<FinderResult> {
   const inputs = await getSafetyInputs(chosen.flatMap((row) => (row.heldMint ? [row.heldMint] : row.underlyingMints)));
   const safetyOf = (mint: string) => scoreSafety(inputs[mint], incidents[mint] ?? null);
 

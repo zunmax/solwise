@@ -13,6 +13,8 @@
   --brand-ink: #0b1a03;
   --bar: #edf1e8;
   --bar-hover: #dfe8d5;
+  /** The light band that moves across loading placeholders. */
+  --skeleton-sweep: rgb(255 255 255 / 0.6);
   --good: #00873a;
   --good-soft: #def7e6;
   --warn: #b25d00;
@@ -45,6 +47,7 @@
     --brand-ink: #0b1a03;
     --bar: #1f2831;
     --bar-hover: #2a3540;
+    --skeleton-sweep: rgb(255 255 255 / 0.05);
     --good: #32ca5b;
     --good-soft: #10291a;
     --warn: #f09d4e;
@@ -137,17 +140,13 @@ input {
   }
 }
 
-@keyframes pulse {
-  50% {
-    opacity: 0.5;
-  }
-}
-
+/** One short run, not an endless near-instant loop, which would flicker; loading text still counts the seconds. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }

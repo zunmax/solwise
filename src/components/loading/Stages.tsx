@@ -3,6 +3,8 @@
 import { Alert02Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { Elapsed } from "./Elapsed";
+import { Spinner } from "./Spinner";
 import styles from "./Stages.module.css";
 
 /** One data load on a page. `source` names the request behind it, such as "CoinGecko /coins/markets". */
@@ -41,14 +43,15 @@ export function StageBar() {
     <div className={styles.bar}>
       <ol className={styles.steps} aria-label="Loading steps">
         {stages.map((stage, index) => {
-          const outcome = outcomes[stage.id];
+          const outcome = stage.id in outcomes ? outcomes[stage.id] : undefined;
           const state = outcome ?? (stage === current ? "current" : "waiting");
           return (
             <li key={stage.id} className={`${styles.step} ${styles[state]}`}>
               <span className={styles.marker}>
                 {outcome === "done" && <HugeiconsIcon icon={Tick02Icon} size={14} strokeWidth={2.4} />}
                 {outcome === "failed" && <HugeiconsIcon icon={Alert02Icon} size={14} strokeWidth={2.2} />}
-                {!outcome && index + 1}
+                {state === "current" && <Spinner size={14} />}
+                {state === "waiting" && index + 1}
               </span>
               {stage.label}
             </li>
@@ -56,9 +59,12 @@ export function StageBar() {
         })}
       </ol>
       <p className={`${styles.now} tabular`} aria-live="polite">
-        {current
-          ? `Loading ${current.label.toLowerCase()} · ${current.source}`
-          : failed
+        {current ? (
+          <>
+            Loading {current.label.toLowerCase()} · {current.source}
+            <Elapsed key={current.id} />
+          </>
+        ) : failed
             ? `${failed} of ${stages.length} sources unavailable`
             : `All ${stages.length} sources loaded`}
       </p>

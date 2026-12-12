@@ -1,8 +1,28 @@
-.block,
-.card {
+.block {
   border-radius: var(--radius-md);
   background: var(--bar);
-  animation: pulse 1.4s ease-in-out infinite;
+}
+
+/** A solid light band moves across the placeholder, the usual sign that content is on its way. */
+.sweep {
+  position: relative;
+  overflow: hidden;
+}
+
+.sweep::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: var(--skeleton-sweep);
+  transform: translateX(-110%);
+  animation: sweep 1.6s ease-in-out infinite;
+}
+
+@keyframes sweep {
+  to {
+    transform: translateX(240%);
+  }
 }
 
 .stats {
@@ -12,9 +32,53 @@
 }
 
 .card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
   height: 176px;
+  padding: 22px 24px;
   border-radius: var(--radius-lg);
   background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.icon {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-sm);
+  background: var(--bar);
+}
+
+.lines {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.line {
+  height: 12px;
+  border-radius: var(--radius-xs);
+  background: var(--bar);
+}
+
+.figures {
+  display: flex;
+  gap: 24px;
+}
+
+.figure {
+  width: 96px;
+  height: 26px;
+  border-radius: var(--radius-xs);
+  background: var(--bar);
 }
 
 @media (max-width: 1080px) {

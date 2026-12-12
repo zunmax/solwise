@@ -72,6 +72,17 @@
   background: var(--bar);
 }
 
+.pending {
+  display: inline-flex;
+  margin-left: auto;
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.pendingOn {
+  opacity: 1;
+}
+
 .icon {
   display: grid;
   place-items: center;

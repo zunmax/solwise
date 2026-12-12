@@ -10,6 +10,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import Link from "next/link";
+import { NavPending } from "./NavPending";
 import styles from "./Sidebar.module.css";
 
 type NavItem = {
@@ -85,6 +86,7 @@ export function NavList({ activePath, activeSection, wallet }: Props) {
                   <HugeiconsIcon icon={item.icon} size={20} strokeWidth={1.7} />
                 </span>
                 {item.label}
+                <NavPending />
               </Link>
             );
           })}

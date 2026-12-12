@@ -10,6 +10,7 @@ import type { Info } from "@/components/dashboard/InfoButton";
 import { Panel } from "@/components/dashboard/Panel";
 import { PlannerControls } from "@/components/dashboard/PlannerControls";
 import { StatCard } from "@/components/dashboard/StatCard";
+import { LoadingBar } from "@/components/loading/LoadingBar";
 import { BlockSkeleton, StatsSkeleton } from "@/components/loading/Skeletons";
 import { StagePanel } from "@/components/loading/StagePanel";
 import { StageBar, StageProvider, type Stage } from "@/components/loading/Stages";
@@ -257,6 +258,7 @@ export default function LpPage({ searchParams }: PageProps<"/lp">) {
         fallback={
           <>
             <BlockSkeleton height={56} />
+            <LoadingBar label={STAGES[0].label} />
             <StatsSkeleton />
             <BlockSkeleton height={480} />
           </>

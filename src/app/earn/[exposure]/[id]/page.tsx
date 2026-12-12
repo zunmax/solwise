@@ -24,6 +24,7 @@ import grid from "@/components/dashboard/PageGrid.module.css";
 import { Panel } from "@/components/dashboard/Panel";
 import { SafetyBreakdown } from "@/components/dashboard/SafetyBreakdown";
 import { StatCard } from "@/components/dashboard/StatCard";
+import { LoadingBar } from "@/components/loading/LoadingBar";
 import { BlockSkeleton, StatsSkeleton } from "@/components/loading/Skeletons";
 import { StagePanel } from "@/components/loading/StagePanel";
 import { StageBar, StageProvider, type Stage } from "@/components/loading/Stages";
@@ -250,6 +251,7 @@ export default function OptionPage({ params }: PageProps<"/earn/[exposure]/[id]"
       fallback={
         <>
           <PageHeader title="Option" />
+          <LoadingBar label="Option and safety" />
           <StatsSkeleton />
           <BlockSkeleton height={480} />
         </>

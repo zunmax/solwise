@@ -15,6 +15,7 @@ import { PowersMatrix } from "@/components/dashboard/IssuerPowers";
 import grid from "@/components/dashboard/PageGrid.module.css";
 import { Panel } from "@/components/dashboard/Panel";
 import { StatCard } from "@/components/dashboard/StatCard";
+import { LoadingBar } from "@/components/loading/LoadingBar";
 import { BlockSkeleton, StatsSkeleton } from "@/components/loading/Skeletons";
 import { StagePanel } from "@/components/loading/StagePanel";
 import { StageBar, StageProvider, type Stage } from "@/components/loading/Stages";
@@ -168,6 +169,7 @@ export default function StablecoinPage({ params }: PageProps<"/stablecoins/[id]"
       fallback={
         <>
           <PageHeader title="Stablecoin" />
+          <LoadingBar label={STAGES[0].label} />
           <StatsSkeleton />
           <BlockSkeleton height={480} />
         </>

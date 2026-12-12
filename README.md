@@ -65,6 +65,8 @@ The sidebar remembers the last wallet opened (browser storage key `bagcheck:wall
 
 Each section only loads its own data. Its step bar lists the data loads in order, names the request running now, and ticks each step when that data reaches the page. Every panel streams on its own, so a slow or failing source blanks only its panel.
 
+Nothing should look stuck while it loads: the current step shows a spinner and, after two seconds, a seconds count; placeholders have a light band sweeping across them; a page shows a `LoadingBar` before its steps exist; and a sidebar link shows a spinner while its page loads (`useLinkStatus`). `StageMarker` ticks a step whose data only feeds a later one, such as the yield finder's platform rates before its safety scores. With reduced motion on, animations run once instead of looping, and the seconds still count.
+
 ```mermaid
 flowchart LR
   P[Page] --> SP[StageProvider: steps]

@@ -9,20 +9,22 @@ import { Panel } from "@/components/dashboard/Panel";
 import { PlannerControls } from "@/components/dashboard/PlannerControls";
 import { PlatformTable } from "@/components/dashboard/PlatformTable";
 import { StatCard } from "@/components/dashboard/StatCard";
+import { LoadingBar } from "@/components/loading/LoadingBar";
 import { BlockSkeleton, StatsSkeleton } from "@/components/loading/Skeletons";
-import { StagePanel } from "@/components/loading/StagePanel";
+import { StageMarker, StagePanel } from "@/components/loading/StagePanel";
 import { StageBar, StageProvider, type Stage } from "@/components/loading/Stages";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { formatPercent, formatUsd } from "@/lib/format";
 import { EXPOSURES, RISK_LEVELS, SAFETY_METHOD } from "@/lib/yieldFinder";
 import { getCoinDetails } from "@/server/coingecko/coinDetails";
-import { getOpportunities, type ScoredOpportunity } from "@/server/earn/opportunities";
+import { loadOpportunities, scoreOpportunities, type ScoredOpportunity } from "@/server/earn/opportunities";
 import { EARN_PLATFORMS } from "@/server/earn/platforms";
 
 export const metadata: Metadata = { title: "Yield finder" };
 
 const STAGES: Stage[] = [
-  { id: "options", label: "Options and safety", source: "Platform APIs, Solana and CoinGecko onchain data" },
+  { id: "rates", label: "Platform rates", source: "Lending, staking, pool, vault and fixed-yield platforms" },
+  { id: "options", label: "Safety scores", source: "CoinGecko onchain token data and price history" },
   { id: "platforms", label: "Platforms", source: "CoinGecko /coins/{id}" },
 ];
 
@@ -48,7 +50,10 @@ async function Finder({ searchParams }: Pick<PageProps<"/earn">, "searchParams">
   const query = await searchParams;
   const exposure = pick(EXPOSURES, query.exposure, EXPOSURES[0]);
   const risk = pick(RISK_LEVELS, query.risk, RISK_LEVELS[1]);
-  const options = getOpportunities(exposure.id).then((result) => ({ ...result, rows: result.rows.filter((row) => risk.includes(row)) }));
+  const sourced = loadOpportunities(exposure.id);
+  const options = sourced
+    .then(scoreOpportunities)
+    .then((result) => ({ ...result, rows: result.rows.filter((row) => risk.includes(row)) }));
   const platforms = getCoinDetails(EARN_PLATFORMS.map((platform) => platform.coinId));
 
   const safest = (rows: ScoredOpportunity[]) =>
@@ -59,6 +64,9 @@ async function Finder({ searchParams }: Pick<PageProps<"/earn">, "searchParams">
       <PlannerControls path="/earn" param="exposure" choices={EXPOSURES} selected={exposure.id} keep={{ risk: risk.id }} />
       <PlannerControls path="/earn" param="risk" choices={RISK_LEVELS} selected={risk.id} keep={{ exposure: exposure.id }} />
       <StageBar />
+      <Suspense fallback={null}>
+        <StageMarker stage="rates" load={sourced} />
+      </Suspense>
       <div className={grid.stats}>
         <Suspense fallback={<BlockSkeleton height={176} />}>
           <StagePanel stage="options" load={options}>
@@ -156,6 +164,7 @@ export default function EarnPage({ searchParams }: PageProps<"/earn">) {
         fallback={
           <>
             <BlockSkeleton height={112} />
+            <LoadingBar label="Platform rates" />
             <StatsSkeleton />
             <BlockSkeleton height={480} />
           </>

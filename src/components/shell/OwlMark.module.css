@@ -48,11 +48,3 @@
     transform: translateX(-4px);
   }
 }
-
-/** The app's reduced-motion rule only shortens animations, which would make these endless loops flicker. */
-@media (prefers-reduced-motion: reduce) {
-  .pupil,
-  .pupils {
-    animation: none !important;
-  }
-}
