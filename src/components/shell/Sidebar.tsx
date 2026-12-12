@@ -2,11 +2,14 @@
 
 import { Cancel01Icon, ChartHistogramIcon, Menu01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
+import Image from "next/image";
 import Link from "next/link";
 import { Suspense, useState, type MouseEvent } from "react";
 import { ActiveNav } from "./ActiveNav";
 import { NavList } from "./NavList";
 import styles from "./Sidebar.module.css";
+
+const COINGECKO_URL = "https://www.coingecko.com/en/api?utm_source=bagcheck&utm_medium=referral";
 
 /** Fixed to the left edge on wide screens; a drawer opened from the top bar on narrow ones. */
 export function Sidebar() {
@@ -44,8 +47,11 @@ export function Sidebar() {
         <Suspense fallback={<NavList activePath={null} activeSection={null} wallet={null} />}>
           <ActiveNav />
         </Suspense>
-        <a className={styles.attribution} href="https://www.coingecko.com/en/api" target="_blank" rel="noopener noreferrer">
-          Data provided by CoinGecko
+        {/* CoinGecko's attribution guide asks for its official logo, linked, with "Data powered by" beside it. */}
+        <a className={styles.attribution} href={COINGECKO_URL} target="_blank" rel="noopener noreferrer" aria-label="Data powered by CoinGecko">
+          <span className={styles.poweredBy}>Data powered by</span>
+          <Image className={styles.logoOnLight} src="/brand/coingecko-on-light.svg" alt="" width={110} height={24} unoptimized />
+          <Image className={styles.logoOnDark} src="/brand/coingecko-on-dark.svg" alt="" width={110} height={24} unoptimized />
         </a>
       </aside>
     </>

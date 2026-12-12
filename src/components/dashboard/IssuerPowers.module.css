@@ -48,18 +48,13 @@
 }
 
 .name {
-  display: block;
-}
-
-.meta {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  margin-top: 2px;
+  gap: 4px;
 }
 
 .detail {
+  display: block;
   color: var(--text-muted);
   font-size: 12.5px;
   font-weight: 500;

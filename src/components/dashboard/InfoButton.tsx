@@ -5,8 +5,8 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { useEffect, useId, useRef, useState } from "react";
 import styles from "./InfoButton.module.css";
 
-/** What a panel or card shows, how its numbers are worked out, and where the data comes from. */
-export type Info = { about: string; method?: string; data: string };
+/** What a panel or card shows, and how its numbers are worked out. */
+export type Info = { about: string; method?: string };
 
 /** Opens below the header it sits in; the header must be `position: relative`. Closes on Escape or a click outside. */
 export function InfoButton({ title, info }: { title: string; info: Info }) {
@@ -57,10 +57,6 @@ export function InfoButton({ title, info }: { title: string; info: Info }) {
               {info.method}
             </span>
           )}
-          <span className={styles.text}>
-            <span className={styles.label}>Data</span>
-            {info.data}
-          </span>
         </span>
       )}
     </span>

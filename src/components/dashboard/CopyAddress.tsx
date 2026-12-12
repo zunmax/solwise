@@ -3,12 +3,13 @@
 import { Copy01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useEffect, useState } from "react";
-import { shortAddress } from "@/lib/format";
 import styles from "./CopyAddress.module.css";
 
 const CONFIRM_MS = 1500;
 
-/** Shows an address shortened and copies it in full. The full address is also the tooltip, so it can be read. */
+/**
+ * A copy icon that copies an address and turns into a tick for a moment. The full address shows as its tooltip, so it
+ * can still be read. */
 export function CopyAddress({ address, label = "address" }: { address: string; label?: string }) {
   const [copied, setCopied] = useState(false);
 
@@ -34,12 +35,12 @@ export function CopyAddress({ address, label = "address" }: { address: string; l
       className={copied ? `${styles.copy} ${styles.copied}` : styles.copy}
       onClick={copy}
       title={address}
-      aria-label={copied ? `Copied ${label}` : `Copy ${label} ${address}`}
+      aria-label={`Copy ${label}`}
     >
-      <span className="tabular">{shortAddress(address)}</span>
-      <HugeiconsIcon icon={copied ? Tick02Icon : Copy01Icon} size={14} strokeWidth={2} />
-      <span className={styles.status} aria-live="polite">
-        {copied ? "Copied" : ""}
+      <HugeiconsIcon icon={copied ? Tick02Icon : Copy01Icon} size={12} strokeWidth={2} />
+      {/* Screen readers hear the confirmation; nothing extra is shown on screen. */}
+      <span className={styles.announcement} aria-live="polite">
+        {copied ? `${label} copied` : ""}
       </span>
     </button>
   );

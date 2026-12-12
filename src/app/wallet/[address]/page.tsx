@@ -26,38 +26,32 @@ const STAGES: Stage[] = [
 const CHART_HOLDINGS = 12;
 
 const PRICE_METHOD =
-  "CoinGecko's coin price is used when it is under 15 minutes old; otherwise the token's onchain pool price. Lookalike tokens copy a well-known symbol and its price, so their value is left out.";
+  "The coin's market price is used when it is under 15 minutes old; otherwise the token's onchain pool price. Lookalike tokens copy a well-known symbol and its price, so their value is left out.";
 
 const INFO = {
   value: {
     about: "What the tokens in this wallet are worth now, and how that changed over 24 hours.",
     method: PRICE_METHOD,
-    data: "CoinGecko /onchain/wallets/{address}/balances and /simple/price.",
   },
   risks: {
     about: "Tokens whose issuer can freeze them in your wallet, and unlisted tokens that copy a well-known coin's symbol (lookalikes).",
-    method: "Freeze powers are read from each token's mint account on Solana. A lookalike is a token CoinGecko does not list that uses the symbol of one of the 250 largest coins.",
-    data: "Solana mint accounts; CoinGecko /coins/markets for well-known symbols.",
+    method: "Freeze powers are read from each token's mint account on Solana. A lookalike is an unlisted token that uses the symbol of one of the 250 largest coins.",
   },
   exit: {
     about: "How much of this wallet could actually be sold before each token's price falls 2%. A token can be worth a lot on paper and still be hard to sell.",
-    method: "For listed coins: the 2% sell depth of every usable exchange market. For unlisted tokens: the share of the largest pool's reserves that moves its price 2%. The 25 largest holdings worth $1 or more are checked. This is Bagcheck's estimate, not a CoinGecko field.",
-    data: "CoinGecko /coins/{id}/tickers with order-book depth, or onchain pool reserves.",
+    method: "For listed coins: the 2% sell depth of every usable exchange market. For unlisted tokens: the share of the largest pool's reserves that moves its price 2%. The 25 largest holdings worth $1 or more are checked. This is Bagcheck's own estimate.",
   },
   chart: {
     about: "The wallet's 12 largest holdings by value. Hover a bar to see the amount and price.",
     method: PRICE_METHOD,
-    data: "CoinGecko /onchain/wallets/{address}/balances and /simple/price.",
   },
   tokens: {
     about: "Every token in the wallet with its amount, price, value, 24-hour change and the issuer's powers. Copy any mint address to look it up yourself.",
     method: `${PRICE_METHOD} Issuer powers marked "unknown" could not be confirmed from the chain.`,
-    data: "CoinGecko /onchain/wallets/{address}/balances; issuer powers from Solana mint accounts.",
   },
   exitTable: {
     about: "For each checked token, its value and how much of it could be sold before its price falls 2%.",
-    method: "Green means it could all be sold, amber at least half, red less than half. This is Bagcheck's estimate, not a CoinGecko field.",
-    data: "CoinGecko /coins/{id}/tickers with order-book depth, or onchain pool reserves.",
+    method: "Green means it could all be sold, amber at least half, red less than half. This is Bagcheck's own estimate.",
   },
 } satisfies Record<string, Info>;
 
@@ -192,13 +186,7 @@ async function HoldingsSection({ params }: Pick<PageProps<"/wallet/[address]">, 
       <Panel icon={Exchange01Icon} title="Exit value" info={INFO.exitTable}>
         <Suspense fallback={<BlockSkeleton height={44 + 64 * 8.5} />}>
           <StagePanel stage="exit" load={withSellable}>
-            {([items, byMint]) =>
-              Object.keys(byMint).length ? (
-                <ExitTable holdings={items} sellable={byMint} />
-              ) : (
-                <EmptyState icon={Exchange01Icon}>No holdings worth $1 or more to check</EmptyState>
-              )
-            }
+            {([items, byMint]) => <ExitTable holdings={items} sellable={byMint} />}
           </StagePanel>
         </Suspense>
       </Panel>

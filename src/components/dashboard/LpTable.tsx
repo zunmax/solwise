@@ -42,8 +42,10 @@ export function LpTable({ rows }: { rows: LpRow[] }) {
             <tr key={row.address}>
               <td>
                 <span className={table.name}>{row.name}</span>
-                <span className={table.symbol}>{row.kind}</span>
-                <CopyAddress address={row.address} label={`${row.kind} pool address`} />
+                <span className={table.symbol}>
+                  {row.kind}
+                  <CopyAddress address={row.address} label={`${row.kind} pool address`} />
+                </span>
               </td>
               <td>{row.feeRate === null ? <span className={table.muted}>Unknown</span> : formatPercent(row.feeRate * 100)}</td>
               <td>{row.lpShare === null ? <span className={table.muted}>Unknown</span> : formatPercent(row.lpShare * 100)}</td>

@@ -32,28 +32,21 @@ const STAGES: Stage[] = [
 const INFO = {
   price: {
     about: "The price now and its highest and lowest point over 30 days. A dollar stablecoin far from $1 has lost its peg; not every stablecoin targets $1.",
-    method: "The current price is hidden when CoinGecko's last update is older than 15 minutes.",
-    data: "CoinGecko /simple/price and /coins/{id}/market_chart.",
+    method: "The current price is hidden when its last update is older than 15 minutes.",
   },
   venues: {
     about: "The lowest and highest price this coin trades at right now across exchanges quoting it in dollars. A wide gap means some markets are stressed.",
     method: "Markets marked stale or abnormal, with a spread over 2%, or with volume far above their order book are left out.",
-    data: "CoinGecko /coins/{id}/tickers with order-book depth.",
   },
   depth: {
     about: "How much of this coin could be sold across all usable exchanges before the price falls 2%. Compare it with the market cap to see how hard a big exit would be.",
     method: "The 2% sell depth of every usable market added together.",
-    data: "CoinGecko /coins/{id}/tickers with order-book depth.",
   },
-  history: {
-    about: "The price over the last 30 days. Move along the chart to read any point.",
-    data: "CoinGecko /coins/{id}/market_chart.",
-  },
+  history: { about: "The price over the last 30 days. Move along the chart to read any point." },
   powers: {
     about: "What the issuer can do to tokens on each chain where this coin has a contract: freeze them, take them back, pause transfers, or mint more. Copy any contract address to check it yourself.",
     method:
       "Solana mints are read from the chain. On EVM chains Bagcheck looks for known freeze and pause functions; contracts name them differently, so \"Unknown\" means it could not tell, not \"no\".",
-    data: "Contract addresses from CoinGecko /coins/list; powers read from Solana and public EVM RPCs.",
   },
 } satisfies Record<string, Info>;
 
@@ -150,21 +143,12 @@ async function StablecoinDetail({ params }: Pick<PageProps<"/stablecoins/[id]">,
       <Panel icon={GridViewIcon} title="Issuer powers by chain" info={INFO.powers}>
         <Suspense fallback={<BlockSkeleton height={44 + 60 * 8.5} />}>
           <StagePanel stage="powers" load={powersByChain}>
-            {(entries) =>
-              entries.length ? (
-                <PowersMatrix
-                  firstColumn="Chain"
-                  rows={entries.map((entry) => ({
-                    key: entry.chain,
-                    name: entry.chain,
-                    address: entry.address,
-                    powers: entry.powers,
-                  }))}
-                />
-              ) : (
-                <EmptyState icon={GridViewIcon}>No contract addresses listed</EmptyState>
-              )
-            }
+            {(entries) => (
+              <PowersMatrix
+                firstColumn="Chain"
+                rows={entries.map((entry) => ({ key: entry.chain, name: entry.chain, address: entry.address, powers: entry.powers }))}
+              />
+            )}
           </StagePanel>
         </Suspense>
       </Panel>

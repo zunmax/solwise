@@ -26,34 +26,29 @@ const STAGES: Stage[] = [
   { id: "fees", label: "Fee rates", source: "pool accounts, read onchain" },
   { id: "history", label: "Volume and price", source: "CoinGecko /onchain/.../pools/{pool}/ohlcv/day" },
 ];
-const ESTIMATE = "These are Bagcheck's own estimates from past data, not CoinGecko fields, and not financial advice.";
+const ESTIMATE = "These are Bagcheck's own estimates from past data, not financial advice.";
 
 const INFO = {
   pools: {
     about: "How many pools hold exactly these two tokens on Orca, Raydium and Meteora, and how much money sits in them.",
     method: "Pools are matched on the two token mint addresses, never on names, so copycat pools are left out. Pools under $50k are skipped.",
-    data: "CoinGecko /onchain/search/pools and /onchain/networks/solana/tokens/{mint}/pools.",
   },
   fees: {
     about: "The swap fee each pool charges, from the cheapest to the dearest pool of this pair.",
     method:
-      "CoinGecko does not list fees for most Solana pools, so Bagcheck reads each pool's account on Solana. Meteora DLMM shows its base fee; a variable fee is added on top when prices move fast.",
-    data: "Pool accounts read from Solana; Raydium fee settings from a second config account.",
+      "Each pool's fee is read from its own account on Solana. Meteora DLMM shows its base fee; a variable fee is added on top when prices move fast.",
   },
   price: {
-    about: "How the first token's price moved against the second over the last 30 days. Price moves cause impermanent loss.",
-    data: "CoinGecko daily candles (/onchain/networks/solana/pools/{pool}/ohlcv/day) of the busiest pool.",
+    about: "How the first token's price moved against the second over the last 30 days, using the busiest pool. Price moves cause impermanent loss.",
   },
   table: {
     about:
       "What a deposit made 30 days ago would have earned in each pool. Fees earned minus impermanent loss gives the net result.",
     method: `Fees = deposit × the pool's 30-day fees to liquidity providers ÷ the pool's reserve. Concentrated pools (Orca Whirlpool, Raydium CLMM, Meteora DLMM) earn only on days the price closes inside your range. Impermanent loss compares the position with simply holding both tokens. ${ESTIMATE}`,
-    data: "CoinGecko pool lists and daily candles; fee rates and the protocol's cut read from each pool account.",
   },
   feesChart: {
     about: "The fees each pool would have paid on your deposit over the last 30 days, before impermanent loss.",
     method: ESTIMATE,
-    data: "CoinGecko daily volume per pool, with fee rates read from Solana.",
   },
 } satisfies Record<string, Info>;
 
@@ -165,7 +160,11 @@ async function Planner({ searchParams }: Pick<PageProps<"/lp">, "searchParams">)
         <Suspense fallback={<BlockSkeleton height={176} />}>
           <StagePanel stage="history" load={history}>
             {({ prices }) => {
-              if (prices.length < 2) return <StatCard icon={ChartLineData01Icon} title="Price move" note="No history" metrics={[]} />;
+              if (prices.length < 2) {
+                return (
+                  <StatCard icon={ChartLineData01Icon} title="Price move" note={`${baseSymbol} in ${quoteSymbol}`} info={INFO.price} metrics={[]} />
+                );
+              }
               const change = (prices[prices.length - 1].price / prices[0].price - 1) * 100;
               return (
                 <StatCard

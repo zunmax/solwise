@@ -45,50 +45,23 @@ const STAGES: Stage[] = [
 const dayFormat = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 
 const FEAR_GREED_ABOUT =
-  "CoinGecko's Fear & Greed index runs from 0 to 100. Up to 30 is extreme fear, 31 to 45 fear, 46 to 55 neutral, 56 to 70 greed, and above 70 extreme greed.";
+  "The Fear & Greed index runs from 0 to 100. Up to 30 is extreme fear, 31 to 45 fear, 46 to 55 neutral, 56 to 70 greed, and above 70 extreme greed.";
+const MIN_VOLUME_METHOD = "Only coins that traded at least $50k in 24 hours are listed, so tiny illiquid coins do not crowd the list.";
+const MIN_SECTOR_METHOD = "Sectors worth less than $100M are left out, because tiny sectors swing by thousands of percent.";
 
 const INFO = {
-  marketCap: {
-    about: "The value of every coin CoinGecko tracks added together, how it changed over 24 hours, and how much traded.",
-    data: "CoinGecko /global.",
-  },
-  fearGreed: { about: FEAR_GREED_ABOUT, data: "CoinGecko /global." },
+  marketCap: { about: "The value of every tracked coin added together, how it changed over 24 hours, and how much traded." },
+  fearGreed: { about: FEAR_GREED_ABOUT },
   dominance: {
     about: "How much of the whole crypto market's value sits in Bitcoin and in Ether. A rising Bitcoin share often means money is leaving smaller coins.",
-    data: "CoinGecko /global.",
   },
-  fearGreedHistory: {
-    about: `${FEAR_GREED_ABOUT} Each bar is one day; the latest day is usually yesterday.`,
-    data: "CoinGecko /global/fear_and_greed_chart.",
-  },
-  trending: {
-    about: "The coins people searched for most on CoinGecko in the last 24 hours. Trending is attention, not a price signal.",
-    data: "CoinGecko /search/trending.",
-  },
-  news: {
-    about: "The latest news about Solana. Each headline opens the publisher's own article.",
-    data: "CoinGecko /news, filtered to Solana. Articles belong to their publishers.",
-  },
-  gainers: {
-    about: "Solana ecosystem coins that rose the most in 24 hours.",
-    method: "Only coins that traded at least $50k in 24 hours are listed, so tiny illiquid coins do not crowd the list.",
-    data: "CoinGecko /coins/megafilter, Solana ecosystem category.",
-  },
-  losers: {
-    about: "Solana ecosystem coins that fell the most in 24 hours.",
-    method: "Only coins that traded at least $50k in 24 hours are listed, so tiny illiquid coins do not crowd the list.",
-    data: "CoinGecko /coins/megafilter, Solana ecosystem category.",
-  },
-  sectorsUp: {
-    about: "Market sectors, such as AI agents or gaming, whose total value rose the most in 24 hours.",
-    method: "Sectors worth less than $100M are left out, because tiny sectors swing by thousands of percent.",
-    data: "CoinGecko /coins/categories.",
-  },
-  sectorsDown: {
-    about: "Market sectors whose total value fell the most in 24 hours.",
-    method: "Sectors worth less than $100M are left out, because tiny sectors swing by thousands of percent.",
-    data: "CoinGecko /coins/categories.",
-  },
+  fearGreedHistory: { about: `${FEAR_GREED_ABOUT} Each bar is one day; the latest day is usually yesterday.` },
+  trending: { about: "The coins people searched for most in the last 24 hours. Trending is attention, not a price signal." },
+  news: { about: "The latest news about Solana. Each headline opens the publisher's own article." },
+  gainers: { about: "Solana ecosystem coins that rose the most in 24 hours.", method: MIN_VOLUME_METHOD },
+  losers: { about: "Solana ecosystem coins that fell the most in 24 hours.", method: MIN_VOLUME_METHOD },
+  sectorsUp: { about: "Market sectors, such as AI agents or gaming, whose total value rose the most in 24 hours.", method: MIN_SECTOR_METHOD },
+  sectorsDown: { about: "Market sectors whose total value fell the most in 24 hours.", method: MIN_SECTOR_METHOD },
 } satisfies Record<string, Info>;
 
 export default function MoodPage() {

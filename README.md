@@ -128,7 +128,7 @@ flowchart LR
 | Sectors | `/coins/categories` |
 | Solana news | `/news?coin_id=solana&type=news` |
 
-Every card and panel has an info button that explains what it shows, how its numbers are worked out and which endpoint they come from. The sidebar links "Data provided by CoinGecko". Token mints, contract addresses, pool addresses and loan accounts can be copied.
+Every card and panel has an info button that explains what it shows and how its numbers are worked out. The sidebar carries the "Data powered by" credit with CoinGecko's official logo, linked as CoinGecko's attribution guide asks; the two logo files in `public/brand` come unchanged from CoinGecko's Brand Kit. Token mints, contract addresses, pool addresses and loan accounts can be copied with a copy icon.
 
 ## How Solana is used
 

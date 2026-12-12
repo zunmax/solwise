@@ -1,5 +1,7 @@
+/** Fills the rest of its panel or grid cell, so an empty or failed state can centre itself in that space. */
 .reveal {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: 16px;
   min-width: 0;

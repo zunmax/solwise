@@ -40,33 +40,25 @@ const POWERS_METHOD =
   "Read straight from each token's mint account on Solana. \"Unknown\" means the chain could not confirm either way, which is not the same as \"no\".";
 
 const INFO = {
-  supply: {
-    about: "The combined market value of the 30 largest stablecoins, and how much of it the biggest one holds.",
-    data: "CoinGecko /coins/markets, stablecoins category.",
-  },
+  supply: { about: "The combined market value of the 30 largest stablecoins, and how much of it the biggest one holds." },
   freeze: {
     about: "How many of these stablecoins' issuers can freeze the tokens in your wallet on Solana, so you cannot move them.",
     method: POWERS_METHOD,
-    data: "Solana mint accounts; the mint addresses come from CoinGecko /coins/list.",
   },
   takeBack: {
     about: "How many issuers can take tokens out of any wallet (a permanent delegate) or pause all transfers on Solana.",
     method: POWERS_METHOD,
-    data: "Solana mint accounts; the mint addresses come from CoinGecko /coins/list.",
   },
   table: {
     about: "The 30 largest stablecoins by market value, with live price, 24-hour change, how many chains each lives on, and its Solana mint address to copy.",
-    method: "Prices older than 15 minutes are hidden, because CoinGecko can return stale prices without warning. Not every stablecoin targets $1: EURC follows the euro.",
-    data: "CoinGecko /coins/markets, /simple/price and /coins/list.",
+    method: "Prices older than 15 minutes are hidden, so a stale price never shows as current. Not every stablecoin targets $1: EURC follows the euro.",
   },
   chains: {
     about: "How many blockchains each of the 15 largest stablecoins is issued on. More chains means more places the issuer controls a contract.",
-    data: "CoinGecko /coins/list with platform addresses.",
   },
   powers: {
     about: "What each issuer can do to tokens held on Solana: freeze them, take them back, pause transfers, or mint more.",
     method: POWERS_METHOD,
-    data: "Solana mint accounts; the mint addresses come from CoinGecko /coins/list.",
   },
 } satisfies Record<string, Info>;
 

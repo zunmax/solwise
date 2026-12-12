@@ -31,14 +31,18 @@ export function StatCard({ icon, title, note, badge, metrics, info }: Props) {
           </p>
         </div>
       </div>
-      <dl className={styles.metrics}>
-        {metrics.map((metric) => (
-          <div key={metric.label} className={styles.metric}>
-            <dt className={styles.metricLabel}>{metric.label}</dt>
-            <dd className={`${styles.metricValue} tabular`}>{metric.value}</dd>
-          </div>
-        ))}
-      </dl>
+      {metrics.length ? (
+        <dl className={styles.metrics}>
+          {metrics.map((metric) => (
+            <div key={metric.label} className={styles.metric}>
+              <dt className={styles.metricLabel}>{metric.label}</dt>
+              <dd className={`${styles.metricValue} tabular`}>{metric.value}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : (
+        <p className={styles.empty}>No data available yet</p>
+      )}
     </section>
   );
 }

@@ -1,6 +1,8 @@
+import { GridViewIcon } from "@hugeicons/core-free-icons";
 import type { Answer, TokenPowers } from "@/server/tokenPowers/types";
 import { Badge, type Tone } from "./Badge";
 import { CopyAddress } from "./CopyAddress";
+import { EmptyState } from "./EmptyState";
 import styles from "./IssuerPowers.module.css";
 
 const POWERS: { key: keyof TokenPowers; label: string; yes: string; unknown: string }[] = [
@@ -34,6 +36,7 @@ type Row = { key: string; name: string; detail?: string; address?: string; power
 
 /** One row per token or chain, one column per power. Scrolls inside its card past eight rows. */
 export function PowersMatrix({ rows, firstColumn }: { rows: Row[]; firstColumn: string }) {
+  if (!rows.length) return <EmptyState icon={GridViewIcon}>No contract addresses to check</EmptyState>;
   return (
     <div className={`${styles.matrix} scroll-list`} tabIndex={0}>
       <table className={styles.table}>
@@ -51,11 +54,11 @@ export function PowersMatrix({ rows, firstColumn }: { rows: Row[]; firstColumn: 
           {rows.map((row) => (
             <tr key={row.key}>
               <th scope="row">
-                <span className={styles.name}>{row.name}</span>
-                <span className={styles.meta}>
-                  {row.detail && <span className={styles.detail}>{row.detail}</span>}
+                <span className={styles.name}>
+                  {row.name}
                   {row.address && <CopyAddress address={row.address} label={`${row.name} address`} />}
                 </span>
+                {row.detail && <span className={styles.detail}>{row.detail}</span>}
               </th>
               {POWERS.map((power) => (
                 <td key={power.key}>

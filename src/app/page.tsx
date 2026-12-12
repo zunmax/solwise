@@ -31,19 +31,12 @@ const STAGES: Stage[] = [
 ];
 
 const INFO = {
-  marketCap: {
-    about: "The value of every coin CoinGecko tracks added together, its 24-hour change, and Bitcoin's share of it.",
-    data: "CoinGecko /global.",
-  },
+  marketCap: { about: "The value of every tracked coin added together, its 24-hour change, and Bitcoin's share of it." },
   fearGreed: {
     about:
-      "CoinGecko's Fear & Greed index runs from 0 to 100. Up to 30 is extreme fear, 31 to 45 fear, 46 to 55 neutral, 56 to 70 greed, and above 70 extreme greed.",
-    data: "CoinGecko /global.",
+      "The Fear & Greed index runs from 0 to 100. Up to 30 is extreme fear, 31 to 45 fear, 46 to 55 neutral, 56 to 70 greed, and above 70 extreme greed.",
   },
-  supply: {
-    about: "The combined market value of the 30 largest stablecoins, and how much of it the biggest one holds.",
-    data: "CoinGecko /coins/markets, stablecoins category.",
-  },
+  supply: { about: "The combined market value of the 30 largest stablecoins, and how much of it the biggest one holds." },
 } satisfies Record<string, Info>;
 
 const SECTIONS = [

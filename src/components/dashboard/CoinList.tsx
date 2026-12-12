@@ -1,12 +1,15 @@
+import { Coins01Icon } from "@hugeicons/core-free-icons";
 import Image from "next/image";
 import { formatPercent, formatPrice } from "@/lib/format";
 import { Badge, changeTone } from "./Badge";
 import styles from "./CoinList.module.css";
+import { EmptyState } from "./EmptyState";
 
 export type CoinRow = { id: string; symbol: string; name: string; imageUrl: string; priceUsd: number; change24h: number | null; note?: string };
 
 /** A short ranked list of coins with price and 24h change. Scrolls inside its card past eight rows. */
 export function CoinList({ coins }: { coins: CoinRow[] }) {
+  if (!coins.length) return <EmptyState icon={Coins01Icon}>No coins to show right now</EmptyState>;
   return (
     <ol className={`${styles.list} scroll-list`} tabIndex={0}>
       {coins.map((coin, index) => (

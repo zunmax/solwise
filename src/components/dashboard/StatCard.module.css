@@ -77,6 +77,15 @@
   letter-spacing: -0.02em;
 }
 
+/** Takes the space the numbers would fill and centres its line in it. */
+.empty {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
 .metricLabel {
   color: var(--text-muted);
   font-size: 14px;
