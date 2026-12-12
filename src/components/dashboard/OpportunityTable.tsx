@@ -8,9 +8,17 @@ import { Badge } from "./Badge";
 import table from "./DataTable.module.css";
 import styles from "./OpportunityTable.module.css";
 
-const APPLIES: Record<Fee["applies"], string> = { yield: "of yield", year: "a year", swap: "per swap, paid by traders" };
+const APPLIES: Record<Fee["applies"], string> = {
+  yield: "of yield",
+  year: "a year",
+  deposit: "to enter",
+  withdraw: "to exit",
+  swap: "per swap, paid by traders",
+};
+const TAKEN_FROM_YIELD = new Set<Fee["applies"]>(["yield", "year"]);
 
-export const describeFee = (fee: Fee) => `${fee.label} ${formatPercent(fee.percent)} ${APPLIES[fee.applies]}`;
+export const describeFee = (fee: Fee) =>
+  `${fee.label} ${formatPercent(fee.percent)} ${APPLIES[fee.applies]}${fee.note ? `, ${fee.note}` : ""}`;
 
 /** The headline yield, what it is based on, and how much of it is paid in reward tokens. */
 export function YieldCell({ row }: { row: Opportunity }) {
@@ -72,10 +80,15 @@ function FeeCell({ fees }: { fees: Fee[] | null }) {
     <span className={styles.stack}>
       {fees.map((fee) => (
         <span key={fee.label}>
-          {formatPercent(fee.percent)} <span className={table.muted}>{APPLIES[fee.applies]}</span>
+          {formatPercent(fee.percent)}{" "}
+          <span className={table.muted}>{TAKEN_FROM_YIELD.has(fee.applies) || fee.applies === "swap" ? APPLIES[fee.applies] : fee.label}</span>
         </span>
       ))}
-      {fees.some((fee) => fee.applies !== "swap") && <span className={table.muted}>Already taken from the yield</span>}
+      {fees.some((fee) => TAKEN_FROM_YIELD.has(fee.applies)) && (
+        <span className={table.muted}>
+          {fees.every((fee) => TAKEN_FROM_YIELD.has(fee.applies) || fee.applies === "swap") ? "Already taken from the yield" : "Ongoing ones already taken from the yield"}
+        </span>
+      )}
     </span>
   );
 }

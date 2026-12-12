@@ -1,7 +1,7 @@
 import "server-only";
 
 import { isReliable, isSteady, type FittedYield } from "@/lib/annualYield";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatPercent } from "@/lib/format";
 import { LENDING_ASSETS } from "@/lib/lendingAssets";
 import { getDollarStablecoinIds, getSolanaMints } from "@/server/coingecko/listings";
 import { getOnchainTokens } from "@/server/coingecko/onchainTokens";
@@ -12,8 +12,9 @@ import { getAssetVaults } from "@/server/lending/kaminoVaults";
 import { getAssetRates } from "@/server/lending/rates";
 import { getPoolFees } from "@/server/lp/poolFees";
 import { getAverageVolumes, getTopPools, rankPools, VOLUME_DAYS } from "@/server/lp/poolYields";
-import { getJlpPool } from "@/server/perps/jlp";
+import { getJlpFees, getJlpPool } from "@/server/perps/jlp";
 import { getLiquidStakingTokens, getStakingYields, STAKING_WINDOW_DAYS } from "@/server/staking/liquidStaking";
+import { getStakePools, type StakePool } from "@/server/staking/stakePools";
 import { DOLLAR_WINDOW_DAYS, getDollarYields, getYieldDollars } from "@/server/staking/yieldDollars";
 import type { Exposure, Fee, Opportunity } from "./types";
 
@@ -21,7 +22,12 @@ const JLP_COIN_ID = "jupiter-perpetuals-liquidity-provider-token";
 /** A supply rate below this rounds to 0.00%, so the market is not worth listing as a way to earn. */
 const MIN_LISTED_APY = 0.005;
 const DOLLAR_QUOTES = new Set(["USD", "USDC"]);
+/** A fee below this many percent shows as 0.00%. */
+const MIN_SHOWN_FEE = 0.005;
 const BTC_COIN_ID = "bitcoin";
+const SOL_MINT = "So11111111111111111111111111111111111111112";
+/** A staking token trading this many percent below its stake pool's value is treated like a depeg. */
+const MAX_POOL_DISCOUNT = 2;
 /** Wrapped BTC trades within a fraction of a percent of bitcoin; 2% leaves room for a stale quote without catching other coins. */
 const BTC_PRICE_TOLERANCE = 0.02;
 
@@ -126,9 +132,35 @@ async function getSolanaValues(mints: string[]): Promise<(mint: string) => numbe
   return (mint) => onchain[mint]?.solanaValueUsd ?? null;
 }
 
+/** Fees a stake pool charges, from its account; ones that round to 0.00% are left out, so an empty list means none. */
+function stakePoolFees(pool: StakePool): Fee[] {
+  const fees: Fee[] = [
+    { label: "Stake pool's cut of rewards", percent: pool.rewardsFee, applies: "yield" },
+    { label: "Deposit SOL", percent: pool.solDepositFee, applies: "deposit" },
+    { label: "Redeem for SOL", percent: pool.solWithdrawalFee, applies: "withdraw" },
+    { label: "Redeem as a stake account", percent: pool.stakeWithdrawalFee, applies: "withdraw" },
+  ];
+  return fees.filter((fee) => fee.percent >= MIN_SHOWN_FEE);
+}
+
+/**
+ * A staking token trading below what its stake pool redeems it for, as a percent; null without a pool or prices. A gap
+ * means the market doubts the pool, or that redeeming is blocked or slow. */
+function discountToPool(pool: StakePool | undefined, tokenUsd: number | null, solUsd: number | null): number | null {
+  if (!pool || !pool.solPerToken || tokenUsd === null || solUsd === null) return null;
+  return (1 - tokenUsd / (solUsd * pool.solPerToken)) * 100;
+}
+
 export async function stakingSource(): Promise<SourceResult> {
   const tokens = await getLiquidStakingTokens();
-  const [yields, solanaValue] = await Promise.all([getStakingYields(tokens), getSolanaValues(tokens.map((token) => token.mint))]);
+  const mints = tokens.map((token) => token.mint);
+  const [yields, onchain, pools] = await Promise.all([getStakingYields(tokens), getOnchainTokens([...mints, SOL_MINT]), getStakePools(mints)]);
+  const solUsd = onchain[SOL_MINT]?.priceUsd ?? null;
+  const incidents: Record<string, string> = {};
+  for (const mint of mints) {
+    const discount = discountToPool(pools[mint], onchain[mint]?.priceUsd ?? null, solUsd);
+    if (discount !== null && discount > MAX_POOL_DISCOUNT) incidents[mint] = `Trades ${formatPercent(discount)} below what its stake pool redeems it for`;
+  }
   const rows = tokens.map((token): Opportunity => {
     const measured = yields[token.mint] ?? null;
     return {
@@ -142,8 +174,8 @@ export async function stakingSource(): Promise<SourceResult> {
       apy7d: null,
       apyBasis: measuredBasis(measured, `Earned over ${STAKING_WINDOW_DAYS} days, measured in SOL`),
       apyUncertainty: isReliable(measured) ? measured.uncertainty : undefined,
-      fees: null,
-      sizeUsd: solanaValue(token.mint),
+      fees: pools[token.mint] ? stakePoolFees(pools[token.mint]) : null,
+      sizeUsd: onchain[token.mint]?.solanaValueUsd ?? null,
       exit: { kind: "sell", liquidityUsd: null },
       heldMint: token.mint,
       underlyingMints: [],
@@ -152,7 +184,7 @@ export async function stakingSource(): Promise<SourceResult> {
       address: token.mint,
     };
   });
-  return { rows };
+  return { rows, incidents };
 }
 
 export async function yieldDollarSource(): Promise<SourceResult> {
@@ -279,7 +311,8 @@ export async function fixedSource(exposure: Exposure): Promise<SourceResult> {
 }
 
 export async function jlpSource(): Promise<SourceResult> {
-  const [pool, mints] = await Promise.all([getJlpPool(), getSolanaMints([JLP_COIN_ID])]);
+  const [pool, fees, mints] = await Promise.all([getJlpPool(), getJlpFees(), getSolanaMints([JLP_COIN_ID])]);
+  const weightTax = `up to ${formatPercent(fees.maxWeightTax)} more or less by how far the token moves the pool from its target weights`;
   const mint = mints[JLP_COIN_ID];
   if (!mint) throw new Error("No Solana mint listed for JLP");
   /** Jupiter keeps custodies it has emptied, at 0% weight; they are not in the basket. */
@@ -296,7 +329,11 @@ export async function jlpSource(): Promise<SourceResult> {
         rewardsApy: null,
         apy7d: null,
         apyBasis: "Fees only, stated by Jupiter; price moves and traders' results come on top",
-        fees: null,
+        fees: [
+          { label: "Jupiter's share of pool fees", percent: fees.protocolShare, applies: "yield" },
+          { label: "Mint JLP", percent: fees.mintBurnFee, applies: "deposit", note: weightTax },
+          { label: "Burn JLP", percent: fees.mintBurnFee, applies: "withdraw", note: weightTax },
+        ],
         sizeUsd: pool.aumUsd,
         exit: { kind: "sell", liquidityUsd: null },
         heldMint: mint,

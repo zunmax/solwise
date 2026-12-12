@@ -5,8 +5,9 @@ export type OpportunityKind = "lending" | "staking" | "yield-dollar" | "pool" | 
 
 /**
  * A fee read live from the platform. `applies` says what it is charged on, so different fees are never added up. Fees
- * on yield and yearly fees are already taken out of the APY shown; a swap fee is paid by traders and earned by the pool. */
-export type Fee = { label: string; percent: number; applies: "yield" | "year" | "swap" };
+ * on yield and yearly fees are already taken out of the APY shown; deposit and withdrawal fees are charged once on the
+ * amount moved, and are not; a swap fee is paid by traders and earned by the pool. `note` says how the fee can vary. */
+export type Fee = { label: string; percent: number; applies: "yield" | "year" | "deposit" | "withdraw" | "swap"; note?: string };
 
 /** How a holder gets their money out, and how much can leave at once. */
 export type Exit =
