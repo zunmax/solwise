@@ -14,6 +14,8 @@ export type PoolFee = {
   feeRate: number;
   /** Fraction of that fee kept by liquidity providers after the protocol's cut. */
   lpShare: number;
+  /** Set where a variable fee comes on top in volatile markets, so `feeRate` is the least the pool charges. */
+  feeIsMinimum?: true;
 };
 
 /** Owner programs, from the DEXes' published program ids. CoinGecko's dex ids do not tell these apart. */
@@ -76,9 +78,9 @@ function decodeFee(pool: RawAccount, config: RawAccount | null): PoolFee | null 
         lpShare: 1 - data.u64(160) / data.u64(168),
       };
     case PROGRAMS.meteoraDlmm: {
-      /** Base fee only. The variable fee rises with volatility, so the real fee is at least this. */
+      /** Base fee only; the variable fee rises with volatility. */
       const baseFee = (data.u16(8) * data.u16(80) * 10 * 10 ** data.u8(34)) / 1e9;
-      return { kind: "Meteora DLMM", shape: "concentrated", feeRate: baseFee, lpShare: 1 - data.u16(32) / 1e4 };
+      return { kind: "Meteora DLMM", shape: "concentrated", feeRate: baseFee, lpShare: 1 - data.u16(32) / 1e4, feeIsMinimum: true };
     }
     case PROGRAMS.meteoraDammV1:
       return {

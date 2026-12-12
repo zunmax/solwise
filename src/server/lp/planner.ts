@@ -4,7 +4,10 @@ import type { LpPair } from "@/lib/lpPairs";
 import { getSolanaMints } from "@/server/coingecko/listings";
 import { findPairPools, getDailyCandles, type Pool } from "./pools";
 
-export type PairPools = { baseMint: string; quoteMint: string; pools: Pool[] };
+/** The planner replays the last 30 days. */
+const HISTORY_DAYS = 30;
+
+export type PairPools ={ baseMint: string; quoteMint: string; pools: Pool[] };
 export type PairHistory = {
   /** Daily closes of the pair's base token priced in its quote token, oldest first. */
   prices: { time: number; price: number }[];
@@ -24,8 +27,8 @@ export async function getPairHistory({ baseMint, pools }: PairPools): Promise<Pa
   if (!pools.length) return { prices: [], dailyVolumesUsd: {} };
   const busiest = pools[0];
   const [priceCandles, ...volumeCandles] = await Promise.all([
-    getDailyCandles(busiest.address, "token", busiest.baseMint === baseMint ? "base" : "quote"),
-    ...pools.map((pool) => getDailyCandles(pool.address, "usd", "base")),
+    getDailyCandles(busiest.address, "token", busiest.baseMint === baseMint ? "base" : "quote", HISTORY_DAYS),
+    ...pools.map((pool) => getDailyCandles(pool.address, "usd", "base", HISTORY_DAYS)),
   ]);
   return {
     prices: priceCandles.map((candle) => ({ time: candle.time, price: candle.close })),

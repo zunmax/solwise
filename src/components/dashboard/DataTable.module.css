@@ -113,6 +113,14 @@ a.name:hover {
   color: var(--text-faint);
 }
 
+/** A right-aligned value with a badge in front of it, such as "Best 7.69%". */
+.cellWithBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
 .up {
   color: var(--good);
 }

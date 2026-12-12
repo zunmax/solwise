@@ -16,6 +16,7 @@ import { PageHeader } from "@/components/shell/PageHeader";
 import { niceTicks } from "@/lib/chartScale";
 import { FUNDING_COINS, FUNDING_PERIOD_HOURS, HOURS_PER_YEAR } from "@/lib/fundingCoins";
 import { formatPercent, formatPrice, formatUsd, priceDigits } from "@/lib/format";
+import { median } from "@/lib/median";
 import { getFreshPrices } from "@/server/coingecko/prices";
 import { getFundingIntervals } from "@/server/funding/intervals";
 import { getPerpTickers, type PerpTicker } from "@/server/funding/perps";
@@ -82,13 +83,6 @@ function fundingRows(tickers: PerpTicker[], intervals: Record<string, number>): 
       ];
     })
     .sort((a, b) => b.openInterestUsd - a.openInterestUsd);
-}
-
-function median(values: number[]): number | null {
-  if (!values.length) return null;
-  const sorted = [...values].sort((a, b) => a - b);
-  const middle = Math.floor(sorted.length / 2);
-  return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
 }
 
 async function Monitor({ searchParams }: Pick<PageProps<"/funding">, "searchParams">) {

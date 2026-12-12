@@ -1,10 +1,13 @@
 import {
   Activity01Icon,
   BankIcon,
+  ChartUpIcon,
   Coins01Icon,
   DashboardSquare01Icon,
   DropletIcon,
   PercentSquareIcon,
+  PiggyBankIcon,
+  StakeIcon,
   Wallet01Icon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
@@ -30,6 +33,14 @@ const SECTIONS: { title: string | null; items: NavItem[] }[] = [
     items: [
       { label: "LP planner", icon: DropletIcon, href: () => "/lp", matches: (path) => path.startsWith("/lp") },
       { label: "Funding & basis", icon: PercentSquareIcon, href: () => "/funding", matches: (path) => path.startsWith("/funding") },
+    ],
+  },
+  {
+    title: "Earn",
+    items: [
+      { label: "Lend & borrow", icon: PiggyBankIcon, href: () => "/lending", matches: (path) => path.startsWith("/lending") },
+      { label: "Liquid staking", icon: StakeIcon, href: () => "/staking", matches: (path) => path.startsWith("/staking") },
+      { label: "Pool yields", icon: ChartUpIcon, href: () => "/pools", matches: (path) => path.startsWith("/pools") },
     ],
   },
   {

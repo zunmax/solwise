@@ -9,11 +9,11 @@ const TOKEN_POOL_PAGES = 2;
 const MIN_RESERVE_USD = 50_000;
 const POOLS_COMPARED = 6;
 /** CoinGecko dex ids of venues anyone can provide liquidity to. Proprietary market makers such as HumidiFi are left out. */
-const LP_DEX_IDS = new Set(["orca", "raydium", "raydium-clmm", "meteora", "meteora-damm-v2", "meteora-dlmm-pro"]);
-const HISTORY_DAYS = 30;
+export const LP_DEX_IDS = new Set(["orca", "raydium", "raydium-clmm", "meteora", "meteora-damm-v2", "meteora-dlmm-pro"]);
 const DAY_SECONDS = 86_400;
 
-type PoolRow = {
+/** A pool as CoinGecko's onchain endpoints return it. */
+export type PoolRow = {
   attributes: { address: string; name: string; reserve_in_usd: string; volume_usd: { h24: string } };
   relationships: {
     base_token: { data: { id: string } };
@@ -33,6 +33,22 @@ export type Pool = {
 };
 
 const mintOf = (id: string) => id.slice(NETWORK_PREFIX.length);
+
+export function toPool(row: PoolRow): Pool {
+  return {
+    address: row.attributes.address,
+    name: row.attributes.name,
+    dexId: row.relationships.dex.data.id,
+    baseMint: mintOf(row.relationships.base_token.data.id),
+    quoteMint: mintOf(row.relationships.quote_token.data.id),
+    reserveUsd: Number(row.attributes.reserve_in_usd),
+    volume24hUsd: Number(row.attributes.volume_usd.h24),
+  };
+}
+
+/** True when the pool holds exactly these two different mints, in either order. */
+const holdsPair = (pool: Pool, pair: Set<string>) =>
+  pool.baseMint !== pool.quoteMint && pair.has(pool.baseMint) && pair.has(pool.quoteMint);
 
 async function tokenPools(mint: string, page: number): Promise<PoolRow[]> {
   "use cache";
@@ -65,20 +81,8 @@ export async function findPairPools(mintA: string, mintB: string): Promise<Pool[
   ]);
   const pair = new Set([mintA, mintB]);
   const byAddress = new Map<string, Pool>();
-  for (const row of pages.flat()) {
-    const baseMint = mintOf(row.relationships.base_token.data.id);
-    const quoteMint = mintOf(row.relationships.quote_token.data.id);
-    if (baseMint === quoteMint || !pair.has(baseMint) || !pair.has(quoteMint)) continue;
-    if (!LP_DEX_IDS.has(row.relationships.dex.data.id)) continue;
-    byAddress.set(row.attributes.address, {
-      address: row.attributes.address,
-      name: row.attributes.name,
-      dexId: row.relationships.dex.data.id,
-      baseMint,
-      quoteMint,
-      reserveUsd: Number(row.attributes.reserve_in_usd),
-      volume24hUsd: Number(row.attributes.volume_usd.h24),
-    });
+  for (const pool of pages.flat().map(toPool)) {
+    if (holdsPair(pool, pair) && LP_DEX_IDS.has(pool.dexId)) byAddress.set(pool.address, pool);
   }
   return [...byAddress.values()]
     .filter((pool) => pool.reserveUsd >= MIN_RESERVE_USD)
@@ -86,27 +90,39 @@ export async function findPairPools(mintA: string, mintB: string): Promise<Pool[
     .slice(0, POOLS_COMPARED);
 }
 
+/**
+ * Pools on any DEX that hold exactly `mint` and `otherMint`, busiest first, for reading the price of one in the other.
+ * Small pools are kept: arbitrage holds their price in line, and the caller judges each price series by its noise. */
+export async function findPricePools(mint: string, otherMint: string, limit: number): Promise<Pool[]> {
+  const pair = new Set([mint, otherMint]);
+  return (await tokenPools(mint, 1))
+    .map(toPool)
+    .filter((pool) => holdsPair(pool, pair))
+    .slice(0, limit);
+}
+
 type Candle = [number, number, number, number, number, number];
 
 /**
- * The last 30 complete daily candles, oldest first. Today's candle is still open, so it is left out.
+ * The last `days` complete daily candles, oldest first. Today's candle is still open, so it is left out.
  * `currency: "usd"` gives USD volume; `"token"` gives the price of `token` in the pool's other token. */
 export async function getDailyCandles(
   poolAddress: string,
   currency: "usd" | "token",
   token: "base" | "quote",
+  days: number,
 ): Promise<{ time: number; close: number; volume: number }[]> {
   "use cache";
   cacheLife("history");
 
   const { data } = await coingecko<{ data: { attributes: { ohlcv_list: Candle[] } } }>(
     `/onchain/networks/solana/pools/${poolAddress}/ohlcv/day`,
-    { limit: HISTORY_DAYS + 1, currency, token, include_empty_intervals: true },
+    { limit: days + 1, currency, token, include_empty_intervals: true },
   );
   const todayStart = Math.floor(Date.now() / 1000 / DAY_SECONDS) * DAY_SECONDS;
   return data.attributes.ohlcv_list
     .filter(([time]) => time < todayStart)
-    .slice(0, HISTORY_DAYS)
+    .slice(0, days)
     .reverse()
     .map(([time, , , , close, volume]) => ({ time: time * 1000, close, volume }));
 }
