@@ -9,6 +9,9 @@ export type TokenPowers = {
   canMint: Answer;
 };
 
+/** Why a token's powers were not read: Bagcheck has no endpoint for the chain, or the address holds no contract. */
+export type Unread = "unreadable-chain" | "no-contract";
+
 export const UNKNOWN_POWERS: TokenPowers = {
   canFreeze: "unknown",
   canTakeBack: "unknown",

@@ -87,6 +87,12 @@
   color: var(--good);
 }
 
+.notChecked {
+  border: 1.5px dashed var(--line);
+  color: var(--text-faint);
+  font-weight: 500;
+}
+
 .unknown {
   background: var(--neutral-soft);
   color: var(--text-muted);

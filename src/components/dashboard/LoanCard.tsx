@@ -52,7 +52,7 @@ export function LoanCard({ loan }: { loan: Loan }) {
         <div>
           <dt>Loan account</dt>
           <dd>
-            <CopyAddress address={loan.id} label={`${loan.protocol} loan account`} />
+            <CopyAddress address={loan.id} label={`${loan.protocol} loan account`} showAddress />
           </dd>
         </div>
         {repay > 0 && (

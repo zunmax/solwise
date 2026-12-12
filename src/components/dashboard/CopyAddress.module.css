@@ -18,6 +18,17 @@
     color 160ms ease;
 }
 
+/** With the address shown: text and icon side by side, still a single line high. */
+.withAddress {
+  display: inline-flex;
+  gap: 6px;
+  width: auto;
+  height: 22px;
+  padding: 0 6px;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
 .copy:hover {
   background: var(--brand-soft);
   color: var(--brand-strong);

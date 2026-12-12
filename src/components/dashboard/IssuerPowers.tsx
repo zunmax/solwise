@@ -1,5 +1,5 @@
 import { GridViewIcon } from "@hugeicons/core-free-icons";
-import type { Answer, TokenPowers } from "@/server/tokenPowers/types";
+import type { Answer, TokenPowers, Unread } from "@/server/tokenPowers/types";
 import { Badge, type Tone } from "./Badge";
 import { CopyAddress } from "./CopyAddress";
 import { EmptyState } from "./EmptyState";
@@ -31,8 +31,15 @@ export function PowerChips({ powers }: { powers: TokenPowers | null }) {
   );
 }
 
-/** `address` is the token's contract or mint on that row's chain, shown with a copy button. */
-type Row = { key: string; name: string; detail?: string; address?: string; powers: TokenPowers };
+/**
+ * `address` is the token's contract or mint on that row's chain, shown with a copy button. When the powers were not
+ * read, the row says why in place of four "Unknown" answers. */
+type Row = { key: string; name: string; detail?: string; address?: string; powers: TokenPowers | Unread };
+
+const UNREAD_TEXT: Record<Unread, string> = {
+  "unreadable-chain": "Not checked on this chain",
+  "no-contract": "No contract at this address",
+};
 
 /** One row per token or chain, one column per power. Scrolls inside its card past eight rows. */
 export function PowersMatrix({ rows, firstColumn }: { rows: Row[]; firstColumn: string }) {
@@ -60,13 +67,20 @@ export function PowersMatrix({ rows, firstColumn }: { rows: Row[]; firstColumn: 
                 </span>
                 {row.detail && <span className={styles.detail}>{row.detail}</span>}
               </th>
-              {POWERS.map((power) => (
-                <td key={power.key}>
-                  <span className={`${styles.cell} ${styles[row.powers[power.key]]}`}>
-                    {ANSWER_TEXT[row.powers[power.key]]}
-                  </span>
+              {typeof row.powers === "string" ? (
+                <td colSpan={POWERS.length}>
+                  <span className={`${styles.cell} ${styles.notChecked}`}>{UNREAD_TEXT[row.powers]}</span>
                 </td>
-              ))}
+              ) : (
+                POWERS.map((power) => {
+                  const answer = (row.powers as TokenPowers)[power.key];
+                  return (
+                    <td key={power.key}>
+                      <span className={`${styles.cell} ${styles[answer]}`}>{ANSWER_TEXT[answer]}</span>
+                    </td>
+                  );
+                })
+              )}
             </tr>
           ))}
         </tbody>

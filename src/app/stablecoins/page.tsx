@@ -107,7 +107,7 @@ function PriceTable({ stablecoins, prices }: { stablecoins: Stablecoin[]; prices
                 <td>{Object.keys(coin.addressByChain).length}</td>
                 <td>
                   {coin.addressByChain.solana ? (
-                    <CopyAddress address={coin.addressByChain.solana} label={`${coin.symbol} mint`} />
+                    <CopyAddress address={coin.addressByChain.solana} label={`${coin.symbol} mint`} showAddress />
                   ) : (
                     <span className={table.muted}>Not on Solana</span>
                   )}

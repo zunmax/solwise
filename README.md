@@ -106,8 +106,28 @@ flowchart LR
   H --> T[tokenPowers]
   S --> T
   T --> SOL
-  T --> EVM[EVM RPCs]
+  T --> EVM[EVM and Tron RPCs]
 ```
+
+### Issuer powers on other chains
+
+`src/server/tokenPowers/evm.ts` reads a stablecoin's contract on each Ethereum-style chain listed in `EVM_RPC_URLS` (`src/server/config.ts`), including Tron through TronGrid's Ethereum-compatible endpoint.
+
+```mermaid
+flowchart LR
+  A[Contract address] --> C[Read code, proxy slots, implementation call]
+  C -->|proxy| C
+  C --> R{Function registry?}
+  R -->|yes| Q[Ask which power functions are registered]
+  R -->|no| S[Scan code for power function selectors]
+  Q --> P[Freeze / take back / pause / mint: yes or unknown]
+  S --> P
+```
+
+- A power is "yes" when the code has one of its known functions (for example `addBlackList`, `destroyBlackFunds`, `wipeFrozenAddress`, `pause`, `issue`). Otherwise it is "unknown", never "no".
+- Proxies are followed through the EIP-1967, ZeppelinOS and EIP-1822 slots, beacons, an `implementation()` call (TrueUSD) and EIP-1167 minimal proxies. Paxos USDG keeps its functions behind a `getFacet(bytes4)` registry.
+- Calls go out in batches of at most 10, because X Layer and HyperEVM reject bigger ones; Tron sends spaced single calls to stay under TronGrid's limit.
+- In `/api/stablecoins/{id}`, `powers` is the string `"unreadable-chain"` for chains without an endpoint (TON, Aptos, Stellar, zkSync Era, …) and `"no-contract"` when the address holds no contract.
 
 ## How CoinGecko API is used
 
