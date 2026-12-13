@@ -71,7 +71,7 @@ Cache times are in `next.config.ts`.
 | `/wallet/{address}` Holdings | Wallet value, token risks, idle money (stablecoins, SOL and BTC that earn nothing, each with the yield finder's best Safe option of the same exposure and what it would pay a year), holdings chart and table, exit value per token. |
 | `/wallet/{address}/loans` Loans | Kamino and Jupiter Lend loans with health, collateral, debt and the repayment to reach health 1.5. |
 
-The sidebar remembers the last wallet opened (browser storage key `bagcheck:wallet`, kept from the app's earlier name so saved wallets are not lost), so Holdings and Loans open it from any section.
+The app never fills in or remembers a wallet address. From any other section, Holdings and Loans open the empty address form. While a wallet is open, they switch between that wallet's Holdings and Loans.
 
 ### Loading panel by panel
 

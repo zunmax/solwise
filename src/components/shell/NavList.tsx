@@ -6,7 +6,7 @@ import styles from "./Sidebar.module.css";
 type NavItem = {
   label: string;
   icon: IconName;
-  /** Wallet items open the remembered wallet, or the address form when there is none. */
+  /** Wallet items switch between Holdings and Loans of the wallet open now, or open the empty address form. */
   href: (wallet: string | null) => string;
   /** `section` is the address form's `?section=` value, which says which wallet page it leads to. */
   matches: (path: string, section: string | null) => boolean;
