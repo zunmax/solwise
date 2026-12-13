@@ -14,6 +14,7 @@ import { Panel } from "@/components/dashboard/Panel";
 import { StatCard } from "@/components/dashboard/StatCard";
 import { BlockSkeleton } from "@/components/loading/Skeletons";
 import { StageMarker, StagePanel } from "@/components/loading/StagePanel";
+import { StageTrace } from "@/components/loading/StageTrace";
 import { StageProvider, type Stage } from "@/components/loading/Stages";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { formatPercent, formatPrice, formatUsd } from "@/lib/format";
@@ -149,7 +150,9 @@ export default function StablecoinsPage() {
 
   return (
     <StageProvider stages={STAGES}>
-      <PageHeader title="Stablecoins" />
+      <PageHeader title="Stablecoins">
+        <StageTrace />
+      </PageHeader>
       <Suspense fallback={null}>
         <StageMarker stage="list" load={stablecoins} />
       </Suspense>

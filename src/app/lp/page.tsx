@@ -11,6 +11,7 @@ import { PlannerControls } from "@/components/dashboard/PlannerControls";
 import { StatCard } from "@/components/dashboard/StatCard";
 import { BlockSkeleton, StatsSkeleton } from "@/components/loading/Skeletons";
 import { StagePanel } from "@/components/loading/StagePanel";
+import { StageTrace } from "@/components/loading/StageTrace";
 import { StageProvider, type Stage } from "@/components/loading/Stages";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { niceTicks } from "@/lib/chartScale";
@@ -105,7 +106,10 @@ async function Planner({ searchParams }: Pick<PageProps<"/lp">, "searchParams">)
   );
 
   return (
-    <StageProvider stages={STAGES}>
+    <StageProvider key={`${pair.id}:${depositUsd}:${rangePercent}`} stages={STAGES}>
+      <PageHeader title="LP planner">
+        <StageTrace />
+      </PageHeader>
       <PlannerControls
         path="/lp"
         param="pair"
@@ -245,19 +249,17 @@ async function Planner({ searchParams }: Pick<PageProps<"/lp">, "searchParams">)
 
 export default function LpPage({ searchParams }: PageProps<"/lp">) {
   return (
-    <>
-      <PageHeader title="LP planner" />
-      <Suspense
-        fallback={
-          <>
-            <BlockSkeleton height={58} />
-            <StatsSkeleton />
-            <BlockSkeleton height={480} />
-          </>
-        }
-      >
-        <Planner searchParams={searchParams} />
-      </Suspense>
-    </>
+    <Suspense
+      fallback={
+        <>
+          <PageHeader title="LP planner" />
+          <BlockSkeleton height={58} />
+          <StatsSkeleton />
+          <BlockSkeleton height={480} />
+        </>
+      }
+    >
+      <Planner searchParams={searchParams} />
+    </Suspense>
   );
 }

@@ -10,6 +10,7 @@ import { PlatformTable } from "@/components/dashboard/PlatformTable";
 import { StatCard } from "@/components/dashboard/StatCard";
 import { BlockSkeleton, StatsSkeleton } from "@/components/loading/Skeletons";
 import { StageMarker, StagePanel } from "@/components/loading/StagePanel";
+import { StageTrace } from "@/components/loading/StageTrace";
 import { StageProvider, type Stage } from "@/components/loading/Stages";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { formatPercent, formatUsd } from "@/lib/format";
@@ -95,7 +96,10 @@ async function Finder({ searchParams }: Pick<PageProps<"/earn">, "searchParams">
     rows.filter(SAFE_LEVEL.includes).sort((a, b) => b.safety.score! - a.safety.score! || (rankingYield(b) ?? 0) - (rankingYield(a) ?? 0))[0];
 
   return (
-    <StageProvider stages={STAGES}>
+    <StageProvider key={`${exposure.id}:${risk.id}`} stages={STAGES}>
+      <PageHeader title="Yield finder">
+        <StageTrace />
+      </PageHeader>
       <div className={grid.toolbar}>
         <PlannerControls path="/earn" param="exposure" label="Exposure" choices={EXPOSURES} selected={exposure.id} keep={{ risk: risk.id }} />
         <PlannerControls path="/earn" param="risk" label="Risk level" choices={RISK_LEVELS} selected={risk.id} keep={{ exposure: exposure.id }} />
@@ -201,19 +205,17 @@ async function Finder({ searchParams }: Pick<PageProps<"/earn">, "searchParams">
 
 export default function EarnPage({ searchParams }: PageProps<"/earn">) {
   return (
-    <>
-      <PageHeader title="Yield finder" />
-      <Suspense
-        fallback={
-          <>
-            <BlockSkeleton height={36} />
-            <StatsSkeleton />
-            <BlockSkeleton height={480} />
-          </>
-        }
-      >
-        <Finder searchParams={searchParams} />
-      </Suspense>
-    </>
+    <Suspense
+      fallback={
+        <>
+          <PageHeader title="Yield finder" />
+          <BlockSkeleton height={36} />
+          <StatsSkeleton />
+          <BlockSkeleton height={480} />
+        </>
+      }
+    >
+      <Finder searchParams={searchParams} />
+    </Suspense>
   );
 }

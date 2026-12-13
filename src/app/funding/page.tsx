@@ -10,6 +10,7 @@ import { PlannerControls } from "@/components/dashboard/PlannerControls";
 import { StatCard } from "@/components/dashboard/StatCard";
 import { BlockSkeleton, StatsSkeleton } from "@/components/loading/Skeletons";
 import { StagePanel } from "@/components/loading/StagePanel";
+import { StageTrace } from "@/components/loading/StageTrace";
 import { StageProvider, type Stage } from "@/components/loading/Stages";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { FUNDING_COINS, FUNDING_PERIOD_HOURS, HOURS_PER_YEAR } from "@/lib/fundingCoins";
@@ -93,7 +94,10 @@ async function Monitor({ searchParams }: Pick<PageProps<"/funding">, "searchPara
   const spot = getFreshPrices([coin.id]).then((prices) => prices[coin.id]?.usd ?? null);
 
   return (
-    <StageProvider stages={STAGES}>
+    <StageProvider key={coin.id} stages={STAGES}>
+      <PageHeader title="Funding & basis">
+        <StageTrace />
+      </PageHeader>
       <PlannerControls path="/funding" param="coin" label="Coin" choices={FUNDING_COINS} selected={coin.id} keep={{}} />
       <div className={grid.stats}>
         <Suspense fallback={<BlockSkeleton height={176} />}>
@@ -219,19 +223,17 @@ async function Monitor({ searchParams }: Pick<PageProps<"/funding">, "searchPara
 
 export default function FundingPage({ searchParams }: PageProps<"/funding">) {
   return (
-    <>
-      <PageHeader title="Funding & basis" />
-      <Suspense
-        fallback={
-          <>
-            <BlockSkeleton height={36} />
-            <StatsSkeleton />
-            <BlockSkeleton height={480} />
-          </>
-        }
-      >
-        <Monitor searchParams={searchParams} />
-      </Suspense>
-    </>
+    <Suspense
+      fallback={
+        <>
+          <PageHeader title="Funding & basis" />
+          <BlockSkeleton height={36} />
+          <StatsSkeleton />
+          <BlockSkeleton height={480} />
+        </>
+      }
+    >
+      <Monitor searchParams={searchParams} />
+    </Suspense>
   );
 }

@@ -10,6 +10,7 @@ import { Panel } from "@/components/dashboard/Panel";
 import { StatCard } from "@/components/dashboard/StatCard";
 import { BlockSkeleton, StatsSkeleton } from "@/components/loading/Skeletons";
 import { StagePanel } from "@/components/loading/StagePanel";
+import { StageTrace } from "@/components/loading/StageTrace";
 import { StageProvider, type Stage } from "@/components/loading/Stages";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { WalletProblem } from "@/components/shell/WalletProblem";
@@ -85,8 +86,10 @@ async function HoldingsSection({ params }: Pick<PageProps<"/wallet/[address]">, 
   const idle = holdings.then(getIdleSuggestions);
 
   return (
-    <StageProvider stages={STAGES}>
-      <PageHeader title="Holdings" />
+    <StageProvider key={address} stages={STAGES}>
+      <PageHeader title="Holdings">
+        <StageTrace />
+      </PageHeader>
       <div className={grid.stats}>
         <Suspense fallback={<BlockSkeleton height={176} />}>
           <StagePanel stage="balances" load={Promise.all([holdings, holdingsCapped(address)])}>

@@ -10,6 +10,7 @@ import { Panel } from "@/components/dashboard/Panel";
 import { StatCard } from "@/components/dashboard/StatCard";
 import { BlockSkeleton, StatsSkeleton } from "@/components/loading/Skeletons";
 import { StagePanel } from "@/components/loading/StagePanel";
+import { StageTrace } from "@/components/loading/StageTrace";
 import { StageProvider, type Stage } from "@/components/loading/Stages";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { niceTicks } from "@/lib/chartScale";
@@ -60,8 +61,10 @@ async function StablecoinDetail({ params }: Pick<PageProps<"/stablecoins/[id]">,
   const powersByChain = getPowersByChain(coin);
 
   return (
-    <StageProvider stages={STAGES}>
-      <PageHeader title={coin.name} />
+    <StageProvider key={coin.id} stages={STAGES}>
+      <PageHeader title={coin.name}>
+        <StageTrace />
+      </PageHeader>
       <div className={grid.stats}>
         <Suspense fallback={<BlockSkeleton height={176} />}>
           <StagePanel stage="history" load={Promise.all([history, priceNow])}>

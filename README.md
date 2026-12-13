@@ -77,7 +77,14 @@ The sidebar remembers the last wallet opened (browser storage key `bagcheck:wall
 
 Each section only loads its own data, listed as steps in the page's `STAGES`. Every panel streams on its own, so a slow or failing source blanks only its panel. Placeholders have a light band sweeping across them, and a sidebar link shows a spinner while its page loads (`useLinkStatus`). With reduced motion on, animations run once instead of looping.
 
-`StageProvider` records each step as done or failed when `StageDone` runs inside the streamed panel. `StageMarker` marks a step whose data only feeds a later one, such as the yield finder's platform rates before its safety scores. The page has no progress display yet: the old step bar at the top was removed, and its replacement is still being chosen.
+`StageProvider` records each step as done or failed, and when, as `StageDone` runs inside the streamed panel. `StageMarker` marks a step whose data only feeds a later one, such as the yield finder's platform rates before its safety scores.
+
+`StageTrace` sits beside each page title and reads those records:
+- **Line:** it reads "Loading 6 sources · 2.1s" while loading and "Loaded in 3.2s · 6 sources" once done. After a link inside the app it reads "Loaded · 6 sources", because the wait happened before the page appeared.
+- **List:** clicking the line opens a list of every step with its time and the sources the page used, so the line also credits each page's sources.
+- **Failure:** when a source fails, the line turns red and the list opens by itself. Retry reloads the page's data with `router.refresh()`, and the failed steps report again once the fresh data has rendered.
+
+Pages with a choice in the URL (pair, coin, exposure, wallet) key their `StageProvider` by that choice, so a new choice starts its progress from zero.
 
 ```mermaid
 flowchart LR
@@ -88,6 +95,8 @@ flowchart LR
   S2 -- data arrives --> D2[StageDone marks step 2]
   D1 --> SP
   D2 --> SP
+  SP --> T["StageTrace beside the title"]
+  T -- Retry --> R["router.refresh()"]
 ```
 
 Pages call the server modules directly instead of the API routes. The wallet pages apply the same request limit as the API, so both share one count per client.

@@ -1,0 +1,129 @@
+"use client";
+
+import { Popover } from "@base-ui/react/popover";
+import { useEffect, useState } from "react";
+import { Icon } from "@/components/icons/Icon";
+import { useStages, type Stage } from "./Stages";
+import { StatusMark, type MarkState } from "./StatusMark";
+import styles from "./StageTrace.module.css";
+
+/**
+ * The page's sources, with sources from one provider grouped: "CoinGecko markets and prices; Solana mint accounts". A
+ * source with a comma is a list of providers and stays as it is. */
+function creditLine(stages: Stage[]): string {
+  const groups = new Map<string, string[]>();
+  for (const { source } of stages) {
+    const match = source.includes(",") ? null : /^(\S+) (.+)$/.exec(source);
+    const [provider, detail] = match ? [match[1], match[2]] : [source, ""];
+    const details = groups.get(provider) ?? [];
+    if (detail && !details.includes(detail)) details.push(detail);
+    groups.set(provider, details);
+  }
+  return [...groups]
+    .map(([provider, details]) =>
+      details.length ? `${provider} ${details.length > 1 ? `${details.slice(0, -1).join(", ")} and ${details.at(-1)}` : details[0]}` : provider,
+    )
+    .join("; ");
+}
+
+const seconds = (value: number) => `${value.toFixed(1)}s`;
+
+/**
+ * Below this, a load arrived with the page itself, as after a link inside the app, where the wait happened before the
+ * page appeared; a time of 0.0s would be misleading, so none is shown. */
+const ARRIVED_WITH_PAGE_SECONDS = 0.1;
+
+/**
+ * One line beside the page title that follows the page's data loads: a running count while loading, the total time once
+ * loaded, and the failures when a source does not answer. It opens a list of every load with its time and the sources
+ * used, and opens by itself when a load fails. */
+export function StageTrace() {
+  const context = useStages();
+  const [open, setOpen] = useState(false);
+  const [openedForFailures, setOpenedForFailures] = useState("");
+  /** Null until mounted, so the server and the first browser render show the same text. */
+  const [now, setNow] = useState<number | null>(null);
+
+  const stages = context?.stages ?? [];
+  const outcomes = context?.outcomes ?? {};
+  const failed = stages.filter((stage) => outcomes[stage.id] === "failed");
+  const settled = stages.filter((stage) => outcomes[stage.id]).length;
+  const loading = settled < stages.length;
+
+  /** A new failure opens the list once; closing it is then up to the reader. */
+  const failureKey = failed.map((stage) => stage.id).join(",");
+  if (failureKey && failureKey !== openedForFailures) {
+    setOpenedForFailures(failureKey);
+    setOpen(true);
+  }
+
+  useEffect(() => {
+    if (!loading) return;
+    const timer = setInterval(() => setNow(performance.now()), 100);
+    return () => clearInterval(timer);
+  }, [loading]);
+
+  if (!context || !stages.length) return null;
+  const { seconds: times, startedAt, retry, retrying } = context;
+  const current = stages.find((stage) => !outcomes[stage.id]);
+  const total = Math.max(0, ...Object.values(times));
+  const state: MarkState = loading ? "run" : failed.length ? "failed" : "done";
+  const summary = loading
+    ? `Loading ${stages.length} sources${now === null ? "" : ` · ${seconds(Math.max(0, (now - startedAt) / 1000))}`}`
+    : failed.length
+      ? `${failed.length} of ${stages.length} sources unavailable`
+      : total < ARRIVED_WITH_PAGE_SECONDS
+        ? `Loaded · ${stages.length} sources`
+        : `Loaded in ${seconds(total)} · ${stages.length} sources`;
+  const announcement = loading ? `Loading ${stages.length} sources` : summary;
+
+  return (
+    <Popover.Root open={open} onOpenChange={setOpen}>
+      <Popover.Trigger className={`${styles.line} ${styles[state]}`}>
+        <StatusMark state={state} />
+        <span className={`${styles.summary} tabular`}>{summary}</span>
+        <Icon name="ChevronDown" size={14} className={styles.chevron} />
+      </Popover.Trigger>
+      {/* Screen readers hear the start and the outcome, not every tick of the timer. */}
+      <span className={styles.hidden} role="status">
+        {announcement}
+      </span>
+      <Popover.Portal>
+        <Popover.Positioner className={styles.positioner} side="bottom" align="end" sideOffset={6}>
+          <Popover.Popup className={styles.popup}>
+            <Popover.Title className={styles.hidden}>Data loads</Popover.Title>
+            <ul className={styles.list}>
+              {stages.map((stage) => {
+                const outcome = outcomes[stage.id];
+                const mark: MarkState = outcome ?? (stage === current ? "run" : "wait");
+                return (
+                  <li key={stage.id} className={outcome === "failed" ? `${styles.row} ${styles.rowFailed}` : styles.row}>
+                    <StatusMark state={mark} />
+                    <span className={styles.label}>
+                      {stage.label}
+                      <span className={styles.source}>{stage.source}</span>
+                    </span>
+                    {outcome === "failed" ? (
+                      <button type="button" className={styles.retry} onClick={retry} disabled={retrying}>
+                        {retrying ? "Retrying" : "Retry"}
+                      </button>
+                    ) : (
+                      <span className={`${styles.time} tabular`}>{outcome
+                          ? (times[stage.id] ?? 0) < ARRIVED_WITH_PAGE_SECONDS
+                            ? "Done"
+                            : seconds(times[stage.id])
+                          : stage === current
+                            ? "Loading"
+                            : ""}</span>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+            <p className={styles.credit}>Used: {creditLine(stages)}</p>
+          </Popover.Popup>
+        </Popover.Positioner>
+      </Popover.Portal>
+    </Popover.Root>
+  );
+}

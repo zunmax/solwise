@@ -10,6 +10,7 @@ import { Panel } from "@/components/dashboard/Panel";
 import { StatCard } from "@/components/dashboard/StatCard";
 import { BlockSkeleton, StatsSkeleton } from "@/components/loading/Skeletons";
 import { StagePanel } from "@/components/loading/StagePanel";
+import { StageTrace } from "@/components/loading/StageTrace";
 import { StageProvider, type Stage } from "@/components/loading/Stages";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { formatPercent, formatUsd } from "@/lib/format";
@@ -66,7 +67,9 @@ export default function MoodPage() {
 
   return (
     <StageProvider stages={STAGES}>
-      <PageHeader title="Market mood" />
+      <PageHeader title="Market mood">
+        <StageTrace />
+      </PageHeader>
       <Suspense fallback={<StatsSkeleton />}>
         <StagePanel stage="global" load={market}>
           {(global) => (

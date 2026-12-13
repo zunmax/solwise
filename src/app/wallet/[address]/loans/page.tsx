@@ -8,6 +8,7 @@ import { Panel } from "@/components/dashboard/Panel";
 import { StatCard } from "@/components/dashboard/StatCard";
 import { BlockSkeleton, StatsSkeleton } from "@/components/loading/Skeletons";
 import { StagePanel } from "@/components/loading/StagePanel";
+import { StageTrace } from "@/components/loading/StageTrace";
 import { StageProvider, type Stage } from "@/components/loading/Stages";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { WalletProblem } from "@/components/shell/WalletProblem";
@@ -70,8 +71,10 @@ async function LoansSection({ params }: Pick<PageProps<"/wallet/[address]/loans"
   const both = Promise.all([section(kamino), section(jupiter)]);
 
   return (
-    <StageProvider stages={STAGES}>
-      <PageHeader title="Loans" />
+    <StageProvider key={address} stages={STAGES}>
+      <PageHeader title="Loans">
+        <StageTrace />
+      </PageHeader>
       <Suspense fallback={<StatsSkeleton />}>
         <StagePanel load={both}>
           {(sections) => {

@@ -18,6 +18,7 @@ import { SafetyBreakdown } from "@/components/dashboard/SafetyBreakdown";
 import { StatCard } from "@/components/dashboard/StatCard";
 import { BlockSkeleton, StatsSkeleton } from "@/components/loading/Skeletons";
 import { StagePanel } from "@/components/loading/StagePanel";
+import { StageTrace } from "@/components/loading/StageTrace";
 import { StageProvider, type Stage } from "@/components/loading/Stages";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { niceTicks } from "@/lib/chartScale";
@@ -161,8 +162,10 @@ async function OptionDetail({ params }: Pick<PageProps<"/earn/[exposure]/[id]">,
   const paused = loaded.kind === "stablecoin-pool" ? getHyloState().then((state) => state.protocolPaused) : Promise.resolve(false);
 
   return (
-    <StageProvider stages={DETAIL_TITLES[loaded.kind] ? STAGES : STAGES.filter((stage) => stage.id !== "details")}>
-      <PageHeader title={loaded.name} />
+    <StageProvider key={loaded.id} stages={DETAIL_TITLES[loaded.kind] ? STAGES : STAGES.filter((stage) => stage.id !== "details")}>
+      <PageHeader title={loaded.name}>
+        <StageTrace />
+      </PageHeader>
       <p className={styles.subtitle}>
         {loaded.platform}
         <CopyAddress address={loaded.address} label={`${loaded.name} address`} showAddress />

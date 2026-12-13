@@ -1,0 +1,59 @@
+.mark {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+}
+
+.mark svg {
+  width: 18px;
+  height: 18px;
+}
+
+.ring {
+  stroke: var(--line-strong);
+  transform-origin: 50% 50%;
+}
+
+.wait .ring {
+  stroke-dasharray: 3 3.3;
+}
+
+.run .ring {
+  stroke: var(--brand);
+  stroke-dasharray: 28 50;
+  animation: spin 1.1s linear infinite;
+}
+
+.done .ring {
+  stroke: var(--good-fill);
+}
+
+.failed .ring {
+  stroke: var(--bad-fill);
+}
+
+/** The check draws itself in once, after the ring turns green. */
+.check {
+  stroke: var(--good-fill);
+  stroke-dasharray: 14;
+  stroke-dashoffset: 14;
+  animation: draw 260ms 100ms ease-out forwards;
+}
+
+.cross {
+  stroke: var(--bad-fill);
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
