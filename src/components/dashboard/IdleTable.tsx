@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Term } from "@/components/learn/Term";
 import { formatAmount, formatPercent, formatUsd } from "@/lib/format";
 import type { IdleSuggestion } from "@/server/earn/idle";
 import { rankingYield } from "@/server/earn/opportunities";
@@ -16,7 +17,9 @@ export function IdleTable({ suggestions }: { suggestions: IdleSuggestion[] }) {
             <th scope="col" className={table.left}>
               Best Safe option
             </th>
-            <th scope="col">Yield</th>
+            <th scope="col">
+              <Term id="yield">Yield</Term>
+            </th>
             <th scope="col">A year</th>
           </tr>
         </thead>

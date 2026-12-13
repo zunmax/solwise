@@ -1,3 +1,4 @@
+import { Term } from "@/components/learn/Term";
 import { formatAmount, formatPercent, formatPrice, formatUsd } from "@/lib/format";
 import type { Holding } from "@/server/holdings";
 import { Badge } from "./Badge";
@@ -84,7 +85,9 @@ export function ExitTable({ holdings, sellable }: { holdings: Holding[]; sellabl
           <tr>
             <th scope="col">Token</th>
             <th scope="col">Value</th>
-            <th scope="col">Sellable within 2%</th>
+            <th scope="col">
+              <Term id="exitValue">Sellable within 2%</Term>
+            </th>
             <th scope="col">Share sellable</th>
           </tr>
         </thead>

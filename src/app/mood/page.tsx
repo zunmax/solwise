@@ -8,6 +8,7 @@ import grid from "@/components/dashboard/PageGrid.module.css";
 import type { Info } from "@/components/dashboard/InfoButton";
 import { Panel } from "@/components/dashboard/Panel";
 import { StatCard } from "@/components/dashboard/StatCard";
+import { PageTour, type TourStep } from "@/components/learn/PageTour";
 import { BlockSkeleton, StatsSkeleton } from "@/components/loading/Skeletons";
 import { StagePanel } from "@/components/loading/StagePanel";
 import { StageTrace } from "@/components/loading/StageTrace";
@@ -22,7 +23,7 @@ import {
   getSolanaNews,
   getTrendingCoins,
 } from "@/server/coingecko/market";
-import { SENTIMENT, sentimentOf } from "@/components/dashboard/sentiment";
+import { FEAR_GREED_ABOUT, SENTIMENT, sentimentOf } from "@/components/dashboard/sentiment";
 
 export const metadata: Metadata = { title: "Market mood" };
 
@@ -37,8 +38,6 @@ const STAGES: Stage[] = [
 
 const dayFormat = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 
-const FEAR_GREED_ABOUT =
-  "The Fear & Greed index runs from 0 to 100. Up to 30 is extreme fear, 31 to 45 fear, 46 to 55 neutral, 56 to 70 greed, and above 70 extreme greed.";
 const MIN_VOLUME_METHOD = "Only coins that traded at least $50k in 24 hours are listed, so tiny illiquid coins do not crowd the list.";
 const MIN_SECTOR_METHOD = "Sectors worth less than $100M are left out, because tiny sectors swing by thousands of percent.";
 
@@ -57,6 +56,14 @@ const INFO = {
   sectorsDown: { about: "Market sectors whose total value fell the most in 24 hours.", method: MIN_SECTOR_METHOD },
 } satisfies Record<string, Info>;
 
+const TOUR: TourStep[] = [
+  { target: "mood-cap", title: "The whole market", text: "The value of every coin added together, and how it moved in the last day." },
+  { target: "mood-fear", title: "The market's mood", text: "Fear & Greed runs from 0 to 100. Up to 30 means people are very scared; above 70 means they are very greedy." },
+  { target: "mood-history", title: "Mood over a month", text: "Each bar is one day. A long run of low readings means the market has been under pressure." },
+  { target: "mood-trending", title: "What people look up", text: "The coins searched most on CoinGecko in the last day. Popular does not mean safe." },
+  { target: "mood-news", title: "Solana news", text: "The latest headlines about Solana. Each one opens the publisher's own article." },
+];
+
 export default function MoodPage() {
   const market = getGlobalMarket();
   const fearHistory = getFearGreedHistory();
@@ -70,6 +77,7 @@ export default function MoodPage() {
       <PageHeader title="Market mood">
         <StageTrace />
       </PageHeader>
+      <PageTour id="mood" steps={TOUR} />
       <Suspense fallback={<StatsSkeleton />}>
         <StagePanel stage="global" load={market}>
           {(global) => (
@@ -77,6 +85,8 @@ export default function MoodPage() {
               <StatCard
                 icon="CurrencyDollarBulk"
                 title="Crypto market cap"
+                term="marketCap"
+                tour="mood-cap"
                 note="Last 24 hours"
                 info={INFO.marketCap}
                 delta={global.change24h}
@@ -88,6 +98,8 @@ export default function MoodPage() {
               <StatCard
                 icon="Activity"
                 title="Fear & Greed"
+                term="fearGreed"
+                tour="mood-fear"
                 note="Index from 0 to 100"
                 info={INFO.fearGreed}
                 badge={global.fearGreed ? SENTIMENT[global.fearGreed.sentiment] : undefined}
@@ -109,7 +121,7 @@ export default function MoodPage() {
           )}
         </StagePanel>
       </Suspense>
-      <Panel icon="ChartCapsule" title="Fear & Greed, last 30 days" info={INFO.fearGreedHistory}>
+      <Panel icon="ChartCapsule" title="Fear & Greed, last 30 days" info={INFO.fearGreedHistory} tour="mood-history">
         <Suspense fallback={<BlockSkeleton height={360} />}>
           <StagePanel stage="fear" load={fearHistory}>
             {(points) =>
@@ -133,7 +145,7 @@ export default function MoodPage() {
         </Suspense>
       </Panel>
       <div className={grid.split}>
-        <Panel icon="FlameBulk"title="Trending on CoinGecko" info={INFO.trending}>
+        <Panel icon="FlameBulk" title="Trending on CoinGecko" info={INFO.trending} tour="mood-trending">
           <Suspense fallback={<BlockSkeleton height={510} />}>
             <StagePanel stage="trending" load={trending}>
               {(coins) => (
@@ -142,7 +154,7 @@ export default function MoodPage() {
             </StagePanel>
           </Suspense>
         </Panel>
-        <Panel icon="NewsBulk"title="Solana news" info={INFO.news}>
+        <Panel icon="NewsBulk" title="Solana news" info={INFO.news} tour="mood-news">
           <Suspense fallback={<BlockSkeleton height={510} />}>
             <StagePanel stage="news" load={news}>
               {(items) => <NewsList items={items} />}

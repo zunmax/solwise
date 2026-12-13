@@ -1,14 +1,16 @@
+import { Term } from "@/components/learn/Term";
+import type { TermId } from "@/lib/learn/terms";
 import type { Answer, TokenPowers, Unread } from "@/server/tokenPowers/types";
 import { Badge, type Tone } from "./Badge";
 import { CopyAddress } from "./CopyAddress";
 import { EmptyState } from "./EmptyState";
 import styles from "./IssuerPowers.module.css";
 
-const POWERS: { key: keyof TokenPowers; label: string; yes: string; unknown: string }[] = [
-  { key: "canFreeze", label: "Freeze", yes: "Can freeze", unknown: "Freeze unknown" },
-  { key: "canTakeBack", label: "Take back", yes: "Can take back", unknown: "Take-back unknown" },
-  { key: "canPause", label: "Pause", yes: "Can pause", unknown: "Pause unknown" },
-  { key: "canMint", label: "Mint", yes: "Can mint", unknown: "Mint unknown" },
+const POWERS: { key: keyof TokenPowers; term: TermId; label: string; yes: string; unknown: string }[] = [
+  { key: "canFreeze", term: "freeze", label: "Freeze", yes: "Can freeze", unknown: "Freeze unknown" },
+  { key: "canTakeBack", term: "takeBack", label: "Take back", yes: "Can take back", unknown: "Take-back unknown" },
+  { key: "canPause", term: "pause", label: "Pause", yes: "Can pause", unknown: "Pause unknown" },
+  { key: "canMint", term: "mint", label: "Mint", yes: "Can mint", unknown: "Mint unknown" },
 ];
 
 const ANSWER_TONE: Record<Answer, Tone> = { yes: "warn", no: "good", unknown: "neutral" };
@@ -51,7 +53,7 @@ export function PowersMatrix({ rows, firstColumn }: { rows: Row[]; firstColumn: 
             <th scope="col">{firstColumn}</th>
             {POWERS.map((power) => (
               <th key={power.key} scope="col">
-                {power.label}
+                <Term id={power.term}>{power.label}</Term>
               </th>
             ))}
           </tr>

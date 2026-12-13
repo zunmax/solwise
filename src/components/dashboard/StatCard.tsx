@@ -1,4 +1,6 @@
 import { Icon, type IconName } from "@/components/icons/Icon";
+import { Term } from "@/components/learn/Term";
+import type { TermId } from "@/lib/learn/terms";
 import { Badge, type Tone } from "./Badge";
 import { DeltaChip } from "./DeltaChip";
 import { InfoButton, type Info } from "./InfoButton";
@@ -21,15 +23,19 @@ type Props = {
   info?: Info;
   /** Shown when there are no metrics, saying why. */
   empty?: string;
+  /** Learning mode explains the title with this term. */
+  term?: TermId;
+  /** Names the card as a step of the page's guided tour. */
+  tour?: string;
 };
 
-export function StatCard({ icon, title, note, badge, delta, metrics, meter, info, empty = "No data available yet" }: Props) {
+export function StatCard({ icon, title, note, badge, delta, metrics, meter, info, empty = "No data available yet", term, tour }: Props) {
   const filled = meter ? Math.round(Math.min(1, Math.max(0, meter.share)) * METER_TICKS) : 0;
   return (
-    <section className={styles.card}>
+    <section className={styles.card} data-tour={tour}>
       <div className={styles.head}>
         <Icon name={icon} size={16} className={styles.icon} />
-        <h2 className={styles.title}>{title}</h2>
+        <h2 className={styles.title}>{term ? <Term id={term}>{title}</Term> : title}</h2>
         {info && <InfoButton title={title} info={info} icon={icon} />}
       </div>
       {metrics.length ? (

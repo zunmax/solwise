@@ -39,6 +39,8 @@ Solwise is a Solana trading and risk dashboard built on the Coingecko API. It ra
 | `src/components/loading` | `StageProvider`, `StagePanel` and skeletons that make each section stream in panel by panel. |
 | `src/components/dashboard` | Stat cards, panels, tables, lists, issuer-power matrix, loan cards, planner controls. |
 | `src/components/charts` | Loopo's bar chart, line chart and ranked list, all plain SVG and CSS. |
+| `src/components/learn` | The first-visit question, guided tours, learning-mode terms, the Learn pages' path, steps and settings, and the saved learning preferences. |
+| `src/lib/learn` | Lesson and term content in plain words: 7 topics, their lessons, and the terms learning mode explains. |
 | `src/server/coingecko` | CoinGecko client, prices, price history, exchange depth, coin lists, coin details with TVL and notices, onchain tokens with exit liquidity, market mood data. |
 | `src/server/earn` | The yield finder: one adapter per source into a shared `Opportunity`, CoinGecko safety inputs per token, and the scored list. |
 | `src/server/lp` | Pair pools from CoinGecko, fee rates read from pool accounts, daily candles, the pool fee APR ranking. |
@@ -70,8 +72,34 @@ Cache times are in `next.config.ts`.
 | `/wallet?section=` | The address form; `section=loans` leads to Loans instead of Holdings. |
 | `/wallet/{address}` Holdings | Wallet value, token risks, idle money (stablecoins, SOL and BTC that earn nothing, each with the yield finder's best Safe option of the same exposure and what it would pay a year), holdings chart and table, exit value per token. |
 | `/wallet/{address}/loans` Loans | Kamino and Jupiter Lend loans with health, collateral, debt and the repayment to reach health 1.5. |
+| `/learn` Learn | The Learn hub: one tile per topic with its progress, and the settings for learner or pro, tours and learning mode. |
+| `/learn/{topic}` | The topic's lessons as a winding path; done lessons show a tick and the next one pulses. No lesson is locked. |
+| `/learn/{topic}/{lesson}` | One lesson: a one-line summary, the explanation, a worked example, "what if" cases, its words, a link to the section that uses it, and the next lesson. |
 
 The app never fills in or remembers a wallet address. From any other section, Holdings and Loans open the empty address form. While a wallet is open, they switch between that wallet's Holdings and Loans.
+
+### Learning
+
+- **First visit:** a dialog asks whether the visitor is learning or knows DeFi. A learner starts with tours and learning mode on, a pro with both off. The answer and every later change are kept in this browser only, under the storage key `solwise:learn` (`src/components/learn/learnPrefs.ts`), and can be changed on `/learn`.
+- **Guided tours:** each section page lists its steps in a `TOUR` constant beside `INFO` and renders `<PageTour id steps>` inside its `StageProvider`. A step points at an element with a matching `data-tour` attribute; `Panel`, `StatCard` and `PlannerControls` take a `tour` prop for this. The tour starts only after every load on the page has settled, leaves out steps whose element is missing or off screen, and draws a marching-ants outline. "Skip this page" and finishing mark the page seen; "Skip all tours" turns tours off. The sidebar replays the current page's tour.
+- **Learning mode:** `<Term id>` wraps a word in a table header or card title. With learning mode on it is underlined and opens a short card on hover, focus or tap, with an example and a link to its lesson; with it off it is plain text. `Panel` and `StatCard` take a `term` prop. A `Term` renders a button, so it never goes inside a link or another button.
+- **Content:** lessons and terms live in `src/lib/learn`. Worked examples use round numbers, never live figures. Thresholds such as the Safe rule, loan-health labels and Fear & Greed bands are imported from the code that applies them, so a lesson cannot drift from the app.
+
+```mermaid
+flowchart TD
+  V[First visit] --> Q{Learning or pro?}
+  Q -- Learning --> L[Tours on, learning mode on]
+  Q -- Pro --> P[Tours off, learning mode off]
+  L --> S[Open a section]
+  P --> S
+  S --> W{All loads settled and tour not seen?}
+  W -- yes, tours on --> T[PageTour: outline and step card]
+  T -- Done or Skip this page --> Seen[Page marked seen]
+  T -- Skip all tours --> Off[Tours off]
+  S --> M{Learning mode on?}
+  M -- yes --> U[Terms underlined, card on hover or tap]
+  U --> LS["/learn lesson"]
+```
 
 ### Loading panel by panel
 
@@ -103,7 +131,7 @@ Pages call the server modules directly instead of the API routes. The wallet pag
 
 The look follows the open-source Loopo dashboard design system by Ingot UI (MIT): the sidebar on a grey page, every page in one white sheet, KPI cards with a raised well and a tick meter, Loopo's bar, line and ranked-list charts, and its dropdowns and segmented controls. The accent is CoinGecko's brand green `#4BCC00` and the font is Plus Jakarta Sans. Colors, radii and dark-mode values are CSS variables in `src/app/globals.css`.
 
-- **Icons** are Ingot Icons, the Tabler-derived set Loopo ships, copied into `src/components/icons/Icon.tsx`. Their licences are in `THIRD_PARTY_LICENSES.md`.
+- **Icons** are Ingot Icons, the Tabler-derived set Loopo ships, copied into `src/components/icons/Icon.tsx`. The book, bulb, clock and play icons come straight from Tabler Icons in the same style. Their licences are in `THIRD_PARTY_LICENSES.md`.
 - **Dropdowns** use Base UI (`@base-ui/react`), the library Loopo's menus are built on. Every choice in a dropdown or segmented control is a link, so a chosen pair, coin or risk level stays in the URL and can be shared.
 - **Shared controls** live in `src/components/ui/`: `LinkSelect`, `SegmentedLinks` and the button styles. Charts are in `src/components/charts/`.
 

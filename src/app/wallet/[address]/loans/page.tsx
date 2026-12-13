@@ -6,6 +6,7 @@ import grid from "@/components/dashboard/PageGrid.module.css";
 import type { Info } from "@/components/dashboard/InfoButton";
 import { Panel } from "@/components/dashboard/Panel";
 import { StatCard } from "@/components/dashboard/StatCard";
+import { PageTour, type TourStep } from "@/components/learn/PageTour";
 import { BlockSkeleton, StatsSkeleton } from "@/components/loading/Skeletons";
 import { StagePanel } from "@/components/loading/StagePanel";
 import { StageTrace } from "@/components/loading/StageTrace";
@@ -50,6 +51,13 @@ const INFO = {
   },
 } satisfies Record<string, Info>;
 
+const TOUR: TourStep[] = [
+  { target: "loans-health", title: "How safe the loans are", text: "Health compares what is locked with what is owed. Below 1 a loan can be liquidated; 1.5 and up is healthy." },
+  { target: "loans-collateral", title: "What is locked", text: "The value of everything this wallet has locked so it could borrow." },
+  { target: "loans-debt", title: "What is owed", text: "What this wallet has borrowed, counted the way each lender counts it." },
+  { target: "loans-kamino", title: "Each loan, one by one", text: "Every open loan with its health and how much to repay to bring it back to a safe 1.5." },
+];
+
 function LoanList({ loans, protocol }: { loans: Loan[]; protocol: string }) {
   if (!loans.length) return <EmptyState icon="BuildingBankBulk">No open loans on {protocol}</EmptyState>;
   return (
@@ -75,6 +83,7 @@ async function LoansSection({ params }: Pick<PageProps<"/wallet/[address]/loans"
       <PageHeader title="Loans">
         <StageTrace />
       </PageHeader>
+      <PageTour id="loans" steps={TOUR} />
       <Suspense fallback={<StatsSkeleton />}>
         <StagePanel load={both}>
           {(sections) => {
@@ -87,6 +96,8 @@ async function LoansSection({ params }: Pick<PageProps<"/wallet/[address]/loans"
                 <StatCard
                   icon="Activity"
                   title="Loan health"
+                  term="health"
+                  tour="loans-health"
                   note="Lowest of all loans"
                   info={INFO.health}
                   badge={lowest === null ? undefined : { label: healthStatus(lowest), tone: STATUS_TONE[healthStatus(lowest)] }}
@@ -98,6 +109,8 @@ async function LoansSection({ params }: Pick<PageProps<"/wallet/[address]/loans"
                 <StatCard
                   icon="CurrencyDollarBulk"
                   title="Collateral"
+                  term="collateral"
+                  tour="loans-collateral"
                   note="Kamino and Jupiter Lend"
                   info={INFO.collateral}
                   metrics={[{ value: formatUsd(collateral), label: "Deposited" }]}
@@ -105,6 +118,8 @@ async function LoansSection({ params }: Pick<PageProps<"/wallet/[address]/loans"
                 <StatCard
                   icon="ReceiptDollarBulk"
                   title="Debt"
+                  term="debt"
+                  tour="loans-debt"
                   note="As the protocols count it"
                   info={INFO.debt}
                   metrics={[{ value: formatUsd(debt), label: "Borrowed" }]}
@@ -115,7 +130,7 @@ async function LoansSection({ params }: Pick<PageProps<"/wallet/[address]/loans"
           }}
         </StagePanel>
       </Suspense>
-      <Panel icon="BuildingBankBulk" title="Kamino" info={INFO.kamino}>
+      <Panel icon="BuildingBankBulk" title="Kamino" info={INFO.kamino} tour="loans-kamino">
         <Suspense fallback={<BlockSkeleton height={240} />}>
           <StagePanel stage="kamino" load={kamino}>
             {(loans) => <LoanList loans={loans} protocol="Kamino" />}

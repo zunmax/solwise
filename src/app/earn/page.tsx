@@ -8,6 +8,7 @@ import { Panel } from "@/components/dashboard/Panel";
 import { PlannerControls } from "@/components/dashboard/PlannerControls";
 import { PlatformTable } from "@/components/dashboard/PlatformTable";
 import { StatCard } from "@/components/dashboard/StatCard";
+import { PageTour, type TourStep } from "@/components/learn/PageTour";
 import { BlockSkeleton, StatsSkeleton } from "@/components/loading/Skeletons";
 import { StageMarker, StagePanel } from "@/components/loading/StagePanel";
 import { StageTrace } from "@/components/loading/StageTrace";
@@ -53,6 +54,14 @@ const INFO = {
   },
 } satisfies Record<string, Info>;
 
+const TOUR: TourStep[] = [
+  { target: "earn-controls", title: "Choose what you hold and your risk", text: "Pick Dollar, SOL, BTC or Mixed, then a risk level. Safe shows only options that pass Solwise's strictest rule." },
+  { target: "earn-highest", title: "The highest yield", text: "The best rate shown with a safety score, no warning and at least $1M in it. A higher rate usually means more risk." },
+  { target: "earn-safest", title: "The safest option", text: "The option with the best safety score. A good place to start if you are new." },
+  { target: "earn-table", title: "Every way to earn", text: "All options, highest yield first, with their safety, how much can leave at once, fees and size. Open a row for its full details." },
+  { target: "earn-platforms", title: "Who runs them", text: "The platforms behind these options, biggest first. A bigger platform has more at stake, but size does not prove it is safe." },
+];
+
 const pick = <T extends { id: string }>(choices: readonly T[], value: string | string[] | undefined, fallback: T) =>
   choices.find((choice) => choice.id === value) ?? fallback;
 
@@ -89,7 +98,8 @@ async function Finder({ searchParams }: Pick<PageProps<"/earn">, "searchParams">
       <PageHeader title="Yield finder">
         <StageTrace />
       </PageHeader>
-      <div className={grid.toolbar}>
+      <PageTour id="earn" steps={TOUR} />
+      <div className={grid.toolbar} data-tour="earn-controls">
         <PlannerControls path="/earn" param="exposure" label="Exposure" choices={EXPOSURES} selected={exposure.id} keep={{ risk: risk.id }} />
         <PlannerControls path="/earn" param="risk" label="Risk level" choices={RISK_LEVELS} selected={risk.id} keep={{ exposure: exposure.id }} />
       </div>
@@ -105,6 +115,8 @@ async function Finder({ searchParams }: Pick<PageProps<"/earn">, "searchParams">
                 <StatCard
                   icon="CrownBulk"
                   title="Highest yield"
+                  term="yield"
+                  tour="earn-highest"
                   note={best ? `${best.name}, ${best.platform}` : "No scored option of $1M or more"}
                   info={INFO.best}
                   badge={best ? { label: `Safety ${best.safety.score}%`, tone: best.safety.band.tone } : undefined}
@@ -124,6 +136,8 @@ async function Finder({ searchParams }: Pick<PageProps<"/earn">, "searchParams">
                 <StatCard
                   icon="ShieldBulk"
                   title="Safest"
+                  term="safety"
+                  tour="earn-safest"
                   note={top ? `${top.name}, ${top.platform}` : "No option here passes the Safe rule"}
                   info={INFO.safest}
                   metrics={
@@ -162,7 +176,7 @@ async function Finder({ searchParams }: Pick<PageProps<"/earn">, "searchParams">
           </StagePanel>
         </Suspense>
       </div>
-      <Panel icon="ListBulk" title={`${exposure.label} options by yield`} info={INFO.table}>
+      <Panel icon="ListBulk" title={`${exposure.label} options by yield`} info={INFO.table} tour="earn-table">
         <Suspense fallback={<BlockSkeleton height={44 + 64 * 8.5} />}>
           <StagePanel stage="options" load={tableData}>
             {({ rows, platformFacts }) =>
@@ -175,7 +189,7 @@ async function Finder({ searchParams }: Pick<PageProps<"/earn">, "searchParams">
           </StagePanel>
         </Suspense>
       </Panel>
-      <Panel icon="BuildingStoreBulk" title="Platforms by TVL" info={INFO.platforms}>
+      <Panel icon="BuildingStoreBulk" title="Platforms by TVL" info={INFO.platforms} term="tvl" tour="earn-platforms">
         <Suspense fallback={<BlockSkeleton height={44 + 64 * 8.5} />}>
           <StagePanel stage="platforms" load={platforms}>
             {(coins) => (

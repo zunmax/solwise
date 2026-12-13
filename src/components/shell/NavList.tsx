@@ -15,7 +15,10 @@ type NavItem = {
 const SECTIONS: { title: string | null; items: NavItem[] }[] = [
   {
     title: null,
-    items: [{ label: "Overview", icon: "LayoutDashboardBulk", href: () => "/", matches: (path) => path === "/" }],
+    items: [
+      { label: "Overview", icon: "LayoutDashboardBulk", href: () => "/", matches: (path) => path === "/" },
+      { label: "Learn", icon: "BookBulk", href: () => "/learn", matches: (path) => path.startsWith("/learn") },
+    ],
   },
   {
     title: "Trade",
@@ -71,6 +74,7 @@ export function NavList({ activePath, activeSection, wallet }: Props) {
                 href={item.href(wallet)}
                 className={active ? `${styles.link} ${styles.active}` : styles.link}
                 aria-current={active ? "page" : undefined}
+                data-tour={`nav-${item.label.toLowerCase()}`}
               >
                 <Icon name={item.icon} size={16} className={styles.icon} />
                 {item.label}

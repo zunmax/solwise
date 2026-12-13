@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { Term } from "@/components/learn/Term";
 import { formatUsd } from "@/lib/format";
 import type { CoinDetails } from "@/server/coingecko/coinDetails";
 import { Change } from "./Change";
@@ -16,8 +17,12 @@ export function PlatformTable({ rows }: { rows: PlatformRow[] }) {
         <thead>
           <tr>
             <th scope="col">Platform</th>
-            <th scope="col">TVL</th>
-            <th scope="col">Market cap</th>
+            <th scope="col">
+              <Term id="tvl">TVL</Term>
+            </th>
+            <th scope="col">
+              <Term id="marketCap">Market cap</Term>
+            </th>
             <th scope="col">Market cap ÷ TVL</th>
             <th scope="col">Token 24h</th>
           </tr>

@@ -1,3 +1,4 @@
+import { Term } from "@/components/learn/Term";
 import { formatPercent, formatUsd } from "@/lib/format";
 import type { AssetRates } from "@/server/lending/rates";
 import { Badge } from "./Badge";
@@ -17,10 +18,16 @@ export function LendingTable({ rates }: { rates: AssetRates }) {
         <thead>
           <tr>
             <th scope="col">Platform</th>
-            <th scope="col">Supply APY</th>
+            <th scope="col">
+              <Term id="yield">Supply APY</Term>
+            </th>
             <th scope="col">Borrow APY</th>
-            <th scope="col">Utilization</th>
-            <th scope="col">Max LTV</th>
+            <th scope="col">
+              <Term id="utilization">Utilization</Term>
+            </th>
+            <th scope="col">
+              <Term id="maxLtv">Max LTV</Term>
+            </th>
             <th scope="col">Supplied</th>
             <th scope="col">Borrowed</th>
             <th scope="col">Can withdraw now</th>

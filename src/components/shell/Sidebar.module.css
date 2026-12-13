@@ -102,13 +102,21 @@
   color: var(--brand-strong);
 }
 
+/** The learning switches and the CoinGecko credit, kept together at the foot of the sidebar. */
+.foot {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: auto;
+}
+
 /** Loopo's card header: a white tile holding CoinGecko's official logo, two lines of text and a link icon. */
 .attribution {
   display: flex;
   flex: none;
   align-items: center;
   gap: 10px;
-  margin-top: auto;
   padding: 8px 12px 8px 8px;
   border-radius: var(--radius-lg);
   background: var(--card);

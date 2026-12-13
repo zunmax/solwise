@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Term } from "@/components/learn/Term";
 import { formatPercent, formatUsd } from "@/lib/format";
 import { isTightExit } from "@/lib/yieldFinder";
 import { rankingYield, type ScoredOpportunity } from "@/server/earn/opportunities";
@@ -166,11 +167,21 @@ export function OpportunityTable({ rows, platforms }: Props) {
         <thead>
           <tr>
             <th scope="col">Option</th>
-            <th scope="col">Yield</th>
-            <th scope="col">Safety</th>
-            <th scope="col">Exit</th>
-            <th scope="col">Fees</th>
-            <th scope="col">Size</th>
+            <th scope="col">
+              <Term id="yield">Yield</Term>
+            </th>
+            <th scope="col">
+              <Term id="safety">Safety</Term>
+            </th>
+            <th scope="col">
+              <Term id="exit">Exit</Term>
+            </th>
+            <th scope="col">
+              <Term id="fees">Fees</Term>
+            </th>
+            <th scope="col">
+              <Term id="size">Size</Term>
+            </th>
           </tr>
         </thead>
         <tbody>

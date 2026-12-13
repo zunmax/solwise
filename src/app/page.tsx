@@ -9,7 +9,8 @@ import { GoalCard } from "@/components/dashboard/GoalCard";
 import type { Info } from "@/components/dashboard/InfoButton";
 import grid from "@/components/dashboard/PageGrid.module.css";
 import { Panel } from "@/components/dashboard/Panel";
-import { SENTIMENT, sentimentOf } from "@/components/dashboard/sentiment";
+import { FEAR_GREED_ABOUT, SENTIMENT, sentimentOf } from "@/components/dashboard/sentiment";
+import { PageTour, type TourStep } from "@/components/learn/PageTour";
 import { BlockSkeleton } from "@/components/loading/Skeletons";
 import { StageMarker, StagePanel } from "@/components/loading/StagePanel";
 import { StageTrace } from "@/components/loading/StageTrace";
@@ -48,13 +49,18 @@ const STAGES: Stage[] = [
   { id: "trending", label: "Trending", source: "CoinGecko trending" },
 ];
 
-const FEAR_GREED_ABOUT =
-  "The Fear & Greed index runs from 0 to 100. Up to 30 is extreme fear, 31 to 45 fear, 46 to 55 neutral, 56 to 70 greed, and above 70 extreme greed.";
-
 const INFO = {
   fearGreed: { about: `${FEAR_GREED_ABOUT} Each bar is one day; the latest day is usually yesterday.` },
   trending: { about: "The coins people searched for most on CoinGecko in the last 24 hours. Trending is attention, not a price signal." },
 } satisfies Record<string, Info>;
+
+const TOUR: TourStep[] = [
+  { target: "overview-market", title: "The market in one line", text: "The total value of all crypto and how it moved today, the market's mood, and how much of it sits in Bitcoin." },
+  { target: "overview-goals", title: "Five questions, five cards", text: "Each card answers one thing people ask, in plain words, with today's number. Its button opens the section with the full detail." },
+  { target: "overview-fear", title: "How scared or greedy people are", text: "Each bar is one day's mood, from 0 (scared) to 100 (greedy). Low readings usually come after prices fall." },
+  { target: "overview-trending", title: "What people look up", text: "The coins searched most on CoinGecko in the last day. Popular does not mean safe." },
+  { target: "nav-learn", title: "Learn at your own pace", text: "Short lessons explain every part of Solwise with worked examples. Come back any time." },
+];
 
 const SKELETON_HEIGHT = 330;
 const BALANCED = RISK_LEVELS.find((level) => level.id === "balanced")!;
@@ -136,10 +142,11 @@ export default function OverviewPage() {
       <PageHeader title="Overview">
         <StageTrace />
       </PageHeader>
+      <PageTour id="overview" steps={TOUR} />
       <Suspense fallback={<BlockSkeleton height={30} />}>
         <StagePanel stage="market" load={market}>
           {(global) => (
-            <div className={styles.strip}>
+            <div className={styles.strip} data-tour="overview-market">
               <span className={styles.pill}>
                 Crypto market <b className="tabular">{formatUsd(global.marketCapUsd)}</b>
                 <DeltaChip value={global.change24h} />
@@ -164,7 +171,7 @@ export default function OverviewPage() {
         <StageMarker stage="perps" load={tickers} />
         <StageMarker stage="stablecoins" load={stablecoins} />
       </Suspense>
-      <div className={styles.goals}>
+      <div className={styles.goals} data-tour="overview-goals">
         <YieldGoal exposure="dollar" load={dollarRows} />
         <YieldGoal exposure="sol" load={solRows} />
         <Suspense fallback={<BlockSkeleton height={SKELETON_HEIGHT} />}>
@@ -240,7 +247,7 @@ export default function OverviewPage() {
         </Suspense>
       </div>
       <div className={grid.split}>
-        <Panel icon="ChartCapsule" title="Fear & Greed, last 30 days" info={INFO.fearGreed}>
+        <Panel icon="ChartCapsule" title="Fear & Greed, last 30 days" info={INFO.fearGreed} term="fearGreed" tour="overview-fear">
           <Suspense fallback={<BlockSkeleton height={392} />}>
             <StagePanel stage="fear" load={Promise.all([fearHistory, market])}>
               {([points, global]) =>
@@ -270,7 +277,7 @@ export default function OverviewPage() {
             </StagePanel>
           </Suspense>
         </Panel>
-        <Panel icon="FlameBulk" title="Trending on CoinGecko" info={INFO.trending}>
+        <Panel icon="FlameBulk" title="Trending on CoinGecko" info={INFO.trending} tour="overview-trending">
           <Suspense fallback={<BlockSkeleton height={392} />}>
             <StagePanel stage="trending" load={trending}>
               {(coins) => (

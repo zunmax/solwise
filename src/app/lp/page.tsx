@@ -9,6 +9,7 @@ import type { Info } from "@/components/dashboard/InfoButton";
 import { Panel } from "@/components/dashboard/Panel";
 import { PlannerControls } from "@/components/dashboard/PlannerControls";
 import { StatCard } from "@/components/dashboard/StatCard";
+import { PageTour, type TourStep } from "@/components/learn/PageTour";
 import { BlockSkeleton, StatsSkeleton } from "@/components/loading/Skeletons";
 import { StagePanel } from "@/components/loading/StagePanel";
 import { StageTrace } from "@/components/loading/StageTrace";
@@ -51,6 +52,14 @@ const INFO = {
   },
 } satisfies Record<string, Info>;
 
+const TOUR: TourStep[] = [
+  { target: "lp-controls", title: "Set up your pool", text: "Pick a pair of tokens, how much you would put in, and how wide a price range to use. Everything below updates to match." },
+  { target: "lp-fees", title: "What each pool charges", text: "Every swap pays the pool a small fee. That fee is where your earnings come from." },
+  { target: "lp-price", title: "How far the prices moved", text: "When the two tokens move apart, you end up with less than if you had just held them. That is impermanent loss." },
+  { target: "lp-table", title: "The result for each pool", text: "Fees earned minus impermanent loss gives the Net column. Positive means the pool beat simply holding both tokens." },
+  { target: "lp-chart", title: "Pools side by side", text: "The fees each pool would have paid on your deposit, as a chart, so you can compare them at a glance." },
+];
+
 /** Reads a number from the URL, falling back to `fallback` when it is missing or outside [min, max]. */
 function readNumber(value: string | string[] | undefined, fallback: number, min: number, max: number): number {
   const number = Number(value);
@@ -76,7 +85,9 @@ async function Planner({ searchParams }: Pick<PageProps<"/lp">, "searchParams">)
       <PageHeader title="LP planner">
         <StageTrace />
       </PageHeader>
+      <PageTour id="lp" steps={TOUR} />
       <PlannerControls
+        tour="lp-controls"
         path="/lp"
         param="pair"
         label="Pair"
@@ -113,6 +124,8 @@ async function Planner({ searchParams }: Pick<PageProps<"/lp">, "searchParams">)
                 <StatCard
                   icon="ReceiptDollarBulk"
                   title="Fee tiers"
+                  term="swapFee"
+                  tour="lp-fees"
                   note="Read from each pool account"
                   info={INFO.fees}
                   badge={{ label: `${rates.length} of ${pools.length} known`, tone: rates.length === pools.length ? "good" : "neutral" }}
@@ -134,7 +147,7 @@ async function Planner({ searchParams }: Pick<PageProps<"/lp">, "searchParams">)
             {({ prices }) => {
               if (prices.length < 2) {
                 return (
-                  <StatCard icon="ChartLineBulk" title="Price move" note={`${baseSymbol} in ${quoteSymbol}`} info={INFO.price} metrics={[]} />
+                  <StatCard icon="ChartLineBulk" title="Price move" note={`${baseSymbol} in ${quoteSymbol}`} info={INFO.price} metrics={[]} tour="lp-price" />
                 );
               }
               const change = (prices[prices.length - 1].price / prices[0].price - 1) * 100;
@@ -142,6 +155,7 @@ async function Planner({ searchParams }: Pick<PageProps<"/lp">, "searchParams">)
                 <StatCard
                   icon="ChartLineBulk"
                   title="Price move"
+                  tour="lp-price"
                   note={`${baseSymbol} in ${quoteSymbol}, ${prices.length} days`}
                   info={INFO.price}
                   badge={{ label: formatPercent(change, true), tone: Math.abs(change) < 5 ? "good" : "warn" }}
@@ -155,7 +169,7 @@ async function Planner({ searchParams }: Pick<PageProps<"/lp">, "searchParams">)
           </StagePanel>
         </Suspense>
       </div>
-      <Panel icon="ArrowsExchangeBulk" title={`${pair.label} pools`} info={INFO.table}>
+      <Panel icon="ArrowsExchangeBulk" title={`${pair.label} pools`} info={INFO.table} tour="lp-table">
         <Suspense fallback={<BlockSkeleton height={44 + 64 * 6} />}>
           <StagePanel load={rows}>
             {(planned) =>
@@ -165,7 +179,7 @@ async function Planner({ searchParams }: Pick<PageProps<"/lp">, "searchParams">)
         </Suspense>
       </Panel>
       <div className={grid.pair}>
-        <Panel icon="ListBulk" title="Fees earned by pool" info={INFO.feesChart}>
+        <Panel icon="ListBulk" title="Fees earned by pool" info={INFO.feesChart} term="feesEarned" tour="lp-chart">
           <Suspense fallback={<BlockSkeleton height={360} />}>
             <StagePanel load={rows}>
               {(planned) => {

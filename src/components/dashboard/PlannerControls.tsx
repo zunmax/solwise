@@ -20,6 +20,7 @@ export function PlannerControls({
   selected,
   keep,
   fields = [],
+  tour,
 }: {
   path: string;
   param: string;
@@ -29,6 +30,8 @@ export function PlannerControls({
   selected: string;
   keep: Record<string, string>;
   fields?: { name: string; label: string; value: number; min: number; max: number; step: number; suffix: string }[];
+  /** Names the controls as a step of the page's guided tour. */
+  tour?: string;
 }) {
   const options = choices.map((choice) => ({
     id: choice.id,
@@ -36,7 +39,7 @@ export function PlannerControls({
     href: `${path}?${new URLSearchParams({ ...keep, [param]: choice.id })}`,
   }));
   return (
-    <div className={styles.controls}>
+    <div className={styles.controls} data-tour={tour}>
       {options.length > MAX_SEGMENTS ? (
         <LinkSelect label={label} options={options} selected={selected} />
       ) : (

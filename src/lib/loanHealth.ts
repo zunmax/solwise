@@ -9,10 +9,12 @@ export type HealthStatus = "Liquidation" | "At risk" | "Watch" | "Healthy";
 
 /** Health the wallet page asks a loan to reach before it stops flagging it. */
 export const COMFORTABLE_HEALTH = 1.5;
+/** Below this health a loan is one small price move from liquidation. */
+export const AT_RISK_HEALTH = 1.1;
 
 export function healthStatus(health: number): HealthStatus {
   if (health < 1) return "Liquidation";
-  if (health < 1.1) return "At risk";
+  if (health < AT_RISK_HEALTH) return "At risk";
   if (health < COMFORTABLE_HEALTH) return "Watch";
   return "Healthy";
 }

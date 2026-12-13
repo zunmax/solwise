@@ -1,0 +1,142 @@
+/**
+ * The outline dims everything around it with a wide shadow and draws marching ants: four hard-edged dashed lines made
+ * with gradient functions, moved along by the animation. Reduced motion stops the march. */
+.spot {
+  position: fixed;
+  z-index: 70;
+  pointer-events: none;
+  box-shadow: 0 0 0 100vmax var(--scrim);
+  background:
+    linear-gradient(90deg, var(--brand) 50%, transparent 0) 0 0 / 14px 2px repeat-x,
+    linear-gradient(90deg, var(--brand) 50%, transparent 0) 0 100% / 14px 2px repeat-x,
+    linear-gradient(0deg, var(--brand) 50%, transparent 0) 0 0 / 2px 14px repeat-y,
+    linear-gradient(0deg, var(--brand) 50%, transparent 0) 100% 0 / 2px 14px repeat-y;
+  animation: march 700ms linear infinite;
+  transition:
+    top 380ms cubic-bezier(0.3, 1.1, 0.4, 1),
+    left 380ms cubic-bezier(0.3, 1.1, 0.4, 1),
+    width 380ms cubic-bezier(0.3, 1.1, 0.4, 1),
+    height 380ms cubic-bezier(0.3, 1.1, 0.4, 1);
+}
+
+@keyframes march {
+  to {
+    background-position:
+      14px 0,
+      -14px 100%,
+      0 -14px,
+      100% 14px;
+  }
+}
+
+.tip {
+  position: fixed;
+  z-index: 71;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  box-shadow: var(--shadow-overlay);
+  color: var(--text);
+  animation: rise 260ms ease;
+  transition:
+    top 380ms cubic-bezier(0.3, 1.1, 0.4, 1),
+    bottom 380ms cubic-bezier(0.3, 1.1, 0.4, 1),
+    left 380ms cubic-bezier(0.3, 1.1, 0.4, 1);
+}
+
+.count {
+  color: var(--brand-strong);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.title {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.text {
+  color: var(--body);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.dots {
+  display: flex;
+  gap: 5px;
+  margin-right: auto;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 2px;
+  background: var(--line-strong);
+  transition:
+    width 300ms ease,
+    background-color 300ms ease;
+}
+
+.dotOn {
+  width: 18px;
+  background: var(--brand);
+}
+
+.back,
+.next {
+  height: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.back {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  color: var(--text);
+}
+
+.next {
+  background: var(--text);
+  color: var(--card);
+}
+
+.skips {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.skips button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.skips button:hover {
+  color: var(--text);
+  text-decoration: underline;
+}

@@ -8,6 +8,7 @@ import grid from "@/components/dashboard/PageGrid.module.css";
 import type { Info } from "@/components/dashboard/InfoButton";
 import { Panel } from "@/components/dashboard/Panel";
 import { StatCard } from "@/components/dashboard/StatCard";
+import { PageTour, type TourStep } from "@/components/learn/PageTour";
 import { BlockSkeleton, StatsSkeleton } from "@/components/loading/Skeletons";
 import { StagePanel } from "@/components/loading/StagePanel";
 import { StageTrace } from "@/components/loading/StageTrace";
@@ -62,6 +63,14 @@ const INFO = {
   },
 } satisfies Record<string, Info>;
 
+const TOUR: TourStep[] = [
+  { target: "wallet-value", title: "What the wallet is worth", text: "The value of every token in this wallet now, and how it changed in 24 hours. Fake lookalike tokens are left out." },
+  { target: "wallet-risks", title: "Tokens to watch", text: "Tokens whose issuer can freeze them in this wallet, and lookalikes that copy a famous coin's name." },
+  { target: "wallet-exit", title: "What could really be sold", text: "How much of the wallet could be sold before prices fall 2%. A token can be worth a lot on paper and still be hard to sell." },
+  { target: "wallet-idle", title: "Money doing nothing", text: "Stablecoins, SOL and BTC that earn nothing as they sit, each with the best Safe way to earn on it." },
+  { target: "wallet-tokens", title: "Every token", text: "Each token's amount, price, value and what its issuer can do. Copy any address to check it yourself." },
+];
+
 /** Value-weighted change of the holdings that have both a value and a 24h change. */
 function walletChange24h(holdings: Holding[]): number | null {
   let now = 0;
@@ -88,6 +97,7 @@ async function HoldingsSection({ params }: Pick<PageProps<"/wallet/[address]">, 
       <PageHeader title="Holdings">
         <StageTrace />
       </PageHeader>
+      <PageTour id="holdings" steps={TOUR} />
       <div className={grid.stats}>
         <Suspense fallback={<BlockSkeleton height={176} />}>
           <StagePanel stage="balances" load={Promise.all([holdings, holdingsCapped(address)])}>
@@ -98,6 +108,7 @@ async function HoldingsSection({ params }: Pick<PageProps<"/wallet/[address]">, 
                 <StatCard
                   icon="WalletBulk"
                   title="Wallet value"
+                  tour="wallet-value"
                   note="Last 24 hours"
                   info={INFO.value}
                   delta={change ?? undefined}
@@ -119,6 +130,7 @@ async function HoldingsSection({ params }: Pick<PageProps<"/wallet/[address]">, 
                 <StatCard
                   icon="AlertTriangleBulk"
                   title="Token risks"
+                  tour="wallet-risks"
                   note="Lookalikes are left out of value"
                   info={INFO.risks}
                   badge={{ label: `${lookalikes} lookalike${lookalikes === 1 ? "" : "s"}`, tone: lookalikes ? "bad" : "good" }}
@@ -140,6 +152,8 @@ async function HoldingsSection({ params }: Pick<PageProps<"/wallet/[address]">, 
                 <StatCard
                   icon="ArrowsExchangeBulk"
                   title="Exit value"
+                  term="exitValue"
+                  tour="wallet-exit"
                   note="Within a 2% drop"
                   info={INFO.exit}
                   badge={total > 0 ? { label: `${formatPercent((sellableTotal / total) * 100)} of wallet`, tone: "brand" } : undefined}
@@ -154,7 +168,7 @@ async function HoldingsSection({ params }: Pick<PageProps<"/wallet/[address]">, 
           </StagePanel>
         </Suspense>
       </div>
-      <Panel icon="MoneybagBulk" title="Idle money" info={INFO.idle}>
+      <Panel icon="MoneybagBulk" title="Idle money" info={INFO.idle} term="idle" tour="wallet-idle">
         <Suspense fallback={<BlockSkeleton height={44 + 64 * 3.5} />}>
           <StagePanel stage="idle" load={idle}>
             {(suggestions) =>
@@ -194,7 +208,7 @@ async function HoldingsSection({ params }: Pick<PageProps<"/wallet/[address]">, 
           </StagePanel>
         </Suspense>
       </Panel>
-      <Panel icon="CurrencyDollarBulk" title="Tokens" info={INFO.tokens}>
+      <Panel icon="CurrencyDollarBulk" title="Tokens" info={INFO.tokens} tour="wallet-tokens">
         <Suspense fallback={<BlockSkeleton height={44 + 64 * 8.5} />}>
           <StagePanel stage="balances" load={holdings}>
             {(items) =>

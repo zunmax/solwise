@@ -1,3 +1,4 @@
+import { Term } from "@/components/learn/Term";
 import { formatUsd } from "@/lib/format";
 import { Change } from "./Change";
 import table from "./DataTable.module.css";
@@ -32,12 +33,18 @@ export function FundingTable({ rows, periodHours }: { rows: FundingRow[]; period
             <th scope="col">Venue</th>
             <th scope="col">Every</th>
             <th scope="col">Venue rate</th>
-            <th scope="col">Per {periodHours}h</th>
+            <th scope="col">
+              <Term id="funding">Per {periodHours}h</Term>
+            </th>
             <th scope="col" className={styles.barHead}>
               Yearly
             </th>
-            <th scope="col">Basis</th>
-            <th scope="col">Open interest</th>
+            <th scope="col">
+              <Term id="basis">Basis</Term>
+            </th>
+            <th scope="col">
+              <Term id="openInterest">Open interest</Term>
+            </th>
             <th scope="col">24h volume</th>
           </tr>
         </thead>

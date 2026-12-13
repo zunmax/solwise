@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans, Sora } from "next/font/google";
+import { WelcomeDialog } from "@/components/learn/WelcomeDialog";
 import { Sidebar } from "@/components/shell/Sidebar";
 import styles from "./layout.module.css";
 import "./globals.css";
@@ -24,6 +25,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <div className={styles.content}>{children}</div>
           </main>
         </div>
+        <WelcomeDialog />
       </body>
     </html>
   );

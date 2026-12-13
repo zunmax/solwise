@@ -1,0 +1,581 @@
+/* ───── Hub ───── */
+
+.intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px 20px;
+}
+
+.intro p {
+  max-width: 640px;
+  color: var(--body);
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+
+.total {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: var(--radius-pill);
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+/** `dense` lets a one-cell tile fill the gap a wide tile leaves at a row's end. */
+.bento {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: minmax(200px, auto);
+  grid-auto-flow: dense;
+  gap: 12px;
+}
+
+.tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 16px 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+  color: var(--text);
+  overflow: hidden;
+  transition:
+    border-color 200ms ease,
+    box-shadow 200ms ease;
+}
+
+.tile:hover,
+.tile:focus-visible {
+  border-color: color-mix(in srgb, var(--brand) 40%, var(--line));
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--brand) 40%, transparent),
+    0 14px 30px -14px var(--glow);
+  outline: none;
+}
+
+.big {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+
+.wide {
+  grid-column: span 2;
+}
+
+.kicker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-right: 40px;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.kicker svg {
+  color: var(--brand-strong);
+}
+
+.tileTitle {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.big .tileTitle {
+  font-size: 24px;
+}
+
+.blurb {
+  max-width: 440px;
+  color: var(--body);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.arrow {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  color: var(--text-muted);
+  transition:
+    background-color 200ms ease,
+    color 200ms ease;
+}
+
+.tile:hover .arrow {
+  background: var(--brand);
+  box-shadow: none;
+  color: var(--brand-ink);
+}
+
+.art {
+  display: flex;
+  align-items: flex-end;
+  min-height: 34px;
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+.bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  width: 100%;
+  height: 130px;
+}
+
+.bars i {
+  flex: 1;
+  border-radius: 6px 6px 3px 3px;
+  background: color-mix(in srgb, var(--brand) 28%, var(--card));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brand) 45%, transparent);
+  transform: scaleY(0.7);
+  transform-origin: bottom;
+  transition: transform 500ms cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+
+.bars i:last-child {
+  background: var(--brand-grad);
+}
+
+.tile:hover .bars i {
+  transform: none;
+}
+
+.pool {
+  display: flex;
+  gap: 4px;
+  width: 100%;
+  height: 16px;
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+.pool i {
+  flex: 1;
+  transition: flex-grow 600ms cubic-bezier(0.3, 1.2, 0.5, 1);
+}
+
+.pool i:first-child {
+  background: var(--brand);
+}
+
+.pool i:last-child {
+  background: var(--text);
+}
+
+.tile:hover .pool i:first-child {
+  flex-grow: 1.7;
+}
+
+.sides {
+  display: flex;
+  gap: 8px;
+}
+
+.long,
+.short {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: var(--radius-pill);
+  font-size: 12.5px;
+  font-weight: 600;
+  transition: transform 300ms ease;
+}
+
+.long {
+  background: var(--good-soft);
+  color: var(--good);
+}
+
+.short {
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+
+.tile:hover .long {
+  transform: translateY(-3px);
+}
+
+.tile:hover .short {
+  transform: translateY(3px);
+}
+
+.health {
+  position: relative;
+  width: 100%;
+  padding-bottom: 14px;
+}
+
+.zones {
+  display: flex;
+  gap: 2px;
+  height: 12px;
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+.zones i:nth-child(1) {
+  flex: 5;
+  background: var(--bad-fill);
+}
+
+.zones i:nth-child(2) {
+  flex: 4;
+  background: var(--warn-fill);
+}
+
+.zones i:nth-child(3) {
+  flex: 2;
+  background: var(--good-fill);
+}
+
+.marker {
+  position: absolute;
+  bottom: 0;
+  left: 86%;
+  width: 3px;
+  height: 16px;
+  border-radius: 2px;
+  background: var(--text);
+  transition: left 700ms cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+
+.tile:hover .marker {
+  left: 52%;
+}
+
+.locks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.locks i {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: var(--bad-soft);
+  color: var(--bad);
+  transition: transform 300ms ease;
+}
+
+.locks .unlocked {
+  background: var(--good-soft);
+  color: var(--good);
+}
+
+.tile:hover .locks i:nth-child(odd) {
+  transform: translateY(-2px);
+}
+
+.tile:hover .locks i:nth-child(even) {
+  transform: translateY(2px);
+}
+
+/** A half ring drawn with borders, with the low end in the fear colour, and a needle that swings on hover. */
+.gauge {
+  position: relative;
+  width: 112px;
+  height: 58px;
+  overflow: hidden;
+}
+
+.gauge::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -54px;
+  border: 10px solid var(--line);
+  border-bottom-color: transparent;
+  border-left-color: var(--bad-fill);
+  border-radius: 50%;
+  transform: rotate(45deg);
+}
+
+.gauge i {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 3px;
+  height: 48px;
+  margin-left: -1.5px;
+  border-radius: 3px;
+  background: var(--text);
+  transform: rotate(-60deg);
+  transform-origin: bottom;
+  transition: transform 700ms cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+.tile:hover .gauge i {
+  transform: rotate(40deg);
+}
+
+.tokens {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.tokens i {
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--line-strong);
+  transition: background-color 300ms ease;
+}
+
+.tile:hover .tokens i:first-child {
+  background: var(--brand);
+}
+
+/** Below this width the sheet beside the sidebar is too narrow for four tiles in a row. */
+@media (max-width: 1240px) {
+  .bento {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .big {
+    grid-row: span 1;
+  }
+}
+
+@media (max-width: 560px) {
+  .bento {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: minmax(180px, auto);
+  }
+
+  .big,
+  .wide {
+    grid-column: span 1;
+  }
+
+  .bars {
+    height: 90px;
+  }
+}
+
+/* ───── Lesson ───── */
+
+.lesson {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 24px;
+  align-items: start;
+}
+
+.article {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 720px;
+  min-width: 0;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  color: var(--text-muted);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.summary {
+  padding: 16px 18px;
+  border-left: 3px solid var(--brand);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  background: var(--brand-soft);
+  color: var(--text);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.body p {
+  color: var(--body);
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.sectionTitle {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.example {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px 20px;
+  border-radius: var(--radius-lg);
+  background: var(--text);
+  color: var(--card);
+}
+
+.exampleTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+.example ol {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-left: 22px;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.cases {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.case {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--card);
+}
+
+.case dt {
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.case dd {
+  color: var(--body);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+.words {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.word {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+  font-size: 13.5px;
+}
+
+.word dt {
+  font-weight: 600;
+}
+
+.word dd {
+  color: var(--body);
+  line-height: 1.5;
+}
+
+.see {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--sunken);
+  font-size: 14px;
+}
+
+.seeLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: var(--radius-sm);
+  box-shadow: inset 0 0 0 1.5px var(--brand);
+  color: var(--brand-strong);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.rail {
+  position: sticky;
+  top: 14px;
+}
+
+@media (max-width: 1100px) {
+  .lesson {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rail {
+    position: static;
+    order: -1;
+  }
+}
+
+@media (max-width: 600px) {
+  .cases {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .word {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+
+  .summary {
+    font-size: 15.5px;
+  }
+}

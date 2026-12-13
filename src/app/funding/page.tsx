@@ -8,6 +8,7 @@ import type { Info } from "@/components/dashboard/InfoButton";
 import { Panel } from "@/components/dashboard/Panel";
 import { PlannerControls } from "@/components/dashboard/PlannerControls";
 import { StatCard } from "@/components/dashboard/StatCard";
+import { PageTour, type TourStep } from "@/components/learn/PageTour";
 import { BlockSkeleton, StatsSkeleton } from "@/components/loading/Skeletons";
 import { StagePanel } from "@/components/loading/StagePanel";
 import { StageTrace } from "@/components/loading/StageTrace";
@@ -60,6 +61,14 @@ const INFO = {
   },
 } satisfies Record<string, Info>;
 
+const TOUR: TourStep[] = [
+  { target: "funding-coin", title: "Pick a coin", text: "Choose which coin's perps to look at. Perps are bets on a price going up or down without owning the coin." },
+  { target: "funding-oi", title: "How much is being bet", text: "Open interest is the value of all perp bets still open. More open interest means more money is betting on this coin." },
+  { target: "funding-rate", title: "Who is paying whom", text: "Positive funding means longs pay shorts, so most traders bet on a rise. Negative means shorts pay longs." },
+  { target: "funding-spot", title: "Perps against the real price", text: "Whether perps trade above or below the coin's real price right now. Above usually means traders are eager to be long." },
+  { target: "funding-table", title: "Every market side by side", text: "Each venue's funding, turned into the same 8-hour period so you can compare them. The bar grows right when longs pay." },
+];
+
 async function Monitor({ searchParams }: Pick<PageProps<"/funding">, "searchParams">) {
   const query = await searchParams;
   const coin = FUNDING_COINS.find((entry) => entry.id === query.coin) ?? FUNDING_COINS[0];
@@ -74,7 +83,8 @@ async function Monitor({ searchParams }: Pick<PageProps<"/funding">, "searchPara
       <PageHeader title="Funding & basis">
         <StageTrace />
       </PageHeader>
-      <PlannerControls path="/funding" param="coin" label="Coin" choices={FUNDING_COINS} selected={coin.id} keep={{}} />
+      <PageTour id="funding" steps={TOUR} />
+      <PlannerControls tour="funding-coin" path="/funding" param="coin" label="Coin" choices={FUNDING_COINS} selected={coin.id} keep={{}} />
       <div className={grid.stats}>
         <Suspense fallback={<BlockSkeleton height={176} />}>
           <StagePanel stage="perps" load={tickers}>
@@ -82,6 +92,8 @@ async function Monitor({ searchParams }: Pick<PageProps<"/funding">, "searchPara
               <StatCard
                 icon="Stack2Bulk"
                 title="Open interest"
+                term="openInterest"
+                tour="funding-oi"
                 note="All tracked perpetual markets"
                 info={INFO.openInterest}
                 badge={{ label: `${new Set(perps.map((perp) => perp.exchangeId)).size} venues`, tone: "neutral" }}
@@ -101,6 +113,8 @@ async function Monitor({ searchParams }: Pick<PageProps<"/funding">, "searchPara
                   <StatCard
                     icon="CirclePercentageBulk"
                     title={`Funding per ${FUNDING_PERIOD_HOURS}h`}
+                    term="funding"
+                    tour="funding-rate"
                     note={`0 of ${perps.length} markets compared`}
                     info={INFO.funding}
                     metrics={[]}
@@ -113,6 +127,8 @@ async function Monitor({ searchParams }: Pick<PageProps<"/funding">, "searchPara
                 <StatCard
                   icon="CirclePercentageBulk"
                   title={`Funding per ${FUNDING_PERIOD_HOURS}h`}
+                  term="funding"
+                  tour="funding-rate"
                   note={`${compared.length} of ${perps.length} markets compared`}
                   info={INFO.funding}
                   badge={{
@@ -146,6 +162,8 @@ async function Monitor({ searchParams }: Pick<PageProps<"/funding">, "searchPara
                 <StatCard
                   icon="CurrencyDollarBulk"
                   title="Perps against spot"
+                  term="basis"
+                  tour="funding-spot"
                   note="Median perp price"
                   info={INFO.spot}
                   badge={premium === null ? undefined : { label: `${premium >= 0 ? "+" : ""}${premium.toFixed(3)}%`, tone: "neutral" }}
@@ -159,7 +177,7 @@ async function Monitor({ searchParams }: Pick<PageProps<"/funding">, "searchPara
           </StagePanel>
         </Suspense>
       </div>
-      <Panel icon="CirclePercentageBulk" title={`${coin.label} funding by venue`} info={INFO.table}>
+      <Panel icon="CirclePercentageBulk" title={`${coin.label} funding by venue`} info={INFO.table} tour="funding-table">
         <Suspense fallback={<BlockSkeleton height={44 + 64 * 8.5} />}>
           <StagePanel load={rows}>
             {({ rows: compared }) =>

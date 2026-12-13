@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense, useState, type MouseEvent } from "react";
 import { Icon } from "@/components/icons/Icon";
+import { LearnControls } from "@/components/learn/LearnControls";
 import { ActiveNav } from "./ActiveNav";
 import { NavList } from "./NavList";
 import { OwlMark } from "./OwlMark";
@@ -53,17 +54,20 @@ export function Sidebar() {
         <Suspense fallback={<NavList activePath={null} activeSection={null} wallet={null} />}>
           <ActiveNav />
         </Suspense>
-        {/* CoinGecko's attribution guide asks for its official logo, linked, with one of its texts such as "Powered by Coingecko API". */}
-        <a className={styles.attribution} href={COINGECKO_URL} target="_blank" rel="noopener noreferrer">
-          <span className={styles.geckoTile}>
-            <Image src="/brand/coingecko-symbol.svg" alt="" width={22} height={22} unoptimized />
-          </span>
-          <span className={styles.credit}>
-            <span className={styles.poweredBy}>Powered by</span>
-            <span className={styles.geckoName}>Coingecko API</span>
-          </span>
-          <Icon name="ExternalLink" size={15} className={styles.linkIcon} />
-        </a>
+        <div className={styles.foot}>
+          <LearnControls />
+          {/* CoinGecko's attribution guide asks for its official logo, linked, with one of its texts such as "Powered by Coingecko API". */}
+          <a className={styles.attribution} href={COINGECKO_URL} target="_blank" rel="noopener noreferrer">
+            <span className={styles.geckoTile}>
+              <Image src="/brand/coingecko-symbol.svg" alt="" width={22} height={22} unoptimized />
+            </span>
+            <span className={styles.credit}>
+              <span className={styles.poweredBy}>Powered by</span>
+              <span className={styles.geckoName}>Coingecko API</span>
+            </span>
+            <Icon name="ExternalLink" size={15} className={styles.linkIcon} />
+          </a>
+        </div>
       </aside>
     </>
   );

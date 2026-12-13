@@ -1,3 +1,4 @@
+import { Term } from "@/components/learn/Term";
 import type { PoolOutcome } from "@/lib/lpPlan";
 import { formatPercent, formatUsd } from "@/lib/format";
 import { Badge } from "./Badge";
@@ -27,14 +28,28 @@ export function LpTable({ rows }: { rows: LpRow[] }) {
         <thead>
           <tr>
             <th scope="col">Pool</th>
-            <th scope="col">Fee</th>
-            <th scope="col">To LPs</th>
-            <th scope="col">Reserve</th>
+            <th scope="col">
+              <Term id="swapFee">Fee</Term>
+            </th>
+            <th scope="col">
+              <Term id="toLps">To LPs</Term>
+            </th>
+            <th scope="col">
+              <Term id="reserve">Reserve</Term>
+            </th>
             <th scope="col">Avg daily volume</th>
-            <th scope="col">In range</th>
-            <th scope="col">Fees earned</th>
-            <th scope="col">Impermanent loss</th>
-            <th scope="col">Net</th>
+            <th scope="col">
+              <Term id="inRange">In range</Term>
+            </th>
+            <th scope="col">
+              <Term id="feesEarned">Fees earned</Term>
+            </th>
+            <th scope="col">
+              <Term id="impermanentLoss">Impermanent loss</Term>
+            </th>
+            <th scope="col">
+              <Term id="net">Net</Term>
+            </th>
           </tr>
         </thead>
         <tbody>
