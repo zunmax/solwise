@@ -13,6 +13,12 @@
   border-radius: var(--radius-lg);
 }
 
+/** As in the data tables: the vertical scrollbar runs only beside the rows, under the 44px pinned header. */
+.matrix::-webkit-scrollbar-track:vertical {
+  margin-top: 44px;
+  margin-bottom: 8px;
+}
+
 /** Fixed layout: the name column takes a set share and the four answer columns split the rest evenly. */
 .table {
   width: 100%;

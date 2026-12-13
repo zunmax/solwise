@@ -9,6 +9,14 @@
   border-radius: var(--radius-lg);
 }
 
+/**
+ * The vertical scrollbar starts under the 44px pinned header and stops short of the rounded corner, so it runs only
+ * beside the rows. Firefox has no way to offset its scrollbar, so there it still spans the whole box. */
+.wrap::-webkit-scrollbar-track:vertical {
+  margin-top: 44px;
+  margin-bottom: 8px;
+}
+
 .table {
   width: 100%;
   min-width: 760px;
