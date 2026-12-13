@@ -253,6 +253,7 @@ export default function OverviewPage() {
                     <BarChart
                       description="Daily CoinGecko Fear and Greed index over the last 30 days"
                       labelEvery={5}
+                      fill
                       ticks={[0, 25, 50, 75, 100].map((value) => ({ value, label: String(value) }))}
                       bars={points.map((point) => ({
                         id: String(point.time),

@@ -55,11 +55,14 @@ export function Sidebar() {
         </Suspense>
         {/* CoinGecko's attribution guide asks for its official logo, linked, with one of its texts such as "Powered by Coingecko API". */}
         <a className={styles.attribution} href={COINGECKO_URL} target="_blank" rel="noopener noreferrer">
-          <Image className={styles.geckoMark} src="/brand/coingecko-symbol.svg" alt="" width={32} height={32} unoptimized />
+          <span className={styles.geckoTile}>
+            <Image src="/brand/coingecko-symbol.svg" alt="" width={22} height={22} unoptimized />
+          </span>
           <span className={styles.credit}>
             <span className={styles.poweredBy}>Powered by</span>
             <span className={styles.geckoName}>Coingecko API</span>
           </span>
+          <Icon name="ExternalLink" size={15} className={styles.linkIcon} />
         </a>
       </aside>
     </>

@@ -16,6 +16,18 @@
   margin-top: 72px;
 }
 
+/** Grows to the height its panel gives it, as when it sits beside a taller list, and is never shorter than usual. */
+.grow {
+  flex: 1;
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+
+.grow .axis,
+.grow .plot {
+  height: auto;
+  min-height: 260px;
+}
+
 .axis span {
   position: absolute;
   right: 0;
@@ -199,6 +211,11 @@
   .axis,
   .plot {
     height: 200px;
+  }
+
+  .grow .axis,
+  .grow .plot {
+    min-height: 200px;
   }
 
   .bars,

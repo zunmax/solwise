@@ -25,9 +25,16 @@ function tooltipPosition(index: number, count: number, heightPercent: number): {
  * Loopo's bars: the focused bar carries the full gradient finish and the rest a hatched tint. Ticks start at zero; the
  * last tick is the top of the chart. A time series passes `labelEvery` to label every nth bar, counted back from the
  * latest, which is also the bar focused at rest. Other charts focus their largest bar. */
-type Props = { bars: Bar[]; ticks: { value: number; label: string }[]; description: string; labelEvery?: number };
+type Props = {
+  bars: Bar[];
+  ticks: { value: number; label: string }[];
+  description: string;
+  labelEvery?: number;
+  /** Grows to fill its panel's height, for a chart sitting beside a taller panel. */
+  fill?: boolean;
+};
 
-export function BarChart({ bars, ticks, description, labelEvery }: Props) {
+export function BarChart({ bars, ticks, description, labelEvery, fill = false }: Props) {
   const top = ticks[ticks.length - 1].value;
   const largest = bars.reduce((best, bar, index) => (bar.value > bars[best].value ? index : best), 0);
   const resting = labelEvery ? bars.length - 1 : largest;
@@ -37,7 +44,7 @@ export function BarChart({ bars, ticks, description, labelEvery }: Props) {
   const tooltipPlace = tooltipPosition(active, bars.length, activeHeight);
 
   return (
-    <figure className={styles.chart} aria-label={description}>
+    <figure className={fill ? `${styles.chart} ${styles.grow}` : styles.chart} aria-label={description}>
       <div className={styles.axis} aria-hidden="true">
         {ticks.map((tick) => (
           <span key={tick.value} className="tabular" style={{ bottom: `${(tick.value / top) * 100}%` }}>

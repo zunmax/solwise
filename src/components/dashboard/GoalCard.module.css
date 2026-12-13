@@ -12,12 +12,13 @@
   background: var(--card);
   box-shadow: var(--shadow);
   transition:
-    transform 200ms ease,
+    border-color 200ms ease,
     box-shadow 200ms ease;
 }
 
+/** Hover only lights the edge; the card stays in place. */
 .card:hover {
-  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--brand) 40%, var(--line));
   box-shadow:
     0 0 0 1px color-mix(in srgb, var(--brand) 40%, transparent),
     0 14px 30px -14px var(--glow);
