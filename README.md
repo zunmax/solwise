@@ -108,7 +108,7 @@ flowchart TD
 
 ### Loading panel by panel
 
-Each section only loads its own data, listed as steps in the page's `STAGES`. Every panel streams on its own, so a slow or failing source blanks only its panel. Placeholders have a light band sweeping across them, and a sidebar link shows a spinner while its page loads (`useLinkStatus`). With reduced motion on, animations run once instead of looping.
+Each section only loads its own data, listed as steps in the page's `STAGES`. Every panel streams on its own, so a slow or failing source blanks only its panel. Each placeholder is the Lattice loader (`BlockSkeleton`): a small grid of green cells lit in a ripple, with the name and source of the step it waits for (its `stage` prop, or the page's first step still loading) and the seconds since the page's loads began. Boxes under 60px tall, such as the Overview market line, get a small inline version. The arriving content settles in from 97% scale. A sidebar link shows a spinner while its page loads (`useLinkStatus`). With reduced motion on, animations run once instead of looping.
 
 `StageProvider` records each step as done or failed, and when, as `StageDone` runs inside the streamed panel. `StageMarker` marks a step whose data only feeds a later one, such as the yield finder's platform rates before its safety scores.
 

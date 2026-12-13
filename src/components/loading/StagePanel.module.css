@@ -6,5 +6,13 @@
   gap: 16px;
   min-width: 0;
   /** `backwards`, not `both`: a kept end transform would trap info popovers under the next block. */
-  animation: rise 420ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  animation: settle 500ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
+}
+
+/** The content settles into the space the Lattice loader held for it. */
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
 }

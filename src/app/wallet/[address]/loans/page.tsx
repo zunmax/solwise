@@ -131,14 +131,14 @@ async function LoansSection({ params }: Pick<PageProps<"/wallet/[address]/loans"
         </StagePanel>
       </Suspense>
       <Panel icon="BuildingBankBulk" title="Kamino" info={INFO.kamino} tour="loans-kamino">
-        <Suspense fallback={<BlockSkeleton height={240} />}>
+        <Suspense fallback={<BlockSkeleton height={240} stage="kamino" />}>
           <StagePanel stage="kamino" load={kamino}>
             {(loans) => <LoanList loans={loans} protocol="Kamino" />}
           </StagePanel>
         </Suspense>
       </Panel>
       <Panel icon="BuildingBankBulk" title="Jupiter Lend" info={INFO.jupiter}>
-        <Suspense fallback={<BlockSkeleton height={240} />}>
+        <Suspense fallback={<BlockSkeleton height={240} stage="jupiter" />}>
           <StagePanel stage="jupiter" load={jupiter}>
             {(loans) => <LoanList loans={loans} protocol="Jupiter Lend" />}
           </StagePanel>

@@ -86,7 +86,7 @@ async function Monitor({ searchParams }: Pick<PageProps<"/funding">, "searchPara
       <PageTour id="funding" steps={TOUR} />
       <PlannerControls tour="funding-coin" path="/funding" param="coin" label="Coin" choices={FUNDING_COINS} selected={coin.id} keep={{}} />
       <div className={grid.stats}>
-        <Suspense fallback={<BlockSkeleton height={176} />}>
+        <Suspense fallback={<BlockSkeleton height={176} stage="perps" />}>
           <StagePanel stage="perps" load={tickers}>
             {(perps) => (
               <StatCard
@@ -105,7 +105,7 @@ async function Monitor({ searchParams }: Pick<PageProps<"/funding">, "searchPara
             )}
           </StagePanel>
         </Suspense>
-        <Suspense fallback={<BlockSkeleton height={176} />}>
+        <Suspense fallback={<BlockSkeleton height={176} stage="intervals" />}>
           <StagePanel stage="intervals" load={rows}>
             {({ rows: compared, perps }) => {
               if (!compared.length) {
@@ -144,7 +144,7 @@ async function Monitor({ searchParams }: Pick<PageProps<"/funding">, "searchPara
             }}
           </StagePanel>
         </Suspense>
-        <Suspense fallback={<BlockSkeleton height={176} />}>
+        <Suspense fallback={<BlockSkeleton height={176} stage="spot" />}>
           <StagePanel stage="spot" load={Promise.all([spot, rows])}>
             {([spotPrice, { rows: compared, perps }]) => {
               const sameUnit = perps.flatMap((perp) =>
@@ -178,7 +178,7 @@ async function Monitor({ searchParams }: Pick<PageProps<"/funding">, "searchPara
         </Suspense>
       </div>
       <Panel icon="CirclePercentageBulk" title={`${coin.label} funding by venue`} info={INFO.table} tour="funding-table">
-        <Suspense fallback={<BlockSkeleton height={44 + 64 * 8.5} />}>
+        <Suspense fallback={<BlockSkeleton height={44 + 64 * 8.5} stage="intervals" />}>
           <StagePanel load={rows}>
             {({ rows: compared }) =>
               compared.length ? (
@@ -191,7 +191,7 @@ async function Monitor({ searchParams }: Pick<PageProps<"/funding">, "searchPara
         </Suspense>
       </Panel>
       <Panel icon="ListBulk" title="Open interest by venue" info={INFO.openInterestChart}>
-        <Suspense fallback={<BlockSkeleton height={360} />}>
+        <Suspense fallback={<BlockSkeleton height={360} stage="perps" />}>
           <StagePanel load={tickers}>
             {(perps) => {
               const byVenue = new Map<string, number>();

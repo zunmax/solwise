@@ -78,7 +78,7 @@ export default function MoodPage() {
         <StageTrace />
       </PageHeader>
       <PageTour id="mood" steps={TOUR} />
-      <Suspense fallback={<StatsSkeleton />}>
+      <Suspense fallback={<StatsSkeleton stage="global" />}>
         <StagePanel stage="global" load={market}>
           {(global) => (
             <div className={grid.stats}>
@@ -122,7 +122,7 @@ export default function MoodPage() {
         </StagePanel>
       </Suspense>
       <Panel icon="ChartCapsule" title="Fear & Greed, last 30 days" info={INFO.fearGreedHistory} tour="mood-history">
-        <Suspense fallback={<BlockSkeleton height={360} />}>
+        <Suspense fallback={<BlockSkeleton height={360} stage="fear" />}>
           <StagePanel stage="fear" load={fearHistory}>
             {(points) =>
               points.length ? (
@@ -146,7 +146,7 @@ export default function MoodPage() {
       </Panel>
       <div className={grid.split}>
         <Panel icon="FlameBulk" title="Trending on CoinGecko" info={INFO.trending} tour="mood-trending">
-          <Suspense fallback={<BlockSkeleton height={510} />}>
+          <Suspense fallback={<BlockSkeleton height={510} stage="trending" />}>
             <StagePanel stage="trending" load={trending}>
               {(coins) => (
                 <CoinList coins={coins.map((coin) => ({ ...coin, note: coin.rank ? `Rank ${coin.rank} · ${coin.name}` : coin.name }))} />
@@ -155,7 +155,7 @@ export default function MoodPage() {
           </Suspense>
         </Panel>
         <Panel icon="NewsBulk" title="Solana news" info={INFO.news} tour="mood-news">
-          <Suspense fallback={<BlockSkeleton height={510} />}>
+          <Suspense fallback={<BlockSkeleton height={510} stage="news" />}>
             <StagePanel stage="news" load={news}>
               {(items) => <NewsList items={items} />}
             </StagePanel>
@@ -164,14 +164,14 @@ export default function MoodPage() {
       </div>
       <div className={grid.pair}>
         <Panel icon="TrendingUpBulk"title="Solana gainers, 24h" info={INFO.gainers}>
-          <Suspense fallback={<BlockSkeleton height={510} />}>
+          <Suspense fallback={<BlockSkeleton height={510} stage="movers" />}>
             <StagePanel stage="movers" load={movers}>
               {({ gainers }) => <CoinList coins={gainers} />}
             </StagePanel>
           </Suspense>
         </Panel>
         <Panel icon="TrendingDownBulk"title="Solana losers, 24h" info={INFO.losers}>
-          <Suspense fallback={<BlockSkeleton height={510} />}>
+          <Suspense fallback={<BlockSkeleton height={510} stage="movers" />}>
             <StagePanel stage="movers" load={movers}>
               {({ losers }) => <CoinList coins={losers} />}
             </StagePanel>
@@ -180,14 +180,14 @@ export default function MoodPage() {
       </div>
       <div className={grid.pair}>
         <Panel icon="LayoutGridBulk" title="Sectors rising"info={INFO.sectorsUp}>
-          <Suspense fallback={<BlockSkeleton height={480} />}>
+          <Suspense fallback={<BlockSkeleton height={480} stage="sectors" />}>
             <StagePanel stage="sectors" load={sectors}>
               {({ up }) => <SectorList sectors={up} />}
             </StagePanel>
           </Suspense>
         </Panel>
         <Panel icon="LayoutGridBulk" title="Sectors falling"info={INFO.sectorsDown}>
-          <Suspense fallback={<BlockSkeleton height={480} />}>
+          <Suspense fallback={<BlockSkeleton height={480} stage="sectors" />}>
             <StagePanel stage="sectors" load={sectors}>
               {({ down }) => <SectorList sectors={down} />}
             </StagePanel>

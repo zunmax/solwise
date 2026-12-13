@@ -66,7 +66,7 @@ async function StablecoinDetail({ params }: Pick<PageProps<"/stablecoins/[id]">,
         <StageTrace />
       </PageHeader>
       <div className={grid.stats}>
-        <Suspense fallback={<BlockSkeleton height={176} />}>
+        <Suspense fallback={<BlockSkeleton height={176} stage="history" />}>
           <StagePanel stage="history" load={Promise.all([history, priceNow])}>
             {([points, price]) => {
               const prices = points.map((point) => point.priceUsd);
@@ -86,7 +86,7 @@ async function StablecoinDetail({ params }: Pick<PageProps<"/stablecoins/[id]">,
             }}
           </StagePanel>
         </Suspense>
-        <Suspense fallback={<BlockSkeleton height={176} />}>
+        <Suspense fallback={<BlockSkeleton height={176} stage="venues" />}>
           <StagePanel stage="venues" load={venues}>
             {(summary) => (
               <StatCard
@@ -107,7 +107,7 @@ async function StablecoinDetail({ params }: Pick<PageProps<"/stablecoins/[id]">,
             )}
           </StagePanel>
         </Suspense>
-        <Suspense fallback={<BlockSkeleton height={176} />}>
+        <Suspense fallback={<BlockSkeleton height={176} stage="venues" />}>
           <StagePanel stage="venues" load={venues}>
             {(summary) => (
               <StatCard
@@ -125,7 +125,7 @@ async function StablecoinDetail({ params }: Pick<PageProps<"/stablecoins/[id]">,
         </Suspense>
       </div>
       <Panel icon="ChartLineBulk" title="Price, last 30 days" info={INFO.history}>
-        <Suspense fallback={<BlockSkeleton height={406} />}>
+        <Suspense fallback={<BlockSkeleton height={406} stage="history" />}>
           <StagePanel stage="history" load={history}>
             {(points) => {
               if (!points.length) return <EmptyState icon="ChartLineBulk">No price history yet</EmptyState>;
@@ -142,7 +142,7 @@ async function StablecoinDetail({ params }: Pick<PageProps<"/stablecoins/[id]">,
         </Suspense>
       </Panel>
       <Panel icon="LayoutGridBulk" title="Issuer powers by chain" info={INFO.powers}>
-        <Suspense fallback={<BlockSkeleton height={44 + 60 * 8.5} />}>
+        <Suspense fallback={<BlockSkeleton height={44 + 60 * 8.5} stage="powers" />}>
           <StagePanel stage="powers" load={powersByChain}>
             {(entries) => (
               <PowersMatrix

@@ -34,8 +34,6 @@
   --inset: rgb(255 255 255 / 0.9);
   /** What soft chart tints fade toward: white in light mode, the card in dark. */
   --mix: #ffffff;
-  /** The light band that moves across loading placeholders. */
-  --skeleton-sweep: rgb(255 255 255 / 0.6);
   /** `--good`, `--warn` and `--bad` are text tones that pass 4.5:1; the `-fill` tones colour bars and meters. */
   --good: #0f7d4f;
   --good-fill: #18b170;
@@ -94,7 +92,6 @@
     --tooltip-line: #2e2e2e;
     --inset: #1c1c1c;
     --mix: #161616;
-    --skeleton-sweep: rgb(255 255 255 / 0.05);
     --good: #4ade80;
     --good-fill: #1ec47e;
     --good-soft: #162a22;

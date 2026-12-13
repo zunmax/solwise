@@ -239,7 +239,7 @@ async function OptionDetail({ params }: Pick<PageProps<"/earn/[exposure]/[id]">,
         </Panel>
       </div>
       <Panel icon="ChartLineBulk" title={`Price, last ${HISTORY_DAYS} days`} info={INFO.history}>
-        <Suspense fallback={<BlockSkeleton height={406} />}>
+        <Suspense fallback={<BlockSkeleton height={406} stage="history" />}>
           <StagePanel stage="history" load={history}>
             {(chart) => {
               if (!chart || chart.points.length < 2) return <EmptyState icon="ChartLineBulk">CoinGecko has no price history for it</EmptyState>;
@@ -259,7 +259,7 @@ async function OptionDetail({ params }: Pick<PageProps<"/earn/[exposure]/[id]">,
       </Panel>
       {DETAIL_TITLES[loaded.kind] && (
         <Panel icon="ListBulk" title={DETAIL_TITLES[loaded.kind]!} info={INFO.details}>
-          <Suspense fallback={<BlockSkeleton height={44 + 64 * 4} />}>
+          <Suspense fallback={<BlockSkeleton height={44 + 64 * 4} stage="details" />}>
             <StagePanel stage="details" load={details}>
               {(content) => content ?? <EmptyState icon="ListBulk">No more detail from the platform</EmptyState>}
             </StagePanel>

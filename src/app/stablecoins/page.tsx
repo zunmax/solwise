@@ -163,7 +163,7 @@ export default function StablecoinsPage() {
         <StageMarker stage="list" load={stablecoins} />
       </Suspense>
       <div className={grid.stats}>
-        <Suspense fallback={<BlockSkeleton height={176} />}>
+        <Suspense fallback={<BlockSkeleton height={176} stage="solana" />}>
           <StagePanel stage="solana" load={Promise.all([stablecoins, supplyRead])}>
             {([list, onSolana]) => {
               const total = list.reduce((sum, coin) => sum + (coin.marketCapUsd ?? 0), 0);
@@ -191,7 +191,7 @@ export default function StablecoinsPage() {
             }}
           </StagePanel>
         </Suspense>
-        <Suspense fallback={<BlockSkeleton height={176} />}>
+        <Suspense fallback={<BlockSkeleton height={176} stage="powers" />}>
           <StagePanel stage="powers" load={powers}>
             {(byCoin) => (
               <StatCard
@@ -210,7 +210,7 @@ export default function StablecoinsPage() {
             )}
           </StagePanel>
         </Suspense>
-        <Suspense fallback={<BlockSkeleton height={176} />}>
+        <Suspense fallback={<BlockSkeleton height={176} stage="powers" />}>
           <StagePanel stage="powers" load={powers}>
             {(byCoin) => (
               <StatCard
@@ -230,7 +230,7 @@ export default function StablecoinsPage() {
         </Suspense>
       </div>
       <Panel icon="CurrencyDollarBulk" title="Largest stablecoins" info={INFO.table} tour="stable-table">
-        <Suspense fallback={<BlockSkeleton height={44 + 64 * 8.5} />}>
+        <Suspense fallback={<BlockSkeleton height={44 + 64 * 8.5} stage="prices" />}>
           <StagePanel stage="prices" load={Promise.all([stablecoins, prices, supplyRead])}>
             {([list, priceById, onSolana]) =>
               list.length ? (
@@ -243,7 +243,7 @@ export default function StablecoinsPage() {
         </Suspense>
       </Panel>
       <Panel icon="ListBulk" title="Largest on Solana" info={INFO.onSolana}>
-        <Suspense fallback={<BlockSkeleton height={360} />}>
+        <Suspense fallback={<BlockSkeleton height={360} stage="solana" />}>
           <StagePanel stage="solana" load={Promise.all([stablecoins, solanaSupply])}>
             {([list, onSolana]) => {
               const charted = list
@@ -270,7 +270,7 @@ export default function StablecoinsPage() {
         </Suspense>
       </Panel>
       <Panel icon="LayoutGridBulk" title="Issuer powers on Solana" info={INFO.powers} tour="stable-powers">
-        <Suspense fallback={<BlockSkeleton height={44 + 60 * 8.5} />}>
+        <Suspense fallback={<BlockSkeleton height={44 + 60 * 8.5} stage="powers" />}>
           <StagePanel stage="powers" load={listWithPowers}>
             {([list, byCoin]) => (
               <PowersMatrix

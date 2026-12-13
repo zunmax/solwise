@@ -107,7 +107,7 @@ function YieldGoal({ exposure, load }: { exposure: Exposure; load: Promise<Finde
           action: "Compare SOL yields",
         };
   return (
-    <Suspense fallback={<BlockSkeleton height={SKELETON_HEIGHT} />}>
+    <Suspense fallback={<BlockSkeleton height={SKELETON_HEIGHT} stage={exposure} />}>
       <StagePanel load={load}>
         {(rows) => <GoalCard kicker="I want to" href={`/earn?exposure=${exposure}`} {...copy} {...yieldFigures(rows)} />}
       </StagePanel>
@@ -143,7 +143,7 @@ export default function OverviewPage() {
         <StageTrace />
       </PageHeader>
       <PageTour id="overview" steps={TOUR} />
-      <Suspense fallback={<BlockSkeleton height={30} />}>
+      <Suspense fallback={<BlockSkeleton height={30} stage="market" />}>
         <StagePanel stage="market" load={market}>
           {(global) => (
             <div className={styles.strip} data-tour="overview-market">
@@ -174,7 +174,7 @@ export default function OverviewPage() {
       <div className={styles.goals} data-tour="overview-goals">
         <YieldGoal exposure="dollar" load={dollarRows} />
         <YieldGoal exposure="sol" load={solRows} />
-        <Suspense fallback={<BlockSkeleton height={SKELETON_HEIGHT} />}>
+        <Suspense fallback={<BlockSkeleton height={SKELETON_HEIGHT} stage="pools" />}>
           <StagePanel stage="pools" load={lpRows}>
             {(rows) => {
               const best = rows.filter((row) => row.netUsd !== null).sort((a, b) => b.netUsd! - a.netUsd!)[0];
@@ -200,7 +200,7 @@ export default function OverviewPage() {
             }}
           </StagePanel>
         </Suspense>
-        <Suspense fallback={<BlockSkeleton height={SKELETON_HEIGHT} />}>
+        <Suspense fallback={<BlockSkeleton height={SKELETON_HEIGHT} stage="intervals" />}>
           <StagePanel stage="intervals" load={funding}>
             {(rows) => {
               const yearly = rows.length ? (weightedFundingRate(rows) * HOURS_PER_YEAR) / FUNDING_PERIOD_HOURS : null;
@@ -225,7 +225,7 @@ export default function OverviewPage() {
             }}
           </StagePanel>
         </Suspense>
-        <Suspense fallback={<BlockSkeleton height={SKELETON_HEIGHT} />}>
+        <Suspense fallback={<BlockSkeleton height={SKELETON_HEIGHT} stage="powers" />}>
           <StagePanel stage="powers" load={powers}>
             {(byCoin) => {
               const total = Object.keys(byCoin).length;
@@ -248,7 +248,7 @@ export default function OverviewPage() {
       </div>
       <div className={grid.split}>
         <Panel icon="ChartCapsule" title="Fear & Greed, last 30 days" info={INFO.fearGreed} term="fearGreed" tour="overview-fear">
-          <Suspense fallback={<BlockSkeleton height={392} />}>
+          <Suspense fallback={<BlockSkeleton height={392} stage="fear" />}>
             <StagePanel stage="fear" load={Promise.all([fearHistory, market])}>
               {([points, global]) =>
                 points.length ? (
@@ -278,7 +278,7 @@ export default function OverviewPage() {
           </Suspense>
         </Panel>
         <Panel icon="FlameBulk" title="Trending on CoinGecko" info={INFO.trending} tour="overview-trending">
-          <Suspense fallback={<BlockSkeleton height={392} />}>
+          <Suspense fallback={<BlockSkeleton height={392} stage="trending" />}>
             <StagePanel stage="trending" load={trending}>
               {(coins) => (
                 <>

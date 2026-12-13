@@ -100,7 +100,7 @@ async function Planner({ searchParams }: Pick<PageProps<"/lp">, "searchParams">)
         ]}
       />
       <div className={grid.stats}>
-        <Suspense fallback={<BlockSkeleton height={176} />}>
+        <Suspense fallback={<BlockSkeleton height={176} stage="pools" />}>
           <StagePanel stage="pools" load={pairPools}>
             {({ pools }) => (
               <StatCard
@@ -116,7 +116,7 @@ async function Planner({ searchParams }: Pick<PageProps<"/lp">, "searchParams">)
             )}
           </StagePanel>
         </Suspense>
-        <Suspense fallback={<BlockSkeleton height={176} />}>
+        <Suspense fallback={<BlockSkeleton height={176} stage="fees" />}>
           <StagePanel stage="fees" load={Promise.all([pairPools, fees])}>
             {([{ pools }, feeByPool]) => {
               const rates = pools.flatMap((pool) => (feeByPool[pool.address] ? [feeByPool[pool.address].feeRate * 100] : []));
@@ -142,7 +142,7 @@ async function Planner({ searchParams }: Pick<PageProps<"/lp">, "searchParams">)
             }}
           </StagePanel>
         </Suspense>
-        <Suspense fallback={<BlockSkeleton height={176} />}>
+        <Suspense fallback={<BlockSkeleton height={176} stage="history" />}>
           <StagePanel stage="history" load={history}>
             {({ prices }) => {
               if (prices.length < 2) {
@@ -170,7 +170,7 @@ async function Planner({ searchParams }: Pick<PageProps<"/lp">, "searchParams">)
         </Suspense>
       </div>
       <Panel icon="ArrowsExchangeBulk" title={`${pair.label} pools`} info={INFO.table} tour="lp-table">
-        <Suspense fallback={<BlockSkeleton height={44 + 64 * 6} />}>
+        <Suspense fallback={<BlockSkeleton height={44 + 64 * 6} stage="history" />}>
           <StagePanel load={rows}>
             {(planned) =>
               planned.length ? <LpTable rows={planned} /> : <EmptyState icon="ArrowsExchangeBulk">No pools with $50k or more in reserves</EmptyState>
@@ -180,7 +180,7 @@ async function Planner({ searchParams }: Pick<PageProps<"/lp">, "searchParams">)
       </Panel>
       <div className={grid.pair}>
         <Panel icon="ListBulk" title="Fees earned by pool" info={INFO.feesChart} term="feesEarned" tour="lp-chart">
-          <Suspense fallback={<BlockSkeleton height={360} />}>
+          <Suspense fallback={<BlockSkeleton height={360} stage="history" />}>
             <StagePanel load={rows}>
               {(planned) => {
                 const earning = planned.filter((row) => (row.feesUsd ?? 0) > 0);
@@ -205,7 +205,7 @@ async function Planner({ searchParams }: Pick<PageProps<"/lp">, "searchParams">)
           </Suspense>
         </Panel>
         <Panel icon="ChartLineBulk" title={`${baseSymbol} in ${quoteSymbol}`} info={INFO.price}>
-          <Suspense fallback={<BlockSkeleton height={406} />}>
+          <Suspense fallback={<BlockSkeleton height={406} stage="history" />}>
             <StagePanel stage="history" load={history}>
               {({ prices }) => {
                 if (prices.length < 2) return <EmptyState icon="ChartLineBulk">No price history yet</EmptyState>;

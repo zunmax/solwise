@@ -99,7 +99,7 @@ async function HoldingsSection({ params }: Pick<PageProps<"/wallet/[address]">, 
       </PageHeader>
       <PageTour id="holdings" steps={TOUR} />
       <div className={grid.stats}>
-        <Suspense fallback={<BlockSkeleton height={176} />}>
+        <Suspense fallback={<BlockSkeleton height={176} stage="balances" />}>
           <StagePanel stage="balances" load={Promise.all([holdings, holdingsCapped(address)])}>
             {([items, capped]) => {
               const change = walletChange24h(items);
@@ -121,7 +121,7 @@ async function HoldingsSection({ params }: Pick<PageProps<"/wallet/[address]">, 
             }}
           </StagePanel>
         </Suspense>
-        <Suspense fallback={<BlockSkeleton height={176} />}>
+        <Suspense fallback={<BlockSkeleton height={176} stage="balances" />}>
           <StagePanel stage="balances" load={holdings}>
             {(items) => {
               const lookalikes = items.filter((holding) => holding.isLookalike).length;
@@ -143,7 +143,7 @@ async function HoldingsSection({ params }: Pick<PageProps<"/wallet/[address]">, 
             }}
           </StagePanel>
         </Suspense>
-        <Suspense fallback={<BlockSkeleton height={176} />}>
+        <Suspense fallback={<BlockSkeleton height={176} stage="exit" />}>
           <StagePanel stage="exit" load={withSellable}>
             {([items, byMint]) => {
               const total = totalValueUsd(items);
@@ -169,7 +169,7 @@ async function HoldingsSection({ params }: Pick<PageProps<"/wallet/[address]">, 
         </Suspense>
       </div>
       <Panel icon="MoneybagBulk" title="Idle money" info={INFO.idle} term="idle" tour="wallet-idle">
-        <Suspense fallback={<BlockSkeleton height={44 + 64 * 3.5} />}>
+        <Suspense fallback={<BlockSkeleton height={44 + 64 * 3.5} stage="idle" />}>
           <StagePanel stage="idle" load={idle}>
             {(suggestions) =>
               suggestions.length ? (
@@ -182,7 +182,7 @@ async function HoldingsSection({ params }: Pick<PageProps<"/wallet/[address]">, 
         </Suspense>
       </Panel>
       <Panel icon="ListBulk" title="Holdings by value" info={INFO.chart}>
-        <Suspense fallback={<BlockSkeleton height={360} />}>
+        <Suspense fallback={<BlockSkeleton height={360} stage="balances" />}>
           <StagePanel stage="balances" load={holdings}>
             {(items) => {
               const charted = items.filter((holding) => !holding.isLookalike && (holding.valueUsd ?? 0) > 0).slice(0, CHART_HOLDINGS);
@@ -209,7 +209,7 @@ async function HoldingsSection({ params }: Pick<PageProps<"/wallet/[address]">, 
         </Suspense>
       </Panel>
       <Panel icon="CurrencyDollarBulk" title="Tokens" info={INFO.tokens} tour="wallet-tokens">
-        <Suspense fallback={<BlockSkeleton height={44 + 64 * 8.5} />}>
+        <Suspense fallback={<BlockSkeleton height={44 + 64 * 8.5} stage="balances" />}>
           <StagePanel stage="balances" load={holdings}>
             {(items) =>
               items.length ? <HoldingsTable holdings={items} /> : <EmptyState icon="CurrencyDollarBulk">No tokens in this wallet</EmptyState>
@@ -218,7 +218,7 @@ async function HoldingsSection({ params }: Pick<PageProps<"/wallet/[address]">, 
         </Suspense>
       </Panel>
       <Panel icon="ArrowsExchangeBulk" title="Exit value" info={INFO.exitTable}>
-        <Suspense fallback={<BlockSkeleton height={44 + 64 * 8.5} />}>
+        <Suspense fallback={<BlockSkeleton height={44 + 64 * 8.5} stage="exit" />}>
           <StagePanel stage="exit" load={withSellable}>
             {([items, byMint]) => <ExitTable holdings={items} sellable={byMint} />}
           </StagePanel>

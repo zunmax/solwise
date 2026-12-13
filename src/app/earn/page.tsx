@@ -107,7 +107,7 @@ async function Finder({ searchParams }: Pick<PageProps<"/earn">, "searchParams">
         <StageMarker stage="rates" load={sourced} />
       </Suspense>
       <div className={grid.stats}>
-        <Suspense fallback={<BlockSkeleton height={176} />}>
+        <Suspense fallback={<BlockSkeleton height={176} stage="options" />}>
           <StagePanel stage="options" load={options}>
             {({ rows }) => {
               const best = highestYield(rows);
@@ -128,7 +128,7 @@ async function Finder({ searchParams }: Pick<PageProps<"/earn">, "searchParams">
             }}
           </StagePanel>
         </Suspense>
-        <Suspense fallback={<BlockSkeleton height={176} />}>
+        <Suspense fallback={<BlockSkeleton height={176} stage="options" />}>
           <StagePanel stage="options" load={options}>
             {({ rows }) => {
               const top = safestOption(rows);
@@ -155,7 +155,7 @@ async function Finder({ searchParams }: Pick<PageProps<"/earn">, "searchParams">
             }}
           </StagePanel>
         </Suspense>
-        <Suspense fallback={<BlockSkeleton height={176} />}>
+        <Suspense fallback={<BlockSkeleton height={176} stage="options" />}>
           <StagePanel stage="options" load={options}>
             {({ rows, unavailable }) => (
               <StatCard
@@ -177,7 +177,7 @@ async function Finder({ searchParams }: Pick<PageProps<"/earn">, "searchParams">
         </Suspense>
       </div>
       <Panel icon="ListBulk" title={`${exposure.label} options by yield`} info={INFO.table} tour="earn-table">
-        <Suspense fallback={<BlockSkeleton height={44 + 64 * 8.5} />}>
+        <Suspense fallback={<BlockSkeleton height={44 + 64 * 8.5} stage="options" />}>
           <StagePanel stage="options" load={tableData}>
             {({ rows, platformFacts }) =>
               rows.length ? (
@@ -190,7 +190,7 @@ async function Finder({ searchParams }: Pick<PageProps<"/earn">, "searchParams">
         </Suspense>
       </Panel>
       <Panel icon="BuildingStoreBulk" title="Platforms by TVL" info={INFO.platforms} term="tvl" tour="earn-platforms">
-        <Suspense fallback={<BlockSkeleton height={44 + 64 * 8.5} />}>
+        <Suspense fallback={<BlockSkeleton height={44 + 64 * 8.5} stage="platforms" />}>
           <StagePanel stage="platforms" load={platforms}>
             {(coins) => (
               <PlatformTable
