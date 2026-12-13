@@ -46,24 +46,23 @@ const STAGES: Stage[] = [
 
 const INFO = {
   apy: {
-    about:
-      "What this option pays a year, with compounding except for pool fees, which are a simple rate, and what that figure is based on. Where the platform publishes a 7-day average, that leads and the current rate is shown beside it. Rewards are incentives the platform or a partner adds; they can end at any time, and some are paid in tokens whose price can fall. For a pool of two tokens that move apart, the expected yearly loss to price moves is estimated from the last 30 days: the yearly variance of the price ratio's daily log returns divided by 8, for a full-range position; a concentrated range loses more. Different bases do not compare one for one.",
+    about: "What this option pays in a year, and what that figure is based on. Rewards are extras the platform adds; they can stop at any time.",
+    method:
+      "For a pool of two tokens, the yearly loss from their prices moving apart is estimated from the last 30 days. Rates with different bases do not compare one for one.",
   },
   safety: { about: "Solwise's own safety score for this option. The breakdown below shows each part.", method: SAFETY_METHOD },
   size: {
-    about:
-      "How much money is in this market, vault, pool or token now, and how much can leave at once: money not lent out for a lending market, what waits in a vault's withdrawal queue, or how much DEX pools can absorb for a token.",
+    about: "How much money is in it now, and how much can leave at once.",
   },
   breakdown: {
-    about: "Each part of the safety score with the figure behind it. A part CoinGecko has no figure for is left out, and the others count for more.",
+    about: "Each part of the safety score and the figure behind it. A part with no figure is left out and the others count for more.",
     method: SAFETY_METHOD,
   },
   fees: {
-    about:
-      "Fees the platform takes, as it publishes them. A cut of yield or a yearly fee is already taken out of the yield shown; a swap fee is what the pool charges traders, which is where a pool's yield comes from.",
+    about: "The fees the platform publishes. Yearly fees and cuts of the yield are already taken out of the yield shown.",
   },
   history: {
-    about: "The price over the last 90 days of the token you hold, or, when CoinGecko has no page for it, of the token that decides its safety or that it redeems into.",
+    about: "The price over the last 90 days of the token you hold, or of the token it turns back into.",
   },
   details: { about: "What the platform reports about this option beyond its rate." },
 } satisfies Record<string, Info>;

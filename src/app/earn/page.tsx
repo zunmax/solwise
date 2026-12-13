@@ -31,27 +31,25 @@ const STAGES: Stage[] = [
 
 const INFO = {
   best: {
-    about:
-      "The highest yield among the options shown that have a safety score, no warning and $1M or more in them. Check what the yield is based on before comparing it.",
+    about: "The highest yield shown that has a safety score, no warning and at least $1M in it. Check what the rate is based on before you compare.",
   },
   safest: {
-    about: "The option with the highest safety score among those shown that also passes the Safe level's rule.",
+    about: "The option with the best safety score that also meets the Safe rule.",
     method: SAFETY_METHOD,
   },
   count: {
-    about:
-      "How many options match, and how much money sits in them on Solana. Curated vaults are left out of the total, because their deposits already sit in the lending markets listed.",
+    about: "How many options match, and how much money sits in them on Solana.",
     method:
-      "Safe: a safety score of 75% or more, $10M or more in it, and money free to leave: a lending market under 95% lent out with $1M or more available. Isolated lending markets, curated vaults, fixed-yield tokens and positions whose price moves are not scored never count as Safe. Balanced: a score of 55% or more, or no score and no warning, and $1M or more in it. Everything: every option, warnings included.",
+      "Safe needs a safety score of 75% or more, at least $10M in it, and money free to leave. Balanced needs 55% or more, or no score and no warning, and at least $1M. Everything shows all, warnings included.",
   },
   table: {
-    about:
-      "Every way to earn with this exposure on Solana, highest yield first. Each yield is a yearly rate, with compounding except for pool fees, which are a simple rate, and says what it is based on: a 7-day average where the platform publishes one, a current rate, what a token earned over 90 days, a fixed rate to maturity, or a pool's fees before impermanent loss. Exit shows how much can be withdrawn or sold at once. Fees are those the platform publishes: ongoing fees are already taken from the yield, while deposit and withdrawal fees are charged once on the amount moved; fees Solwise cannot read say so. Open an option for its safety breakdown and details.",
-    method: SAFETY_METHOD,
+    about: "Every way to earn with this kind of token on Solana, highest yield first. Open an option to see its safety and details.",
+    method:
+      "Each yield is a yearly rate and says what it is based on, such as a 7-day average, the current rate or a fixed rate. Pool yields are fees before losses from price moves. Exit is how much can be taken out at once.",
   },
   platforms: {
-    about: "The platforms behind these options, largest first, with the market value of their own token. A bigger platform has more at stake, but size is not proof of safety.",
-    method: "Total value locked, and the market cap of the platform's token divided by it.",
+    about: "The platforms behind these options, biggest first. A bigger platform has more at stake, but size does not prove it is safe.",
+    method: "Size is the money locked in the platform (TVL). The token figure is the platform token's market cap divided by that.",
   },
 } satisfies Record<string, Info>;
 

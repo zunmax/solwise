@@ -32,20 +32,18 @@ const ESTIMATE = "These are Solwise's own estimates from past data, not financia
 const INFO = {
   pools: {
     about: "How many pools hold exactly these two tokens on Orca, Raydium and Meteora, and how much money sits in them.",
-    method: "Pools are matched on the two token mint addresses, never on names, so copycat pools are left out. Pools under $50k are skipped.",
+    method: "Pools are matched by token address, never by name, so copycat pools are left out. Pools under $50k are skipped.",
   },
   fees: {
-    about: "The swap fee each pool charges, from the cheapest to the dearest pool of this pair.",
-    method:
-      "Each pool's fee is read from its own account on Solana. Meteora DLMM shows its base fee; a variable fee is added on top when prices move fast.",
+    about: "The swap fee each pool charges, cheapest first.",
+    method: "Read from each pool's own account on Solana. Meteora DLMM shows its base fee and adds more when prices move fast.",
   },
   price: {
-    about: "How the first token's price moved against the second over the last 30 days, using the busiest pool. Price moves cause impermanent loss.",
+    about: "How the first token's price moved against the second over the last 30 days. Price moves cause impermanent loss.",
   },
   table: {
-    about:
-      "What a deposit made 30 days ago would have earned in each pool. Fees earned minus impermanent loss gives the net result.",
-    method: `Fees = deposit × the pool's 30-day fees to liquidity providers ÷ the pool's reserve. Concentrated pools (Orca Whirlpool, Raydium CLMM, Meteora DLMM) earn only on days the price closes inside your range, at the pool's average rate. That assumes your range is about as wide as a typical position in the pool: a narrower range earns more while in range and loses more once the price leaves it. Impermanent loss compares the position with simply holding both tokens. ${ESTIMATE}`,
+    about: "What a deposit made 30 days ago would have earned in each pool: fees earned minus impermanent loss.",
+    method: `Fees use each pool's last 30 days. Concentrated pools earn only on days the price ends inside your range. Impermanent loss compares the pool with just holding both tokens. ${ESTIMATE}`,
   },
   feesChart: {
     about: "The fees each pool would have paid on your deposit over the last 30 days, before impermanent loss.",

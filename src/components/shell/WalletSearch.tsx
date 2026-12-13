@@ -7,13 +7,12 @@ import button from "@/components/ui/Button.module.css";
 import styles from "./WalletSearch.module.css";
 
 type Props = {
-  large?: boolean;
   /** The wallet page to open; Holdings when left out. */
   section?: "loans";
 };
 
-/** The compact form is Loopo's search field and opens on Enter; the large one has a labelled button. Starts empty. */
-export function WalletSearch({ large = false, section }: Props) {
+/** The address field with its button. Starts empty; the app never fills in an address. */
+export function WalletSearch({ section }: Props) {
   const router = useRouter();
   const [address, setAddress] = useState("");
 
@@ -24,24 +23,22 @@ export function WalletSearch({ large = false, section }: Props) {
   }
 
   return (
-    <form className={large ? `${styles.form} ${styles.large}` : styles.form} onSubmit={openWallet} role="search">
+    <form className={styles.form} onSubmit={openWallet} role="search">
       <span className={styles.field}>
         <Icon name="Search" size={16} className={styles.icon} />
         <input
           className={styles.input}
           value={address}
           onChange={(event) => setAddress(event.target.value)}
-          placeholder={large ? "Paste a Solana wallet address" : "Search a wallet address"}
+          placeholder="Paste a Solana wallet address"
           aria-label="Solana wallet address"
           autoComplete="off"
           spellCheck={false}
         />
       </span>
-      {large && (
-        <button className={`${button.accent} ${button.large}`} type="submit">
-          Check wallet
-        </button>
-      )}
+      <button className={`${button.accent} ${button.large}`} type="submit">
+        Check wallet
+      </button>
     </form>
   );
 }

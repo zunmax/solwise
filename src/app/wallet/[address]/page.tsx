@@ -15,7 +15,6 @@ import { StageProvider, type Stage } from "@/components/loading/Stages";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { WalletProblem } from "@/components/shell/WalletProblem";
 import { formatAmount, formatPercent, formatPrice, formatUsd } from "@/lib/format";
-import { SAFETY_METHOD } from "@/lib/yieldFinder";
 import { getIdleSuggestions } from "@/server/earn/idle";
 import { getHoldings, getSellableByMint, holdingsCapped, MAX_HOLDINGS, totalValueUsd, type Holding } from "@/server/holdings";
 import { openWallet } from "./openWallet";
@@ -30,11 +29,11 @@ const STAGES: Stage[] = [
 const CHART_HOLDINGS = 12;
 
 const PRICE_METHOD =
-  "The coin's market price is used when it is under 15 minutes old; otherwise the token's onchain pool price. Lookalike tokens copy a well-known symbol and its price, so their value is left out.";
+  "Uses the market price when it is under 15 minutes old, otherwise the price in the token's trading pool. Lookalike tokens are left out of the value.";
 
 const INFO = {
   value: {
-    about: `What the tokens in this wallet are worth now, and how that changed over 24 hours. The ${MAX_HOLDINGS} largest holdings are read; a "+" after the count means the wallet holds more, each worth less than the smallest shown.`,
+    about: `What the tokens in this wallet are worth now, and how that changed in 24 hours. Only the ${MAX_HOLDINGS} largest are read; a "+" means there are more.`,
     method: PRICE_METHOD,
   },
   risks: {
@@ -42,21 +41,20 @@ const INFO = {
     method: "Freeze powers are read from each token's mint account on Solana. A lookalike is an unlisted token that uses the symbol of one of the 250 largest coins.",
   },
   exit: {
-    about: "How much of this wallet could actually be sold before each token's price falls 2%. A token can be worth a lot on paper and still be hard to sell.",
-    method: "For listed coins: the 2% sell depth of every usable exchange market. For unlisted tokens: the share of the largest pool's reserves that moves its price 2%. The 25 largest holdings worth $1 or more are checked. This is Solwise's own estimate.",
+    about: "How much of this wallet could be sold before prices fall 2%. A token can be worth a lot on paper and still be hard to sell.",
+    method: "Uses exchange order books for listed coins and the biggest pool for other tokens. The 25 largest holdings worth $1 or more are checked. This is Solwise's own estimate.",
   },
   chart: {
     about: "The wallet's 12 largest holdings by value. Hover a bar to see the amount and price.",
     method: PRICE_METHOD,
   },
   tokens: {
-    about: "Every token in the wallet with its amount, price, value, 24-hour change and the issuer's powers. Copy any mint address to look it up yourself.",
+    about: "Every token in the wallet with its amount, price, value, 24-hour change and what its issuer can do.",
     method: `${PRICE_METHOD} Issuer powers marked "unknown" could not be confirmed from the chain.`,
   },
   idle: {
-    about:
-      "Stablecoins, SOL and BTC in this wallet that earn nothing as held, each with the highest-yield option of the same exposure that passes the yield finder's Safe rule, and what it would pay on this balance in a year. Staking tokens and yield-bearing dollars already earn, so they are left out.",
-    method: `${SAFETY_METHOD} The yearly figure is the balance times the option's yield; it is an estimate and changes with the rate. Balances under $10 are left out.`,
+    about: "Stablecoins, SOL and BTC that earn nothing as they sit, each with the best Safe way to earn on it and what that would pay in a year.",
+    method: "The yearly figure is the balance times the yield, so it changes when the rate does. Balances under $10 are left out.",
   },
   exitTable: {
     about: "For each checked token, its value and how much of it could be sold before its price falls 2%.",

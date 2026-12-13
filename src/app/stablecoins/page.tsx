@@ -40,7 +40,7 @@ const SOLANA_SUPPLY_METHOD = "The supply of each coin's Solana mint times its on
 
 const INFO = {
   supply: {
-    about: "The combined market value of the 30 largest stablecoins across every chain, how much of it is on Solana, and the biggest coin's share.",
+    about: "The total value of the 30 largest stablecoins on every chain, how much of it is on Solana, and the biggest coin's share.",
     method: SOLANA_SUPPLY_METHOD,
   },
   freeze: {
@@ -52,9 +52,8 @@ const INFO = {
     method: POWERS_METHOD,
   },
   table: {
-    about:
-      "The 30 largest stablecoins by market value, with live price, 24-hour change, how much of each is on Solana, how many chains each lives on, and its Solana mint address to copy.",
-    method: `Prices older than 15 minutes are hidden, so a stale price never shows as current. Not every stablecoin targets $1: EURC follows the euro. ${SOLANA_SUPPLY_METHOD}`,
+    about: "The 30 largest stablecoins with their price, 24-hour change, how much is on Solana and how many chains each is on.",
+    method: "Prices older than 15 minutes are hidden. Not every stablecoin aims for $1: EURC follows the euro.",
   },
   onSolana: {
     about: "The stablecoins with the most value on Solana.",

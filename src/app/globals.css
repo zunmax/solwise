@@ -114,10 +114,12 @@
   margin: 0;
 }
 
+/** No elastic bounce past either end: Chromium on Windows and Safari otherwise pull the sheet away, leaving a blank gap. */
 html,
 body {
   max-width: 100vw;
   overflow-x: hidden;
+  overscroll-behavior-y: none;
 }
 
 /**

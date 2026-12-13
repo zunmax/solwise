@@ -1,7 +1,5 @@
-import { Panel } from "@/components/dashboard/Panel";
 import { PageHeader } from "./PageHeader";
-import { WalletSearch } from "./WalletSearch";
-import styles from "./WalletProblem.module.css";
+import { WalletEntry } from "./WalletEntry";
 
 type Props = {
   title: string;
@@ -15,11 +13,7 @@ export function WalletProblem({ title, message, section }: Props) {
   return (
     <>
       <PageHeader title={title} />
-      <Panel icon="AlertTriangleBulk" title={message}>
-        <div className={styles.entry}>
-          <WalletSearch large section={section} />
-        </div>
-      </Panel>
+      <WalletEntry icon="AlertTriangleBulk" title={message} section={section} />
     </>
   );
 }

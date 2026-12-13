@@ -34,14 +34,14 @@ const INFO = {
     method: "Markets marked stale or abnormal, with a spread over 2%, or with volume far above their order book are left out.",
   },
   depth: {
-    about: "How much of this coin could be sold across all usable exchanges before the price falls 2%. Compare it with the market cap to see how hard a big exit would be.",
+    about: "How much of this coin could be sold on all usable exchanges before the price falls 2%.",
     method: "The 2% sell depth of every usable market added together.",
   },
   history: { about: "The price over the last 30 days. Move along the chart to read any point." },
   powers: {
-    about: "What the issuer can do to tokens on each chain where this coin has a contract: freeze them, take them back, pause transfers, or mint more. Copy any contract address to check it yourself.",
+    about: "What the issuer can do on each chain: freeze tokens, take them back, pause transfers or mint more.",
     method:
-      "Solana mints are read from the chain. On Ethereum-style chains, including Tron, Solwise reads the contract's code, follows any proxy to the code that runs, and looks for the issuer's functions, such as blacklist, destroying blacklisted funds, pause and mint. Contracts name these functions differently, so \"Unknown\" means none Solwise knows was found, not \"no\". \"Not checked\" marks chains Solwise cannot read yet, such as TON, Aptos and Stellar, and \"No contract\" an address with no contract behind it.",
+      "Solana tokens are read from the chain. On Ethereum-style chains, Solwise reads the contract's code and looks for functions like blacklist, pause and mint. \"Unknown\" means none was found, not \"no\". \"Not checked\" marks chains Solwise cannot read yet.",
   },
 } satisfies Record<string, Info>;
 

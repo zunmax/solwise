@@ -28,7 +28,7 @@ const STAGES: Stage[] = [
   { id: "jupiter", label: "Jupiter Lend", source: "Jupiter Lend API" },
 ];
 const HEALTH_METHOD =
-  "Health is collateral × the liquidation threshold ÷ debt, using the protocol's own prices, because those decide liquidation. Below 1 the loan can be liquidated. Healthy (1.5 and up), Watch (1.1 to 1.5) and At risk (under 1.1) are Solwise's own labels, not the protocol's.";
+  "Health is collateral times its liquidation limit, divided by debt, at the lender's own prices. Below 1 the loan can be liquidated. Healthy (1.5 and up), Watch and At risk (under 1.1) are Solwise's labels.";
 
 const INFO = {
   health: {
@@ -41,12 +41,12 @@ const INFO = {
     method: "Kamino weights some borrowed tokens by a borrow factor, so its debt can be higher than the borrowed tokens' market value.",
   },
   kamino: {
-    about: "Each open Kamino loan with its health, collateral, debt and the repayment that would bring health back to 1.5. Copy the loan account to look it up on Kamino.",
-    method: `${HEALTH_METHOD} Kamino's own refreshed values are used, because the values stored onchain only update when the loan is used and can be weeks old.`,
+    about: "Each open Kamino loan with its health, collateral, debt and what to repay to bring health back to 1.5.",
+    method: HEALTH_METHOD,
   },
   jupiter: {
-    about: "Each open Jupiter Lend loan with its health, collateral, debt and the repayment that would bring health back to 1.5.",
-    method: `${HEALTH_METHOD} Most Jupiter Lend vaults price the collateral straight in the borrowed token, so a move in that token's own price, such as a dollar token's depeg, does not change the health it shows.`,
+    about: "Each open Jupiter Lend loan with its health, collateral, debt and what to repay to bring health back to 1.5.",
+    method: `${HEALTH_METHOD} Most vaults price collateral in the borrowed token, so that token losing its peg does not change the health shown.`,
   },
 } satisfies Record<string, Info>;
 

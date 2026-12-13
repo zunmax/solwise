@@ -35,25 +35,24 @@ const OI_CAVEAT = "Bybit, Bitget, MEXC and Hyperliquid open interest comes out a
 
 const INFO = {
   openInterest: {
-    about: "The total value of open perpetual positions on this coin across every tracked venue, and how much traded in 24 hours.",
+    about: "The value of all open perp positions on this coin across venues, and how much traded in 24 hours.",
     method: OI_CAVEAT,
   },
   funding: {
     about:
-      "Funding is what longs pay shorts (positive) or shorts pay longs (negative) to keep perp prices near spot. This is the average across venues, weighted by each market's open interest.",
+      "Funding is a small fee traders pay each other to keep the perp price close to the coin's real price. Positive means longs pay shorts; negative means shorts pay longs.",
     method:
-      "Venues charge funding every 1, 4 or 8 hours, and it varies by market. Every rate is converted to one 8-hour period before comparing; the yearly rate assumes it stays the same. These conversions are Solwise's own.",
+      "Venues charge every 1, 4 or 8 hours, so each rate is turned into one 8-hour period. The yearly rate assumes it stays the same. Bigger markets count for more in the average.",
   },
   spot: {
     about: "Whether perps trade above or below the coin's spot price right now.",
-    method:
-      "The median perp price across compared venues is set against the spot price averaged over all exchanges. Each venue's basis in the table is measured against that venue's own index instead, so the two can differ slightly. Contracts that cover 1,000 tokens are left out.",
+    method: "The middle perp price across venues, against the average spot price on all exchanges. Contracts that cover 1,000 tokens are left out.",
   },
   table: {
     about:
-      "Every market whose funding interval Solwise can confirm, side by side. The bar grows right when longs pay and left when shorts pay. Basis is how far the perp trades above or below its index price.",
+      "Each market side by side. The bar grows right when longs pay and left when shorts pay. Basis is how far the perp trades from its index price.",
     method:
-      "Funding intervals come from Binance, Bybit, OKX, Gate, Bitget and WhiteBIT; Hyperliquid and dYdX pay every hour. Markets on other venues are left out because their rates cannot be compared without a confirmed interval.",
+      "Payment times come from Binance, Bybit, OKX, Gate, Bitget and WhiteBIT; Hyperliquid and dYdX pay every hour. Other venues are left out, because their rates cannot be compared.",
   },
   openInterestChart: {
     about: "Where this coin's open perp positions sit, summed per venue.",

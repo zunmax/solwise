@@ -2,7 +2,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  width: min(100%, 280px);
+  width: min(100%, 560px);
 }
 
 .field {
@@ -11,8 +11,8 @@
   align-items: center;
   gap: 8px;
   min-width: 0;
-  height: 36px;
-  padding: 0 10px;
+  height: 44px;
+  padding: 0 12px;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-sm);
   background: var(--card);
@@ -40,7 +40,7 @@
   outline: 0;
   background: transparent;
   color: var(--text);
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 500;
 }
 
@@ -54,21 +54,8 @@
   font-weight: 500;
 }
 
-.large {
-  width: min(100%, 560px);
-}
-
-.large .field {
-  height: 44px;
-  padding: 0 12px;
-}
-
-.large .input {
-  font-size: 15px;
-}
-
 @media (max-width: 520px) {
-  .large {
+  .form {
     flex-direction: column;
     align-items: stretch;
   }
