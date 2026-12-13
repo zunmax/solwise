@@ -18,7 +18,7 @@ export function Panel({ id, icon, title, actions, info, children }: Props) {
     <section id={id} className={styles.panel}>
       <header className={styles.head}>
         <span className={styles.icon}>
-          <HugeiconsIcon icon={icon} size={22} strokeWidth={1.7} />
+          <HugeiconsIcon icon={icon} size={18} strokeWidth={1.8} />
         </span>
         <h2 className={styles.title}>{title}</h2>
         {info && <InfoButton title={title} info={info} />}

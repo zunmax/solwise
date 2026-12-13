@@ -1,14 +1,17 @@
-/** Grows to fill its grid cell, so cards in one row share the tallest card's height. */
+/**
+ * A label strip on a recessed card with the figures in a raised well below it. Grows to fill its grid cell, so cards
+ * in one row share the tallest card's height. */
 .card {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 18px;
+  gap: 4px;
   min-width: 0;
   min-height: 176px;
-  padding: 22px 24px;
+  padding: 4px;
+  border: 1px solid var(--line);
   border-radius: var(--radius-lg);
-  background: var(--card);
+  background: var(--sunken);
   box-shadow: var(--shadow);
 }
 
@@ -16,17 +19,17 @@
 .head {
   position: relative;
   display: flex;
-  gap: 14px;
-  padding-bottom: 18px;
-  border-bottom: 1.5px solid var(--line);
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
 }
 
 .icon {
   display: grid;
   flex: none;
   place-items: center;
-  width: 54px;
-  height: 54px;
+  width: 34px;
+  height: 34px;
   border-radius: var(--radius-sm);
   background: var(--brand);
   color: var(--brand-ink);
@@ -35,33 +38,43 @@
 .titles {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 2px;
   min-width: 0;
 }
 
 .title {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 21px;
-  font-weight: 650;
-  letter-spacing: -0.025em;
-  line-height: 1.2;
+  gap: 4px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
 }
 
 .note {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   color: var(--text-muted);
-  font-size: 14px;
+  font-size: 13px;
+}
+
+.metrics,
+.empty {
+  flex: 1;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--line);
 }
 
 .metrics {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 32px;
+  align-content: flex-end;
+  gap: 8px 28px;
 }
 
 .metric {
@@ -73,20 +86,19 @@
 
 .metricValue {
   font-size: 24px;
-  font-weight: 650;
-  letter-spacing: -0.02em;
+  font-weight: 600;
+  letter-spacing: -0.025em;
 }
 
 /** Takes the space the numbers would fill and centres its line in it. */
 .empty {
   display: grid;
-  flex: 1;
   place-items: center;
   color: var(--text-muted);
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .metricLabel {
   color: var(--text-muted);
-  font-size: 14px;
+  font-size: 13px;
 }

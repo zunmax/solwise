@@ -1,10 +1,10 @@
 .card {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 14px;
   min-height: 112px;
-  padding: 20px 22px;
-  border: 1.5px solid transparent;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   background: var(--card);
   box-shadow: var(--shadow);
@@ -22,9 +22,9 @@
   display: grid;
   flex: none;
   place-items: center;
-  width: 52px;
-  height: 52px;
-  border-radius: var(--radius-sm);
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-md);
   background: var(--brand-soft);
   color: var(--brand-strong);
 }
@@ -38,9 +38,9 @@
 }
 
 .title {
-  font-size: 18px;
-  font-weight: 650;
-  letter-spacing: -0.02em;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
 }
 
 /** At most two lines, so the cards in a row keep one height on narrow screens. */
@@ -48,20 +48,28 @@
   display: -webkit-box;
   overflow: hidden;
   color: var(--text-muted);
-  font-size: 14px;
+  font-size: 13px;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
 
 .arrow {
+  display: grid;
   flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
   color: var(--text-faint);
   transition:
+    border-color 180ms ease,
     color 180ms ease,
     transform 180ms ease;
 }
 
 .card:hover .arrow {
+  border-color: var(--brand);
   color: var(--brand-strong);
   transform: translateX(3px);
 }

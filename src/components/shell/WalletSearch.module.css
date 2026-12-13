@@ -3,11 +3,12 @@
   align-items: center;
   gap: 6px;
   width: min(100%, 380px);
-  height: 46px;
-  padding: 4px 4px 4px 16px;
-  border: 1.5px solid var(--line);
-  border-radius: var(--radius-md);
+  height: 44px;
+  padding: 4px 4px 4px 18px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
   background: var(--card);
+  box-shadow: var(--shadow);
   transition: border-color 160ms ease;
 }
 
@@ -36,15 +37,17 @@
   justify-content: center;
   gap: 8px;
   height: 100%;
-  min-width: 38px;
-  padding: 0 10px;
+  min-width: 36px;
+  padding: 0 12px;
   border: 0;
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-pill);
   background: var(--brand);
   color: var(--brand-ink);
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 160ms ease;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
 }
 
 .button:hover {
@@ -54,15 +57,15 @@
 
 .large {
   width: min(100%, 560px);
-  height: 58px;
+  height: 54px;
 }
 
 .large .input {
-  font-size: 16px;
+  font-size: 15px;
 }
 
 .large .button {
-  padding: 0 18px;
+  padding: 0 20px;
 }
 
 @media (max-width: 600px) {

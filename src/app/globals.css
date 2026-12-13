@@ -1,18 +1,21 @@
 :root {
   color-scheme: light;
-  --frame: #f4f7f1;
-  --sidebar: #fbfcfa;
+  /** The page behind the sidebar and the content sheet. */
+  --frame: #f2f5ef;
   --card: #ffffff;
-  --line: #e1e8da;
-  --text: #0f172a;
-  --text-muted: #5b6878;
-  --text-faint: #8a96a6;
+  /** Recessed areas inside a card: table headers, wells and empty states. */
+  --sunken: #f8faf6;
+  --line: #e7ebe3;
+  --line-strong: #d9dfd3;
+  --text: #1c221b;
+  --text-muted: #687266;
+  --text-faint: #8d968b;
   --brand: #4bcc00;
   --brand-strong: #239200;
   --brand-soft: #e8fcc9;
   --brand-ink: #0b1a03;
-  --bar: #edf1e8;
-  --bar-hover: #dfe8d5;
+  --bar: #eef2ea;
+  --bar-hover: #dfe6d8;
   /** The light band that moves across loading placeholders. */
   --skeleton-sweep: rgb(255 255 255 / 0.6);
   --good: #00873a;
@@ -21,32 +24,36 @@
   --warn-soft: #fff0dc;
   --bad: #d42a24;
   --bad-soft: #ffe4e2;
-  --neutral-soft: #eef1f4;
-  --shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px rgb(15 23 42 / 0.04);
-  --sidebar-width: 268px;
-  /** Softly rounded corners: cards, inner boxes, controls, then badges and bars. */
-  --radius-lg: 10px;
-  --radius-md: 8px;
-  --radius-sm: 6px;
-  --radius-xs: 3px;
+  --neutral-soft: #f0f2ee;
+  --shadow: 0 1px 4px rgb(0 0 0 / 0.05);
+  --shadow-overlay: 0 16px 32px -12px rgb(12 20 10 / 0.16), 0 1px 2px rgb(12 20 10 / 0.05);
+  --sidebar-width: 256px;
+  /** The content sheet, then cards, inner boxes, controls and small marks; pills are fully round. */
+  --radius-sheet: 22px;
+  --radius-lg: 14px;
+  --radius-md: 10px;
+  --radius-sm: 8px;
+  --radius-xs: 6px;
+  --radius-pill: 999px;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --frame: #0d1217;
-    --sidebar: #11171d;
-    --card: #151c23;
-    --line: #232d37;
-    --text: #e8eef4;
-    --text-muted: #9aa8b8;
-    --text-faint: #6c7b8c;
+    --frame: #0e100e;
+    --card: #161816;
+    --sunken: #121412;
+    --line: #262926;
+    --line-strong: #333733;
+    --text: #ececec;
+    --text-muted: #9ca39a;
+    --text-faint: #848b82;
     --brand: #4bcc00;
     --brand-strong: #80e038;
     --brand-soft: #1b2b10;
     --brand-ink: #0b1a03;
-    --bar: #1f2831;
-    --bar-hover: #2a3540;
+    --bar: #222522;
+    --bar-hover: #2f332e;
     --skeleton-sweep: rgb(255 255 255 / 0.05);
     --good: #32ca5b;
     --good-soft: #10291a;
@@ -54,8 +61,9 @@
     --warn-soft: #2f2011;
     --bad: #ff5a52;
     --bad-soft: #351514;
-    --neutral-soft: #1f2831;
+    --neutral-soft: #1f221f;
     --shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+    --shadow-overlay: 0 16px 32px -12px rgb(0 0 0 / 0.6), 0 0 0 1px #2e322e;
   }
 }
 
@@ -76,7 +84,7 @@ body {
   color: var(--text);
   background: var(--frame);
   font-family: var(--font-sans), system-ui, sans-serif;
-  font-size: 15px;
+  font-size: 14px;
   line-height: 1.45;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;

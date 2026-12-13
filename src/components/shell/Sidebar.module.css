@@ -4,11 +4,10 @@
   z-index: 30;
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 22px;
   width: var(--sidebar-width);
-  padding: 24px 16px 20px;
-  background: var(--sidebar);
-  border-right: 1px solid var(--line);
+  padding: 22px 14px 16px;
+  background: var(--frame);
 }
 
 .sidebarHead {
@@ -21,10 +20,10 @@
 .brand {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 0 8px;
+  gap: 8px;
+  padding: 0 6px;
   font-family: var(--font-brand), var(--font-sans), sans-serif;
-  font-size: 25px;
+  font-size: 22px;
   font-weight: 800;
   letter-spacing: -0.04em;
   color: var(--text);
@@ -35,7 +34,7 @@
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
-  gap: 18px;
+  gap: 20px;
   min-height: 0;
 }
 
@@ -46,10 +45,10 @@
 }
 
 .sectionTitle {
-  padding: 0 12px 6px;
-  font-size: 12px;
+  padding: 0 10px 4px;
+  font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--text-faint);
 }
@@ -57,19 +56,22 @@
 .link {
   display: flex;
   align-items: center;
-  gap: 12px;
-  height: 48px;
-  padding: 0 8px;
-  border-radius: var(--radius-sm);
+  gap: 10px;
+  height: 38px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
   font-weight: 500;
-  color: var(--text);
+  color: var(--text-muted);
   transition:
     background-color 160ms ease,
+    border-color 160ms ease,
     color 160ms ease;
 }
 
 .link:hover {
   background: var(--bar);
+  color: var(--text);
 }
 
 .pending {
@@ -85,26 +87,29 @@
 
 .icon {
   display: grid;
+  flex: none;
   place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: var(--radius-xs);
+  width: 20px;
+  height: 20px;
+  color: var(--text-faint);
+  transition: color 160ms ease;
+}
+
+.link:hover .icon {
   color: var(--text-muted);
-  transition:
-    background-color 160ms ease,
-    color 160ms ease;
 }
 
 .active,
 .active:hover {
+  border-color: color-mix(in srgb, var(--brand) 35%, transparent);
   background: var(--brand-soft);
   color: var(--brand-strong);
   font-weight: 600;
 }
 
-.active .icon {
-  background: var(--brand);
-  color: var(--brand-ink);
+.active .icon,
+.active:hover .icon {
+  color: var(--brand-strong);
 }
 
 .attribution {
@@ -114,9 +119,10 @@
   gap: 12px;
   margin-top: auto;
   padding: 12px 14px;
-  border: 1.5px solid var(--line);
-  border-radius: var(--radius-md);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
   background: var(--card);
+  box-shadow: var(--shadow);
   transition: border-color 160ms ease;
 }
 
@@ -144,7 +150,7 @@
 
 .geckoName {
   color: var(--text);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 650;
   transition: color 160ms ease;
 }
@@ -204,7 +210,7 @@
     justify-content: space-between;
     height: 60px;
     padding: 0 12px 0 8px;
-    background: var(--sidebar);
+    background: var(--frame);
     border-bottom: 1px solid var(--line);
   }
 
@@ -218,10 +224,10 @@
   .closeButton {
     display: grid;
     place-items: center;
-    width: 42px;
-    height: 42px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-sm);
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-pill);
     background: var(--card);
     cursor: pointer;
   }

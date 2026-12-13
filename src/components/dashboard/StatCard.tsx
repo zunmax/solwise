@@ -20,7 +20,7 @@ export function StatCard({ icon, title, note, badge, metrics, info, empty = "No 
     <section className={styles.card}>
       <div className={styles.head}>
         <span className={styles.icon}>
-          <HugeiconsIcon icon={icon} size={26} strokeWidth={1.8} />
+          <HugeiconsIcon icon={icon} size={19} strokeWidth={1.8} />
         </span>
         <div className={styles.titles}>
           <h2 className={styles.title}>

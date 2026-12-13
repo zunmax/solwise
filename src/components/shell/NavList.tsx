@@ -83,7 +83,7 @@ export function NavList({ activePath, activeSection, wallet }: Props) {
                 aria-current={active ? "page" : undefined}
               >
                 <span className={styles.icon}>
-                  <HugeiconsIcon icon={item.icon} size={20} strokeWidth={1.7} />
+                  <HugeiconsIcon icon={item.icon} size={18} strokeWidth={1.7} />
                 </span>
                 {item.label}
                 <NavPending />

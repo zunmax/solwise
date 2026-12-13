@@ -8,14 +8,14 @@ export function SectionCard({ href, icon, title, text }: { href: string; icon: I
   return (
     <Link href={href} className={styles.card}>
       <span className={styles.icon}>
-        <HugeiconsIcon icon={icon} size={24} strokeWidth={1.8} />
+        <HugeiconsIcon icon={icon} size={20} strokeWidth={1.8} />
       </span>
       <span className={styles.body}>
         <span className={styles.title}>{title}</span>
         <span className={styles.text}>{text}</span>
       </span>
       <span className={styles.arrow} aria-hidden="true">
-        <HugeiconsIcon icon={ArrowRight01Icon} size={20} strokeWidth={2} />
+        <HugeiconsIcon icon={ArrowRight01Icon} size={16} strokeWidth={2} />
       </span>
     </Link>
   );

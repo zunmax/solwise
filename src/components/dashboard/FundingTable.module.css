@@ -14,7 +14,7 @@
   position: relative;
   width: 110px;
   height: 10px;
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-pill);
   background: var(--bar);
 }
 
@@ -24,7 +24,7 @@
   top: -3px;
   bottom: -3px;
   left: 50%;
-  width: 1.5px;
+  width: 1px;
   background: var(--text-faint);
 }
 
@@ -33,7 +33,7 @@
   position: absolute;
   top: 0;
   bottom: 0;
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-pill);
 }
 
 .positive {

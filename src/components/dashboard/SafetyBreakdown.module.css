@@ -36,14 +36,14 @@
 .track {
   height: 8px;
   overflow: hidden;
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-pill);
   background: var(--bar);
 }
 
 .fill {
   display: block;
   height: 100%;
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-pill);
 }
 
 .good {

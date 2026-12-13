@@ -4,17 +4,17 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px 20px;
-  min-height: 56px;
-  padding: 8px 10px 8px 8px;
+  min-height: 52px;
+  padding: 6px 10px 6px 6px;
   border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  background: var(--card);
+  border-radius: var(--radius-pill);
+  background: var(--sunken);
 }
 
 .steps {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 4px;
   list-style: none;
 }
 
@@ -24,12 +24,14 @@
   gap: 8px;
   height: 38px;
   padding: 0 14px 0 6px;
-  border-radius: var(--radius-sm);
-  font-size: 14px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
   transition:
     background-color 300ms ease,
+    border-color 300ms ease,
     color 300ms ease;
 }
 
@@ -38,8 +40,8 @@
   place-items: center;
   width: 26px;
   height: 26px;
-  border-radius: var(--radius-xs);
-  font-size: 12.5px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
   transition:
     background-color 300ms ease,
     color 300ms ease;
@@ -54,12 +56,14 @@
 }
 
 .current {
-  background: var(--brand-soft);
+  border-color: var(--line);
+  background: var(--card);
+  box-shadow: var(--shadow);
   color: var(--brand-strong);
 }
 
 .current .marker {
-  background: var(--card);
+  background: var(--brand-soft);
 }
 
 .done {
@@ -84,15 +88,20 @@
   flex: 1 1 260px;
   padding-right: 10px;
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: 12.5px;
   text-align: right;
 }
 
+/** Once the steps wrap onto several lines a pill no longer fits, so the bar becomes a rounded card. */
 @media (max-width: 600px) {
+  .bar {
+    border-radius: var(--radius-lg);
+  }
+
   .step {
     height: 34px;
     padding-right: 10px;
-    font-size: 13px;
+    font-size: 12.5px;
   }
 
   .now {

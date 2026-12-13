@@ -3,7 +3,7 @@
   align-items: flex-start;
   gap: 14px;
   padding: 16px 20px;
-  border: 1.5px solid var(--warn);
+  border: 1px solid color-mix(in srgb, var(--warn) 40%, transparent);
   border-radius: var(--radius-lg);
   background: var(--warn-soft);
   color: var(--text);
@@ -13,22 +13,22 @@
   display: grid;
   flex: none;
   place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: var(--radius-sm);
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-md);
   background: var(--card);
   color: var(--warn);
 }
 
 .title {
   margin: 0 0 4px;
-  font-size: 15px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 600;
 }
 
 .text {
   margin: 0;
   color: var(--text-muted);
-  font-size: 14px;
+  font-size: 13.5px;
   line-height: 1.5;
 }
