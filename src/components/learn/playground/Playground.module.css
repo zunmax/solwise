@@ -1,0 +1,609 @@
+.lab {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 12px;
+  align-items: stretch;
+}
+
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+}
+
+.intro {
+  color: var(--body);
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+
+/** Graph paper behind the result, drawn as hard-edged lines with gradient functions; tall enough that results never jump. */
+.result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 300px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background:
+    linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 18px 18px,
+    linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / 18px 18px,
+    var(--card);
+  text-align: center;
+}
+
+.slider {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sliderHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.sliderHead strong {
+  font-size: 18px;
+}
+
+.slider input {
+  width: 100%;
+  height: 28px;
+  accent-color: var(--brand);
+}
+
+.segmentRow {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.segmentLabel {
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.segment {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  padding: 3px;
+  border-radius: var(--radius-md);
+  background: var(--hover);
+  width: max-content;
+  max-width: 100%;
+}
+
+.segmentOption {
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.segmentOn {
+  background: var(--card);
+  box-shadow: var(--shadow), inset 0 0 0 1px var(--line);
+  color: var(--text);
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.switch {
+  position: relative;
+  flex: none;
+  width: 40px;
+  height: 22px;
+  border-radius: var(--radius-pill);
+  background: var(--line-strong);
+  transition: background-color 200ms ease;
+}
+
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+  transition: transform 240ms cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+.switchOn {
+  background: var(--brand);
+}
+
+.switchOn::after {
+  transform: translateX(18px);
+}
+
+.readLabel {
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.readValue {
+  font-size: 40px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+.readValue.neutral {
+  color: var(--text);
+}
+
+.readValue.brand {
+  color: var(--brand-strong);
+}
+
+.readValue.good {
+  color: var(--good);
+}
+
+.readValue.warn {
+  color: var(--warn);
+}
+
+.readValue.bad {
+  color: var(--bad);
+}
+
+/** Holds three lines, so a longer sentence does not move the figure above it. */
+.say {
+  max-width: 420px;
+  min-height: 66px;
+  color: var(--body);
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+
+.meter {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: min(340px, 100%);
+}
+
+.zones {
+  position: relative;
+  display: flex;
+  gap: 2px;
+  height: 14px;
+}
+
+.zones > span:not(.marker) {
+  height: 100%;
+}
+
+.zones > span:first-child {
+  border-radius: var(--radius-pill) 0 0 var(--radius-pill);
+}
+
+.zones > span:nth-last-child(2) {
+  border-radius: 0 var(--radius-pill) var(--radius-pill) 0;
+}
+
+.marker {
+  position: absolute;
+  top: -5px;
+  width: 4px;
+  height: 24px;
+  margin-left: -2px;
+  border-radius: 2px;
+  background: var(--text);
+  box-shadow: 0 0 0 2px var(--card);
+  transition: left 380ms cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+
+.zoneLabels {
+  display: flex;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.zoneLabels span {
+  overflow: hidden;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.zones .brand,
+.compareFill.brand {
+  background: var(--brand);
+}
+
+.zones .good,
+.compareFill.good {
+  background: var(--good-fill);
+}
+
+.zones .warn,
+.compareFill.warn {
+  background: var(--warn-fill);
+}
+
+.zones .bad,
+.compareFill.bad {
+  background: var(--bad-fill);
+}
+
+.zones .neutral,
+.compareFill.neutral {
+  background: var(--line-strong);
+}
+
+.compare {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(380px, 100%);
+}
+
+.compareRow {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) 84px;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.compareLabel {
+  color: var(--text-muted);
+}
+
+.compareTrack {
+  height: 12px;
+  border-radius: var(--radius-pill);
+  background: var(--line);
+  overflow: hidden;
+}
+
+.compareFill {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-pill);
+  transition: width 400ms cubic-bezier(0.3, 1.2, 0.5, 1);
+}
+
+.compareValue {
+  color: var(--text);
+  text-align: right;
+}
+
+/* Coin jar */
+
+.jarPlay {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  width: 100%;
+}
+
+.zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-height: 220px;
+  padding: 12px;
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.zoneTitle {
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.zoneSum {
+  color: var(--text-muted);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.coins {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+}
+
+.coin {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--coin);
+  box-shadow: inset 0 -3px 0 var(--coin-edge);
+  color: #4a3700;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.drop {
+  animation: drop 420ms cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+
+.extra {
+  width: 26px;
+  height: 26px;
+  background: var(--brand);
+  box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--brand) 60%, #000000 40%);
+  color: var(--brand-ink);
+  font-size: 8.5px;
+  animation: pop 450ms cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+.jar {
+  display: flex;
+  flex-wrap: wrap-reverse;
+  align-content: flex-start;
+  justify-content: center;
+  gap: 4px;
+  width: min(170px, 100%);
+  min-height: 140px;
+  margin-top: auto;
+  padding: 10px 6px;
+  border: 3px solid var(--line-strong);
+  border-top: 0;
+  border-radius: 0 0 24px 24px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.action {
+  height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--text);
+  color: var(--text);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.actionMain {
+  background: var(--text);
+  color: var(--card);
+}
+
+.action:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* Lists inside results */
+
+.parts {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: min(380px, 100%);
+  text-align: left;
+}
+
+.flags {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: min(400px, 100%);
+  text-align: left;
+}
+
+.flag {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-size: 13.5px;
+}
+
+.flag b {
+  font-weight: 600;
+}
+
+.flag small {
+  display: block;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.pass,
+.fail {
+  flex: none;
+  height: 22px;
+  padding: 0 8px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius-pill);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.pass {
+  background: var(--good-soft);
+  color: var(--good);
+}
+
+.fail {
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+
+/* Spot the answer */
+
+.spot {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.spotItems {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 10px;
+}
+
+.spotItem {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 92px;
+  padding: 14px;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  box-shadow: inset 0 0 0 1.5px var(--line-strong);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    box-shadow 150ms ease,
+    background-color 150ms ease;
+}
+
+.spotItem b {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.spotItem small {
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+.spotPicked {
+  background: var(--brand-soft);
+  box-shadow: inset 0 0 0 2px var(--brand);
+}
+
+.spotRight {
+  background: var(--good-soft);
+  box-shadow: inset 0 0 0 2px var(--good-fill);
+}
+
+.spotWrong {
+  background: var(--bad-soft);
+  box-shadow: inset 0 0 0 2px var(--bad-fill);
+}
+
+.spotWhy {
+  margin-top: 4px;
+  color: var(--body);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.spotBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 40px;
+  color: var(--text-muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+@keyframes drop {
+  from {
+    transform: translateY(-50px) scale(0.8);
+    opacity: 0;
+  }
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.5);
+    opacity: 0;
+  }
+}
+
+@media (max-width: 900px) {
+  .lab {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .result {
+    min-height: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .jarPlay {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .zone {
+    min-height: 0;
+  }
+
+  .readValue {
+    font-size: 32px;
+  }
+
+  .compareRow {
+    grid-template-columns: 76px minmax(0, 1fr) 72px;
+  }
+}

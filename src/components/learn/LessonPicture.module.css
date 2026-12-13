@@ -1,0 +1,199 @@
+.picture {
+  display: grid;
+  place-items: center;
+  min-height: 140px;
+  padding: 12px;
+  border-radius: var(--radius-lg);
+  background: var(--sunken);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.svg {
+  width: 100%;
+  max-width: 220px;
+  height: auto;
+}
+
+.svgLabel {
+  fill: var(--text);
+  font-family: var(--font-sans), sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.svgNote {
+  fill: var(--text-muted);
+  font-family: var(--font-sans), sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.svgBad {
+  fill: var(--bad);
+}
+
+.caption {
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.gridWrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.grid {
+  width: 92px;
+  height: 92px;
+}
+
+.bars {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 14px;
+  width: 100%;
+  height: 120px;
+}
+
+.bar {
+  display: flex;
+  flex: 0 1 70px;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  height: 100%;
+}
+
+.barValue {
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.barTrack {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  width: 100%;
+  max-width: 46px;
+}
+
+.barFill {
+  width: 100%;
+  border-radius: 6px 6px 3px 3px;
+}
+
+.barLabel {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meter {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(220px, 100%);
+}
+
+.zones {
+  position: relative;
+  display: flex;
+  gap: 2px;
+  height: 14px;
+}
+
+.zones > span:not(.marker) {
+  height: 100%;
+}
+
+.zones > span:first-child {
+  border-radius: var(--radius-pill) 0 0 var(--radius-pill);
+}
+
+.zones > span:nth-last-child(2) {
+  border-radius: 0 var(--radius-pill) var(--radius-pill) 0;
+}
+
+.marker {
+  position: absolute;
+  top: -5px;
+  width: 4px;
+  height: 24px;
+  margin-left: -2px;
+  border-radius: 2px;
+  background: var(--text);
+  box-shadow: 0 0 0 2px var(--sunken);
+}
+
+.pair {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: var(--text-muted);
+  font-size: 11.5px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 96px;
+  text-align: center;
+}
+
+.tileIcon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--text);
+}
+
+.tileLabel {
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.large {
+  max-width: 180px;
+}
+
+.large .tileIcon {
+  width: 72px;
+  height: 72px;
+  border-radius: 20px;
+}
+
+.large .tileLabel {
+  font-size: 14px;
+}

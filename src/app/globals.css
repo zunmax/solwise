@@ -47,6 +47,9 @@
   --bad-fill: #e5484d;
   --bad-soft: #fdeeee;
   --neutral-soft: #f4f4f5;
+  /** Coin drawings in Learn lessons. */
+  --coin: #f2c94c;
+  --coin-edge: #c99a17;
   --shadow: 0 1px 4px rgb(0 0 0 / 0.05);
   --shadow-overlay: 0 16px 32px -12px rgb(13 13 18 / 0.12), 0 1px 2px rgb(13 13 18 / 0.05);
   --shadow-button: 0 9px 8px rgb(0 0 0 / 0.04), inset 0 1px 0 rgb(255 255 255 / 0.18);
@@ -102,6 +105,8 @@
     --bad-fill: #e56165;
     --bad-soft: #411c19;
     --neutral-soft: #1f1f1f;
+    --coin: #e2b93b;
+    --coin-edge: #a57d10;
     --shadow: 0 0 0 1px #262626;
     --shadow-overlay: 0 16px 32px -12px rgb(0 0 0 / 0.6), 0 0 0 1px #2e2e2e;
     --shadow-button: 0 1px 2px rgb(0 0 0 / 0.4), inset 0 1px 0 rgb(255 255 255 / 0.06);

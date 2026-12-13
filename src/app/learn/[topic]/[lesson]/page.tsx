@@ -3,7 +3,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Icon } from "@/components/icons/Icon";
+import { ComicStrip } from "@/components/learn/ComicStrip";
+import { HintLadder } from "@/components/learn/HintLadder";
 import { LessonActions } from "@/components/learn/LessonActions";
+import { LessonQuiz } from "@/components/learn/LessonQuiz";
+import { Playground } from "@/components/learn/playground/Playground";
 import { LessonSteps } from "@/components/learn/LessonSteps";
 import { TOPIC_ICON } from "@/components/learn/topicIcons";
 import { BlockSkeleton } from "@/components/loading/Skeletons";
@@ -35,6 +39,7 @@ async function LessonContent({ params }: Pick<PageProps<"/learn/[topic]/[lesson]
   if (!found) notFound();
   const { topic, lesson, index } = found;
   const next = topic.lessons[index + 1];
+  const key = lessonKey(topic.id, lesson.id);
 
   return (
     <>
@@ -55,32 +60,34 @@ async function LessonContent({ params }: Pick<PageProps<"/learn/[topic]/[lesson]
             </span>
           </p>
           <p className={styles.summary}>{lesson.summary}</p>
-          <div className={styles.body}>
-            {lesson.body.map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
-            ))}
-          </div>
-          <section className={styles.example}>
-            <h2 className={styles.exampleTitle}>
-              <Icon name="BulbBulk" size={16} />
-              Example: {lesson.example.title}
+          {/* Each part is keyed by the lesson, so moving to the next lesson starts it fresh. */}
+          <section className={styles.part}>
+            <h2 className={styles.partTitle}>
+              <span className={styles.partNumber}>1</span>
+              The story
             </h2>
-            <ol>
-              {lesson.example.lines.map((line) => (
-                <li key={line}>{line}</li>
-              ))}
-            </ol>
+            <ComicStrip key={key} panels={lesson.panels} />
           </section>
-          <section className={styles.body}>
-            <h2 className={styles.sectionTitle}>What if…</h2>
-            <dl className={styles.cases}>
-              {lesson.cases.map((item) => (
-                <div key={item.when} className={styles.case}>
-                  <dt>{item.when}</dt>
-                  <dd>{item.then}</dd>
-                </div>
-              ))}
-            </dl>
+          <section className={styles.part}>
+            <h2 className={styles.partTitle}>
+              <span className={styles.partNumber}>2</span>
+              Try it yourself
+            </h2>
+            <Playground key={key} spec={lesson.playground} />
+          </section>
+          <section className={styles.part}>
+            <h2 className={styles.partTitle}>
+              <span className={styles.partNumber}>3</span>
+              Quick quiz
+            </h2>
+            <LessonQuiz key={key} questions={lesson.quiz} />
+          </section>
+          <section className={styles.part}>
+            <h2 className={styles.partTitle}>
+              <span className={styles.partNumber}>4</span>
+              Practice with hints
+            </h2>
+            <HintLadder key={key} practice={lesson.practice} />
           </section>
           <section className={styles.words}>
             <h2 className={styles.sectionTitle}>Words in this lesson</h2>
@@ -101,7 +108,7 @@ async function LessonContent({ params }: Pick<PageProps<"/learn/[topic]/[lesson]
             </Link>
           </div>
           <LessonActions
-            lessonKey={lessonKey(topic.id, lesson.id)}
+            lessonKey={key}
             next={next ? { href: `/learn/${topic.id}/${next.id}`, title: next.title } : null}
           />
         </article>
@@ -109,7 +116,7 @@ async function LessonContent({ params }: Pick<PageProps<"/learn/[topic]/[lesson]
           <LessonSteps
             topicTitle={topic.title}
             topicHref={`/learn/${topic.id}`}
-            current={lessonKey(topic.id, lesson.id)}
+            current={key}
             lessons={topic.lessons.map((item) => ({ key: lessonKey(topic.id, item.id), href: `/learn/${topic.id}/${item.id}`, title: item.title }))}
           />
         </aside>

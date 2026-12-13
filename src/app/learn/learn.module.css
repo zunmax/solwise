@@ -391,8 +391,7 @@
 .article {
   display: flex;
   flex-direction: column;
-  gap: 18px;
-  max-width: 720px;
+  gap: 22px;
   min-width: 0;
 }
 
@@ -424,79 +423,36 @@
   letter-spacing: -0.01em;
 }
 
-.body {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.body p {
-  color: var(--body);
-  font-size: 15px;
-  line-height: 1.7;
-}
-
 .sectionTitle {
   font-size: 15px;
   font-weight: 700;
 }
 
-.example {
+/** The lesson's four numbered parts: the story, the playground, the quiz and the practice. */
+.part {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 18px 20px;
-  border-radius: var(--radius-lg);
-  background: var(--text);
-  color: var(--card);
+  gap: 12px;
 }
 
-.exampleTitle {
+.partTitle {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  opacity: 0.8;
-}
-
-.example ol {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding-left: 22px;
-  font-size: 15px;
-  line-height: 1.55;
-}
-
-.cases {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 
-.case {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 14px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  background: var(--card);
-}
-
-.case dt {
-  color: var(--text);
-  font-size: 13.5px;
-  font-weight: 600;
-}
-
-.case dd {
-  color: var(--body);
-  font-size: 13.5px;
-  line-height: 1.55;
+.partNumber {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--brand);
+  color: var(--brand-ink);
+  font-size: 14px;
 }
 
 .words {
@@ -566,10 +522,6 @@
 }
 
 @media (max-width: 600px) {
-  .cases {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   .word {
     grid-template-columns: minmax(0, 1fr);
     gap: 2px;

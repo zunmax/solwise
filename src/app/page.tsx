@@ -59,7 +59,7 @@ const TOUR: TourStep[] = [
   { target: "overview-goals", title: "Five questions, five cards", text: "Each card answers one thing people ask, in plain words, with today's number. Its button opens the section with the full detail." },
   { target: "overview-fear", title: "How scared or greedy people are", text: "Each bar is one day's mood, from 0 (scared) to 100 (greedy). Low readings usually come after prices fall." },
   { target: "overview-trending", title: "What people look up", text: "The coins searched most on CoinGecko in the last day. Popular does not mean safe." },
-  { target: "nav-learn", title: "Learn at your own pace", text: "Short lessons explain every part of Solwise with worked examples. Come back any time." },
+  { target: "nav-learn", title: "Learn at your own pace", text: "Short lessons explain every part of Solwise with comic stories, hands-on playgrounds and quizzes. Come back any time." },
 ];
 
 const SKELETON_HEIGHT = 330;

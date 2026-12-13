@@ -80,8 +80,8 @@ export default function LearnPage() {
       <PageHeader title="Learn" />
       <div className={styles.intro}>
         <p>
-          Pick a topic. Each one explains a part of Solwise in short, plain lessons with worked examples, so you know what every number means
-          before you use it.
+          Pick a topic. Each lesson tells a short comic story, lets you try the idea yourself, then checks it with a quiz and a practice
+          problem, so you know what every number means before you use it.
         </p>
         <span className={styles.total}>
           <Icon name="Clock" size={14} />
