@@ -24,6 +24,11 @@ export type StablecoinDetail = StablecoinSummary &
   VenueSummary & { history: PricePoint[]; powersByChain: ChainPowers[] };
 
 /** Issuer powers on Solana by coin id. Coins without a Solana mint are left out. */
+/** How many coins answer `answer` for one issuer power, such as how many issuers can freeze tokens. */
+export function countPowers(powers: Record<string, TokenPowers>, power: keyof TokenPowers, answer: "yes" | "unknown") {
+  return Object.values(powers).filter((entry) => entry[power] === answer).length;
+}
+
 export async function getSolanaPowersByCoin(stablecoins: Stablecoin[]): Promise<Record<string, TokenPowers>> {
   const onSolana = stablecoins.filter((coin) => coin.addressByChain.solana);
   const powers = await getSolanaPowers(onSolana.map((coin) => coin.addressByChain.solana));

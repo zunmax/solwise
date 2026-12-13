@@ -1,0 +1,36 @@
+import "server-only";
+
+import type { FundingRow } from "@/components/dashboard/FundingTable";
+import { FUNDING_PERIOD_HOURS, HOURS_PER_YEAR } from "@/lib/fundingCoins";
+import type { PerpTicker } from "./perps";
+
+/** Every market whose funding interval is confirmed, with its rate on one shared period and over a year; largest open interest first. */
+export function fundingRows(tickers: PerpTicker[], intervals: Record<string, number>): FundingRow[] {
+  return tickers
+    .flatMap((ticker) => {
+      const key = `${ticker.exchangeId}:${ticker.symbol}`;
+      const hours = intervals[key];
+      if (!hours) return [];
+      return [
+        {
+          key,
+          venue: ticker.venue,
+          symbol: ticker.symbol,
+          intervalHours: hours,
+          ratePerInterval: ticker.fundingRate,
+          ratePerPeriod: (ticker.fundingRate * FUNDING_PERIOD_HOURS) / hours,
+          apr: (ticker.fundingRate * HOURS_PER_YEAR) / hours,
+          basisPercent: ticker.basisPercent,
+          openInterestUsd: ticker.openInterestUsd,
+          volume24hUsd: ticker.volume24hUsd,
+        },
+      ];
+    })
+    .sort((a, b) => b.openInterestUsd - a.openInterestUsd);
+}
+
+/** The average rate per shared period across markets, weighted by each market's open interest; 0 when none has any. */
+export function weightedFundingRate(rows: FundingRow[]): number {
+  const weight = rows.reduce((sum, row) => sum + row.openInterestUsd, 0);
+  return weight ? rows.reduce((sum, row) => sum + row.ratePerPeriod * row.openInterestUsd, 0) / weight : 0;
+}

@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { LineChart } from "@/components/charts/LineChart";
 import { RankedBars } from "@/components/charts/RankedBars";
 import { EmptyState } from "@/components/dashboard/EmptyState";
-import { LpTable, type LpRow } from "@/components/dashboard/LpTable";
+import { LpTable } from "@/components/dashboard/LpTable";
 import grid from "@/components/dashboard/PageGrid.module.css";
 import type { Info } from "@/components/dashboard/InfoButton";
 import { Panel } from "@/components/dashboard/Panel";
@@ -17,10 +17,8 @@ import { PageHeader } from "@/components/shell/PageHeader";
 import { niceTicks } from "@/lib/chartScale";
 import { formatPercent, formatRatio, formatUsd } from "@/lib/format";
 import { DEFAULT_DEPOSIT_USD, DEFAULT_RANGE_PERCENT, LP_PAIRS } from "@/lib/lpPairs";
-import { planPosition } from "@/lib/lpPlan";
-import { getPairHistory, getPairPools, type PairHistory } from "@/server/lp/planner";
-import { getPoolFees, type PoolFee } from "@/server/lp/poolFees";
-import type { Pool } from "@/server/lp/pools";
+import { getPairHistory, getPairPools, planPools } from "@/server/lp/planner";
+import { getPoolFees } from "@/server/lp/poolFees";
 
 export const metadata: Metadata = { title: "LP planner" };
 
@@ -61,36 +59,6 @@ function readNumber(value: string | string[] | undefined, fallback: number, min:
   return typeof value === "string" && Number.isFinite(number) && number >= min && number <= max ? number : fallback;
 }
 
-function buildRows(pools: Pool[], fees: Record<string, PoolFee>, history: PairHistory, depositUsd: number, rangePercent: number): LpRow[] {
-  const closes = history.prices.map((point) => point.price);
-  return pools.map((pool) => {
-    const fee = fees[pool.address] ?? null;
-    const outcome = planPosition(
-      {
-        address: pool.address,
-        shape: fee?.shape ?? null,
-        feeRate: fee?.feeRate ?? null,
-        lpShare: fee?.lpShare ?? null,
-        reserveUsd: pool.reserveUsd,
-        dailyVolumesUsd: history.dailyVolumesUsd[pool.address] ?? [],
-      },
-      closes,
-      depositUsd,
-      rangePercent,
-    );
-    return {
-      ...outcome,
-      address: pool.address,
-      name: pool.name,
-      kind: fee?.kind ?? `${pool.dexId}, type unknown`,
-      feeRate: fee?.feeRate ?? null,
-      lpShare: fee?.lpShare ?? null,
-      reserveUsd: pool.reserveUsd,
-      windowDays: closes.length,
-    };
-  });
-}
-
 async function Planner({ searchParams }: Pick<PageProps<"/lp">, "searchParams">) {
   const query = await searchParams;
   const pair = LP_PAIRS.find((entry) => entry.id === query.pair) ?? LP_PAIRS[0];
@@ -102,7 +70,7 @@ async function Planner({ searchParams }: Pick<PageProps<"/lp">, "searchParams">)
   const fees = pairPools.then(({ pools }) => getPoolFees(pools.map((pool) => pool.address)));
   const history = pairPools.then(getPairHistory);
   const rows = Promise.all([pairPools, fees, history]).then(([{ pools }, feeByPool, pairHistory]) =>
-    pairHistory.prices.length ? buildRows(pools, feeByPool, pairHistory, depositUsd, rangePercent) : [],
+    pairHistory.prices.length ? planPools(pools, feeByPool, pairHistory, depositUsd, rangePercent) : [],
   );
 
   return (

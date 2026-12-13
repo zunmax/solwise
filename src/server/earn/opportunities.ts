@@ -1,6 +1,7 @@
 import "server-only";
 
 import { scoreSafety, type Safety } from "@/lib/safety";
+import { RISK_LEVELS } from "@/lib/yieldFinder";
 import { logFailure, rethrowUnlessDataFailure } from "@/server/apiResponse";
 import {
   fixedSource,
@@ -72,6 +73,18 @@ export async function getOpportunities(exposure: Exposure): Promise<FinderResult
 
 /** The yield options are ranked by: the 7-day average where the platform publishes one, so a brief spike does not lead. */
 export const rankingYield = (row: Opportunity) => row.apy7d ?? row.apy;
+
+/** Options with less in them are too thin for a headline figure; the yield finder's table still lists them. */
+const HEADLINE_SIZE_USD = 1_000_000;
+const SAFE_LEVEL = RISK_LEVELS.find((level) => level.id === "safe")!;
+
+/** The highest yield among rows with a safety score, no warning and $1M or more in them. Rows come highest yield first. */
+export const highestYield = (rows: ScoredOpportunity[]) =>
+  rows.find((row) => rankingYield(row) !== null && row.safety.score !== null && !row.safety.cap && (row.sizeUsd ?? 0) >= HEADLINE_SIZE_USD);
+
+/** The row with the highest safety score among those that pass the Safe level, the higher yield winning a tie. */
+export const safestOption = (rows: ScoredOpportunity[]) =>
+  rows.filter(SAFE_LEVEL.includes).sort((a, b) => b.safety.score! - a.safety.score! || (rankingYield(b) ?? 0) - (rankingYield(a) ?? 0))[0];
 
 /**
  * Step two: scores each opportunity from CoinGecko data on the token it holds or redeems into, and reads how much of a

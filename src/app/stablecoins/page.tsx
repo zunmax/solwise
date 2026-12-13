@@ -21,8 +21,7 @@ import { formatPercent, formatPrice, formatUsd } from "@/lib/format";
 import { getStablecoins, type Stablecoin } from "@/server/coingecko/listings";
 import { getFreshPrices } from "@/server/coingecko/prices";
 import { orNull } from "@/server/apiResponse";
-import { getSolanaPowersByCoin, getSolanaSupplyByCoin } from "@/server/stablecoins";
-import type { TokenPowers } from "@/server/tokenPowers/types";
+import { countPowers, getSolanaPowersByCoin, getSolanaSupplyByCoin } from "@/server/stablecoins";
 
 export const metadata: Metadata = { title: "Stablecoins" };
 
@@ -67,9 +66,6 @@ const INFO = {
   },
 } satisfies Record<string, Info>;
 
-function countPowers(powers: Record<string, TokenPowers>, power: keyof TokenPowers, answer: "yes" | "unknown") {
-  return Object.values(powers).filter((entry) => entry[power] === answer).length;
-}
 
 type PriceTableProps = {
   stablecoins: Stablecoin[];

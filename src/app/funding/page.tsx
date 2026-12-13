@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { RankedBars } from "@/components/charts/RankedBars";
 import { EmptyState } from "@/components/dashboard/EmptyState";
-import { FundingTable, type FundingRow } from "@/components/dashboard/FundingTable";
+import { FundingTable } from "@/components/dashboard/FundingTable";
 import grid from "@/components/dashboard/PageGrid.module.css";
 import type { Info } from "@/components/dashboard/InfoButton";
 import { Panel } from "@/components/dashboard/Panel";
@@ -18,7 +18,8 @@ import { formatPercent, formatPrice, formatUsd, priceDigits } from "@/lib/format
 import { median } from "@/lib/median";
 import { getFreshPrices } from "@/server/coingecko/prices";
 import { getFundingIntervals } from "@/server/funding/intervals";
-import { getPerpTickers, type PerpTicker } from "@/server/funding/perps";
+import { getPerpTickers } from "@/server/funding/perps";
+import { fundingRows, weightedFundingRate } from "@/server/funding/rows";
 
 export const metadata: Metadata = { title: "Funding & basis" };
 
@@ -59,30 +60,6 @@ const INFO = {
     method: OI_CAVEAT,
   },
 } satisfies Record<string, Info>;
-
-function fundingRows(tickers: PerpTicker[], intervals: Record<string, number>): FundingRow[] {
-  return tickers
-    .flatMap((ticker) => {
-      const key = `${ticker.exchangeId}:${ticker.symbol}`;
-      const hours = intervals[key];
-      if (!hours) return [];
-      return [
-        {
-          key,
-          venue: ticker.venue,
-          symbol: ticker.symbol,
-          intervalHours: hours,
-          ratePerInterval: ticker.fundingRate,
-          ratePerPeriod: (ticker.fundingRate * FUNDING_PERIOD_HOURS) / hours,
-          apr: (ticker.fundingRate * HOURS_PER_YEAR) / hours,
-          basisPercent: ticker.basisPercent,
-          openInterestUsd: ticker.openInterestUsd,
-          volume24hUsd: ticker.volume24hUsd,
-        },
-      ];
-    })
-    .sort((a, b) => b.openInterestUsd - a.openInterestUsd);
-}
 
 async function Monitor({ searchParams }: Pick<PageProps<"/funding">, "searchParams">) {
   const query = await searchParams;
@@ -131,8 +108,7 @@ async function Monitor({ searchParams }: Pick<PageProps<"/funding">, "searchPara
                   />
                 );
               }
-              const weight = compared.reduce((sum, row) => sum + row.openInterestUsd, 0);
-              const average = weight ? compared.reduce((sum, row) => sum + row.ratePerPeriod * row.openInterestUsd, 0) / weight : 0;
+              const average = weightedFundingRate(compared);
               const rates = compared.map((row) => row.ratePerPeriod);
               return (
                 <StatCard

@@ -18,13 +18,10 @@ import { EXPOSURES, RISK_LEVELS, SAFETY_METHOD } from "@/lib/yieldFinder";
 import { section } from "@/server/apiResponse";
 import { getCoinDetails } from "@/server/coingecko/coinDetails";
 import { getTradingDays } from "@/server/coingecko/history";
-import { loadOpportunities, rankingYield, scoreOpportunities, type ScoredOpportunity } from "@/server/earn/opportunities";
+import { highestYield, loadOpportunities, rankingYield, safestOption, scoreOpportunities } from "@/server/earn/opportunities";
 import { EARN_PLATFORMS } from "@/server/earn/platforms";
 
 export const metadata: Metadata = { title: "Yield finder" };
-
-const HEADLINE_SIZE_USD = 1_000_000;
-const SAFE_LEVEL = RISK_LEVELS.find((level) => level.id === "safe")!;
 
 const STAGES: Stage[] = [
   { id: "rates", label: "Platform rates", source: "Kamino, Jupiter, Save, Project 0, Exponent, Hylo and Solana" },
@@ -89,12 +86,6 @@ async function Finder({ searchParams }: Pick<PageProps<"/earn">, "searchParams">
     ),
   }));
 
-  /** The highest-yield card skips unscored, warned and thin options, which the table still lists. */
-  const highest = (rows: ScoredOpportunity[]) =>
-    rows.find((row) => rankingYield(row) !== null && row.safety.score !== null && !row.safety.cap && (row.sizeUsd ?? 0) >= HEADLINE_SIZE_USD);
-  const safest = (rows: ScoredOpportunity[]) =>
-    rows.filter(SAFE_LEVEL.includes).sort((a, b) => b.safety.score! - a.safety.score! || (rankingYield(b) ?? 0) - (rankingYield(a) ?? 0))[0];
-
   return (
     <StageProvider key={`${exposure.id}:${risk.id}`} stages={STAGES}>
       <PageHeader title="Yield finder">
@@ -111,7 +102,7 @@ async function Finder({ searchParams }: Pick<PageProps<"/earn">, "searchParams">
         <Suspense fallback={<BlockSkeleton height={176} />}>
           <StagePanel stage="options" load={options}>
             {({ rows }) => {
-              const best = highest(rows);
+              const best = highestYield(rows);
               return (
                 <StatCard
                   icon="CrownBulk"
@@ -130,7 +121,7 @@ async function Finder({ searchParams }: Pick<PageProps<"/earn">, "searchParams">
         <Suspense fallback={<BlockSkeleton height={176} />}>
           <StagePanel stage="options" load={options}>
             {({ rows }) => {
-              const top = safest(rows);
+              const top = safestOption(rows);
               return (
                 <StatCard
                   icon="ShieldBulk"
