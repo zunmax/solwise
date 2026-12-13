@@ -11,6 +11,8 @@
   overflow-x: auto;
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
+  /** A hard-edged 44px band in the header colour; it does not scroll, so it fills the gap beside the header above the scrollbar. */
+  background: linear-gradient(var(--sunken) 0 44px, var(--card) 44px);
 }
 
 /** As in the data tables: the vertical scrollbar runs only beside the rows, under the 44px pinned header. */
