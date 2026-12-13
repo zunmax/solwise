@@ -1,63 +1,55 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
-import { Icon } from "@/components/icons/Icon";
+import { Dialog } from "@base-ui/react/dialog";
+import { Icon, type IconName } from "@/components/icons/Icon";
 import styles from "./InfoButton.module.css";
 
 /** What a panel or card shows, and how its numbers are worked out. */
 export type Info = { about: string; method?: string };
 
-/** Opens below the header it sits in; the header must be `position: relative`. Closes on Escape or a click outside. */
-export function InfoButton({ title, info }: { title: string; info: Info }) {
-  const [open, setOpen] = useState(false);
-  const wrapper = useRef<HTMLSpanElement>(null);
-  const id = useId();
-
-  useEffect(() => {
-    if (!open) return;
-    const closeOnOutside = (event: PointerEvent) => {
-      if (!wrapper.current?.contains(event.target as Node)) setOpen(false);
-    };
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
-    };
-    document.addEventListener("pointerdown", closeOnOutside);
-    document.addEventListener("keydown", closeOnEscape);
-    return () => {
-      document.removeEventListener("pointerdown", closeOnOutside);
-      document.removeEventListener("keydown", closeOnEscape);
-    };
-  }, [open]);
-
+/**
+ * An info button that opens a centred dialog over a blurred page: what the card shows and, when given, how its numbers
+ * are worked out. Escape, the close button or a click outside closes it, and focus returns to the button. */
+export function InfoButton({ title, info, icon = "InfoCircle" }: { title: string; info: Info; icon?: IconName }) {
   return (
-    <span ref={wrapper} className={styles.wrapper}>
-      <button
-        type="button"
-        className={open ? `${styles.button} ${styles.open}` : styles.button}
-        onClick={() => setOpen((current) => !current)}
-        aria-expanded={open}
-        aria-controls={id}
-        aria-label={`About ${title}`}
-      >
+    <Dialog.Root>
+      <Dialog.Trigger className={styles.button} aria-label={`About ${title}`}>
         <Icon name="InfoCircle" size={16} />
-      </button>
-      {open && (
-        <span id={id} role="dialog" aria-label={`About ${title}`} className={styles.popover}>
-          <span className={styles.head}>
-            <strong>{title}</strong>
-            <button type="button" className={styles.close} onClick={() => setOpen(false)} aria-label="Close">
-              <Icon name="X" size={16} />
-            </button>
-          </span>
-          <span className={styles.text}>{info.about}</span>
-          {info.method && (
-            <span className={styles.text}>
-              <span className={styles.label}>How it is worked out</span>
-              {info.method}
-            </span>
-          )}
-        </span>
-      )}
-    </span>
+      </Dialog.Trigger>
+      <Dialog.Portal>
+        <Dialog.Backdrop className={styles.backdrop} />
+        <Dialog.Viewport className={styles.viewport}>
+          <Dialog.Popup className={styles.popup}>
+            <header className={styles.head}>
+              <span className={styles.tile}>
+                <Icon name={icon} size={20} />
+              </span>
+              <Dialog.Title className={styles.title}>{title}</Dialog.Title>
+              <Dialog.Close className={styles.close} aria-label="Close">
+                <Icon name="X" size={16} />
+              </Dialog.Close>
+            </header>
+            <div className={info.method ? styles.columns : `${styles.columns} ${styles.single}`}>
+              <section className={styles.part}>
+                <p className={styles.label}>
+                  <Icon name="InfoCircle" size={13} />
+                  What it shows
+                </p>
+                <Dialog.Description className={styles.about}>{info.about}</Dialog.Description>
+              </section>
+              {info.method && (
+                <section className={styles.part}>
+                  <p className={styles.label}>
+                    <Icon name="ListBulk" size={13} />
+                    How it is worked out
+                  </p>
+                  <p className={styles.method}>{info.method}</p>
+                </section>
+              )}
+            </div>
+          </Dialog.Popup>
+        </Dialog.Viewport>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }

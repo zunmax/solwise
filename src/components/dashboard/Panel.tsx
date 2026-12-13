@@ -21,7 +21,7 @@ export function Panel({ id, icon, title, actions, info, children }: Props) {
           <Icon name={icon} size={18} />
         </span>
         <h2 className={styles.title}>{title}</h2>
-        {info && <InfoButton title={title} info={info} />}
+        {info && <InfoButton title={title} info={info} icon={icon} />}
         {actions && <div className={styles.actions}>{actions}</div>}
       </header>
       {children}

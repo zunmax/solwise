@@ -11,9 +11,7 @@
   scroll-margin-top: 16px;
 }
 
-/** Positioned so the info popover opens just below the header. */
 .head {
-  position: relative;
   display: flex;
   align-items: center;
   gap: 10px;

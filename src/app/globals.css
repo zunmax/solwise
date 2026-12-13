@@ -19,6 +19,10 @@
   --brand-soft: #e8fcc9;
   --brand-ink: #0b1a03;
   --brand-grad: linear-gradient(180deg, #66d42a 0%, #4bcc00 100%);
+  /** The green halo around the info dialog, and the dimmed page behind it. */
+  --glow: rgb(75 204 0 / 0.38);
+  --glow-soft: rgb(75 204 0 / 0.16);
+  --scrim: rgb(13 13 18 / 0.32);
   --bar: #f4f4f5;
   --bar-hover: #e1e1e1;
   --grid: #ececee;
@@ -75,6 +79,9 @@
     --brand-soft: #1b2b10;
     --brand-ink: #0b1a03;
     --brand-grad: linear-gradient(180deg, #5cd21a 0%, #44bb00 100%);
+    --glow: rgb(95 230 20 / 0.45);
+    --glow-soft: rgb(95 230 20 / 0.18);
+    --scrim: rgb(0 0 0 / 0.6);
     --bar: #262626;
     --bar-hover: #333333;
     --grid: #222222;

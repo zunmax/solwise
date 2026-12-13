@@ -30,7 +30,7 @@ export function StatCard({ icon, title, note, badge, delta, metrics, meter, info
       <div className={styles.head}>
         <Icon name={icon} size={16} className={styles.icon} />
         <h2 className={styles.title}>{title}</h2>
-        {info && <InfoButton title={title} info={info} />}
+        {info && <InfoButton title={title} info={info} icon={icon} />}
       </div>
       {metrics.length ? (
         <div className={styles.well}>
