@@ -7,7 +7,7 @@
   min-height: 52px;
   padding: 6px 10px 6px 6px;
   border: 1px solid var(--line);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-lg);
   background: var(--sunken);
 }
 
@@ -92,12 +92,7 @@
   text-align: right;
 }
 
-/** Once the steps wrap onto several lines a pill no longer fits, so the bar becomes a rounded card. */
 @media (max-width: 600px) {
-  .bar {
-    border-radius: var(--radius-lg);
-  }
-
   .step {
     height: 34px;
     padding-right: 10px;
