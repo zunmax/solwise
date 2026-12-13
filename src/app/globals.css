@@ -115,10 +115,11 @@
 }
 
 /** No elastic bounce past either end: Chromium on Windows and Safari otherwise pull the sheet away, leaving a blank gap. */
+/** `clip`, not `hidden`: `hidden` would make the body a second scroller, which a wheel over the fixed sidebar then scrolls. */
 html,
 body {
   max-width: 100vw;
-  overflow-x: hidden;
+  overflow-x: clip;
   overscroll-behavior-y: none;
 }
 
@@ -180,7 +181,9 @@ input {
 }
 
 /** Applied to every list that scrolls inside its own container. Once the list reaches its end, the page scrolls on. */
+/** Positioned so it clips absolutely placed children too, such as screen-reader labels, which would otherwise stretch the page. */
 .scroll-list {
+  position: relative;
   overflow-y: auto;
 }
 
