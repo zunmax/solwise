@@ -1,10 +1,3 @@
-import {
-  ChartLineData01Icon,
-  DollarCircleIcon,
-  Exchange01Icon,
-  GridViewIcon,
-  Money03Icon,
-} from "@hugeicons/core-free-icons";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -78,7 +71,7 @@ async function StablecoinDetail({ params }: Pick<PageProps<"/stablecoins/[id]">,
               const prices = points.map((point) => point.priceUsd);
               return (
                 <StatCard
-                  icon={DollarCircleIcon}
+                  icon="CurrencyDollarBulk"
                   title="Price"
                   note="30-day high"
                   info={INFO.price}
@@ -96,7 +89,7 @@ async function StablecoinDetail({ params }: Pick<PageProps<"/stablecoins/[id]">,
           <StagePanel stage="venues" load={venues}>
             {(summary) => (
               <StatCard
-                icon={Exchange01Icon}
+                icon="ArrowsExchangeBulk"
                 title="Venue prices"
                 note="Dollar-quoted markets"
                 info={INFO.venues}
@@ -117,7 +110,7 @@ async function StablecoinDetail({ params }: Pick<PageProps<"/stablecoins/[id]">,
           <StagePanel stage="venues" load={venues}>
             {(summary) => (
               <StatCard
-                icon={Money03Icon}
+                icon="ReceiptDollarBulk"
                 title="Sell depth"
                 note="Sellable before a 2% drop"
                 info={INFO.depth}
@@ -130,11 +123,11 @@ async function StablecoinDetail({ params }: Pick<PageProps<"/stablecoins/[id]">,
           </StagePanel>
         </Suspense>
       </div>
-      <Panel icon={ChartLineData01Icon} title="Price, last 30 days" info={INFO.history}>
+      <Panel icon="ChartLineBulk" title="Price, last 30 days" info={INFO.history}>
         <Suspense fallback={<BlockSkeleton height={406} />}>
           <StagePanel stage="history" load={history}>
             {(points) => {
-              if (!points.length) return <EmptyState icon={ChartLineData01Icon}>No price history yet</EmptyState>;
+              if (!points.length) return <EmptyState icon="ChartLineBulk">No price history yet</EmptyState>;
               const prices = points.map((point) => point.priceUsd);
               return (
                 <LineChart
@@ -147,7 +140,7 @@ async function StablecoinDetail({ params }: Pick<PageProps<"/stablecoins/[id]">,
           </StagePanel>
         </Suspense>
       </Panel>
-      <Panel icon={GridViewIcon} title="Issuer powers by chain" info={INFO.powers}>
+      <Panel icon="LayoutGridBulk" title="Issuer powers by chain" info={INFO.powers}>
         <Suspense fallback={<BlockSkeleton height={44 + 60 * 8.5} />}>
           <StagePanel stage="powers" load={powersByChain}>
             {(entries) => (

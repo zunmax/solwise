@@ -18,12 +18,13 @@ function tooltipPosition(index: number, count: number, heightPercent: number): {
       : { className: styles.besideRight, style: { left: `calc(${((index + 1) / count) * 100}% + 8px)`, top } };
   }
   const className = center < 0.2 ? styles.alignStart : center > 0.8 ? styles.alignEnd : "";
-  return { className, style: { left: `${center * 100}%`, bottom: `calc(${heightPercent}% + 26px)` } };
+  return { className, style: { left: `${center * 100}%`, bottom: `calc(${heightPercent}% + 12px)` } };
 }
 
 /**
- * Ticks start at zero; the last tick is the top of the chart. A time series passes `labelEvery` to label every nth bar,
- * counted back from the latest, which is also the bar selected at rest. Other charts select their largest bar. */
+ * Loopo's bars: the focused bar carries the full gradient finish and the rest a hatched tint. Ticks start at zero; the
+ * last tick is the top of the chart. A time series passes `labelEvery` to label every nth bar, counted back from the
+ * latest, which is also the bar focused at rest. Other charts focus their largest bar. */
 type Props = { bars: Bar[]; ticks: { value: number; label: string }[]; description: string; labelEvery?: number };
 
 export function BarChart({ bars, ticks, description, labelEvery }: Props) {
@@ -45,8 +46,8 @@ export function BarChart({ bars, ticks, description, labelEvery }: Props) {
         ))}
       </div>
       <div className={styles.plot} onMouseLeave={() => setActive(resting)}>
-        {ticks.map((tick) => (
-          <span key={tick.value} className={styles.grid} style={{ bottom: `${(tick.value / top) * 100}%` }} />
+        {ticks.map((tick, index) => (
+          <span key={tick.value} className={index === 0 ? `${styles.grid} ${styles.base}` : styles.grid} style={{ bottom: `${(tick.value / top) * 100}%` }} />
         ))}
         <div className={styles.bars}>
           {bars.map((bar, index) => (
@@ -63,15 +64,24 @@ export function BarChart({ bars, ticks, description, labelEvery }: Props) {
           ))}
         </div>
         <div className={`${styles.tooltip} ${tooltipPlace.className}`} style={tooltipPlace.style} role="status">
-          <strong className="tabular">{activeBar.tooltip.title}</strong>
+          <span className={styles.tipTitle}>{activeBar.label}</span>
+          <span className={styles.tipRow}>
+            <span className={styles.swatch} aria-hidden="true" />
+            <strong className="tabular">{activeBar.tooltip.title}</strong>
+          </span>
           {activeBar.tooltip.lines.map((line) => (
-            <span key={line}>{line}</span>
+            <span key={line} className={styles.tipLine}>
+              {line}
+            </span>
           ))}
         </div>
       </div>
       <div className={labelEvery ? `${styles.labels} ${styles.sparse}` : styles.labels} aria-hidden="true">
         {bars.map((bar, index) => (
-          <span key={bar.id} className={labelEvery && (bars.length - 1 - index) % labelEvery ? styles.unlabeled : undefined}>
+          <span
+            key={bar.id}
+            className={[labelEvery && (bars.length - 1 - index) % labelEvery ? styles.unlabeled : "", index === active ? styles.labelActive : ""].join(" ")}
+          >
             <span className={styles.labelText}>{bar.label}</span>
           </span>
         ))}

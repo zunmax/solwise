@@ -1,11 +1,3 @@
-import {
-  ChartLineData01Icon,
-  DollarCircleIcon,
-  Layers01Icon,
-  Money03Icon,
-  SearchList01Icon,
-  Shield01Icon,
-} from "@hugeicons/core-free-icons";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
@@ -190,7 +182,7 @@ async function OptionDetail({ params }: Pick<PageProps<"/earn/[exposure]/[id]">,
       </Suspense>
       <div className={grid.stats}>
         <StatCard
-          icon={DollarCircleIcon}
+          icon="CurrencyDollarBulk"
           title="Yield"
           note={loaded.apyBasis}
           info={INFO.apy}
@@ -204,15 +196,16 @@ async function OptionDetail({ params }: Pick<PageProps<"/earn/[exposure]/[id]">,
           ]}
         />
         <StatCard
-          icon={Shield01Icon}
+          icon="ShieldBulk"
           title="Safety"
           note={loaded.scoredBy ? `Rates ${loaded.scoredBy}, not the platform` : "Solwise's own score"}
           info={INFO.safety}
           badge={{ label: loaded.safety.band.label, tone: loaded.safety.band.tone }}
           metrics={[{ value: loaded.safety.score === null ? "Not scored" : `${loaded.safety.score}%`, label: loaded.safety.cap ?? "Score" }]}
+          meter={loaded.safety.score === null ? undefined : { share: loaded.safety.score / 100, label: "Safety score out of 100" }}
         />
         <StatCard
-          icon={Layers01Icon}
+          icon="Stack2Bulk"
           title="Size and exit"
           note={redeemsInto(loaded.underlyingLabels)}
           info={INFO.size}
@@ -220,20 +213,20 @@ async function OptionDetail({ params }: Pick<PageProps<"/earn/[exposure]/[id]">,
         />
       </div>
       <div className={grid.pair}>
-        <Panel icon={Shield01Icon} title="Safety breakdown" info={INFO.breakdown}>
+        <Panel icon="ShieldBulk" title="Safety breakdown" info={INFO.breakdown}>
           {loaded.safety.parts.length ? (
             <SafetyBreakdown safety={loaded.safety} />
           ) : (
-            <EmptyState icon={Shield01Icon}>
+            <EmptyState icon="ShieldBulk">
               {loaded.safety.cap
                 ? `Not scored. Warning on what it redeems into: ${loaded.safety.cap}`
                 : "Not scored: there is too little data on it or on what it redeems into"}
             </EmptyState>
           )}
         </Panel>
-        <Panel icon={Money03Icon} title="Fees" info={INFO.fees}>
+        <Panel icon="ReceiptDollarBulk" title="Fees" info={INFO.fees}>
           {loaded.fees === null ? (
-            <EmptyState icon={Money03Icon}>The platform publishes no fee Solwise can read</EmptyState>
+            <EmptyState icon="ReceiptDollarBulk">The platform publishes no fee Solwise can read</EmptyState>
           ) : loaded.fees.length ? (
             <ul className={styles.fees}>
               {loaded.fees.map((fee) => (
@@ -241,15 +234,15 @@ async function OptionDetail({ params }: Pick<PageProps<"/earn/[exposure]/[id]">,
               ))}
             </ul>
           ) : (
-            <EmptyState icon={Money03Icon}>No fees</EmptyState>
+            <EmptyState icon="ReceiptDollarBulk">No fees</EmptyState>
           )}
         </Panel>
       </div>
-      <Panel icon={ChartLineData01Icon} title={`Price, last ${HISTORY_DAYS} days`} info={INFO.history}>
+      <Panel icon="ChartLineBulk" title={`Price, last ${HISTORY_DAYS} days`} info={INFO.history}>
         <Suspense fallback={<BlockSkeleton height={406} />}>
           <StagePanel stage="history" load={history}>
             {(chart) => {
-              if (!chart || chart.points.length < 2) return <EmptyState icon={ChartLineData01Icon}>CoinGecko has no price history for it</EmptyState>;
+              if (!chart || chart.points.length < 2) return <EmptyState icon="ChartLineBulk">CoinGecko has no price history for it</EmptyState>;
               const prices = chart.points.map((point) => point.price);
               const label = (value: number) => (chart.inSol ? formatRatio(value, "SOL") : formatPrice(value));
               return (
@@ -265,10 +258,10 @@ async function OptionDetail({ params }: Pick<PageProps<"/earn/[exposure]/[id]">,
         </Suspense>
       </Panel>
       {DETAIL_TITLES[loaded.kind] && (
-        <Panel icon={SearchList01Icon} title={DETAIL_TITLES[loaded.kind]!} info={INFO.details}>
+        <Panel icon="ListBulk" title={DETAIL_TITLES[loaded.kind]!} info={INFO.details}>
           <Suspense fallback={<BlockSkeleton height={44 + 64 * 4} />}>
             <StagePanel stage="details" load={details}>
-              {(content) => content ?? <EmptyState icon={SearchList01Icon}>No more detail from the platform</EmptyState>}
+              {(content) => content ?? <EmptyState icon="ListBulk">No more detail from the platform</EmptyState>}
             </StagePanel>
           </Suspense>
         </Panel>

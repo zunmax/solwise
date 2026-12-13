@@ -1,4 +1,3 @@
-import { BankIcon, Wallet01Icon } from "@hugeicons/core-free-icons";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Panel } from "@/components/dashboard/Panel";
@@ -17,7 +16,7 @@ async function WalletEntry({ searchParams }: Pick<PageProps<"/wallet">, "searchP
   return (
     <>
       <PageHeader title={loans ? "Loans" : "Holdings"} />
-      <Panel icon={loans ? BankIcon : Wallet01Icon} title="Check a Solana wallet">
+      <Panel icon={loans ? "BuildingBankBulk" : "WalletBulk"} title="Check a Solana wallet">
         <div className={styles.entry}>
           <p>
             {loans

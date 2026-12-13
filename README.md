@@ -93,7 +93,11 @@ flowchart LR
 
 Pages call the server modules directly instead of the API routes. The wallet pages apply the same request limit as the API, so both share one count per client.
 
-The look follows CoinGecko's palette: brand green `#4BCC00`, dark green `#239200`, slate neutrals. Colors, radii and dark-mode values are CSS variables in `src/app/globals.css`. Icons come from Hugeicons (free set), the font is Plus Jakarta Sans.
+The look follows the open-source Loopo dashboard design system by Ingot UI (MIT): the sidebar on a grey page, every page in one white sheet, KPI cards with a raised well and a tick meter, Loopo's bar, line and ranked-list charts, and its dropdowns and segmented controls. The accent is CoinGecko's brand green `#4BCC00` and the font is Plus Jakarta Sans. Colors, radii and dark-mode values are CSS variables in `src/app/globals.css`.
+
+- **Icons** are Ingot Icons, the Tabler-derived set Loopo ships, copied into `src/components/icons/Icon.tsx`. Their licences are in `THIRD_PARTY_LICENSES.md`.
+- **Dropdowns** use Base UI (`@base-ui/react`), the library Loopo's menus are built on. Every choice in a dropdown or segmented control is a link, so a chosen pair, coin or risk level stays in the URL and can be shared.
+- **Shared controls** live in `src/components/ui/`: `LinkSelect`, `SegmentedLinks` and the button styles. Charts are in `src/components/charts/`.
 
 ## Routes
 

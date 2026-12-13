@@ -1,4 +1,3 @@
-import { Exchange01Icon } from "@hugeicons/core-free-icons";
 import { formatAmount, formatPercent, formatPrice, formatUsd } from "@/lib/format";
 import type { Holding } from "@/server/holdings";
 import { Badge } from "./Badge";
@@ -77,7 +76,7 @@ export function HoldingsTable({ holdings }: { holdings: Holding[] }) {
 /** Holdings whose sell depth was looked up, with the share that could be sold before the price falls 2%. */
 export function ExitTable({ holdings, sellable }: { holdings: Holding[]; sellable: Record<string, number> }) {
   const checked = holdings.filter((holding) => holding.mint in sellable && holding.valueUsd);
-  if (!checked.length) return <EmptyState icon={Exchange01Icon}>No holdings worth $1 or more to check</EmptyState>;
+  if (!checked.length) return <EmptyState icon="ArrowsExchangeBulk">No holdings worth $1 or more to check</EmptyState>;
   return (
     <div className={`${table.wrap} scroll-list`} tabIndex={0}>
       <table className={table.table}>

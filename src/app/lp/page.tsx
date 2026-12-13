@@ -1,8 +1,7 @@
-import { ChartColumnIcon, ChartLineData01Icon, DropletIcon, Layers01Icon, Money03Icon } from "@hugeicons/core-free-icons";
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { BarChart } from "@/components/charts/BarChart";
 import { LineChart } from "@/components/charts/LineChart";
+import { RankedBars } from "@/components/charts/RankedBars";
 import { EmptyState } from "@/components/dashboard/EmptyState";
 import { LpTable, type LpRow } from "@/components/dashboard/LpTable";
 import grid from "@/components/dashboard/PageGrid.module.css";
@@ -111,6 +110,7 @@ async function Planner({ searchParams }: Pick<PageProps<"/lp">, "searchParams">)
       <PlannerControls
         path="/lp"
         param="pair"
+        label="Pair"
         choices={LP_PAIRS}
         selected={pair.id}
         keep={{ deposit: String(depositUsd), range: String(rangePercent) }}
@@ -125,7 +125,7 @@ async function Planner({ searchParams }: Pick<PageProps<"/lp">, "searchParams">)
           <StagePanel stage="pools" load={pairPools}>
             {({ pools }) => (
               <StatCard
-                icon={Layers01Icon}
+                icon="Stack2Bulk"
                 title="Pools compared"
                 note="Orca, Raydium and Meteora"
                 info={INFO.pools}
@@ -143,7 +143,7 @@ async function Planner({ searchParams }: Pick<PageProps<"/lp">, "searchParams">)
               const rates = pools.flatMap((pool) => (feeByPool[pool.address] ? [feeByPool[pool.address].feeRate * 100] : []));
               return (
                 <StatCard
-                  icon={Money03Icon}
+                  icon="ReceiptDollarBulk"
                   title="Fee tiers"
                   note="Read from each pool account"
                   info={INFO.fees}
@@ -166,13 +166,13 @@ async function Planner({ searchParams }: Pick<PageProps<"/lp">, "searchParams">)
             {({ prices }) => {
               if (prices.length < 2) {
                 return (
-                  <StatCard icon={ChartLineData01Icon} title="Price move" note={`${baseSymbol} in ${quoteSymbol}`} info={INFO.price} metrics={[]} />
+                  <StatCard icon="ChartLineBulk" title="Price move" note={`${baseSymbol} in ${quoteSymbol}`} info={INFO.price} metrics={[]} />
                 );
               }
               const change = (prices[prices.length - 1].price / prices[0].price - 1) * 100;
               return (
                 <StatCard
-                  icon={ChartLineData01Icon}
+                  icon="ChartLineBulk"
                   title="Price move"
                   note={`${baseSymbol} in ${quoteSymbol}, ${prices.length} days`}
                   info={INFO.price}
@@ -187,39 +187,34 @@ async function Planner({ searchParams }: Pick<PageProps<"/lp">, "searchParams">)
           </StagePanel>
         </Suspense>
       </div>
-      <Panel icon={DropletIcon} title={`${pair.label} pools`} info={INFO.table}>
+      <Panel icon="ArrowsExchangeBulk" title={`${pair.label} pools`} info={INFO.table}>
         <Suspense fallback={<BlockSkeleton height={44 + 64 * 6} />}>
           <StagePanel load={rows}>
             {(planned) =>
-              planned.length ? <LpTable rows={planned} /> : <EmptyState icon={DropletIcon}>No pools with $50k or more in reserves</EmptyState>
+              planned.length ? <LpTable rows={planned} /> : <EmptyState icon="ArrowsExchangeBulk">No pools with $50k or more in reserves</EmptyState>
             }
           </StagePanel>
         </Suspense>
       </Panel>
       <div className={grid.pair}>
-        <Panel icon={ChartColumnIcon} title="Fees earned by pool" info={INFO.feesChart}>
+        <Panel icon="ListBulk" title="Fees earned by pool" info={INFO.feesChart}>
           <Suspense fallback={<BlockSkeleton height={360} />}>
             <StagePanel load={rows}>
               {(planned) => {
                 const earning = planned.filter((row) => (row.feesUsd ?? 0) > 0);
-                if (!earning.length) return <EmptyState icon={ChartColumnIcon}>No fee estimates yet</EmptyState>;
+                if (!earning.length) return <EmptyState icon="ListBulk">No fee estimates yet</EmptyState>;
                 return (
-                  <BarChart
+                  <RankedBars
                     description={`Estimated fees for a ${formatUsd(depositUsd)} deposit in each pool`}
-                    ticks={niceTicks(0, Math.max(...earning.map((row) => row.feesUsd!))).map((value) => ({ value, label: formatUsd(value) }))}
-                    bars={earning.map((row) => ({
+                    labelHeading="Pool"
+                    valueHeading="Fees"
+                    rows={earning.map((row) => ({
                       id: row.address,
-                      /** The reserve tells apart pools of one DEX with the same fee, and matches the table's Reserve column. */
-                      label: `${row.kind.split(" ")[0]} ${formatUsd(row.reserveUsd)}`,
+                      label: row.kind,
+                      /** The fee and reserve tell apart pools of one DEX, and match the table's columns. */
+                      detail: `${formatPercent(row.feeRate! * 100)} fee · ${formatUsd(row.reserveUsd)} reserve`,
                       value: row.feesUsd!,
-                      tooltip: {
-                        title: formatUsd(row.feesUsd!),
-                        lines: [
-                          `${row.kind}, ${formatPercent(row.feeRate! * 100)} fee`,
-                          `Reserve ${formatUsd(row.reserveUsd)}`,
-                          `Net ${row.netUsd! >= 0 ? "+" : ""}${formatUsd(row.netUsd!)}`,
-                        ],
-                      },
+                      display: formatUsd(row.feesUsd!),
                     }))}
                   />
                 );
@@ -227,11 +222,11 @@ async function Planner({ searchParams }: Pick<PageProps<"/lp">, "searchParams">)
             </StagePanel>
           </Suspense>
         </Panel>
-        <Panel icon={ChartLineData01Icon} title={`${baseSymbol} in ${quoteSymbol}`} info={INFO.price}>
+        <Panel icon="ChartLineBulk" title={`${baseSymbol} in ${quoteSymbol}`} info={INFO.price}>
           <Suspense fallback={<BlockSkeleton height={406} />}>
             <StagePanel stage="history" load={history}>
               {({ prices }) => {
-                if (prices.length < 2) return <EmptyState icon={ChartLineData01Icon}>No price history yet</EmptyState>;
+                if (prices.length < 2) return <EmptyState icon="ChartLineBulk">No price history yet</EmptyState>;
                 const values = prices.map((point) => point.price);
                 return (
                   <LineChart
@@ -257,7 +252,7 @@ export default function LpPage({ searchParams }: PageProps<"/lp">) {
       <Suspense
         fallback={
           <>
-            <BlockSkeleton height={56} />
+            <BlockSkeleton height={58} />
             <LoadingBar label={STAGES[0].label} />
             <StatsSkeleton />
             <BlockSkeleton height={480} />

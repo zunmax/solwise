@@ -1,8 +1,7 @@
 "use client";
 
-import { Copy01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
 import { useEffect, useState } from "react";
+import { Icon } from "@/components/icons/Icon";
 import { shortAddress } from "@/lib/format";
 import styles from "./CopyAddress.module.css";
 
@@ -46,7 +45,7 @@ export function CopyAddress({ address, label = "address", showAddress = false }:
       aria-label={`Copy ${label}`}
     >
       {showAddress && <span className="tabular">{shortAddress(address)}</span>}
-      <HugeiconsIcon icon={copied ? Tick02Icon : Copy01Icon} size={12} strokeWidth={2} />
+      <Icon name={copied ? "Check" : "Copy"} size={13} />
       {/* Screen readers hear the confirmation; nothing extra is shown on screen. */}
       <span className={styles.announcement} aria-live="polite">
         {copied ? `${label} copied` : ""}

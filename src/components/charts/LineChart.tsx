@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type PointerEvent } from "react";
+import { useId, useState, type PointerEvent } from "react";
 import { formatPrice, formatRatio } from "@/lib/format";
 import styles from "./LineChart.module.css";
 
@@ -21,23 +21,29 @@ const timeFormat = new Intl.DateTimeFormat("en-US", {
   timeZoneName: "short",
 });
 
-/** A price line drawn in a stretched SVG; the marker and tooltip are HTML placed by percentage. */
+/**
+ * Loopo's line with a highlight band, drawn in a stretched SVG; the marker, band and labels are HTML placed by
+ * percentage so they keep their size. At rest a dark pill labels the latest point; on hover a tooltip card follows. */
 export function LineChart({ points, ticks, description, unit }: Props) {
   const formatValue = (value: number) => (unit ? formatRatio(value, unit) : formatPrice(value));
-  const [active, setActive] = useState(points.length - 1);
+  const latest = points.length - 1;
+  const [active, setActive] = useState(latest);
+  const [hovering, setHovering] = useState(false);
+  const fadeId = `fade-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   const low = ticks[0].value;
   const high = ticks[ticks.length - 1].value;
   const first = points[0].time;
-  const span = Math.max(1, points[points.length - 1].time - first);
+  const span = Math.max(1, points[latest].time - first);
   const x = (point: Point) => ((point.time - first) / span) * 100;
   const y = (value: number) => ((value - low) / (high - low)) * 100;
 
   const line = points.map((point) => `${(x(point) / 100) * VIEW_WIDTH},${VIEW_HEIGHT - (y(point.value) / 100) * VIEW_HEIGHT}`);
   const area = `0,${VIEW_HEIGHT} ${line.join(" ")} ${VIEW_WIDTH},${VIEW_HEIGHT}`;
-  const dateLabels = [0, 0.25, 0.5, 0.75, 1].map((share) => points[Math.round(share * (points.length - 1))]);
+  const dateLabels = [0, 0.25, 0.5, 0.75, 1].map((share) => points[Math.round(share * latest)]);
 
   const activePoint = points[active];
   const left = x(activePoint);
+  const height = y(activePoint.value);
   const align = left < 18 ? styles.alignStart : left > 82 ? styles.alignEnd : "";
 
   function pick(event: PointerEvent<HTMLDivElement>) {
@@ -48,6 +54,7 @@ export function LineChart({ points, ticks, description, unit }: Props) {
       if (Math.abs(points[index].time - time) < Math.abs(points[nearest].time - time)) nearest = index;
     }
     setActive(nearest);
+    setHovering(true);
   }
 
   return (
@@ -63,21 +70,41 @@ export function LineChart({ points, ticks, description, unit }: Props) {
         className={styles.plot}
         onPointerMove={pick}
         onPointerDown={pick}
-        onPointerLeave={() => setActive(points.length - 1)}
+        onPointerLeave={() => {
+          setActive(latest);
+          setHovering(false);
+        }}
       >
-        {ticks.map((tick) => (
-          <span key={tick.value} className={styles.grid} style={{ bottom: `${y(tick.value)}%` }} />
+        {ticks.map((tick, index) => (
+          <span key={tick.value} className={index === 0 ? `${styles.grid} ${styles.base}` : styles.grid} style={{ bottom: `${y(tick.value)}%` }} />
         ))}
-        <svg className={styles.svg} viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`} preserveAspectRatio="none">
-          <polygon className={styles.area} points={area} />
+        <span className={styles.band} style={{ left: `${left}%`, height: `${height}%` }} />
+        <span className={styles.guide} style={{ left: `${left}%`, height: `${height}%` }} />
+        <span className={styles.baseTick} style={{ left: `${left}%` }} />
+        <svg className={styles.svg} viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`} preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id={fadeId} x1="0" x2="0" y1="0" y2="1">
+              <stop className={styles.fadeTop} offset="0" />
+              <stop className={styles.fadeBottom} offset="1" />
+            </linearGradient>
+          </defs>
+          <polygon points={area} fill={`url(#${fadeId})`} />
           <polyline className={styles.line} points={line.join(" ")} />
         </svg>
-        <span className={styles.crosshair} style={{ left: `${left}%` }} />
-        <span className={styles.marker} style={{ left: `${left}%`, bottom: `${y(activePoint.value)}%` }} />
-        <div className={`${styles.tooltip} ${align}`} style={{ left: `${left}%` }} role="status">
-          <strong className="tabular">{formatValue(activePoint.value)}</strong>
-          <span>{timeFormat.format(activePoint.time)}</span>
-        </div>
+        <span className={styles.marker} style={{ left: `${left}%`, bottom: `${height}%` }} />
+        {hovering ? (
+          <div className={`${styles.tooltip} ${align}`} style={{ left: `${left}%` }} role="status">
+            <span className={styles.tipTitle}>{timeFormat.format(activePoint.time)}</span>
+            <span className={styles.tipRow}>
+              <span className={styles.swatch} aria-hidden="true" />
+              <strong className="tabular">{formatValue(activePoint.value)}</strong>
+            </span>
+          </div>
+        ) : (
+          <span className={`${styles.pill} ${align} tabular`} style={{ left: `${left}%`, bottom: `calc(${height}% + 14px)` }} role="status">
+            {formatValue(activePoint.value)} · {dateFormat.format(activePoint.time)}
+          </span>
+        )}
       </div>
       <div className={styles.labels} aria-hidden="true">
         {dateLabels.map((point) => (

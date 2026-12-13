@@ -33,29 +33,31 @@
   font-weight: 600;
 }
 
+/** Loopo's hatch track: a pale striped track with a gradient fill and a hairline inside edge. */
 .track {
   height: 8px;
   overflow: hidden;
   border-radius: var(--radius-pill);
-  background: var(--bar);
+  background: repeating-linear-gradient(135deg, var(--line-strong) 0 1.3px, var(--hover) 1.3px 5px);
 }
 
 .fill {
   display: block;
   height: 100%;
   border-radius: var(--radius-pill);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12);
 }
 
 .good {
-  background: var(--good);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--good-fill), #ffffff 13%), var(--good-fill));
 }
 
 .warn {
-  background: var(--warn);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--warn-fill), #ffffff 13%), var(--warn-fill));
 }
 
 .bad {
-  background: var(--bad);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--bad-fill), #ffffff 13%), var(--bad-fill));
 }
 
 .sentence {

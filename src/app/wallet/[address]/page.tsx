@@ -1,8 +1,6 @@
-import { ChartColumnIcon, Coins01Icon, Exchange01Icon, PiggyBankIcon, Wallet01Icon, Alert02Icon } from "@hugeicons/core-free-icons";
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { BarChart } from "@/components/charts/BarChart";
-import { changeTone } from "@/components/dashboard/Badge";
+import { RankedBars } from "@/components/charts/RankedBars";
 import { EmptyState } from "@/components/dashboard/EmptyState";
 import { ExitTable, HoldingsTable } from "@/components/dashboard/HoldingsTable";
 import { IdleTable } from "@/components/dashboard/IdleTable";
@@ -16,8 +14,6 @@ import { StagePanel } from "@/components/loading/StagePanel";
 import { StageBar, StageProvider, type Stage } from "@/components/loading/Stages";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { WalletProblem } from "@/components/shell/WalletProblem";
-import { WalletSearch } from "@/components/shell/WalletSearch";
-import { niceTicks } from "@/lib/chartScale";
 import { formatAmount, formatPercent, formatPrice, formatUsd } from "@/lib/format";
 import { SAFETY_METHOD } from "@/lib/yieldFinder";
 import { getIdleSuggestions } from "@/server/earn/idle";
@@ -91,9 +87,7 @@ async function HoldingsSection({ params }: Pick<PageProps<"/wallet/[address]">, 
 
   return (
     <StageProvider stages={STAGES}>
-      <PageHeader title="Holdings">
-        <WalletSearch initialAddress={address} />
-      </PageHeader>
+      <PageHeader title="Holdings" />
       <StageBar />
       <div className={grid.stats}>
         <Suspense fallback={<BlockSkeleton height={176} />}>
@@ -103,11 +97,11 @@ async function HoldingsSection({ params }: Pick<PageProps<"/wallet/[address]">, 
               const lookalikes = items.filter((holding) => holding.isLookalike).length;
               return (
                 <StatCard
-                  icon={Wallet01Icon}
+                  icon="WalletBulk"
                   title="Wallet value"
                   note="Last 24 hours"
                   info={INFO.value}
-                  badge={change === null ? undefined : { label: formatPercent(change, true), tone: changeTone(change) }}
+                  delta={change ?? undefined}
                   metrics={[
                     { value: formatUsd(totalValueUsd(items)), label: "Value" },
                     { value: `${items.length - lookalikes}${capped ? "+" : ""}`, label: "Tokens" },
@@ -124,7 +118,7 @@ async function HoldingsSection({ params }: Pick<PageProps<"/wallet/[address]">, 
               const canFreeze = items.filter((holding) => holding.powers?.canFreeze === "yes").length;
               return (
                 <StatCard
-                  icon={Alert02Icon}
+                  icon="AlertTriangleBulk"
                   title="Token risks"
                   note="Lookalikes are left out of value"
                   info={INFO.risks}
@@ -145,7 +139,7 @@ async function HoldingsSection({ params }: Pick<PageProps<"/wallet/[address]">, 
               const sellableTotal = Object.values(byMint).reduce((sum, value) => sum + value, 0);
               return (
                 <StatCard
-                  icon={Exchange01Icon}
+                  icon="ArrowsExchangeBulk"
                   title="Exit value"
                   note="Within a 2% drop"
                   info={INFO.exit}
@@ -154,46 +148,46 @@ async function HoldingsSection({ params }: Pick<PageProps<"/wallet/[address]">, 
                     { value: formatUsd(sellableTotal), label: "Sellable" },
                     { value: String(Object.keys(byMint).length), label: "Checked" },
                   ]}
+                  meter={total > 0 ? { share: sellableTotal / total, label: "Share of the wallet that can be sold within a 2% drop" } : undefined}
                 />
               );
             }}
           </StagePanel>
         </Suspense>
       </div>
-      <Panel icon={PiggyBankIcon} title="Idle money" info={INFO.idle}>
+      <Panel icon="MoneybagBulk" title="Idle money" info={INFO.idle}>
         <Suspense fallback={<BlockSkeleton height={44 + 64 * 3.5} />}>
           <StagePanel stage="idle" load={idle}>
             {(suggestions) =>
               suggestions.length ? (
                 <IdleTable suggestions={suggestions} />
               ) : (
-                <EmptyState icon={PiggyBankIcon}>No idle stablecoins, SOL or BTC in this wallet</EmptyState>
+                <EmptyState icon="MoneybagBulk">No idle stablecoins, SOL or BTC in this wallet</EmptyState>
               )
             }
           </StagePanel>
         </Suspense>
       </Panel>
-      <Panel icon={ChartColumnIcon} title="Holdings by value" info={INFO.chart}>
+      <Panel icon="ListBulk" title="Holdings by value" info={INFO.chart}>
         <Suspense fallback={<BlockSkeleton height={360} />}>
           <StagePanel stage="balances" load={holdings}>
             {(items) => {
               const charted = items.filter((holding) => !holding.isLookalike && (holding.valueUsd ?? 0) > 0).slice(0, CHART_HOLDINGS);
-              if (!charted.length) return <EmptyState icon={ChartColumnIcon}>No priced tokens yet</EmptyState>;
+              if (!charted.length) return <EmptyState icon="ListBulk">No priced tokens yet</EmptyState>;
               return (
-                <BarChart
+                <RankedBars
                   description={`Value of the ${charted.length} largest holdings`}
-                  ticks={niceTicks(0, charted[0].valueUsd!).map((value) => ({ value, label: formatUsd(value) }))}
-                  bars={charted.map((holding) => ({
+                  labelHeading="Token"
+                  valueHeading="Value"
+                  rows={charted.map((holding) => ({
                     id: holding.mint,
                     label: holding.symbol,
+                    detail:
+                      holding.priceUsd === null
+                        ? `${formatAmount(holding.amount)} ${holding.symbol}`
+                        : `${formatAmount(holding.amount)} at ${formatPrice(holding.priceUsd)}`,
                     value: holding.valueUsd!,
-                    tooltip: {
-                      title: formatUsd(holding.valueUsd!),
-                      lines: [
-                        `${formatAmount(holding.amount)} ${holding.symbol}`,
-                        holding.priceUsd === null ? "No price" : `Price ${formatPrice(holding.priceUsd)}`,
-                      ],
-                    },
+                    display: formatUsd(holding.valueUsd!),
                   }))}
                 />
               );
@@ -201,16 +195,16 @@ async function HoldingsSection({ params }: Pick<PageProps<"/wallet/[address]">, 
           </StagePanel>
         </Suspense>
       </Panel>
-      <Panel icon={Coins01Icon} title="Tokens" info={INFO.tokens}>
+      <Panel icon="CurrencyDollarBulk" title="Tokens" info={INFO.tokens}>
         <Suspense fallback={<BlockSkeleton height={44 + 64 * 8.5} />}>
           <StagePanel stage="balances" load={holdings}>
             {(items) =>
-              items.length ? <HoldingsTable holdings={items} /> : <EmptyState icon={Coins01Icon}>No tokens in this wallet</EmptyState>
+              items.length ? <HoldingsTable holdings={items} /> : <EmptyState icon="CurrencyDollarBulk">No tokens in this wallet</EmptyState>
             }
           </StagePanel>
         </Suspense>
       </Panel>
-      <Panel icon={Exchange01Icon} title="Exit value" info={INFO.exitTable}>
+      <Panel icon="ArrowsExchangeBulk" title="Exit value" info={INFO.exitTable}>
         <Suspense fallback={<BlockSkeleton height={44 + 64 * 8.5} />}>
           <StagePanel stage="exit" load={withSellable}>
             {([items, byMint]) => <ExitTable holdings={items} sellable={byMint} />}

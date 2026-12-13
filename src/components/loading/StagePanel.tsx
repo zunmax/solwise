@@ -1,4 +1,3 @@
-import { Alert02Icon } from "@hugeicons/core-free-icons";
 import type { ReactNode } from "react";
 import { EmptyState } from "@/components/dashboard/EmptyState";
 import { logFailure, rethrowUnlessDataFailure } from "@/server/apiResponse";
@@ -32,7 +31,7 @@ export async function StagePanel<T>({ stage, load, children }: Props<T>) {
     return (
       <div className={styles.reveal}>
         {stage && <StageDone id={stage} failed />}
-        <EmptyState icon={Alert02Icon}>This data is unavailable right now</EmptyState>
+        <EmptyState icon="AlertTriangleBulk">This data is unavailable right now</EmptyState>
       </div>
     );
   }

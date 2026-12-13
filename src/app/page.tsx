@@ -1,17 +1,6 @@
-import {
-  Activity01Icon,
-  BankIcon,
-  Coins01Icon,
-  DollarCircleIcon,
-  DropletIcon,
-  PercentSquareIcon,
-  PiggyBankIcon,
-  Wallet01Icon,
-} from "@hugeicons/core-free-icons";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import grid from "@/components/dashboard/PageGrid.module.css";
-import { changeTone } from "@/components/dashboard/Badge";
 import type { Info } from "@/components/dashboard/InfoButton";
 import { Panel } from "@/components/dashboard/Panel";
 import { SectionCard } from "@/components/dashboard/SectionCard";
@@ -44,14 +33,14 @@ const INFO = {
 } satisfies Record<string, Info>;
 
 const SECTIONS = [
-  { href: "/lp", icon: DropletIcon, title: "LP planner", text: "Pool fees against impermanent loss, by pair." },
-  { href: "/funding", icon: PercentSquareIcon, title: "Funding & basis", text: "Perp funding, basis and open interest by venue." },
-  { href: "/earn", icon: PiggyBankIcon, title: "Yield finder", text: "Earn options on Solana, with safety and fees." },
-  { href: "/stablecoins", icon: Coins01Icon, title: "Stablecoins", text: "Supply on Solana, and who can freeze or take back." },
-  { href: "/mood", icon: Activity01Icon, title: "Market mood", text: "Fear & Greed, trending coins, movers and news." },
-  { href: "/wallet", icon: Wallet01Icon, title: "Holdings", text: "Tokens, lookalikes, issuer powers and idle money." },
-  { href: "/wallet?section=loans", icon: BankIcon, title: "Loans", text: "Kamino and Jupiter Lend health, and what to repay." },
-];
+  { href: "/lp", icon: "ArrowsExchangeBulk", title: "LP planner", text: "Pool fees against impermanent loss, by pair." },
+  { href: "/funding", icon: "CirclePercentageBulk", title: "Funding & basis", text: "Perp funding, basis and open interest by venue." },
+  { href: "/earn", icon: "MoneybagBulk", title: "Yield finder", text: "Earn options on Solana, with safety and fees." },
+  { href: "/stablecoins", icon: "CurrencyDollarBulk", title: "Stablecoins", text: "Supply on Solana, and who can freeze or take back." },
+  { href: "/mood", icon: "ChartLineBulk", title: "Market mood", text: "Fear & Greed, trending coins, movers and news." },
+  { href: "/wallet", icon: "WalletBulk", title: "Holdings", text: "Tokens, lookalikes, issuer powers and idle money." },
+  { href: "/wallet?section=loans", icon: "BuildingBankBulk", title: "Loans", text: "Kamino and Jupiter Lend health, and what to repay." },
+] as const;
 
 export default function OverviewPage() {
   const market = getGlobalMarket();
@@ -66,15 +55,16 @@ export default function OverviewPage() {
           <StagePanel stage="market" load={market}>
             {(global) => (
               <StatCard
-                icon={DollarCircleIcon}
+                icon="CurrencyDollarBulk"
                 title="Crypto market cap"
                 note="Last 24 hours"
                 info={INFO.marketCap}
-                badge={{ label: formatPercent(global.change24h, true), tone: changeTone(global.change24h) }}
+                delta={global.change24h}
                 metrics={[
                   { value: formatUsd(global.marketCapUsd), label: "Market cap" },
                   { value: formatPercent(global.btcDominance), label: "BTC share" },
                 ]}
+                meter={{ share: global.btcDominance / 100, label: "Bitcoin's share of the market cap" }}
               />
             )}
           </StagePanel>
@@ -83,12 +73,13 @@ export default function OverviewPage() {
           <StagePanel stage="market" load={market}>
             {(global) => (
               <StatCard
-                icon={Activity01Icon}
+                icon="Activity"
                 title="Fear & Greed"
                 note="Index from 0 to 100"
                 info={INFO.fearGreed}
                 badge={global.fearGreed ? SENTIMENT[global.fearGreed.sentiment] : undefined}
                 metrics={[{ value: global.fearGreed ? String(global.fearGreed.value) : "None", label: "Today" }]}
+                meter={global.fearGreed ? { share: global.fearGreed.value / 100, label: "Fear and Greed index out of 100" } : undefined}
               />
             )}
           </StagePanel>
@@ -99,12 +90,13 @@ export default function OverviewPage() {
               const total = list.reduce((sum, coin) => sum + (coin.marketCapUsd ?? 0), 0);
               return (
                 <StatCard
-                  icon={Coins01Icon}
+                  icon="CurrencyDollarBulk"
                   title="Stablecoin supply"
                   note={`Top ${list.length} stablecoins`}
                   info={INFO.supply}
                   badge={list.length && total ? { label: `${list[0].symbol} ${formatPercent(((list[0].marketCapUsd ?? 0) / total) * 100)}`, tone: "brand" } : undefined}
                   metrics={list.length ? [{ value: formatUsd(total), label: "Market cap" }] : []}
+                  meter={list.length && total ? { share: (list[0].marketCapUsd ?? 0) / total, label: `${list[0].symbol}'s share of stablecoin supply` } : undefined}
                   empty="No stablecoins listed right now"
                 />
               );
@@ -117,7 +109,7 @@ export default function OverviewPage() {
           <SectionCard key={section.title} {...section} />
         ))}
       </div>
-      <Panel icon={Wallet01Icon} title="Check a Solana wallet">
+      <Panel icon="WalletBulk" title="Check a Solana wallet">
         <div className={styles.wallet}>
           <WalletSearch large />
         </div>

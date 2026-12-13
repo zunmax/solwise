@@ -20,7 +20,8 @@
 /** Shrinks and breaks before the status badge beside it is pushed off a narrow card. */
 .protocol {
   min-width: 0;
-  font-weight: 650;
+  font-size: 15px;
+  font-weight: 600;
   overflow-wrap: anywhere;
 }
 
@@ -36,34 +37,36 @@
 
 .health strong {
   color: var(--text);
-  font-size: 30px;
+  font-size: 26px;
   font-weight: 600;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
 }
 
+/** Loopo's hatch track: a pale striped track with a gradient fill and a hairline inside edge. */
 .meter {
   position: relative;
-  height: 10px;
+  height: 8px;
   border-radius: var(--radius-pill);
-  background: var(--bar);
+  background: repeating-linear-gradient(135deg, var(--line-strong) 0 1.3px, var(--hover) 1.3px 5px);
 }
 
 .fill {
   position: absolute;
   inset: 0 auto 0 0;
   border-radius: var(--radius-pill);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12);
 }
 
 .good {
-  background: var(--good);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--good-fill), #ffffff 13%), var(--good-fill));
 }
 
 .warn {
-  background: var(--warn);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--warn-fill), #ffffff 13%), var(--warn-fill));
 }
 
 .bad {
-  background: var(--bad);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--bad-fill), #ffffff 13%), var(--bad-fill));
 }
 
 /** Marks health 1, where liquidation starts. */

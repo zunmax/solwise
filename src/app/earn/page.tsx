@@ -1,4 +1,3 @@
-import { Building03Icon, CrownIcon, Layers01Icon, SearchList01Icon, Shield01Icon } from "@hugeicons/core-free-icons";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { EmptyState } from "@/components/dashboard/EmptyState";
@@ -98,8 +97,10 @@ async function Finder({ searchParams }: Pick<PageProps<"/earn">, "searchParams">
 
   return (
     <StageProvider stages={STAGES}>
-      <PlannerControls path="/earn" param="exposure" choices={EXPOSURES} selected={exposure.id} keep={{ risk: risk.id }} />
-      <PlannerControls path="/earn" param="risk" choices={RISK_LEVELS} selected={risk.id} keep={{ exposure: exposure.id }} />
+      <div className={grid.toolbar}>
+        <PlannerControls path="/earn" param="exposure" label="Exposure" choices={EXPOSURES} selected={exposure.id} keep={{ risk: risk.id }} />
+        <PlannerControls path="/earn" param="risk" label="Risk level" choices={RISK_LEVELS} selected={risk.id} keep={{ exposure: exposure.id }} />
+      </div>
       <StageBar />
       <Suspense fallback={null}>
         <StageMarker stage="rates" load={sourced} />
@@ -111,12 +112,13 @@ async function Finder({ searchParams }: Pick<PageProps<"/earn">, "searchParams">
               const best = highest(rows);
               return (
                 <StatCard
-                  icon={CrownIcon}
+                  icon="CrownBulk"
                   title="Highest yield"
                   note={best ? `${best.name}, ${best.platform}` : "No scored option of $1M or more"}
                   info={INFO.best}
                   badge={best ? { label: `Safety ${best.safety.score}%`, tone: best.safety.band.tone } : undefined}
                   metrics={best ? [{ value: formatPercent(rankingYield(best)!), label: "Yield" }] : []}
+                  meter={best ? { share: best.safety.score! / 100, label: "Safety score out of 100" } : undefined}
                   empty="No option to show"
                 />
               );
@@ -129,7 +131,7 @@ async function Finder({ searchParams }: Pick<PageProps<"/earn">, "searchParams">
               const top = safest(rows);
               return (
                 <StatCard
-                  icon={Shield01Icon}
+                  icon="ShieldBulk"
                   title="Safest"
                   note={top ? `${top.name}, ${top.platform}` : "No option here passes the Safe rule"}
                   info={INFO.safest}
@@ -141,6 +143,7 @@ async function Finder({ searchParams }: Pick<PageProps<"/earn">, "searchParams">
                         ]
                       : []
                   }
+                  meter={top ? { share: top.safety.score! / 100, label: "Safety score out of 100" } : undefined}
                   empty="No option to show"
                 />
               );
@@ -151,7 +154,7 @@ async function Finder({ searchParams }: Pick<PageProps<"/earn">, "searchParams">
           <StagePanel stage="options" load={options}>
             {({ rows, unavailable }) => (
               <StatCard
-                icon={Layers01Icon}
+                icon="Stack2Bulk"
                 title="Options"
                 note={risk.rule}
                 info={INFO.count}
@@ -168,20 +171,20 @@ async function Finder({ searchParams }: Pick<PageProps<"/earn">, "searchParams">
           </StagePanel>
         </Suspense>
       </div>
-      <Panel icon={SearchList01Icon} title={`${exposure.label} options by yield`} info={INFO.table}>
+      <Panel icon="ListBulk" title={`${exposure.label} options by yield`} info={INFO.table}>
         <Suspense fallback={<BlockSkeleton height={44 + 64 * 8.5} />}>
           <StagePanel stage="options" load={tableData}>
             {({ rows, platformFacts }) =>
               rows.length ? (
                 <OpportunityTable rows={rows} platforms={platformFacts} />
               ) : (
-                <EmptyState icon={SearchList01Icon}>No option matches this risk level</EmptyState>
+                <EmptyState icon="ListBulk">No option matches this risk level</EmptyState>
               )
             }
           </StagePanel>
         </Suspense>
       </Panel>
-      <Panel icon={Building03Icon} title="Platforms by TVL" info={INFO.platforms}>
+      <Panel icon="BuildingStoreBulk" title="Platforms by TVL" info={INFO.platforms}>
         <Suspense fallback={<BlockSkeleton height={44 + 64 * 8.5} />}>
           <StagePanel stage="platforms" load={platforms}>
             {(coins) => (
@@ -205,7 +208,7 @@ export default function EarnPage({ searchParams }: PageProps<"/earn">) {
       <Suspense
         fallback={
           <>
-            <BlockSkeleton height={112} />
+            <BlockSkeleton height={36} />
             <LoadingBar label="Platform rates" />
             <StatsSkeleton />
             <BlockSkeleton height={480} />

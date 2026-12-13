@@ -9,13 +9,13 @@
   gap: 10px;
 }
 
-/** Zero sits in the middle; negative rates grow left, positive rates grow right. */
+/** Zero sits in the middle; negative rates grow left, positive rates grow right. The track is Loopo's hatch. */
 .track {
   position: relative;
   width: 110px;
-  height: 10px;
+  height: 8px;
   border-radius: var(--radius-pill);
-  background: var(--bar);
+  background: repeating-linear-gradient(135deg, var(--line-strong) 0 1.3px, var(--hover) 1.3px 5px);
 }
 
 .track::after {
@@ -34,14 +34,15 @@
   top: 0;
   bottom: 0;
   border-radius: var(--radius-pill);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12);
 }
 
 .positive {
   left: 50%;
-  background: var(--good);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--good-fill), #ffffff 13%), var(--good-fill));
 }
 
 .negative {
   right: 50%;
-  background: var(--bad);
+  background: linear-gradient(270deg, color-mix(in srgb, var(--bad-fill), #ffffff 13%), var(--bad-fill));
 }

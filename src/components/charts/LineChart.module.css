@@ -1,11 +1,11 @@
 .chart {
   display: grid;
-  grid-template-columns: 76px minmax(0, 1fr);
-  column-gap: 12px;
-  row-gap: 14px;
+  grid-template-columns: 64px minmax(0, 1fr);
+  column-gap: 10px;
+  row-gap: 12px;
 }
 
-/** The top margin leaves room for the tooltip. */
+/** The top margin leaves room for the tooltip and the latest-value pill. */
 .axis,
 .plot {
   position: relative;
@@ -17,8 +17,8 @@
   position: absolute;
   right: 0;
   transform: translateY(50%);
-  color: var(--text-muted);
-  font-size: 13px;
+  color: var(--axis);
+  font-size: 11px;
 }
 
 .plot {
@@ -26,12 +26,17 @@
   touch-action: pan-y;
 }
 
+/** Loopo's grid: dashed hairlines, with a solid baseline. */
 .grid {
   position: absolute;
   left: 0;
   right: 0;
-  height: 1px;
-  background: var(--line);
+  border-top: 1px dashed var(--grid);
+}
+
+.base {
+  border-top-style: solid;
+  border-top-color: var(--grid-base);
 }
 
 .svg {
@@ -42,64 +47,122 @@
   overflow: visible;
 }
 
-.area {
-  fill: var(--brand-soft);
-  opacity: 0.8;
+/** The area fades from 16% of the accent at the line to nothing at the baseline. */
+.fadeTop {
+  stop-color: var(--brand);
+  stop-opacity: 0.16;
+}
+
+.fadeBottom {
+  stop-color: var(--brand);
+  stop-opacity: 0;
 }
 
 .line {
   fill: none;
-  stroke: var(--brand-strong);
-  stroke-width: 2;
+  stroke: var(--brand);
+  stroke-width: 1.6;
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 2px 3px color-mix(in srgb, var(--brand) 40%, transparent));
 }
 
-.crosshair {
+/** The focused point's column: a 20px tint, a dotted guide and a short tick on the baseline. */
+.band {
   position: absolute;
-  top: 0;
   bottom: 0;
-  width: 1px;
-  background: var(--text-faint);
-  opacity: 0.5;
+  width: 20px;
+  border-radius: 4px 4px 0 0;
+  background: var(--brand);
+  opacity: 0.07;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.guide {
+  position: absolute;
+  bottom: 0;
+  border-left: 1px dashed var(--brand);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.baseTick {
+  position: absolute;
+  bottom: -1px;
+  width: 12px;
+  height: 2px;
+  border-radius: var(--radius-pill);
+  background: var(--brand);
   transform: translateX(-50%);
   pointer-events: none;
 }
 
 .marker {
   position: absolute;
-  width: 16px;
-  height: 16px;
-  border: 3px solid var(--card);
+  width: 11px;
+  height: 11px;
+  border: 2px solid var(--brand);
   border-radius: 50%;
-  background: var(--brand-strong);
+  background: var(--card);
   transform: translate(-50%, 50%);
   pointer-events: none;
 }
 
-.tooltip {
+/** Loopo's dark annotation pill, naming the latest value while nothing is hovered. */
+.pill {
   position: absolute;
-  bottom: calc(100% + 8px);
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 160px;
-  padding: 10px 14px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  background: var(--card);
-  box-shadow: var(--shadow-overlay);
-  color: var(--text-muted);
-  font-size: 13px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--text);
+  color: var(--card);
+  font-size: 11px;
+  font-weight: 500;
   white-space: nowrap;
   pointer-events: none;
   transform: translateX(-50%);
 }
 
-.tooltip strong {
+/** Loopo's light tooltip card. */
+.tooltip {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 160px;
+  padding: 10px 12px;
+  border: 1px solid var(--tooltip-line);
+  border-radius: var(--radius-md);
+  background: var(--tooltip);
+  box-shadow: 0 8px 20px -4px rgb(13 13 18 / 0.08), 0 1px 2px rgb(13 13 18 / 0.05);
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.tipTitle {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.tipRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   color: var(--text);
-  font-size: 19px;
+  font-size: 13px;
+}
+
+.tipRow strong {
   font-weight: 600;
+}
+
+.swatch {
+  width: 8px;
+  height: 8px;
+  border-radius: 3px;
+  background: var(--brand);
 }
 
 .alignStart {
@@ -114,23 +177,18 @@
   grid-column: 2;
   display: flex;
   justify-content: space-between;
-  color: var(--text-muted);
-  font-size: 13px;
+  color: var(--axis);
+  font-size: 11px;
 }
 
 @media (max-width: 600px) {
   .chart {
-    grid-template-columns: 60px minmax(0, 1fr);
-    column-gap: 8px;
+    grid-template-columns: 52px minmax(0, 1fr);
+    column-gap: 6px;
   }
 
   .axis,
   .plot {
     height: 220px;
-  }
-
-  .axis span,
-  .labels {
-    font-size: 11px;
   }
 }

@@ -1,18 +1,6 @@
-import {
-  Activity01Icon,
-  ChartColumnIcon,
-  ChartDecreaseIcon,
-  ChartIncreaseIcon,
-  DollarCircleIcon,
-  Fire02Icon,
-  GridViewIcon,
-  News01Icon,
-  PieChartIcon,
-} from "@hugeicons/core-free-icons";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { BarChart } from "@/components/charts/BarChart";
-import { changeTone } from "@/components/dashboard/Badge";
 import { CoinList } from "@/components/dashboard/CoinList";
 import { EmptyState } from "@/components/dashboard/EmptyState";
 import { NewsList, SectorList } from "@/components/dashboard/MarketLists";
@@ -85,26 +73,27 @@ export default function MoodPage() {
           {(global) => (
             <div className={grid.stats}>
               <StatCard
-                icon={DollarCircleIcon}
+                icon="CurrencyDollarBulk"
                 title="Crypto market cap"
                 note="Last 24 hours"
                 info={INFO.marketCap}
-                badge={{ label: formatPercent(global.change24h, true), tone: changeTone(global.change24h) }}
+                delta={global.change24h}
                 metrics={[
                   { value: formatUsd(global.marketCapUsd), label: "Market cap" },
                   { value: formatUsd(global.volumeUsd), label: "Volume" },
                 ]}
               />
               <StatCard
-                icon={Activity01Icon}
+                icon="Activity"
                 title="Fear & Greed"
                 note="Index from 0 to 100"
                 info={INFO.fearGreed}
                 badge={global.fearGreed ? SENTIMENT[global.fearGreed.sentiment] : undefined}
                 metrics={[{ value: global.fearGreed ? String(global.fearGreed.value) : "None", label: "Today" }]}
+                meter={global.fearGreed ? { share: global.fearGreed.value / 100, label: "Fear and Greed index out of 100" } : undefined}
               />
               <StatCard
-                icon={PieChartIcon}
+                icon="CirclePercentageBulk"
                 title="Dominance"
                 note="Share of total market cap"
                 info={INFO.dominance}
@@ -112,12 +101,13 @@ export default function MoodPage() {
                   { value: formatPercent(global.btcDominance), label: "BTC" },
                   { value: formatPercent(global.ethDominance), label: "ETH" },
                 ]}
+                meter={{ share: global.btcDominance / 100, label: "Bitcoin's share of the market cap" }}
               />
             </div>
           )}
         </StagePanel>
       </Suspense>
-      <Panel icon={ChartColumnIcon} title="Fear & Greed, last 30 days" info={INFO.fearGreedHistory}>
+      <Panel icon="ChartCapsule" title="Fear & Greed, last 30 days" info={INFO.fearGreedHistory}>
         <Suspense fallback={<BlockSkeleton height={360} />}>
           <StagePanel stage="fear" load={fearHistory}>
             {(points) =>
@@ -130,18 +120,18 @@ export default function MoodPage() {
                     id: String(point.time),
                     label: dayFormat.format(point.time),
                     value: point.value,
-                    tooltip: { title: String(point.value), lines: [SENTIMENT[sentimentOf(point.value)].label, dayFormat.format(point.time)] },
+                    tooltip: { title: String(point.value), lines: [SENTIMENT[sentimentOf(point.value)].label] },
                   }))}
                 />
               ) : (
-                <EmptyState icon={ChartColumnIcon}>No Fear &amp; Greed history yet</EmptyState>
+                <EmptyState icon="ChartCapsule">No Fear &amp; Greed history yet</EmptyState>
               )
             }
           </StagePanel>
         </Suspense>
       </Panel>
       <div className={grid.split}>
-        <Panel icon={Fire02Icon} title="Trending on CoinGecko" info={INFO.trending}>
+        <Panel icon="FlameBulk"title="Trending on CoinGecko" info={INFO.trending}>
           <Suspense fallback={<BlockSkeleton height={510} />}>
             <StagePanel stage="trending" load={trending}>
               {(coins) => (
@@ -150,7 +140,7 @@ export default function MoodPage() {
             </StagePanel>
           </Suspense>
         </Panel>
-        <Panel icon={News01Icon} title="Solana news" info={INFO.news}>
+        <Panel icon="NewsBulk"title="Solana news" info={INFO.news}>
           <Suspense fallback={<BlockSkeleton height={510} />}>
             <StagePanel stage="news" load={news}>
               {(items) => <NewsList items={items} />}
@@ -159,14 +149,14 @@ export default function MoodPage() {
         </Panel>
       </div>
       <div className={grid.pair}>
-        <Panel icon={ChartIncreaseIcon} title="Solana gainers, 24h" info={INFO.gainers}>
+        <Panel icon="TrendingUpBulk"title="Solana gainers, 24h" info={INFO.gainers}>
           <Suspense fallback={<BlockSkeleton height={510} />}>
             <StagePanel stage="movers" load={movers}>
               {({ gainers }) => <CoinList coins={gainers} />}
             </StagePanel>
           </Suspense>
         </Panel>
-        <Panel icon={ChartDecreaseIcon} title="Solana losers, 24h" info={INFO.losers}>
+        <Panel icon="TrendingDownBulk"title="Solana losers, 24h" info={INFO.losers}>
           <Suspense fallback={<BlockSkeleton height={510} />}>
             <StagePanel stage="movers" load={movers}>
               {({ losers }) => <CoinList coins={losers} />}
@@ -175,14 +165,14 @@ export default function MoodPage() {
         </Panel>
       </div>
       <div className={grid.pair}>
-        <Panel icon={GridViewIcon} title="Sectors rising" info={INFO.sectorsUp}>
+        <Panel icon="LayoutGridBulk" title="Sectors rising"info={INFO.sectorsUp}>
           <Suspense fallback={<BlockSkeleton height={480} />}>
             <StagePanel stage="sectors" load={sectors}>
               {({ up }) => <SectorList sectors={up} />}
             </StagePanel>
           </Suspense>
         </Panel>
-        <Panel icon={GridViewIcon} title="Sectors falling" info={INFO.sectorsDown}>
+        <Panel icon="LayoutGridBulk" title="Sectors falling"info={INFO.sectorsDown}>
           <Suspense fallback={<BlockSkeleton height={480} />}>
             <StagePanel stage="sectors" load={sectors}>
               {({ down }) => <SectorList sectors={down} />}

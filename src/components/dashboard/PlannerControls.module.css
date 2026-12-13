@@ -2,106 +2,59 @@
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  justify-content: space-between;
-  gap: 12px 24px;
-}
-
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.chip {
-  display: inline-flex;
-  align-items: center;
-  height: 36px;
-  padding: 0 16px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-pill);
-  background: var(--card);
-  color: var(--text-muted);
-  font-size: 13px;
-  font-weight: 600;
-  transition:
-    border-color 160ms ease,
-    background-color 160ms ease,
-    color 160ms ease;
-}
-
-.chip:hover {
-  border-color: var(--brand);
-  color: var(--text);
-}
-
-.selected,
-.selected:hover {
-  border-color: var(--brand);
-  background: var(--brand-soft);
-  color: var(--brand-strong);
+  gap: 10px 16px;
 }
 
 .form {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: 10px;
+  gap: 8px;
 }
 
+/** The label sits above its box, as in Loopo's inputs. */
 .field {
   display: flex;
   flex-direction: column;
   gap: 4px;
+}
+
+.fieldLabel {
   color: var(--text-muted);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .inputWrap {
   display: flex;
   align-items: center;
-  height: 38px;
-  padding: 0 14px;
+  gap: 6px;
+  height: 36px;
+  padding: 0 10px;
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   background: var(--card);
-  transition: border-color 160ms ease;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
 }
 
 .inputWrap:focus-within {
   border-color: var(--brand);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 14%, transparent);
 }
 
 .input {
-  width: 96px;
+  width: 84px;
   border: 0;
   outline: 0;
   background: transparent;
   color: var(--text);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .suffix {
   color: var(--text-muted);
   font-size: 13px;
-}
-
-.apply {
-  height: 38px;
-  padding: 0 18px;
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: var(--brand);
-  color: var(--brand-ink);
-  font-weight: 600;
-  cursor: pointer;
-  transition:
-    background-color 160ms ease,
-    color 160ms ease;
-}
-
-.apply:hover {
-  background: var(--brand-strong);
-  color: var(--card);
 }

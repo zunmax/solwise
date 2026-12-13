@@ -1,15 +1,21 @@
 import Form from "next/form";
-import Link from "next/link";
+import button from "@/components/ui/Button.module.css";
+import { LinkSelect } from "@/components/ui/LinkSelect";
+import { SegmentedLinks } from "@/components/ui/SegmentedLinks";
 import styles from "./PlannerControls.module.css";
 
 type Choice = { id: string; label: string };
 
+/** Up to this many choices show as a segmented control; more open from a select. */
+const MAX_SEGMENTS = 4;
+
 /**
- * Chips that switch the item a section shows, keeping the other settings in the URL, and an optional form for
- * numeric settings. Both are plain navigations, so every setting can be shared as a link. */
+ * Switches the item a section shows, keeping the other settings in the URL, with an optional form for numeric
+ * settings. Both are plain navigations, so every setting can be shared as a link. */
 export function PlannerControls({
   path,
   param,
+  label,
   choices,
   selected,
   keep,
@@ -17,31 +23,31 @@ export function PlannerControls({
 }: {
   path: string;
   param: string;
+  /** Names the choice for screen readers, such as "Pair". */
+  label: string;
   choices: readonly Choice[];
   selected: string;
   keep: Record<string, string>;
   fields?: { name: string; label: string; value: number; min: number; max: number; step: number; suffix: string }[];
 }) {
+  const options = choices.map((choice) => ({
+    id: choice.id,
+    label: choice.label,
+    href: `${path}?${new URLSearchParams({ ...keep, [param]: choice.id })}`,
+  }));
   return (
     <div className={styles.controls}>
-      <nav className={styles.chips} aria-label="Choose">
-        {choices.map((choice) => (
-          <Link
-            key={choice.id}
-            href={{ pathname: path, query: { ...keep, [param]: choice.id } }}
-            className={choice.id === selected ? `${styles.chip} ${styles.selected}` : styles.chip}
-            aria-current={choice.id === selected ? "page" : undefined}
-          >
-            {choice.label}
-          </Link>
-        ))}
-      </nav>
+      {options.length > MAX_SEGMENTS ? (
+        <LinkSelect label={label} options={options} selected={selected} />
+      ) : (
+        <SegmentedLinks label={label} options={options} selected={selected} />
+      )}
       {fields.length > 0 && (
         <Form action={path} className={styles.form}>
           <input type="hidden" name={param} value={selected} />
           {fields.map((field) => (
             <label key={field.name} className={styles.field}>
-              <span>{field.label}</span>
+              <span className={styles.fieldLabel}>{field.label}</span>
               <span className={styles.inputWrap}>
                 <input
                   className={`${styles.input} tabular`}
@@ -56,7 +62,7 @@ export function PlannerControls({
               </span>
             </label>
           ))}
-          <button type="submit" className={styles.apply}>
+          <button type="submit" className={button.accent}>
             Update
           </button>
         </Form>

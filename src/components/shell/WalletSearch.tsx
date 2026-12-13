@@ -1,9 +1,9 @@
 "use client";
 
-import { Search01Icon } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { Icon } from "@/components/icons/Icon";
+import button from "@/components/ui/Button.module.css";
 import styles from "./WalletSearch.module.css";
 
 type Props = {
@@ -14,6 +14,7 @@ type Props = {
   section?: "loans";
 };
 
+/** The compact form is Loopo's search field and opens on Enter; the large one has a labelled button. */
 export function WalletSearch({ large = false, initialAddress = "", section }: Props) {
   const router = useRouter();
   const [address, setAddress] = useState(initialAddress);
@@ -26,19 +27,23 @@ export function WalletSearch({ large = false, initialAddress = "", section }: Pr
 
   return (
     <form className={large ? `${styles.form} ${styles.large}` : styles.form} onSubmit={openWallet} role="search">
-      <input
-        className={styles.input}
-        value={address}
-        onChange={(event) => setAddress(event.target.value)}
-        placeholder="Paste a Solana wallet address"
-        aria-label="Solana wallet address"
-        autoComplete="off"
-        spellCheck={false}
-      />
-      <button className={styles.button} type="submit" aria-label="Check wallet">
-        <HugeiconsIcon icon={Search01Icon} size={18} strokeWidth={2} />
-        {large && <span className={styles.buttonLabel}>Check wallet</span>}
-      </button>
+      <span className={styles.field}>
+        <Icon name="Search" size={16} className={styles.icon} />
+        <input
+          className={styles.input}
+          value={address}
+          onChange={(event) => setAddress(event.target.value)}
+          placeholder={large ? "Paste a Solana wallet address" : "Search a wallet address"}
+          aria-label="Solana wallet address"
+          autoComplete="off"
+          spellCheck={false}
+        />
+      </span>
+      {large && (
+        <button className={`${button.accent} ${button.large}`} type="submit">
+          Check wallet
+        </button>
+      )}
     </form>
   );
 }

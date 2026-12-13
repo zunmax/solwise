@@ -1,7 +1,6 @@
-import { ChartColumnIcon, DollarCircleIcon, Layers01Icon, PercentSquareIcon } from "@hugeicons/core-free-icons";
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { BarChart } from "@/components/charts/BarChart";
+import { RankedBars } from "@/components/charts/RankedBars";
 import { EmptyState } from "@/components/dashboard/EmptyState";
 import { FundingTable, type FundingRow } from "@/components/dashboard/FundingTable";
 import grid from "@/components/dashboard/PageGrid.module.css";
@@ -14,7 +13,6 @@ import { BlockSkeleton, StatsSkeleton } from "@/components/loading/Skeletons";
 import { StagePanel } from "@/components/loading/StagePanel";
 import { StageBar, StageProvider, type Stage } from "@/components/loading/Stages";
 import { PageHeader } from "@/components/shell/PageHeader";
-import { niceTicks } from "@/lib/chartScale";
 import { FUNDING_COINS, FUNDING_PERIOD_HOURS, HOURS_PER_YEAR } from "@/lib/fundingCoins";
 import { formatPercent, formatPrice, formatUsd, priceDigits } from "@/lib/format";
 import { median } from "@/lib/median";
@@ -97,14 +95,14 @@ async function Monitor({ searchParams }: Pick<PageProps<"/funding">, "searchPara
 
   return (
     <StageProvider stages={STAGES}>
-      <PlannerControls path="/funding" param="coin" choices={FUNDING_COINS} selected={coin.id} keep={{}} />
+      <PlannerControls path="/funding" param="coin" label="Coin" choices={FUNDING_COINS} selected={coin.id} keep={{}} />
       <StageBar />
       <div className={grid.stats}>
         <Suspense fallback={<BlockSkeleton height={176} />}>
           <StagePanel stage="perps" load={tickers}>
             {(perps) => (
               <StatCard
-                icon={Layers01Icon}
+                icon="Stack2Bulk"
                 title="Open interest"
                 note="All tracked perpetual markets"
                 info={INFO.openInterest}
@@ -123,7 +121,7 @@ async function Monitor({ searchParams }: Pick<PageProps<"/funding">, "searchPara
               if (!compared.length) {
                 return (
                   <StatCard
-                    icon={PercentSquareIcon}
+                    icon="CirclePercentageBulk"
                     title={`Funding per ${FUNDING_PERIOD_HOURS}h`}
                     note={`0 of ${perps.length} markets compared`}
                     info={INFO.funding}
@@ -136,7 +134,7 @@ async function Monitor({ searchParams }: Pick<PageProps<"/funding">, "searchPara
               const rates = compared.map((row) => row.ratePerPeriod);
               return (
                 <StatCard
-                  icon={PercentSquareIcon}
+                  icon="CirclePercentageBulk"
                   title={`Funding per ${FUNDING_PERIOD_HOURS}h`}
                   note={`${compared.length} of ${perps.length} markets compared`}
                   info={INFO.funding}
@@ -169,7 +167,7 @@ async function Monitor({ searchParams }: Pick<PageProps<"/funding">, "searchPara
               const digits = priceDigits(spotPrice ?? perpMedian ?? 0);
               return (
                 <StatCard
-                  icon={DollarCircleIcon}
+                  icon="CurrencyDollarBulk"
                   title="Perps against spot"
                   note="Median perp price"
                   info={INFO.spot}
@@ -184,37 +182,33 @@ async function Monitor({ searchParams }: Pick<PageProps<"/funding">, "searchPara
           </StagePanel>
         </Suspense>
       </div>
-      <Panel icon={PercentSquareIcon} title={`${coin.label} funding by venue`} info={INFO.table}>
+      <Panel icon="CirclePercentageBulk" title={`${coin.label} funding by venue`} info={INFO.table}>
         <Suspense fallback={<BlockSkeleton height={44 + 64 * 8.5} />}>
           <StagePanel load={rows}>
             {({ rows: compared }) =>
               compared.length ? (
                 <FundingTable rows={compared} periodHours={FUNDING_PERIOD_HOURS} />
               ) : (
-                <EmptyState icon={PercentSquareIcon}>No venue with a confirmed funding interval</EmptyState>
+                <EmptyState icon="CirclePercentageBulk">No venue with a confirmed funding interval</EmptyState>
               )
             }
           </StagePanel>
         </Suspense>
       </Panel>
-      <Panel icon={ChartColumnIcon} title="Open interest by venue" info={INFO.openInterestChart}>
+      <Panel icon="ListBulk" title="Open interest by venue" info={INFO.openInterestChart}>
         <Suspense fallback={<BlockSkeleton height={360} />}>
           <StagePanel load={tickers}>
             {(perps) => {
               const byVenue = new Map<string, number>();
               for (const perp of perps) byVenue.set(perp.venue, (byVenue.get(perp.venue) ?? 0) + perp.openInterestUsd);
               const venues = [...byVenue.entries()].sort((a, b) => b[1] - a[1]).slice(0, VENUES_CHARTED);
-              if (!venues.length) return <EmptyState icon={ChartColumnIcon}>No open interest reported</EmptyState>;
+              if (!venues.length) return <EmptyState icon="ListBulk">No open interest reported</EmptyState>;
               return (
-                <BarChart
+                <RankedBars
                   description={`${coin.label} perpetual open interest at the ${venues.length} largest venues`}
-                  ticks={niceTicks(0, venues[0][1]).map((value) => ({ value, label: formatUsd(value) }))}
-                  bars={venues.map(([venue, openInterest]) => ({
-                    id: venue,
-                    label: venue.split(" ")[0],
-                    value: openInterest,
-                    tooltip: { title: formatUsd(openInterest), lines: [venue] },
-                  }))}
+                  labelHeading="Venue"
+                  valueHeading="Open interest"
+                  rows={venues.map(([venue, openInterest]) => ({ id: venue, label: venue, value: openInterest, display: formatUsd(openInterest) }))}
                 />
               );
             }}
@@ -232,7 +226,7 @@ export default function FundingPage({ searchParams }: PageProps<"/funding">) {
       <Suspense
         fallback={
           <>
-            <BlockSkeleton height={40} />
+            <BlockSkeleton height={36} />
             <LoadingBar label={STAGES[0].label} />
             <StatsSkeleton />
             <BlockSkeleton height={480} />

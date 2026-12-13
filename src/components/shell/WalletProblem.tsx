@@ -1,4 +1,3 @@
-import { Alert02Icon } from "@hugeicons/core-free-icons";
 import { Panel } from "@/components/dashboard/Panel";
 import { PageHeader } from "./PageHeader";
 import { WalletSearch } from "./WalletSearch";
@@ -18,7 +17,7 @@ export function WalletProblem({ title, message, address, section }: Props) {
   return (
     <>
       <PageHeader title={title} />
-      <Panel icon={Alert02Icon} title={message}>
+      <Panel icon="AlertTriangleBulk" title={message}>
         <div className={styles.entry}>
           <WalletSearch large initialAddress={address} section={section} />
         </div>

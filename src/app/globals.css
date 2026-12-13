@@ -1,33 +1,52 @@
 :root {
   color-scheme: light;
-  /** The page behind the sidebar and the content sheet. */
-  --frame: #f2f5ef;
+  /** Loopo's neutral tokens with the CoinGecko green as the accent. The page sits behind the sidebar and the sheet. */
+  --frame: #f5f5f5;
   --card: #ffffff;
   /** Recessed areas inside a card: table headers, wells and empty states. */
-  --sunken: #f8faf6;
-  --line: #e7ebe3;
-  --line-strong: #d9dfd3;
-  --text: #1c221b;
-  --text-muted: #687266;
-  --text-faint: #8d968b;
+  --sunken: #fafafa;
+  --hover: #f4f4f5;
+  --selected: #ececed;
+  --line: #ececec;
+  --line-strong: #e1e1e1;
+  --text: #202020;
+  --body: #2d2d2d;
+  --text-muted: #747474;
+  --text-faint: #a6a6a6;
   --brand: #4bcc00;
-  --brand-strong: #239200;
+  /** Green dark enough for text, at least 4.5:1 on white and on the soft tint. */
+  --brand-strong: #1e7b00;
   --brand-soft: #e8fcc9;
   --brand-ink: #0b1a03;
-  --bar: #eef2ea;
-  --bar-hover: #dfe6d8;
+  --brand-grad: linear-gradient(180deg, #66d42a 0%, #4bcc00 100%);
+  --bar: #f4f4f5;
+  --bar-hover: #e1e1e1;
+  --grid: #ececee;
+  --grid-base: #e2e2e5;
+  --axis: #8b8b91;
+  --tooltip: #ffffff;
+  --tooltip-line: #e4e4e6;
+  /** The raised well inside a KPI card. */
+  --inset: rgb(255 255 255 / 0.9);
+  /** What soft chart tints fade toward: white in light mode, the card in dark. */
+  --mix: #ffffff;
   /** The light band that moves across loading placeholders. */
   --skeleton-sweep: rgb(255 255 255 / 0.6);
-  --good: #00873a;
-  --good-soft: #def7e6;
-  --warn: #b25d00;
-  --warn-soft: #fff0dc;
-  --bad: #d42a24;
-  --bad-soft: #ffe4e2;
-  --neutral-soft: #f0f2ee;
+  /** `--good`, `--warn` and `--bad` are text tones that pass 4.5:1; the `-fill` tones colour bars and meters. */
+  --good: #0f7d4f;
+  --good-fill: #18b170;
+  --good-soft: #ebf8f2;
+  --warn: #8a6000;
+  --warn-fill: #d99a06;
+  --warn-soft: #fdf6e3;
+  --bad: #c4282e;
+  --bad-fill: #e5484d;
+  --bad-soft: #fdeeee;
+  --neutral-soft: #f4f4f5;
   --shadow: 0 1px 4px rgb(0 0 0 / 0.05);
-  --shadow-overlay: 0 16px 32px -12px rgb(12 20 10 / 0.16), 0 1px 2px rgb(12 20 10 / 0.05);
-  --sidebar-width: 256px;
+  --shadow-overlay: 0 16px 32px -12px rgb(13 13 18 / 0.12), 0 1px 2px rgb(13 13 18 / 0.05);
+  --shadow-button: 0 9px 8px rgb(0 0 0 / 0.04), inset 0 1px 0 rgb(255 255 255 / 0.18);
+  --sidebar-width: 246px;
   /** The content sheet, then cards, inner boxes, controls and small marks; pills are fully round. */
   --radius-sheet: 22px;
   --radius-lg: 14px;
@@ -40,30 +59,45 @@
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --frame: #0e100e;
-    --card: #161816;
-    --sunken: #121412;
-    --line: #262926;
-    --line-strong: #333733;
-    --text: #ececec;
-    --text-muted: #9ca39a;
-    --text-faint: #848b82;
+    --frame: #101010;
+    --card: #161616;
+    --sunken: #0d0d0d;
+    --hover: #1f1f1f;
+    --selected: #232323;
+    --line: #262626;
+    --line-strong: #333333;
+    --text: #ededed;
+    --body: #d6d6d6;
+    --text-muted: #999999;
+    --text-faint: #8f8f8f;
     --brand: #4bcc00;
-    --brand-strong: #80e038;
+    --brand-strong: #7fdc3f;
     --brand-soft: #1b2b10;
     --brand-ink: #0b1a03;
-    --bar: #222522;
-    --bar-hover: #2f332e;
+    --brand-grad: linear-gradient(180deg, #5cd21a 0%, #44bb00 100%);
+    --bar: #262626;
+    --bar-hover: #333333;
+    --grid: #222222;
+    --grid-base: #333333;
+    --axis: #8f8f8f;
+    --tooltip: #1c1c1c;
+    --tooltip-line: #2e2e2e;
+    --inset: #1c1c1c;
+    --mix: #161616;
     --skeleton-sweep: rgb(255 255 255 / 0.05);
-    --good: #32ca5b;
-    --good-soft: #10291a;
-    --warn: #f09d4e;
-    --warn-soft: #2f2011;
-    --bad: #ff5a52;
-    --bad-soft: #351514;
-    --neutral-soft: #1f221f;
-    --shadow: 0 1px 2px rgb(0 0 0 / 0.3);
-    --shadow-overlay: 0 16px 32px -12px rgb(0 0 0 / 0.6), 0 0 0 1px #2e322e;
+    --good: #4ade80;
+    --good-fill: #1ec47e;
+    --good-soft: #162a22;
+    --warn: #f1ad41;
+    --warn-fill: #d68a14;
+    --warn-soft: #413319;
+    --bad: #f87171;
+    --bad-fill: #e56165;
+    --bad-soft: #411c19;
+    --neutral-soft: #1f1f1f;
+    --shadow: 0 0 0 1px #262626;
+    --shadow-overlay: 0 16px 32px -12px rgb(0 0 0 / 0.6), 0 0 0 1px #2e2e2e;
+    --shadow-button: 0 1px 2px rgb(0 0 0 / 0.4), inset 0 1px 0 rgb(255 255 255 / 0.06);
   }
 }
 
@@ -79,7 +113,9 @@ body {
   overflow-x: hidden;
 }
 
+/** `position: relative` keeps Base UI's portalled menus placed correctly in iOS Safari. */
 body {
+  position: relative;
   min-height: 100dvh;
   color: var(--text);
   background: var(--frame);

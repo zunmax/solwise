@@ -1,4 +1,3 @@
-import { GridViewIcon } from "@hugeicons/core-free-icons";
 import type { Answer, TokenPowers, Unread } from "@/server/tokenPowers/types";
 import { Badge, type Tone } from "./Badge";
 import { CopyAddress } from "./CopyAddress";
@@ -43,7 +42,7 @@ const UNREAD_TEXT: Record<Unread, string> = {
 
 /** One row per token or chain, one column per power. Scrolls inside its card past eight rows. */
 export function PowersMatrix({ rows, firstColumn }: { rows: Row[]; firstColumn: string }) {
-  if (!rows.length) return <EmptyState icon={GridViewIcon}>No contract addresses to check</EmptyState>;
+  if (!rows.length) return <EmptyState icon="LayoutGridBulk">No contract addresses to check</EmptyState>;
   return (
     <div className={`${styles.matrix} scroll-list`} tabIndex={0}>
       <table className={styles.table}>

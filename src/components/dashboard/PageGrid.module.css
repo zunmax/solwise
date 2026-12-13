@@ -1,3 +1,10 @@
+/** Several controls on one row, wrapping on narrow screens. */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+}
+
 /** Every grid stretches its cells, so side-by-side cards and panels always share one height. */
 .stats {
   display: grid;

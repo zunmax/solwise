@@ -1,8 +1,7 @@
 "use client";
 
-import { Alert02Icon, Tick02Icon } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { Icon } from "@/components/icons/Icon";
 import { Elapsed } from "./Elapsed";
 import { Spinner } from "./Spinner";
 import styles from "./Stages.module.css";
@@ -69,8 +68,8 @@ export function StageBar() {
           return (
             <li key={stage.id} className={`${styles.step} ${styles[state]}`}>
               <span className={styles.marker}>
-                {outcome === "done" && <HugeiconsIcon icon={Tick02Icon} size={14} strokeWidth={2.4} />}
-                {outcome === "failed" && <HugeiconsIcon icon={Alert02Icon} size={14} strokeWidth={2.2} />}
+                {outcome === "done" && <Icon name="Check" size={14} />}
+                {outcome === "failed" && <Icon name="AlertTriangleBulk" size={14} />}
                 {state === "current" && <Spinner size={14} />}
                 {state === "waiting" && index + 1}
               </span>

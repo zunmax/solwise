@@ -1,10 +1,9 @@
 "use client";
 
-import { Cancel01Icon, Menu01Icon } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense, useState, type MouseEvent } from "react";
+import { Icon } from "@/components/icons/Icon";
 import { ActiveNav } from "./ActiveNav";
 import { NavList } from "./NavList";
 import { OwlMark } from "./OwlMark";
@@ -40,7 +39,7 @@ export function Sidebar() {
           </span>
         </a>
         <button type="button" className={styles.menuButton} onClick={() => setOpen(true)} aria-label="Open menu">
-          <HugeiconsIcon icon={Menu01Icon} size={22} strokeWidth={1.8} />
+          <Icon name="Menu" size={20} />
         </button>
       </header>
       <div className={open ? `${styles.backdrop} ${styles.backdropOpen}` : styles.backdrop} onClick={() => setOpen(false)} />
@@ -48,7 +47,7 @@ export function Sidebar() {
         <div className={styles.sidebarHead}>
           {brand}
           <button type="button" className={styles.closeButton} onClick={() => setOpen(false)} aria-label="Close menu">
-            <HugeiconsIcon icon={Cancel01Icon} size={20} strokeWidth={1.8} />
+            <Icon name="X" size={18} />
           </button>
         </div>
         <Suspense fallback={<NavList activePath={null} activeSection={null} wallet={null} />}>

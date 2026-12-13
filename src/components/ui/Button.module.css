@@ -1,0 +1,39 @@
+/** Loopo buttons: a pill with a soft vertical gradient, a hairline inside edge and a light top highlight. */
+.accent {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--brand-grad);
+  box-shadow:
+    var(--shadow-button),
+    inset 0 0 0 1px color-mix(in srgb, var(--brand) 75%, #000000 25%);
+  color: var(--brand-ink);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    filter 150ms ease-out,
+    transform 150ms ease-out;
+}
+
+.accent:hover {
+  filter: brightness(1.05);
+}
+
+.accent:active {
+  transform: scale(0.98);
+}
+
+.large {
+  height: 44px;
+  padding: 0 20px;
+  font-size: 15px;
+}

@@ -1,4 +1,3 @@
-import { Activity01Icon, BankIcon, Coins01Icon, Money03Icon } from "@hugeicons/core-free-icons";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { EmptyState } from "@/components/dashboard/EmptyState";
@@ -13,7 +12,6 @@ import { StagePanel } from "@/components/loading/StagePanel";
 import { StageBar, StageProvider, type Stage } from "@/components/loading/Stages";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { WalletProblem } from "@/components/shell/WalletProblem";
-import { WalletSearch } from "@/components/shell/WalletSearch";
 import { formatUsd } from "@/lib/format";
 import { healthStatus } from "@/lib/loanHealth";
 import { section } from "@/server/apiResponse";
@@ -53,7 +51,7 @@ const INFO = {
 } satisfies Record<string, Info>;
 
 function LoanList({ loans, protocol }: { loans: Loan[]; protocol: string }) {
-  if (!loans.length) return <EmptyState icon={BankIcon}>No open loans on {protocol}</EmptyState>;
+  if (!loans.length) return <EmptyState icon="BuildingBankBulk">No open loans on {protocol}</EmptyState>;
   return (
     <div className={styles.loans}>
       {loans.map((loan) => (
@@ -74,9 +72,7 @@ async function LoansSection({ params }: Pick<PageProps<"/wallet/[address]/loans"
 
   return (
     <StageProvider stages={STAGES}>
-      <PageHeader title="Loans">
-        <WalletSearch initialAddress={address} />
-      </PageHeader>
+      <PageHeader title="Loans" />
       <StageBar />
       <Suspense fallback={<StatsSkeleton />}>
         <StagePanel load={both}>
@@ -88,7 +84,7 @@ async function LoansSection({ params }: Pick<PageProps<"/wallet/[address]/loans"
             return (
               <div className={grid.stats}>
                 <StatCard
-                  icon={Activity01Icon}
+                  icon="Activity"
                   title="Loan health"
                   note="Lowest of all loans"
                   info={INFO.health}
@@ -99,32 +95,33 @@ async function LoansSection({ params }: Pick<PageProps<"/wallet/[address]/loans"
                   ]}
                 />
                 <StatCard
-                  icon={Coins01Icon}
+                  icon="CurrencyDollarBulk"
                   title="Collateral"
                   note="Kamino and Jupiter Lend"
                   info={INFO.collateral}
                   metrics={[{ value: formatUsd(collateral), label: "Deposited" }]}
                 />
                 <StatCard
-                  icon={Money03Icon}
+                  icon="ReceiptDollarBulk"
                   title="Debt"
                   note="As the protocols count it"
                   info={INFO.debt}
                   metrics={[{ value: formatUsd(debt), label: "Borrowed" }]}
+                  meter={collateral > 0 ? { share: debt / collateral, label: "Debt as a share of collateral" } : undefined}
                 />
               </div>
             );
           }}
         </StagePanel>
       </Suspense>
-      <Panel icon={BankIcon} title="Kamino" info={INFO.kamino}>
+      <Panel icon="BuildingBankBulk" title="Kamino" info={INFO.kamino}>
         <Suspense fallback={<BlockSkeleton height={240} />}>
           <StagePanel stage="kamino" load={kamino}>
             {(loans) => <LoanList loans={loans} protocol="Kamino" />}
           </StagePanel>
         </Suspense>
       </Panel>
-      <Panel icon={BankIcon} title="Jupiter Lend" info={INFO.jupiter}>
+      <Panel icon="BuildingBankBulk" title="Jupiter Lend" info={INFO.jupiter}>
         <Suspense fallback={<BlockSkeleton height={240} />}>
           <StagePanel stage="jupiter" load={jupiter}>
             {(loans) => <LoanList loans={loans} protocol="Jupiter Lend" />}

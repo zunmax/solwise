@@ -1,8 +1,7 @@
 "use client";
 
-import { Cancel01Icon, InformationCircleIcon } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
 import { useEffect, useId, useRef, useState } from "react";
+import { Icon } from "@/components/icons/Icon";
 import styles from "./InfoButton.module.css";
 
 /** What a panel or card shows, and how its numbers are worked out. */
@@ -40,14 +39,14 @@ export function InfoButton({ title, info }: { title: string; info: Info }) {
         aria-controls={id}
         aria-label={`About ${title}`}
       >
-        <HugeiconsIcon icon={InformationCircleIcon} size={18} strokeWidth={1.8} />
+        <Icon name="InfoCircle" size={16} />
       </button>
       {open && (
         <span id={id} role="dialog" aria-label={`About ${title}`} className={styles.popover}>
           <span className={styles.head}>
             <strong>{title}</strong>
             <button type="button" className={styles.close} onClick={() => setOpen(false)} aria-label="Close">
-              <HugeiconsIcon icon={Cancel01Icon} size={16} strokeWidth={2} />
+              <Icon name="X" size={16} />
             </button>
           </span>
           <span className={styles.text}>{info.about}</span>
