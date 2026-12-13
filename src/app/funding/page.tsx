@@ -8,10 +8,9 @@ import type { Info } from "@/components/dashboard/InfoButton";
 import { Panel } from "@/components/dashboard/Panel";
 import { PlannerControls } from "@/components/dashboard/PlannerControls";
 import { StatCard } from "@/components/dashboard/StatCard";
-import { LoadingBar } from "@/components/loading/LoadingBar";
 import { BlockSkeleton, StatsSkeleton } from "@/components/loading/Skeletons";
 import { StagePanel } from "@/components/loading/StagePanel";
-import { StageBar, StageProvider, type Stage } from "@/components/loading/Stages";
+import { StageProvider, type Stage } from "@/components/loading/Stages";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { FUNDING_COINS, FUNDING_PERIOD_HOURS, HOURS_PER_YEAR } from "@/lib/fundingCoins";
 import { formatPercent, formatPrice, formatUsd, priceDigits } from "@/lib/format";
@@ -96,7 +95,6 @@ async function Monitor({ searchParams }: Pick<PageProps<"/funding">, "searchPara
   return (
     <StageProvider stages={STAGES}>
       <PlannerControls path="/funding" param="coin" label="Coin" choices={FUNDING_COINS} selected={coin.id} keep={{}} />
-      <StageBar />
       <div className={grid.stats}>
         <Suspense fallback={<BlockSkeleton height={176} />}>
           <StagePanel stage="perps" load={tickers}>
@@ -227,7 +225,6 @@ export default function FundingPage({ searchParams }: PageProps<"/funding">) {
         fallback={
           <>
             <BlockSkeleton height={36} />
-            <LoadingBar label={STAGES[0].label} />
             <StatsSkeleton />
             <BlockSkeleton height={480} />
           </>

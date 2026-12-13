@@ -7,7 +7,7 @@ import { SectionCard } from "@/components/dashboard/SectionCard";
 import { StatCard } from "@/components/dashboard/StatCard";
 import { BlockSkeleton } from "@/components/loading/Skeletons";
 import { StagePanel } from "@/components/loading/StagePanel";
-import { StageBar, StageProvider, type Stage } from "@/components/loading/Stages";
+import { StageProvider, type Stage } from "@/components/loading/Stages";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { WalletSearch } from "@/components/shell/WalletSearch";
 import { formatPercent, formatUsd } from "@/lib/format";
@@ -49,7 +49,6 @@ export default function OverviewPage() {
   return (
     <StageProvider stages={STAGES}>
       <PageHeader title="Overview" />
-      <StageBar />
       <div className={grid.stats}>
         <Suspense fallback={<BlockSkeleton height={176} />}>
           <StagePanel stage="market" load={market}>

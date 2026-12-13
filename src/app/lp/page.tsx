@@ -9,10 +9,9 @@ import type { Info } from "@/components/dashboard/InfoButton";
 import { Panel } from "@/components/dashboard/Panel";
 import { PlannerControls } from "@/components/dashboard/PlannerControls";
 import { StatCard } from "@/components/dashboard/StatCard";
-import { LoadingBar } from "@/components/loading/LoadingBar";
 import { BlockSkeleton, StatsSkeleton } from "@/components/loading/Skeletons";
 import { StagePanel } from "@/components/loading/StagePanel";
-import { StageBar, StageProvider, type Stage } from "@/components/loading/Stages";
+import { StageProvider, type Stage } from "@/components/loading/Stages";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { niceTicks } from "@/lib/chartScale";
 import { formatPercent, formatRatio, formatUsd } from "@/lib/format";
@@ -119,7 +118,6 @@ async function Planner({ searchParams }: Pick<PageProps<"/lp">, "searchParams">)
           { name: "range", label: "Concentrated range", value: rangePercent, min: 1, max: 90, step: 1, suffix: "± %" },
         ]}
       />
-      <StageBar />
       <div className={grid.stats}>
         <Suspense fallback={<BlockSkeleton height={176} />}>
           <StagePanel stage="pools" load={pairPools}>
@@ -253,7 +251,6 @@ export default function LpPage({ searchParams }: PageProps<"/lp">) {
         fallback={
           <>
             <BlockSkeleton height={58} />
-            <LoadingBar label={STAGES[0].label} />
             <StatsSkeleton />
             <BlockSkeleton height={480} />
           </>

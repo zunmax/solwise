@@ -14,7 +14,7 @@ import { Panel } from "@/components/dashboard/Panel";
 import { StatCard } from "@/components/dashboard/StatCard";
 import { BlockSkeleton } from "@/components/loading/Skeletons";
 import { StageMarker, StagePanel } from "@/components/loading/StagePanel";
-import { StageBar, StageProvider, type Stage } from "@/components/loading/Stages";
+import { StageProvider, type Stage } from "@/components/loading/Stages";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { formatPercent, formatPrice, formatUsd } from "@/lib/format";
 import { getStablecoins, type Stablecoin } from "@/server/coingecko/listings";
@@ -150,7 +150,6 @@ export default function StablecoinsPage() {
   return (
     <StageProvider stages={STAGES}>
       <PageHeader title="Stablecoins" />
-      <StageBar />
       <Suspense fallback={null}>
         <StageMarker stage="list" load={stablecoins} />
       </Suspense>

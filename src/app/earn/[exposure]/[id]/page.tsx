@@ -16,10 +16,9 @@ import grid from "@/components/dashboard/PageGrid.module.css";
 import { Panel } from "@/components/dashboard/Panel";
 import { SafetyBreakdown } from "@/components/dashboard/SafetyBreakdown";
 import { StatCard } from "@/components/dashboard/StatCard";
-import { LoadingBar } from "@/components/loading/LoadingBar";
 import { BlockSkeleton, StatsSkeleton } from "@/components/loading/Skeletons";
 import { StagePanel } from "@/components/loading/StagePanel";
-import { StageBar, StageProvider, type Stage } from "@/components/loading/Stages";
+import { StageProvider, type Stage } from "@/components/loading/Stages";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { niceTicks } from "@/lib/chartScale";
 import { formatPercent, formatPrice, formatRatio, formatUsd } from "@/lib/format";
@@ -168,7 +167,6 @@ async function OptionDetail({ params }: Pick<PageProps<"/earn/[exposure]/[id]">,
         {loaded.platform}
         <CopyAddress address={loaded.address} label={`${loaded.name} address`} showAddress />
       </p>
-      <StageBar />
       <Suspense fallback={null}>
         <StagePanel stage="option" load={paused}>
           {(isPaused) =>
@@ -276,7 +274,6 @@ export default function OptionPage({ params }: PageProps<"/earn/[exposure]/[id]"
       fallback={
         <>
           <PageHeader title="Option" />
-          <LoadingBar label="Option and safety" />
           <StatsSkeleton />
           <BlockSkeleton height={480} />
         </>

@@ -36,9 +36,9 @@ Solwise is a Solana trading and risk dashboard built on the Coingecko API. It ra
 | `src/app` | One folder per section, plus the root layout with the fixed sidebar. |
 | `src/app/api` | JSON routes. They validate input and shape the response, nothing else. |
 | `src/components/shell` | Sidebar (a drawer on narrow screens), page header, wallet address search. |
-| `src/components/loading` | The step bar, `StagePanel` and skeletons that make each section load step by step. |
+| `src/components/loading` | `StageProvider`, `StagePanel` and skeletons that make each section stream in panel by panel. |
 | `src/components/dashboard` | Stat cards, panels, tables, lists, issuer-power matrix, loan cards, planner controls. |
-| `src/components/charts` | The pill bar chart and the line chart, both plain SVG and CSS. |
+| `src/components/charts` | Loopo's bar chart, line chart and ranked list, all plain SVG and CSS. |
 | `src/server/coingecko` | CoinGecko client, prices, price history, exchange depth, coin lists, coin details with TVL and notices, onchain tokens with exit liquidity, market mood data. |
 | `src/server/earn` | The yield finder: one adapter per source into a shared `Opportunity`, CoinGecko safety inputs per token, and the scored list. |
 | `src/server/lp` | Pair pools from CoinGecko, fee rates read from pool accounts, daily candles, the pool fee APR ranking. |
@@ -73,22 +73,21 @@ Cache times are in `next.config.ts`.
 
 The sidebar remembers the last wallet opened (browser storage key `bagcheck:wallet`, kept from the app's earlier name so saved wallets are not lost), so Holdings and Loans open it from any section.
 
-### Step-by-step loading
+### Loading panel by panel
 
-Each section only loads its own data. Its step bar lists the data loads in order, names the request running now, and ticks each step when that data reaches the page. Every panel streams on its own, so a slow or failing source blanks only its panel.
+Each section only loads its own data, listed as steps in the page's `STAGES`. Every panel streams on its own, so a slow or failing source blanks only its panel. Placeholders have a light band sweeping across them, and a sidebar link shows a spinner while its page loads (`useLinkStatus`). With reduced motion on, animations run once instead of looping.
 
-Nothing should look stuck while it loads: the current step shows a spinner and, after two seconds, a seconds count; placeholders have a light band sweeping across them; a page shows a `LoadingBar` before its steps exist; and a sidebar link shows a spinner while its page loads (`useLinkStatus`). `StageMarker` ticks a step whose data only feeds a later one, such as the yield finder's platform rates before its safety scores. With reduced motion on, animations run once instead of looping, and the seconds still count.
+`StageProvider` records each step as done or failed when `StageDone` runs inside the streamed panel. `StageMarker` marks a step whose data only feeds a later one, such as the yield finder's platform rates before its safety scores. The page has no progress display yet: the old step bar at the top was removed, and its replacement is still being chosen.
 
 ```mermaid
 flowchart LR
   P[Page] --> SP[StageProvider: steps]
-  P --> SB[StageBar]
   P --> S1["Suspense > StagePanel step 1"]
   P --> S2["Suspense > StagePanel step 2"]
   S1 -- data arrives --> D1[StageDone marks step 1]
   S2 -- data arrives --> D2[StageDone marks step 2]
-  D1 --> SB
-  D2 --> SB
+  D1 --> SP
+  D2 --> SP
 ```
 
 Pages call the server modules directly instead of the API routes. The wallet pages apply the same request limit as the API, so both share one count per client.

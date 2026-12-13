@@ -8,16 +8,14 @@ import styles from "./WalletSearch.module.css";
 
 type Props = {
   large?: boolean;
-  /** Pre-fills the field with the wallet that is open. */
-  initialAddress?: string;
   /** The wallet page to open; Holdings when left out. */
   section?: "loans";
 };
 
-/** The compact form is Loopo's search field and opens on Enter; the large one has a labelled button. */
-export function WalletSearch({ large = false, initialAddress = "", section }: Props) {
+/** The compact form is Loopo's search field and opens on Enter; the large one has a labelled button. Starts empty. */
+export function WalletSearch({ large = false, section }: Props) {
   const router = useRouter();
-  const [address, setAddress] = useState(initialAddress);
+  const [address, setAddress] = useState("");
 
   function openWallet(event: FormEvent) {
     event.preventDefault();

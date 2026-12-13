@@ -8,10 +8,9 @@ import { PowersMatrix } from "@/components/dashboard/IssuerPowers";
 import grid from "@/components/dashboard/PageGrid.module.css";
 import { Panel } from "@/components/dashboard/Panel";
 import { StatCard } from "@/components/dashboard/StatCard";
-import { LoadingBar } from "@/components/loading/LoadingBar";
 import { BlockSkeleton, StatsSkeleton } from "@/components/loading/Skeletons";
 import { StagePanel } from "@/components/loading/StagePanel";
-import { StageBar, StageProvider, type Stage } from "@/components/loading/Stages";
+import { StageProvider, type Stage } from "@/components/loading/Stages";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { niceTicks } from "@/lib/chartScale";
 import { formatPrice, formatUsd } from "@/lib/format";
@@ -63,7 +62,6 @@ async function StablecoinDetail({ params }: Pick<PageProps<"/stablecoins/[id]">,
   return (
     <StageProvider stages={STAGES}>
       <PageHeader title={coin.name} />
-      <StageBar />
       <div className={grid.stats}>
         <Suspense fallback={<BlockSkeleton height={176} />}>
           <StagePanel stage="history" load={Promise.all([history, priceNow])}>
@@ -162,7 +160,6 @@ export default function StablecoinPage({ params }: PageProps<"/stablecoins/[id]"
       fallback={
         <>
           <PageHeader title="Stablecoin" />
-          <LoadingBar label={STAGES[0].label} />
           <StatsSkeleton />
           <BlockSkeleton height={480} />
         </>

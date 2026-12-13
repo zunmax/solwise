@@ -8,10 +8,9 @@ import { Panel } from "@/components/dashboard/Panel";
 import { PlannerControls } from "@/components/dashboard/PlannerControls";
 import { PlatformTable } from "@/components/dashboard/PlatformTable";
 import { StatCard } from "@/components/dashboard/StatCard";
-import { LoadingBar } from "@/components/loading/LoadingBar";
 import { BlockSkeleton, StatsSkeleton } from "@/components/loading/Skeletons";
 import { StageMarker, StagePanel } from "@/components/loading/StagePanel";
-import { StageBar, StageProvider, type Stage } from "@/components/loading/Stages";
+import { StageProvider, type Stage } from "@/components/loading/Stages";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { formatPercent, formatUsd } from "@/lib/format";
 import { EXPOSURES, RISK_LEVELS, SAFETY_METHOD } from "@/lib/yieldFinder";
@@ -101,7 +100,6 @@ async function Finder({ searchParams }: Pick<PageProps<"/earn">, "searchParams">
         <PlannerControls path="/earn" param="exposure" label="Exposure" choices={EXPOSURES} selected={exposure.id} keep={{ risk: risk.id }} />
         <PlannerControls path="/earn" param="risk" label="Risk level" choices={RISK_LEVELS} selected={risk.id} keep={{ exposure: exposure.id }} />
       </div>
-      <StageBar />
       <Suspense fallback={null}>
         <StageMarker stage="rates" load={sourced} />
       </Suspense>
@@ -209,7 +207,6 @@ export default function EarnPage({ searchParams }: PageProps<"/earn">) {
         fallback={
           <>
             <BlockSkeleton height={36} />
-            <LoadingBar label="Platform rates" />
             <StatsSkeleton />
             <BlockSkeleton height={480} />
           </>

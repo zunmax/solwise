@@ -6,10 +6,9 @@ import grid from "@/components/dashboard/PageGrid.module.css";
 import type { Info } from "@/components/dashboard/InfoButton";
 import { Panel } from "@/components/dashboard/Panel";
 import { StatCard } from "@/components/dashboard/StatCard";
-import { LoadingBar } from "@/components/loading/LoadingBar";
 import { BlockSkeleton, StatsSkeleton } from "@/components/loading/Skeletons";
 import { StagePanel } from "@/components/loading/StagePanel";
-import { StageBar, StageProvider, type Stage } from "@/components/loading/Stages";
+import { StageProvider, type Stage } from "@/components/loading/Stages";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { WalletProblem } from "@/components/shell/WalletProblem";
 import { formatUsd } from "@/lib/format";
@@ -63,7 +62,7 @@ function LoanList({ loans, protocol }: { loans: Loan[]; protocol: string }) {
 
 async function LoansSection({ params }: Pick<PageProps<"/wallet/[address]/loans">, "params">) {
   const { address, problem } = await openWallet(params);
-  if (problem) return <WalletProblem title="Loans" message={problem} address={address} section="loans" />;
+  if (problem) return <WalletProblem title="Loans" message={problem} section="loans" />;
 
   const kamino = getKaminoLoans(address);
   const jupiter = getJupiterLoans(address);
@@ -73,7 +72,6 @@ async function LoansSection({ params }: Pick<PageProps<"/wallet/[address]/loans"
   return (
     <StageProvider stages={STAGES}>
       <PageHeader title="Loans" />
-      <StageBar />
       <Suspense fallback={<StatsSkeleton />}>
         <StagePanel load={both}>
           {(sections) => {
@@ -138,7 +136,6 @@ export default function LoansPage({ params }: PageProps<"/wallet/[address]/loans
       fallback={
         <>
           <PageHeader title="Loans" />
-          <LoadingBar label={STAGES[0].label} />
           <StatsSkeleton />
           <BlockSkeleton height={280} />
         </>

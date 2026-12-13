@@ -8,10 +8,9 @@ import grid from "@/components/dashboard/PageGrid.module.css";
 import type { Info } from "@/components/dashboard/InfoButton";
 import { Panel } from "@/components/dashboard/Panel";
 import { StatCard } from "@/components/dashboard/StatCard";
-import { LoadingBar } from "@/components/loading/LoadingBar";
 import { BlockSkeleton, StatsSkeleton } from "@/components/loading/Skeletons";
 import { StagePanel } from "@/components/loading/StagePanel";
-import { StageBar, StageProvider, type Stage } from "@/components/loading/Stages";
+import { StageProvider, type Stage } from "@/components/loading/Stages";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { WalletProblem } from "@/components/shell/WalletProblem";
 import { formatAmount, formatPercent, formatPrice, formatUsd } from "@/lib/format";
@@ -78,7 +77,7 @@ function walletChange24h(holdings: Holding[]): number | null {
 
 async function HoldingsSection({ params }: Pick<PageProps<"/wallet/[address]">, "params">) {
   const { address, problem } = await openWallet(params);
-  if (problem) return <WalletProblem title="Holdings" message={problem} address={address} />;
+  if (problem) return <WalletProblem title="Holdings" message={problem} />;
 
   const holdings = getHoldings(address);
   const sellable = getSellableByMint(address);
@@ -88,7 +87,6 @@ async function HoldingsSection({ params }: Pick<PageProps<"/wallet/[address]">, 
   return (
     <StageProvider stages={STAGES}>
       <PageHeader title="Holdings" />
-      <StageBar />
       <div className={grid.stats}>
         <Suspense fallback={<BlockSkeleton height={176} />}>
           <StagePanel stage="balances" load={Promise.all([holdings, holdingsCapped(address)])}>
@@ -221,7 +219,6 @@ export default function HoldingsPage({ params }: PageProps<"/wallet/[address]">)
       fallback={
         <>
           <PageHeader title="Holdings" />
-          <LoadingBar label={STAGES[0].label} />
           <StatsSkeleton />
           <BlockSkeleton height={480} />
         </>

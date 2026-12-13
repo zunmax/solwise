@@ -54,6 +54,11 @@
   font-weight: 500;
 }
 
+/** The box around the input draws the focus ring, so the input's own outline would double it. */
+.input:focus-visible {
+  outline: none;
+}
+
 .suffix {
   color: var(--text-muted);
   font-size: 13px;
