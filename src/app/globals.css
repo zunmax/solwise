@@ -120,6 +120,22 @@ body {
   overflow-x: hidden;
 }
 
+/**
+ * The page scrolls without a visible scrollbar: wheel, touch, keyboard and scrolling to a link still work. Chromium
+ * and Safari hide it through `::-webkit-scrollbar`; Firefox and old Edge, which lack that selector, use the rules below. */
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  html,
+  body {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+}
+
 /** `position: relative` keeps Base UI's portalled menus placed correctly in iOS Safari. */
 body {
   position: relative;
