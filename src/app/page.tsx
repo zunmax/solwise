@@ -10,7 +10,7 @@ import { DitherField } from "@/components/landing/DitherField";
 import { FlickerBand } from "@/components/landing/FlickerBand";
 import styles from "@/components/landing/Landing.module.css";
 import { LandingFooter } from "@/components/landing/LandingFooter";
-import { LandingMenu } from "@/components/landing/LandingMenu";
+import { LandingNav } from "@/components/landing/LandingNav";
 import { LearnCards } from "@/components/landing/LearnCards";
 import { CAST, Owl } from "@/components/landing/Owl";
 import { OwlPile } from "@/components/landing/OwlPile";
@@ -20,13 +20,12 @@ import { OwlGaze } from "@/components/landing/OwlGaze";
 import { Reveal } from "@/components/landing/Reveal";
 import { ScrollScrub } from "@/components/landing/ScrollScrub";
 import { SmoothScroll } from "@/components/landing/SmoothScroll";
-import { OwlMark } from "@/components/shell/OwlMark";
 
 export const metadata: Metadata = { title: { absolute: "Solwise · Every rate on Solana, with its risk" } };
 
 const TOSS_ID = "toss-owl";
 
-const MENU = [
+const SECTIONS: { href: `#${string}`; label: string }[] = [
   { href: "#problem", label: "Problem" },
   { href: "#features", label: "What it does" },
   { href: "#tools", label: "Tools" },
@@ -34,7 +33,6 @@ const MENU = [
   { href: "#safety", label: "Safety score" },
   { href: "#learn", label: "Learn" },
   { href: "#faq", label: "FAQ" },
-  { href: "/overview", label: "Open Solwise" },
 ];
 
 /** The safety bands of src/lib/safety.ts: Poor below 35, Weak to 55, Fair to 75, Strong from 75. */
@@ -82,13 +80,7 @@ export default function LandingPage() {
       <OwlGaze />
       <Reveal />
       <ScrollScrub />
-      <header className={styles.top}>
-        <Link href="/" className={styles.logo}>
-          <OwlMark size={30} />
-          solwise
-        </Link>
-        <LandingMenu links={MENU} />
-      </header>
+      <LandingNav links={SECTIONS} cta={{ href: "/overview", label: "Open Solwise" }} owl={sol} tosser={TOSS_ID} />
 
       <main>
         <CursorTrail />

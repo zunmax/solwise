@@ -29,24 +29,101 @@
   font-weight: 800;
 }
 
-/* ───── Top bar and menu ───── */
+/* ───── Navbar ───── */
 
-.top {
+/**
+ * A floating card across the top that narrows and lifts once the page is scrolled. LandingNav sets `data-scrolled`,
+ * `data-open`, `--open-height` (the open card's full height) and `--fly` (Sol's flight into the bar, 0 to 1). */
+.nav {
   position: fixed;
-  inset: 0 0 auto;
+  top: 16px;
+  left: 50%;
   z-index: 40;
+  width: min(1040px, calc(100% - 32px));
+  transform: translateX(-50%);
+  transition:
+    width 600ms cubic-bezier(0.3, 0.9, 0.2, 1),
+    top 400ms;
+}
+
+.nav[data-scrolled] {
+  top: 10px;
+  width: min(680px, calc(100% - 24px));
+}
+
+.navCard {
+  height: 64px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--card);
+  transition:
+    height 500ms cubic-bezier(0.3, 0.9, 0.2, 1),
+    box-shadow 300ms;
+}
+
+.nav[data-scrolled] .navCard,
+.nav[data-open] .navCard {
+  box-shadow: var(--shadow-overlay);
+}
+
+.nav[data-open] .navCard {
+  height: var(--open-height, 320px);
+}
+
+.navRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  height: 62px;
+  padding: 0 9px;
+}
+
+.navToggle {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 16px 24px;
-  pointer-events: none;
+  justify-self: start;
+  gap: 10px;
+  height: 44px;
+  padding: 0 12px 0 8px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 200ms;
 }
 
-.top > * {
-  pointer-events: auto;
+.navToggle:hover {
+  background: var(--hover);
 }
 
-.logo,
+/** Two bars that cross into an X while the menu is open. */
+.navBars {
+  display: grid;
+  gap: 6px;
+  width: 22px;
+}
+
+.navBars i {
+  display: block;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: transform 350ms cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+.nav[data-open] .navBars i:first-child {
+  transform: translateY(4px) rotate(45deg);
+}
+
+.nav[data-open] .navBars i:last-child {
+  transform: translateY(-4px) rotate(-45deg);
+}
+
+.navLogo,
 .footerLogo {
   display: flex;
   align-items: center;
@@ -56,126 +133,193 @@
   letter-spacing: -0.04em;
 }
 
-.logo {
-  height: 50px;
-  padding: 0 18px 0 10px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-pill);
-  background: var(--card);
+.navLogo {
   font-size: 21px;
 }
 
-.menuButton {
-  display: flex;
+/** The space Sol lands in: it opens beside the name as Sol flies in, and closes as Sol flies home. */
+.navSlot {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: calc(30px * var(--fly, 0));
+  height: 30px;
+  margin-right: calc((var(--fly, 0) - 1) * 8px);
+}
+
+/** The owl drawn in the slot itself shows only with reduced motion, where Sol sits in the bar instead of flying. */
+.navSlotOwl {
+  display: none;
+  width: 30px;
+  height: 30px;
+}
+
+.navCta {
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
-  height: 50px;
-  padding: 0 7px 0 20px;
-  border: 0;
-  border-radius: var(--radius-pill);
+  justify-self: end;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 12px;
   background: var(--deep);
   color: var(--on-deep);
+  font-size: 14.5px;
   font-weight: 700;
-  cursor: pointer;
+  white-space: nowrap;
 }
 
-.menuDisc,
-.roundDisc {
+.navCtaPhone {
+  display: none;
+}
+
+.navPanels {
   display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--brand);
-  color: var(--brand-ink);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 0 8px 8px;
 }
 
-.menuDisc {
-  width: 38px;
-  height: 38px;
-}
-
-/** Five bands drop from the top in turn and cover the page; the links rise in after them. */
-.blinds {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  visibility: hidden;
-  transition: visibility 0s linear 700ms;
-}
-
-.blindsOpen {
-  visibility: visible;
-  transition-delay: 0s;
-}
-
-.blinds i {
-  position: absolute;
-  right: 0;
-  left: 0;
-  height: 20.2%;
-  background: var(--deep);
-  transform: scaleY(0);
-  transform-origin: top;
-  transition: transform 450ms cubic-bezier(0.7, 0, 0.2, 1);
-}
-
-.blindsOpen i {
-  transform: scaleY(1);
-}
-
-.blinds nav {
-  position: absolute;
-  inset: 0;
+.navPanel {
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 4px;
-  padding: 0 10vw;
-}
-
-.blinds nav a {
-  width: fit-content;
-  color: var(--on-deep);
-  /** Capped by the screen's height too, so all the links fit on a phone held sideways. */
-  font-size: clamp(min(32px, 7.5svh), min(6vw, 7.5svh), 72px);
-  font-weight: 800;
-  letter-spacing: -0.04em;
-  line-height: 1.1;
+  justify-content: flex-end;
+  gap: 2px;
+  min-height: 200px;
+  padding: 16px;
+  border-radius: 12px;
   opacity: 0;
-  transform: translateY(20px);
+  transform: translateY(14px);
   transition:
     opacity 300ms,
-    transform 400ms,
-    color 200ms;
+    transform 400ms cubic-bezier(0.3, 1.2, 0.4, 1);
 }
 
-.blinds nav a:hover {
-  color: var(--brand);
-}
-
-.blindsOpen nav a {
+.nav[data-open] .navPanel {
   opacity: 1;
   transform: none;
 }
 
-.blindsClose {
-  position: absolute;
-  top: 20px;
-  right: 24px;
-  display: grid;
-  place-items: center;
-  width: 52px;
-  height: 52px;
-  border: 0;
-  border-radius: 50%;
-  background: var(--brand);
-  color: var(--brand-ink);
-  opacity: 0;
-  cursor: pointer;
-  transition: opacity 300ms 400ms;
+.nav[data-open] .navPanel:nth-child(2) {
+  transition-delay: 60ms;
 }
 
-.blindsOpen .blindsClose {
+.nav[data-open] .navPanel:nth-child(3) {
+  transition-delay: 120ms;
+}
+
+.navPanelDeep {
+  background: var(--deep);
+  color: var(--on-deep);
+}
+
+.navPanelBrand {
+  background: var(--brand);
+  color: var(--brand-ink);
+}
+
+.navPanelPlain {
+  border: 1px solid var(--line);
+  background: var(--sunken);
+}
+
+.navPanel a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 0;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.navPanel a svg {
+  opacity: 0.55;
+  transform: rotate(-45deg);
+  transition:
+    transform 250ms,
+    opacity 250ms;
+}
+
+.navPanel a:hover svg,
+.navPanel a[aria-current] svg {
   opacity: 1;
+  transform: none;
+}
+
+.navPanel a[aria-current] {
+  text-decoration: underline 2px;
+  text-underline-offset: 5px;
+}
+
+/** Sol in flight: drawn at 100px and scaled, placed each frame by LandingNav, above the bar so it lands on it. */
+.flyer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 45;
+  width: 100px;
+  height: 100px;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+
+/** Once LandingNav flies Sol, the flyer shows and the headline's own owl hides; the headline button still tosses owls. */
+.page[data-owl-flight] .flyer {
+  opacity: 1;
+}
+
+.page[data-owl-flight] .inlineOwl > svg {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navSlot {
+    width: 30px;
+    margin-right: 0;
+  }
+
+  .navSlotOwl {
+    display: block;
+  }
+}
+
+@media (max-width: 700px) {
+  .nav,
+  .nav[data-scrolled] {
+    top: 10px;
+    width: calc(100% - 20px);
+  }
+
+  .navRow {
+    grid-template-columns: auto minmax(0, 1fr) 44px;
+  }
+
+  .navToggleLabel,
+  .navRow > .navCta {
+    display: none;
+  }
+
+  .navLogo {
+    justify-self: center;
+  }
+
+  .navPanels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .navPanel {
+    min-height: 0;
+  }
+
+  .navCtaPhone {
+    display: flex;
+    justify-self: stretch;
+    justify-content: center;
+    height: 48px;
+    margin: 0 8px 8px;
+  }
 }
 
 /* ───── Buttons ───── */
@@ -194,8 +338,13 @@
 }
 
 .roundDisc {
+  display: grid;
+  place-items: center;
   width: 44px;
   height: 44px;
+  border-radius: 50%;
+  background: var(--brand);
+  color: var(--brand-ink);
   transition: transform 350ms cubic-bezier(0.3, 1.5, 0.5, 1);
 }
 
@@ -1950,25 +2099,6 @@ button.node {
 /* ───── Phones ───── */
 
 @media (max-width: 760px) {
-  .top {
-    padding: 12px 14px;
-  }
-
-  .logo {
-    height: 44px;
-    font-size: 18px;
-  }
-
-  .menuButton {
-    height: 44px;
-    padding: 0 6px 0 16px;
-  }
-
-  .menuDisc {
-    width: 32px;
-    height: 32px;
-  }
-
   .hero {
     padding: 112px 16px 110px;
   }
