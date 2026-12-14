@@ -29,12 +29,15 @@ export class PointerField {
   private last: { x: number; y: number } | null = null;
   /** A pointer at rest stamps nothing, so its trail fades out and the drawing loop can stop. */
   private moved = false;
+  /** Whether any cell of the trail is above zero; once none is, fading the whole field each frame is skipped. */
+  private live = false;
   private ripples: Ripple[] = [];
 
   resize(cols: number, rows: number) {
     this.cols = cols;
     this.rows = rows;
     this.trail = new Float32Array(cols * rows);
+    this.live = false;
   }
 
   move(x: number, y: number) {
@@ -54,10 +57,12 @@ export class PointerField {
   /** Fades the trail and stamps the pointer's path since the last frame. Returns whether anything is still showing. */
   step(now: number): boolean {
     let peak = 0;
-    for (let index = 0; index < this.trail.length; index++) {
-      const value = Math.max(0, this.trail[index] * DECAY - 0.004);
-      this.trail[index] = value;
-      if (value > peak) peak = value;
+    if (this.live) {
+      for (let index = 0; index < this.trail.length; index++) {
+        const value = Math.max(0, this.trail[index] * DECAY - 0.004);
+        this.trail[index] = value;
+        if (value > peak) peak = value;
+      }
     }
     if (this.head && this.moved) {
       this.stamp(this.last ?? this.head, this.head);
@@ -65,6 +70,7 @@ export class PointerField {
       this.moved = false;
       peak = 1;
     }
+    this.live = peak > 0;
     this.ripples = this.ripples.filter((ripple) => now - ripple.start < RIPPLE_LIFE_MS);
     return peak > 0.01 || this.ripples.length > 0;
   }

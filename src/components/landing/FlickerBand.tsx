@@ -36,31 +36,52 @@ export function FlickerBand() {
       });
     };
 
-    const draw = () => {
+    let colors = { ink: "", green: "" };
+    const recolor = () => {
       const style = getComputedStyle(element);
-      const ink = style.getPropertyValue("--text").trim();
-      const green = style.getPropertyValue("--brand").trim();
+      colors = { ink: style.getPropertyValue("--text").trim(), green: style.getPropertyValue("--brand").trim() };
+    };
+    const paint = (cell: (typeof cells)[number], index: number) => {
+      const x = (index % cols) * STEP;
+      const y = Math.floor(index / cols) * STEP;
+      context.clearRect(x, y, SQUARE, SQUARE);
+      context.globalAlpha = cell.alpha;
+      context.fillStyle = cell.green ? colors.green : colors.ink;
+      context.fillRect(x, y, SQUARE, SQUARE);
+    };
+    const paintAll = () => {
       context.clearRect(0, 0, element.clientWidth, element.clientHeight);
+      cells.forEach((cell, index) => cell.shown && paint(cell, index));
+      context.globalAlpha = 1;
+    };
+    /** Each frame about one square in fifty changes, so only those are repainted. */
+    const draw = () => {
       cells.forEach((cell, index) => {
-        if (!cell.shown) return;
-        if (Math.random() < 0.02) cell.alpha = Math.random() * (cell.green ? 0.9 : 0.32);
-        context.globalAlpha = cell.alpha;
-        context.fillStyle = cell.green ? green : ink;
-        context.fillRect((index % cols) * STEP, Math.floor(index / cols) * STEP, SQUARE, SQUARE);
+        if (!cell.shown || Math.random() >= 0.02) return;
+        cell.alpha = Math.random() * (cell.green ? 0.9 : 0.32);
+        paint(cell, index);
       });
       context.globalAlpha = 1;
     };
 
+    recolor();
     size();
     const resize = new ResizeObserver(() => {
       size();
-      draw();
+      paintAll();
     });
     resize.observe(element);
+    const scheme = matchMedia("(prefers-color-scheme: dark)");
+    const onScheme = () => {
+      recolor();
+      paintAll();
+    };
+    scheme.addEventListener("change", onScheme);
     const stop = runWhileVisible(element, draw, 24);
     return () => {
       stop();
       resize.disconnect();
+      scheme.removeEventListener("change", onScheme);
     };
   }, []);
 

@@ -34,7 +34,7 @@ const PANELS = [
  * small leaning arc, shrinking as it goes, and lands in a space that opens beside the name; scrolling back up flies it
  * home. The flying owl is drawn outside the page's content, which clips what it holds. With reduced motion Sol simply
  * sits in the bar. */
-export function LandingNav({ links, cta, owl, tosser }: { links: SectionLink[]; cta: { href: string; label: string }; owl: ReactNode; tosser: string }) {
+export function LandingNav({ links, cta, owl, home }: { links: SectionLink[]; cta: { href: string; label: string }; owl: ReactNode; home: string }) {
   const header = useRef<HTMLElement>(null);
   const card = useRef<HTMLDivElement>(null);
   const slot = useRef<HTMLSpanElement>(null);
@@ -101,19 +101,24 @@ export function LandingNav({ links, cta, owl, tosser }: { links: SectionLink[]; 
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const page = header.current!.parentElement!;
-    const home = document.getElementById(tosser)!;
+    const perch = document.getElementById(home)!;
     const bird = flyer.current!;
     let frame = 0;
     let until = 0;
+    let progress = -1;
+    /** The scroll position at which Sol lands, from the last frame drawn. */
+    let landsAt = Infinity;
+    let wasScrolled: boolean | null = null;
     const draw = (now: number) => {
-      const start = home.getBoundingClientRect();
+      const start = perch.getBoundingClientRect();
       const end = slot.current!.getBoundingClientRect();
       const startX = start.left + start.width / 2;
       const startY = start.top + start.height / 2;
       const endX = end.left + end.width / 2;
       const endY = end.top + end.height / 2;
       const travel = Math.max(160, startY + scrollY - endY);
-      const progress = Math.min(1, Math.max(0, scrollY / (travel * REACH)));
+      landsAt = travel * REACH;
+      progress = Math.min(1, Math.max(0, scrollY / landsAt));
       header.current!.style.setProperty("--fly", progress.toFixed(4));
       const eased = easeInOut(progress);
       const arc = Math.sin(Math.PI * eased);
@@ -123,22 +128,30 @@ export function LandingNav({ links, cta, owl, tosser }: { links: SectionLink[]; 
       bird.style.transform = `translate(${x - 50}px, ${y - 50}px) rotate(${-14 * arc}deg) scale(${size / 100})`;
       frame = now < until ? requestAnimationFrame(draw) : 0;
     };
-    const wake = () => {
-      until = performance.now() + SETTLE_MS;
+    /** Draws for a moment after each change; once Sol has landed and the card is not easing to a new width, there is nothing to move. */
+    const wake = (force = false) => {
+      const isScrolled = scrollY > SCROLLED_PX;
+      const now = performance.now();
+      const easing = isScrolled !== wasScrolled;
+      wasScrolled = isScrolled;
+      if (!force && !easing && progress === 1 && scrollY >= landsAt && now > until) return;
+      until = now + SETTLE_MS;
       if (!frame) frame = requestAnimationFrame(draw);
     };
+    const onScroll = () => wake();
+    const onResize = () => wake(true);
     page.dataset.owlFlight = "";
-    wake();
-    document.fonts?.ready.then(wake);
-    addEventListener("scroll", wake, { passive: true });
-    addEventListener("resize", wake);
+    wake(true);
+    document.fonts?.ready.then(onResize);
+    addEventListener("scroll", onScroll, { passive: true });
+    addEventListener("resize", onResize);
     return () => {
       delete page.dataset.owlFlight;
-      removeEventListener("scroll", wake);
-      removeEventListener("resize", wake);
+      removeEventListener("scroll", onScroll);
+      removeEventListener("resize", onResize);
       cancelAnimationFrame(frame);
     };
-  }, [tosser]);
+  }, [home]);
 
   return (
     <>

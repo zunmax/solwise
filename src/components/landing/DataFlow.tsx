@@ -9,7 +9,7 @@ import styles from "./Landing.module.css";
 
 type FlowOutput = { id: string; name: string; line: string; icon: IconName };
 type Point = { x: number; y: number };
-type Route = { path: SVGPathElement; length: number; source?: number; output?: string; packet?: SVGRectElement };
+type Route = { path: SVGPathElement; length: number; source?: number; output?: string; packet?: SVGRectElement; lit?: boolean };
 
 /** Below this width the diagram runs top to bottom: sources, then Sol, then the sections. */
 const STACKED_WIDTH = 760;
@@ -124,6 +124,7 @@ export function DataFlow({ sources, outputs, logos, core }: { sources: Source[];
     const mark = () =>
       routes.current.forEach((route) => {
         const on = feeds !== null && (route.source !== undefined ? route.source === active : feeds.includes(route.output!));
+        route.lit = on;
         route.path.classList.toggle(styles.hot, on);
         route.path.classList.toggle(styles.dim, feeds !== null && !on);
         route.packet?.classList.toggle(styles.hot, on);
@@ -133,12 +134,12 @@ export function DataFlow({ sources, outputs, logos, core }: { sources: Source[];
     return () => box.removeEventListener("routes", mark);
   }, [active, feeds]);
 
-  /** Packets run in along the lit source's route, then out along its sections' routes. */
+  /** Packets run in along the lit source's route, then out along its sections' routes; only lit packets show, so only they move. */
   useEffect(() => {
     const move = (now: number) => {
       const t = (now % 1800) / 1800;
       for (const route of routes.current) {
-        if (!route.packet) continue;
+        if (!route.packet || !route.lit) continue;
         const inbound = route.source !== undefined;
         const share = inbound ? Math.min(1, t * 2) : Math.max(0, t * 2 - 1);
         const point = route.path.getPointAtLength(share * route.length);

@@ -13,7 +13,6 @@ import { LandingFooter } from "@/components/landing/LandingFooter";
 import { LandingNav } from "@/components/landing/LandingNav";
 import { LearnCards } from "@/components/landing/LearnCards";
 import { CAST, Owl } from "@/components/landing/Owl";
-import { OwlPile } from "@/components/landing/OwlPile";
 import { ProblemStat } from "@/components/landing/ProblemFigures";
 import { ProblemStack } from "@/components/landing/ProblemStack";
 import { OwlGaze } from "@/components/landing/OwlGaze";
@@ -23,7 +22,8 @@ import { SmoothScroll } from "@/components/landing/SmoothScroll";
 
 export const metadata: Metadata = { title: { absolute: "Solwise · Every rate on Solana, with its risk" } };
 
-const TOSS_ID = "toss-owl";
+/** The headline's owl, which LandingNav flies up into the navbar. */
+const HERO_OWL_ID = "hero-owl";
 
 const SECTIONS: { href: `#${string}`; label: string }[] = [
   { href: "#problem", label: "Problem" },
@@ -54,7 +54,7 @@ function RoundLink({ href, children, light = false }: { href: string; children: 
     <Link href={href} className={`${styles.round} ${light ? styles.roundLight : ""}`}>
       {children}
       <span className={styles.roundDisc}>
-        <Icon name="ArrowRight" size={20} />
+        <Icon name="ArrowRight" size={18} />
       </span>
     </Link>
   );
@@ -80,18 +80,17 @@ export default function LandingPage() {
       <OwlGaze />
       <Reveal />
       <ScrollScrub />
-      <LandingNav links={SECTIONS} cta={{ href: "/overview", label: "Open Solwise" }} owl={sol} tosser={TOSS_ID} />
+      <LandingNav links={SECTIONS} cta={{ href: "/overview", label: "Open Solwise" }} owl={sol} home={HERO_OWL_ID} />
 
       <main>
         <CursorTrail />
         <section className={styles.hero} id="top">
           <DitherField />
-          <OwlPile tosser={TOSS_ID} />
           <h1>
             Every rate, with its risk. One{" "}
-            <button type="button" id={TOSS_ID} className={styles.inlineOwl} aria-label="Toss an owl into the pile">
+            <span id={HERO_OWL_ID} className={styles.inlineOwl} role="img" aria-label="owl">
               <Owl look={CAST[0]} />
-            </button>{" "}
+            </span>{" "}
             at a time.
           </h1>
           <p className={styles.sub}>{HERO.sub}</p>
@@ -101,7 +100,6 @@ export default function LandingPage() {
               Meet Sol
             </RoundLink>
           </div>
-          <p className={styles.hint}>Tap the owl in the headline, then drag the pile around.</p>
         </section>
 
         <div className={styles.column}>
