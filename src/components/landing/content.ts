@@ -28,7 +28,7 @@ const minutesOf = (topic: (typeof TOPICS)[number]) => topic.lessons.reduce((sum,
 const typicalMinutes = Math.round(TOPICS.reduce((sum, topic) => sum + minutesOf(topic), 0) / lessonCount);
 
 export const HERO = {
-  sub: "Solwise is a free, read-only risk dashboard for Solana. It lines up lending, staking, pools, vaults and fixed yield with a safety score, how much you can actually get out and the fees it can read, and explains each idea in plain words for people new to DeFi. Built on CoinGecko API data and direct reads of the Solana chain.",
+  sub: "One dashboard that grows with you: learn how lending, pools and staking work, then compare real Solana options by yield, safety, exit and fees. Read-only, built on CoinGecko API data and the Solana chain.",
 };
 
 /** A problem card's evidence: the case it states and where to check it. */

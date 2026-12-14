@@ -21,7 +21,7 @@ import { ScrollScrub } from "@/components/landing/ScrollScrub";
 import { FooterReveal } from "@/components/landing/FooterReveal";
 import { SmoothScroll } from "@/components/landing/SmoothScroll";
 
-export const metadata: Metadata = { title: { absolute: "Solwise · Solana's rates, with their risk" } };
+export const metadata: Metadata = { title: { absolute: "Solwise · Find a yield, see its risk, learn as you go" } };
 
 /** The headline's owl, which LandingNav flies up into the navbar. */
 const HERO_OWL_ID = "hero-owl";
@@ -89,11 +89,14 @@ export default function LandingPage() {
         <section className={styles.hero} id="top">
           <DitherField />
           <h1>
-            Solana&apos;s rates, with their risk. One{" "}
-            <span id={HERO_OWL_ID} className={styles.inlineOwl} role="img" aria-label="owl">
-              <Owl look={CAST[0]} />
+            Find a yield. See its risk.{" "}
+            <span className={styles.keepTogether}>
+              Learn{" "}
+              <span id={HERO_OWL_ID} className={styles.inlineOwl} aria-hidden="true">
+                <Owl look={CAST[0]} />
+              </span>
             </span>{" "}
-            at a time.
+            as you go.
           </h1>
           <p className={styles.sub}>{HERO.sub}</p>
           <div className={styles.actions}>

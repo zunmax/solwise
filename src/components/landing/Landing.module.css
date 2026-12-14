@@ -483,6 +483,11 @@
   line-height: 1;
 }
 
+/** "Learn" and Sol stay on one line, so the owl never starts a line on its own. */
+.keepTogether {
+  white-space: nowrap;
+}
+
 .inlineOwl {
   display: inline-grid;
   place-items: center;
