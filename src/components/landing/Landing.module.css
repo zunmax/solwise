@@ -382,21 +382,27 @@
   color: var(--brand-ink);
 }
 
-/** Blocks rise into place the first time they scroll into view, once the page's script has switched reveals on. */
+/**
+ * Blocks rise into place as they scroll into view, once the page's script has switched reveals on, and drop back once
+ * they leave through the bottom. The stagger applies on the way in only; leaving is immediate. */
 .page[data-motion="on"] [data-reveal] {
   transition:
     opacity 600ms,
-    transform 700ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    transform 700ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    clip-path 800ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.page[data-motion="on"] [data-reveal].shown {
   transition-delay: calc(var(--index, 0) * 90ms);
 }
 
-.page[data-motion="on"] [data-reveal]:not(.shown) {
+.page[data-motion="on"] [data-reveal]:not(.shown):not([data-enter]) {
   opacity: 0;
   transform: translateY(22px);
 }
 
 .shown {
-  /* Set by Reveal once a block has scrolled into view. */
+  /* Set by Reveal while a block is in view or above it. */
   opacity: 1;
 }
 
@@ -1018,28 +1024,92 @@ button.node {
   }
 }
 
-.features {
+/* ───── The feature bento ───── */
+
+.wideColumn {
+  max-width: 1180px;
+  margin: 18px auto 0;
+  padding: 0 24px;
+}
+
+/** Twelve columns: each tile spans its share, so the rows read 7 + 5, 4 + 4 + 4, 5 + 7, 4 + 4 + 4. */
+.bento {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: 12px;
-  margin-top: 14px;
   list-style: none;
 }
 
-.features a {
-  display: grid;
-  grid-template-columns: 44px minmax(0, 1fr);
-  gap: 14px;
+/** Two columns on mid-size screens, the tiles with a drawing across both. */
+@media (max-width: 1000px) {
+  .bento {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tile {
+    grid-column: span 1;
+  }
+
+  .tileWide {
+    grid-column: span 2;
+  }
+}
+
+/**
+ * The tile itself is what Reveal watches, so it never moves or clips: a fully clipped element counts as out of view.
+ * Its card inside plays the entrance, clipped to its own rounded box so a wipe can open it from one side. */
+.tile {
+  grid-column: span var(--span);
+  min-width: 0;
+}
+
+.tile a {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
   height: 100%;
-  padding: 18px;
+  min-height: 190px;
+  padding: 20px;
   border: 1px solid var(--line);
   border-radius: 28px;
   background: var(--card);
-  transition: border-color 200ms;
+  clip-path: inset(0 0 0 0 round 28px);
+  transition:
+    border-color 200ms,
+    opacity 600ms,
+    transform 700ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    clip-path 800ms cubic-bezier(0.65, 0, 0.35, 1);
 }
 
-.features a:hover {
+.tile.shown a {
+  transition-delay: 0s, calc(var(--index) * 90ms), calc(var(--index) * 90ms), calc(var(--index) * 90ms);
+}
+
+.tileWide a {
+  min-height: 300px;
+}
+
+.tile a:hover {
   border-color: var(--brand);
+}
+
+.tileHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: auto;
+}
+
+.tileArrow {
+  color: var(--text-muted);
+  transition:
+    transform 250ms cubic-bezier(0.3, 1.5, 0.5, 1),
+    color 200ms;
+}
+
+.tile a:hover .tileArrow {
+  color: var(--brand-strong);
+  transform: translateX(4px) rotate(-45deg);
 }
 
 .featureIcon {
@@ -1052,15 +1122,213 @@ button.node {
   color: var(--brand-strong);
 }
 
-.features b {
+.tile b {
   display: block;
-  font-size: 16.5px;
+  margin-top: 10px;
+  font-size: 17px;
   letter-spacing: -0.01em;
 }
 
-.features b + span {
+.tile b + span {
   color: var(--text-muted);
   font-size: 14px;
+}
+
+/** Each tile's own entrance, played as it scrolls in and reversed once it leaves through the bottom. */
+.page[data-motion="on"] .tile:not(.shown) a {
+  opacity: 0;
+}
+
+.page[data-motion="on"] .tile[data-enter="wipe-left"]:not(.shown) a {
+  clip-path: inset(0 100% 0 0 round 28px);
+}
+
+.page[data-motion="on"] .tile[data-enter="wipe-right"]:not(.shown) a {
+  clip-path: inset(0 0 0 100% round 28px);
+}
+
+.page[data-motion="on"] .tile[data-enter="tip"]:not(.shown) a {
+  transform: perspective(900px) rotateX(18deg) translateY(28px);
+  transform-origin: 50% 100%;
+}
+
+.page[data-motion="on"] .tile[data-enter="slide-left"]:not(.shown) a {
+  transform: translateX(-32px);
+}
+
+.page[data-motion="on"] .tile[data-enter="slide-right"]:not(.shown) a {
+  transform: translateX(32px);
+}
+
+/* ───── The bento's drawings ───── */
+
+.drawingBox {
+  display: flex;
+  align-items: flex-end;
+  height: 96px;
+  margin: 14px 0 4px;
+}
+
+.good {
+  background: var(--good-fill);
+  stroke: var(--good-fill);
+}
+
+.warn {
+  background: var(--warn-fill);
+  stroke: var(--warn-fill);
+}
+
+.bad {
+  background: var(--bad-fill);
+  stroke: var(--bad-fill);
+}
+
+.calm {
+  stroke: var(--line-strong);
+}
+
+/** Options ranked by yield: bars rise left to right, each with its safety band below. */
+.rankBars {
+  gap: 10px;
+}
+
+.rankBars > span {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 6px;
+  max-width: 54px;
+  height: 100%;
+}
+
+.rankBars i {
+  height: var(--height);
+  border-radius: 6px 6px 3px 3px;
+  background: var(--brand);
+  transform-origin: bottom;
+  transition: transform 600ms cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+
+.rankBars em {
+  height: 6px;
+  border-radius: 3px;
+}
+
+.tile.shown .rankBars i {
+  transition-delay: calc(350ms + var(--bar) * 70ms);
+}
+
+.page[data-motion="on"] .tile:not(.shown) .rankBars i {
+  transform: scaleY(0);
+}
+
+/** The safety score's five parts as a ring, each arc drawn in turn. */
+.ring svg {
+  width: 96px;
+  height: 96px;
+  transform: rotate(-90deg);
+}
+
+.ring circle {
+  fill: none;
+  stroke: var(--brand);
+  stroke-dasharray: var(--arc) 999;
+  stroke-dashoffset: var(--start);
+  stroke-width: 12;
+  transition: stroke-dasharray 500ms ease-out;
+}
+
+.ring circle:nth-child(even) {
+  stroke: var(--brand-strong);
+}
+
+.tile.shown .ring circle {
+  transition-delay: calc(350ms + var(--bar) * 110ms);
+}
+
+.page[data-motion="on"] .tile:not(.shown) .ring circle {
+  stroke-dasharray: 0 999;
+}
+
+/** Fear to greed, with the needle swinging in once the tile lands. */
+.dial svg {
+  width: 150px;
+  height: 85px;
+  overflow: visible;
+}
+
+.dial path {
+  fill: none;
+  stroke-width: 10;
+}
+
+.dialNeedle {
+  fill: var(--text);
+  stroke: var(--text);
+  stroke-linecap: round;
+  stroke-width: 4;
+  transform: rotate(28deg);
+  transform-origin: 60px 62px;
+  transition: transform 1.4s cubic-bezier(0.3, 1.4, 0.4, 1) 300ms;
+}
+
+.page[data-motion="on"] .tile:not(.shown) .dialNeedle {
+  transform: rotate(-90deg);
+}
+
+/** Funding for each 8-hour period, growing up from the line or down from it. */
+.fundingBars {
+  position: relative;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.fundingBars::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: var(--line-strong);
+}
+
+.fundingBars > span {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: flex-end;
+  max-width: 34px;
+  height: 50%;
+}
+
+.fundingBars > span.below {
+  justify-content: flex-start;
+  margin-top: auto;
+}
+
+.fundingBars i {
+  height: calc(var(--size) * 2);
+  max-height: 100%;
+  border-radius: 4px;
+  background: var(--good-fill);
+  transform-origin: bottom;
+  transition: transform 500ms cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+
+.fundingBars .below i {
+  background: var(--bad-fill);
+  transform-origin: top;
+}
+
+.tile.shown .fundingBars i {
+  transition-delay: calc(350ms + var(--bar) * 60ms);
+}
+
+.page[data-motion="on"] .tile:not(.shown) .fundingBars i {
+  transform: scaleY(0);
 }
 
 /* ───── How it works: dealt cards ───── */
@@ -1081,6 +1349,9 @@ button.node {
   border-radius: 28px;
   background: var(--card);
   transition: transform 900ms cubic-bezier(0.3, 1.2, 0.4, 1);
+}
+
+.deal.shown li {
   transition-delay: calc(var(--index) * 120ms);
 }
 
@@ -1567,9 +1838,18 @@ button.node {
     padding: 22px 12px 18px;
   }
 
-  .features,
-  .safety {
+  .safety,
+  .bento {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tile,
+  .tileWide {
+    grid-column: auto;
+  }
+
+  .wideColumn {
+    padding: 0 16px;
   }
 
   .deal {

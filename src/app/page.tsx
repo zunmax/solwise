@@ -5,6 +5,7 @@ import { Fragment, type CSSProperties, type ReactNode } from "react";
 import { Icon } from "@/components/icons/Icon";
 import { CTA, FAQ, FEATURES, FLOW_OUTPUTS, FOOT_NOTE, HERO, LEARN, LEVELS, PROBLEM, SAFETY, SOLUTION, SOURCES, STEPS, TRUST } from "@/components/landing/content";
 import { CursorTrail } from "@/components/landing/CursorTrail";
+import { FeatureBento } from "@/components/landing/FeatureBento";
 import { FlowSection } from "@/components/landing/FlowSection";
 import { DitherField } from "@/components/landing/DitherField";
 import { FlickerBand } from "@/components/landing/FlickerBand";
@@ -148,22 +149,10 @@ export default function LandingPage() {
           />
           <p className={styles.flowNote}>{SOLUTION.note}</p>
         </div>
+        <div className={styles.wideColumn}>
+          <FeatureBento features={FEATURES} />
+        </div>
         <div className={styles.column}>
-          <ul className={styles.features}>
-            {FEATURES.map((feature, index) => (
-              <li key={feature.id} data-reveal style={{ "--index": index % 2 } as CSSProperties}>
-                <Link href={feature.href}>
-                  <span className={styles.featureIcon}>
-                    <Icon name={feature.icon} size={22} />
-                  </span>
-                  <span>
-                    <b>{feature.name}</b>
-                    <span>{feature.text}</span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
 
           <SectionHead id="how" label="How it works" title="Four cards, dealt in order." />
           <ol className={styles.deal} data-reveal>
