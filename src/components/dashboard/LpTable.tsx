@@ -4,6 +4,7 @@ import { formatPercent, formatUsd } from "@/lib/format";
 import { Badge } from "./Badge";
 import { CopyAddress } from "./CopyAddress";
 import table from "./DataTable.module.css";
+import { SignedUsd } from "./SignedUsd";
 
 export type LpRow = PoolOutcome & {
   address: string;
@@ -14,11 +15,6 @@ export type LpRow = PoolOutcome & {
   reserveUsd: number;
   windowDays: number;
 };
-
-function SignedUsd({ value }: { value: number | null }) {
-  if (value === null) return <span className={table.muted}>Unknown</span>;
-  return <span className={value >= 0 ? table.up : table.down}>{(value >= 0 ? "+" : "") + formatUsd(value)}</span>;
-}
 
 /** One row per pool of the pair, with the estimate for the chosen deposit and range. */
 export function LpTable({ rows }: { rows: LpRow[] }) {

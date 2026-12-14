@@ -7,6 +7,7 @@ import { IdleTable } from "@/components/dashboard/IdleTable";
 import grid from "@/components/dashboard/PageGrid.module.css";
 import type { Info } from "@/components/dashboard/InfoButton";
 import { Panel } from "@/components/dashboard/Panel";
+import { PnlTable } from "@/components/dashboard/PnlTable";
 import { changeTag, StatCard } from "@/components/dashboard/StatCard";
 import { PageTour, type TourStep } from "@/components/learn/PageTour";
 import { RANKED_BARS_HEIGHT, STAT_CARD_HEIGHT, tableHeight } from "@/components/loading/blockHeights";
@@ -17,6 +18,7 @@ import { StageProvider, type Stage } from "@/components/loading/Stages";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { WalletProblem } from "@/components/shell/WalletProblem";
 import { formatAmount, formatPercent, formatPrice, formatUsd } from "@/lib/format";
+import { getWalletPnl } from "@/server/coingecko/walletPnl";
 import { getIdleSuggestions } from "@/server/earn/idle";
 import { getHoldings, getSellableByMint, holdingsCapped, MAX_HOLDINGS, totalValueUsd, type Holding } from "@/server/holdings";
 import { openWallet } from "./openWallet";
@@ -27,6 +29,7 @@ const STAGES: Stage[] = [
   { id: "balances", label: "Balances", source: "CoinGecko wallet balances" },
   { id: "idle", label: "Idle money", source: "Solwise yield finder" },
   { id: "exit", label: "Exit depth", source: "CoinGecko tickers" },
+  { id: "pnl", label: "Profit and loss", source: "CoinGecko wallet profit and loss" },
 ];
 const CHART_HOLDINGS = 12;
 
@@ -62,6 +65,11 @@ const INFO = {
     about: "For each checked token, its value and how much of it could be sold before its price falls 2%.",
     method: "Green means it could all be sold, amber at least half, red less than half. This is Solwise's own estimate.",
   },
+  pnl: {
+    about: "What this wallet made or lost on each token it traded on Solana: on what it sold, and on what it still holds at today's price.",
+    method:
+      "CoinGecko works this out from the wallet's swaps over all time. Tokens that arrived by transfer, airdrop or staking have no buy price, so their gains can look larger than they were.",
+  },
 } satisfies Record<string, Info>;
 
 const TOUR: TourStep[] = [
@@ -70,6 +78,7 @@ const TOUR: TourStep[] = [
   { target: "wallet-exit", title: "What could really be sold", text: "How much of the wallet could be sold before prices fall 2%. A token can be worth a lot on paper and still be hard to sell." },
   { target: "wallet-idle", title: "Money doing nothing", text: "Stablecoins, SOL and BTC that earn nothing as they sit, each with the best Safe way to earn on it." },
   { target: "wallet-tokens", title: "Every token", text: "Each token's amount, price, value and what its issuer can do. Copy any address to check it yourself." },
+  { target: "wallet-pnl", title: "Wins and losses", text: "What this wallet made or lost on each token it traded, on what it sold and on what it still holds." },
 ];
 
 /** Value-weighted change of the holdings that have both a value and a 24h change. */
@@ -204,6 +213,11 @@ async function HoldingsSection({ params }: Pick<PageProps<"/wallet/[address]">, 
       <Panel icon="ArrowsExchangeBulk" title="Exit value" info={INFO.exitTable}>
         <LoadBlock stage="exit" height={tableHeight(8.5)} load={withSellable}>
           {([items, byMint]) => <ExitTable holdings={items} sellable={byMint} />}
+        </LoadBlock>
+      </Panel>
+      <Panel icon="ReceiptDollarBulk" title="Profit and loss" info={INFO.pnl} tour="wallet-pnl">
+        <LoadBlock stage="pnl" height={tableHeight(8.5)} load={getWalletPnl(address)}>
+          {(pnl) => <PnlTable pnl={pnl} />}
         </LoadBlock>
       </Panel>
     </StageProvider>
