@@ -5,7 +5,8 @@ import styles from "./CoinList.module.css";
 import { DeltaChip } from "./DeltaChip";
 import { EmptyState } from "./EmptyState";
 
-export type CoinRow = { id: string; symbol: string; name: string; imageUrl: string; priceUsd: number; change24h: number | null; note?: string };
+/** `imageUrl` null shows a plain mark with the symbol's first letter; `priceUsd` null shows "No price". */
+export type CoinRow = { id: string; symbol: string; name: string; imageUrl: string | null; priceUsd: number | null; change24h: number | null; note?: string };
 
 /** A short ranked list of coins with price and 24h change. Scrolls inside its card past eight rows. */
 export function CoinList({ coins }: { coins: CoinRow[] }) {
@@ -15,12 +16,18 @@ export function CoinList({ coins }: { coins: CoinRow[] }) {
       {coins.map((coin, index) => (
         <li key={coin.id} className={styles.row}>
           <span className={`${styles.rank} tabular`}>{index + 1}</span>
-          <Image className={styles.logo} src={coin.imageUrl} alt="" width={32} height={32} />
+          {coin.imageUrl ? (
+            <Image className={styles.logo} src={coin.imageUrl} alt="" width={32} height={32} />
+          ) : (
+            <span className={`${styles.logo} ${styles.mark}`} aria-hidden="true">
+              {coin.symbol.slice(0, 1)}
+            </span>
+          )}
           <span className={styles.names}>
             <span className={styles.symbol}>{coin.symbol}</span>
             <span className={styles.name}>{coin.note ?? coin.name}</span>
           </span>
-          <span className={`${styles.price} tabular`}>{formatPrice(coin.priceUsd)}</span>
+          <span className={`${styles.price} tabular`}>{coin.priceUsd === null ? "No price" : formatPrice(coin.priceUsd)}</span>
           {coin.change24h === null ? (
             <Badge tone="neutral">None</Badge>
           ) : (

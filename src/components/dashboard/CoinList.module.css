@@ -32,6 +32,18 @@
   object-fit: cover;
 }
 
+/** Stands in for a token with no CoinGecko logo. */
+.mark {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+  font-size: 13px;
+  font-weight: 700;
+}
+
 .names {
   display: flex;
   flex-direction: column;

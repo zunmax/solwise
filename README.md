@@ -70,7 +70,7 @@ Cache times are in `next.config.ts`.
 | `/earn/grow?option=&amount=&hold=` Grow | What an amount in a liquid staking token or a yield-bearing dollar did over every real stretch of 1, 3, 6 or 12 months in its price history: the latest stretch, which ends today, the worst and the best, and every stretch on one chart by its start day. Lending, vaults and pools have no price history of their own, so they are not listed. |
 | `/stablecoins` | Supply across all chains and on Solana (Solana mint supply × onchain price, from `tokens/multi` `normalized_total_supply`), prices, chains and issuer powers on Solana for the 30 largest stablecoins. |
 | `/stablecoins/{id}` | 30-day price, price range across venues, sell depth, issuer powers per chain. |
-| `/mood` Market mood | Market cap, Fear & Greed history, trending coins, Solana gainers and losers, sectors, Solana news. |
+| `/mood` Market mood | Market cap, Fear & Greed history, trending coins, Solana gainers and losers, the Solana DEX pools trending today and the newest ones (opened in the last 48 hours), public companies holding SOL, sectors, Solana news. |
 | `/wallet?section=` | The address form; `section=loans` leads to Loans instead of Holdings. |
 | `/wallet/{address}` Holdings | Wallet value, token risks, idle money (stablecoins, SOL and BTC that earn nothing, each with the yield finder's best Safe option of the same exposure and what it would pay a year), holdings chart and table, exit value per token. |
 | `/wallet/{address}/loans` Loans | Kamino and Jupiter Lend loans with health, collateral, debt and the repayment to reach health 1.5. Each loan shows its cushion: how far the collateral can fall against the debt before liquidation (1 − 1/health). When one token decides the loan, a single volatile collateral against dollar debt or dollar collateral against a single volatile debt, it shows that token's trigger price and whether the loan would have held through the token's worst 1-, 7- and 30-day moves of the last year. A slider tries any fall or rise. |
@@ -229,6 +229,8 @@ flowchart LR
 | Solana gainers and losers | `/coins/megafilter?category=solana-ecosystem` |
 | Sectors | `/coins/categories` |
 | Solana news | `/news?coin_id=solana&type=news` |
+| Trending and new Solana pools | `/onchain/networks/solana/trending_pools?duration=24h`, `/onchain/networks/solana/new_pools`, both with `include=base_token,quote_token,dex` |
+| Companies holding SOL | `/companies/public_treasury/solana` |
 | Platform TVL, market cap ÷ TVL, warning notices | `/coins/{id}` (`market_data.total_value_locked`, `mcap_to_tvl_ratio`, `public_notice`, `additional_notices`) |
 | Prices that turn lending amounts into dollars | `/simple/price` |
 | Liquid staking tokens, yield-bearing dollars | `/coins/markets?category=liquid-staked-sol`, `/coins/markets?category=yield-bearing-stablecoins` |

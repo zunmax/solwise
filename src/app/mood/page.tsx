@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { BarChart } from "@/components/charts/BarChart";
-import { CoinList } from "@/components/dashboard/CoinList";
+import { RankedBars } from "@/components/charts/RankedBars";
+import { CoinList, type CoinRow } from "@/components/dashboard/CoinList";
 import { EmptyState } from "@/components/dashboard/EmptyState";
 import { NewsList, SectorList } from "@/components/dashboard/MarketLists";
 import grid from "@/components/dashboard/PageGrid.module.css";
@@ -9,14 +10,16 @@ import type { Info } from "@/components/dashboard/InfoButton";
 import { Panel } from "@/components/dashboard/Panel";
 import { changeTag, StatCard } from "@/components/dashboard/StatCard";
 import { PageTour, type TourStep } from "@/components/learn/PageTour";
-import { BAR_CHART_HEIGHT, BAR_CHART_PHONE_HEIGHT, COIN_LIST_HEIGHT, NEWS_LIST_HEIGHT, SECTOR_LIST_HEIGHT } from "@/components/loading/blockHeights";
+import { BAR_CHART_HEIGHT, BAR_CHART_PHONE_HEIGHT, COIN_LIST_HEIGHT, NEWS_LIST_HEIGHT, RANKED_BARS_HEIGHT, SECTOR_LIST_HEIGHT } from "@/components/loading/blockHeights";
 import { LoadBlock } from "@/components/loading/LoadBlock";
 import { StatsSkeleton } from "@/components/loading/Skeletons";
 import { StagePanel } from "@/components/loading/StagePanel";
 import { StageTrace } from "@/components/loading/StageTrace";
 import { StageProvider, type Stage } from "@/components/loading/Stages";
 import { PageHeader } from "@/components/shell/PageHeader";
-import { formatPercent, formatUsd } from "@/lib/format";
+import { formatAmount, formatPercent, formatUsd } from "@/lib/format";
+import { getNewDexPools, getTrendingDexPools, type DexPool } from "@/server/coingecko/dexPools";
+import { getSolTreasuries } from "@/server/coingecko/treasuries";
 import {
   getFearGreedHistory,
   getGlobalMarket,
@@ -36,7 +39,26 @@ const STAGES: Stage[] = [
   { id: "movers", label: "Solana movers", source: "CoinGecko megafilter" },
   { id: "sectors", label: "Sectors", source: "CoinGecko categories" },
   { id: "news", label: "News", source: "CoinGecko news" },
+  { id: "dex", label: "DEX pools", source: "CoinGecko onchain pools" },
+  { id: "treasuries", label: "Company treasuries", source: "CoinGecko public treasuries" },
 ];
+
+/** How long ago a pool opened, in hours under two days and in days after. */
+function poolAge(ageHours: number): string {
+  const hours = Math.max(1, Math.round(ageHours));
+  return hours < 48 ? `${hours}h` : `${Math.round(hours / 24)} days`;
+}
+
+/** A pool as a coin list row, priced by its base token. */
+const poolRow = (pool: DexPool, note: string): CoinRow => ({
+  id: pool.address,
+  symbol: pool.name,
+  name: pool.name,
+  imageUrl: pool.imageUrl,
+  priceUsd: pool.priceUsd,
+  change24h: pool.change24h,
+  note,
+});
 
 const dayFormat = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 
@@ -56,6 +78,18 @@ const INFO = {
   losers: { about: "Solana ecosystem coins that fell the most in 24 hours.", method: MIN_VOLUME_METHOD },
   sectorsUp: { about: "Market sectors, such as AI agents or gaming, whose total value rose the most in 24 hours.", method: MIN_SECTOR_METHOD },
   sectorsDown: { about: "Market sectors whose total value fell the most in 24 hours.", method: MIN_SECTOR_METHOD },
+  hotPools: {
+    about: "The Solana trading pools getting the most attention in the last 24 hours, with each pool's first token's price and its 24-hour change.",
+    method: "GeckoTerminal's trending list, which weighs page views, trades and volume, and checks liquidity and honeypots. Trending is attention, not a sign a token is safe.",
+  },
+  newPools: {
+    about: "The newest Solana trading pools, all opened in the last 48 hours. Most new tokens fail, and many are scams; check a token before you buy.",
+    method: "GeckoTerminal's list of the latest pools on Solana, newest first.",
+  },
+  treasuries: {
+    about: "Public companies that hold SOL on their books, largest first, with what it is worth and its share of all SOL.",
+    method: "CoinGecko's public treasury data, from company filings and announcements.",
+  },
 } satisfies Record<string, Info>;
 
 const TOUR: TourStep[] = [
@@ -64,6 +98,7 @@ const TOUR: TourStep[] = [
   { target: "mood-history", title: "Mood over a month", text: "Each bar is one day. A long run of low readings means the market has been under pressure." },
   { target: "mood-trending", title: "What people look up", text: "The coins searched most on CoinGecko in the last day. Popular does not mean safe." },
   { target: "mood-news", title: "Solana news", text: "The latest headlines about Solana. Each one opens the publisher's own article." },
+  { target: "mood-pools", title: "Busy trading pools", text: "The Solana pools people trade and look at most today. Busy does not mean safe." },
 ];
 
 export default function MoodPage() {
@@ -73,6 +108,9 @@ export default function MoodPage() {
   const movers = getSolanaGainersLosers();
   const sectors = getSectors();
   const news = getSolanaNews();
+  const hotPools = getTrendingDexPools();
+  const newPools = getNewDexPools();
+  const treasuries = getSolTreasuries();
 
   return (
     <StageProvider stages={STAGES}>
@@ -164,6 +202,46 @@ export default function MoodPage() {
           </LoadBlock>
         </Panel>
       </div>
+      <div className={grid.pair}>
+        <Panel icon="FlameBulk" title="Hot on Solana DEXs" info={INFO.hotPools} tour="mood-pools">
+          <LoadBlock stage="dex" height={COIN_LIST_HEIGHT} load={hotPools}>
+            {(pools) => <CoinList coins={pools.map((pool) => poolRow(pool, `${pool.dex} · ${formatUsd(pool.volume24hUsd)} traded in 24h`))} />}
+          </LoadBlock>
+        </Panel>
+        <Panel icon="Clock" title="New Solana pools" info={INFO.newPools}>
+          <LoadBlock waitsFor="dex" height={COIN_LIST_HEIGHT} load={newPools}>
+            {(pools) => (
+              <CoinList
+                coins={pools.map((pool) =>
+                  poolRow(pool, `${pool.dex} · ${poolAge(pool.ageHours)} old${pool.reserveUsd === null ? "" : ` · ${formatUsd(pool.reserveUsd)} in it`}`),
+                )}
+              />
+            )}
+          </LoadBlock>
+        </Panel>
+      </div>
+      <Panel icon="BuildingBankBulk" title="Companies holding SOL" info={INFO.treasuries}>
+        <LoadBlock stage="treasuries" height={RANKED_BARS_HEIGHT} load={treasuries}>
+          {({ companies, totalSol, totalUsd }) =>
+            companies.length ? (
+              <RankedBars
+                description={`Public companies holding SOL: ${formatAmount(totalSol)} SOL worth ${formatUsd(totalUsd)} in all`}
+                labelHeading="Company"
+                valueHeading="SOL held"
+                rows={companies.map((company) => ({
+                  id: `${company.name}-${company.symbol ?? company.country}`,
+                  label: company.name,
+                  detail: `${formatUsd(company.valueUsd)} · ${formatPercent(company.supplyShare)} of supply`,
+                  value: company.holdings,
+                  display: `${formatAmount(company.holdings)} SOL`,
+                }))}
+              />
+            ) : (
+              <EmptyState icon="BuildingBankBulk">No public company reports holding SOL</EmptyState>
+            )
+          }
+        </LoadBlock>
+      </Panel>
       <div className={grid.pair}>
         <Panel icon="LayoutGridBulk" title="Sectors rising"info={INFO.sectorsUp}>
           <LoadBlock stage="sectors" height={SECTOR_LIST_HEIGHT} load={sectors}>
