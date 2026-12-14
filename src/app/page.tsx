@@ -18,6 +18,7 @@ import { ProblemStat } from "@/components/landing/ProblemFigures";
 import { ProblemStack } from "@/components/landing/ProblemStack";
 import { OwlGaze } from "@/components/landing/OwlGaze";
 import { Reveal } from "@/components/landing/Reveal";
+import { ScrollScrub } from "@/components/landing/ScrollScrub";
 import { SmoothScroll } from "@/components/landing/SmoothScroll";
 import { OwlMark } from "@/components/shell/OwlMark";
 
@@ -63,7 +64,7 @@ function RoundLink({ href, children, light = false }: { href: string; children: 
 
 function SectionHead({ id, label, title, lead }: { id: string; label: string; title: string; lead?: string }) {
   return (
-    <div className={styles.head} id={id}>
+    <div className={styles.head} id={id} data-scrub="0.45">
       <span className={styles.label}>{label}</span>
       <h2>{title}</h2>
       {lead && <p>{lead}</p>}
@@ -78,9 +79,9 @@ export default function LandingPage() {
   return (
     <div className={styles.page}>
       <SmoothScroll />
-      <CursorTrail />
       <OwlGaze />
       <Reveal />
+      <ScrollScrub />
       <header className={styles.top}>
         <Link href="/" className={styles.logo}>
           <OwlMark size={30} />
@@ -90,6 +91,7 @@ export default function LandingPage() {
       </header>
 
       <main>
+        <CursorTrail />
         <section className={styles.hero} id="top">
           <DitherField />
           <OwlPile tosser={TOSS_ID} />
@@ -138,7 +140,7 @@ export default function LandingPage() {
 
           <SectionHead id="features" label="What Solwise provides" title={SOLUTION.title} lead={SOLUTION.text} />
         </div>
-        <div className={styles.flowPanel} data-reveal>
+        <div className={styles.flowPanel} data-scrub="0.12">
           <FlowSection
             sources={SOURCES}
             outputs={FLOW_OUTPUTS.map((id) => featureById[id])}
@@ -185,8 +187,8 @@ export default function LandingPage() {
               </text>
             </svg>
           </div>
-          <div className={styles.safety}>
-            <div className={styles.panel} data-reveal>
+          <div className={styles.safety} data-scrub="0.35">
+            <div className={styles.panel}>
               <h3>Five things it checks</h3>
               <ol className={styles.factors}>
                 {SAFETY.factors.map((factor) => (
@@ -197,7 +199,7 @@ export default function LandingPage() {
                 ))}
               </ol>
             </div>
-            <div className={`${styles.panel} ${styles.deep}`} data-reveal style={{ "--index": 1 } as CSSProperties}>
+            <div className={`${styles.panel} ${styles.deep}`}>
               <h3>Three risk levels</h3>
               <div className={styles.levels}>
                 {LEVELS.map((level) => (
@@ -216,8 +218,8 @@ export default function LandingPage() {
 
           <SectionHead id="faq" label="Questions" title="Before you open it" />
           <div className={styles.faq}>
-            {FAQ.map((item) => (
-              <details key={item.q}>
+            {FAQ.map((item, index) => (
+              <details key={item.q} data-scrub="0.55" style={{ "--side": index % 2 ? 1 : -1 } as CSSProperties}>
                 <summary>
                   {item.q}
                   <span className={styles.faqDisc}>
@@ -230,7 +232,7 @@ export default function LandingPage() {
           </div>
         </div>
 
-        <section className={styles.band}>
+        <section className={styles.band} data-scrub="0.25">
           <FlickerBand />
           <div className={styles.bandBox}>
             <h2>{CTA.title}</h2>

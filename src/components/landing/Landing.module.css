@@ -232,8 +232,8 @@
 }
 
 /**
- * The page-wide trail: fixed to the screen above the page colour and below everything else, so its dots show only in
- * the space between cards and never over text. */
+ * The page-wide trail: fixed to the screen, above the content's background and below its sections, so its dots show
+ * only in the space between cards and never over text. */
 .trail {
   position: fixed;
   inset: 0;
@@ -244,10 +244,26 @@
   pointer-events: none;
 }
 
-.page > main,
-.page > footer {
+/**
+ * The page's content is opaque and sits above the footer, which waits pinned to the bottom of the screen: scrolling
+ * to the end slides the content up off it. The cursor trail lives inside the content, under its sections; the clip
+ * keeps that screen-fixed trail off the footer, which `overflow` would not. */
+.page > main {
   position: relative;
   z-index: 1;
+  clip-path: inset(0);
+  background: var(--frame);
+}
+
+.page > main > :not(canvas) {
+  position: relative;
+  z-index: 1;
+}
+
+.page > footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 0;
 }
 
 .hero h1 {
@@ -1856,6 +1872,101 @@ button.node {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 28px 18px;
   }
+}
+
+/* ───── Scroll-linked motion ─────
+ * Each block below reads `--p`, its scroll progress from 0 to 1 set by ScrollScrub, and falls back to 1, the finished
+ * state, without it. The motion follows the scroll both ways, each block moving its own way: sideways, opening or
+ * growing, rather than all rising. */
+
+/** Section titles: the label slides in from the left, the title wipes open left to right, the lead slides from the right. */
+.head > span {
+  opacity: var(--p, 1);
+  transform: translateX(calc((1 - var(--p, 1)) * -70px));
+}
+
+.head h2 {
+  clip-path: inset(-0.25em calc((1 - var(--p, 1)) * 100%) -0.25em 0);
+}
+
+.head p {
+  opacity: var(--p, 1);
+  transform: translateX(calc((1 - var(--p, 1)) * 70px));
+}
+
+/**
+ * The flow diagram, picture in picture: it starts as a small window in the top right corner, with window dots, and
+ * grows into its place as it rises. */
+.flowPanel {
+  --pip: calc(1 - var(--p, 1));
+  position: relative;
+  border-radius: calc(34px + var(--pip) * 26px);
+  box-shadow: 0 calc(var(--pip) * 40px) calc(var(--pip) * 70px) -24px rgb(0 0 0 / 0.45);
+  transform: scale(calc(1 - var(--pip) * 0.6));
+  transform-origin: 100% 0;
+}
+
+.flowPanel::before {
+  content: "";
+  position: absolute;
+  top: 18px;
+  left: 22px;
+  width: 52px;
+  height: 12px;
+  background: radial-gradient(circle, var(--flow-muted) 5px, transparent 5.5px) 0 0 / 18px 12px repeat-x;
+  opacity: var(--pip);
+}
+
+/** The safety panels open like a pair of doors from the middle. */
+.safety {
+  perspective: 1400px;
+}
+
+.safety > :first-child {
+  opacity: calc(0.2 + var(--p, 1) * 0.8);
+  transform: translateX(calc((1 - var(--p, 1)) * -45%)) rotateY(calc((1 - var(--p, 1)) * 28deg));
+  transform-origin: 0 50%;
+}
+
+.safety > :last-child {
+  opacity: calc(0.2 + var(--p, 1) * 0.8);
+  transform: translateX(calc((1 - var(--p, 1)) * 45%)) rotateY(calc((1 - var(--p, 1)) * -28deg));
+  transform-origin: 100% 50%;
+}
+
+/** Learn: the cards ride in from the right like a conveyor, each column from further out. */
+.flips > .flip {
+  transform: translateX(calc((1 - var(--p, 1)) * (110% + var(--order) * 45%)));
+}
+
+/** Questions slide in from alternating sides. */
+.faq details {
+  opacity: calc(0.15 + var(--p, 1) * 0.85);
+  transform: translateX(calc((1 - var(--p, 1)) * var(--side, 1) * 90px));
+}
+
+/** The closing band: two dark curtains, edged in green, part to reveal the call to action. */
+.band::before,
+.band::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 3;
+  width: 50.5%;
+  background: var(--deep);
+}
+
+.band::before {
+  left: 0;
+  box-shadow: inset -4px 0 0 var(--brand);
+  transform: translateX(calc(var(--p, 1) * -100%));
+}
+
+.band::after {
+  right: 0;
+  box-shadow: inset 4px 0 0 var(--brand);
+  transform: translateX(calc(var(--p, 1) * 100%));
 }
 
 /* ───── Phones ───── */

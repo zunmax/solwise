@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { Icon } from "@/components/icons/Icon";
 import styles from "./Landing.module.css";
 
@@ -30,8 +30,16 @@ export function LearnCards({ topics, first, lines, sol }: { topics: TopicCard[];
     };
   }, [lines.length]);
 
-  const card = (id: string, front: ReactNode, back: string, own = false) => (
-    <button key={id} type="button" className={`${styles.flip} ${own ? styles.flipSol : ""} ${turned === id ? styles.turned : ""}`} onClick={() => setTurned(turned === id ? null : id)} aria-pressed={turned === id}>
+  /** `order` is the card's place in the row, which spaces out how far it travels in from the right. */
+  const card = (id: string, order: number, front: ReactNode, back: string, own = false) => (
+    <button
+      key={id}
+      type="button"
+      className={`${styles.flip} ${own ? styles.flipSol : ""} ${turned === id ? styles.turned : ""}`}
+      style={{ "--order": order } as CSSProperties}
+      onClick={() => setTurned(turned === id ? null : id)}
+      aria-pressed={turned === id}
+    >
       <span className={styles.flipFront}>{front}</span>
       <span className={styles.flipBack}>{back}</span>
     </button>
@@ -39,10 +47,11 @@ export function LearnCards({ topics, first, lines, sol }: { topics: TopicCard[];
 
   return (
     <>
-      <div className={styles.flips}>
-        {topics.map((topic) =>
+      <div className={styles.flips} data-scrub="0.4">
+        {topics.map((topic, index) =>
           card(
             topic.id,
+            index % 4,
             <>
               <Icon name="BookBulk" size={24} />
               <b>{topic.title}</b>
@@ -55,6 +64,7 @@ export function LearnCards({ topics, first, lines, sol }: { topics: TopicCard[];
         )}
         {card(
           "sol",
+          topics.length % 4,
           <>
             <span className={styles.flipOwl}>{sol}</span>
             <b>Tap a card</b>

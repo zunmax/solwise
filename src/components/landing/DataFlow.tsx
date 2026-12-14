@@ -63,9 +63,15 @@ export function DataFlow({ sources, outputs, logos, core }: { sources: Source[];
     const NS = "http://www.w3.org/2000/svg";
     const draw = () => {
       const frame = box.getBoundingClientRect();
+      /** The panel may be scaled while it grows into view; routes are drawn in its own, unscaled units. */
+      const scale = frame.width / (box.offsetWidth || frame.width) || 1;
       const rect = (element: Element) => {
         const r = element.getBoundingClientRect();
-        return { left: r.left - frame.left, right: r.right - frame.left, top: r.top - frame.top, bottom: r.bottom - frame.top, x: r.left - frame.left + r.width / 2, y: r.top - frame.top + r.height / 2 };
+        const left = (r.left - frame.left) / scale;
+        const top = (r.top - frame.top) / scale;
+        const width = r.width / scale;
+        const height = r.height / scale;
+        return { left, right: left + width, top, bottom: top + height, x: left + width / 2, y: top + height / 2 };
       };
       const hub = rect(box.querySelector("[data-hub]")!);
       const sourceNodes = [...box.querySelectorAll("[data-source]")].map(rect);
