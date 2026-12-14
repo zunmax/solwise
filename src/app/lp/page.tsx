@@ -21,7 +21,7 @@ import { LinkSelect } from "@/components/ui/LinkSelect";
 import { niceTicks } from "@/lib/chartScale";
 import { changeDirection, formatPercent, formatRatio, formatUsd } from "@/lib/format";
 import { DEFAULT_DEPOSIT_USD, DEFAULT_RANGE_PERCENT, LP_PAIRS } from "@/lib/lpPairs";
-import { getPairHistory, getPairPools, HISTORY_DAYS, planPools } from "@/server/lp/planner";
+import { DEFAULT_HISTORY_DAYS, getPairHistory, getPairPools, HISTORY_CHOICES, planPools, type HistoryDays } from "@/server/lp/planner";
 import { getPoolFees } from "@/server/lp/poolFees";
 
 export const metadata: Metadata = { title: "LP planner" };
@@ -43,14 +43,14 @@ const INFO = {
     method: "Read from each pool's own account on Solana. Meteora DLMM shows its base fee and adds more when prices move fast.",
   },
   price: {
-    about: "How the first token's price moved against the second over the last 30 days. Price moves cause impermanent loss.",
+    about: "How the first token's price moved against the second over the days you chose. Price moves cause impermanent loss.",
   },
   table: {
-    about: "What a deposit made 30 days ago would have earned in each pool: fees earned minus impermanent loss.",
-    method: `Fees use each pool's last 30 days. Concentrated pools earn only on days the price ends inside your range. Impermanent loss compares the pool with just holding both tokens. ${ESTIMATE}`,
+    about: "What a deposit made at the start of the days you chose would have earned in each pool: fees earned minus impermanent loss.",
+    method: `Fees use each pool's daily volume over those days, shared by the pool's reserve today, so a pool that grew or shrank a lot over 90 or 180 days is estimated less well. A pool younger than the period earns only from its first day. Concentrated pools earn only on days the price ends inside your range. Impermanent loss compares the pool with just holding both tokens. ${ESTIMATE}`,
   },
   feesChart: {
-    about: "The fees each pool would have paid on your deposit over the last 30 days, before impermanent loss.",
+    about: "The fees each pool would have paid on your deposit over the days you chose, before impermanent loss.",
     method: ESTIMATE,
   },
 } satisfies Record<string, Info>;
@@ -68,9 +68,9 @@ const BIG_MOVE_PERCENT = 5;
 const DEPOSIT_PRESETS = [1_000, 10_000, 100_000];
 const RANGE_PRESETS = [5, 10, 20, 50];
 
-/** The planner's settings as one sentence. Every choice is a link that keeps the other two settings. */
-function LpSentence({ pairId, depositUsd, rangePercent }: { pairId: string; depositUsd: number; rangePercent: number }) {
-  const settings = { pair: pairId, deposit: String(depositUsd), range: String(rangePercent) };
+/** The planner's settings as one sentence. Every choice is a link that keeps the other settings. */
+function LpSentence({ pairId, depositUsd, rangePercent, days }: { pairId: string; depositUsd: number; rangePercent: number; days: HistoryDays }) {
+  const settings = { pair: pairId, deposit: String(depositUsd), range: String(rangePercent), days: String(days) };
   const href = (change: Partial<typeof settings>) => `/lp?${new URLSearchParams({ ...settings, ...change })}`;
   const pair = LP_PAIRS.find((entry) => entry.id === pairId) ?? LP_PAIRS[0];
   return (
@@ -80,7 +80,7 @@ function LpSentence({ pairId, depositUsd, rangePercent }: { pairId: string; depo
         label="Deposit"
         display={formatUsd(depositUsd)}
         presets={DEPOSIT_PRESETS.map((amount) => ({ label: formatUsd(amount), href: href({ deposit: String(amount) }), active: amount === depositUsd }))}
-        field={{ path: "/lp", name: "deposit", value: depositUsd, min: 100, max: 10_000_000, step: 100, prefix: "$", keep: { pair: pairId, range: settings.range } }}
+        field={{ path: "/lp", name: "deposit", value: depositUsd, min: 100, max: 10_000_000, step: 100, prefix: "$", keep: { pair: pairId, range: settings.range, days: settings.days } }}
       />{" "}
       into{" "}
       <LinkSelect label="Pair" selected={pair.id} options={LP_PAIRS.map((entry) => ({ id: entry.id, label: entry.label, href: href({ pair: entry.id }) }))} /> pools
@@ -89,9 +89,11 @@ function LpSentence({ pairId, depositUsd, rangePercent }: { pairId: string; depo
         label="Price range"
         display={`±${rangePercent}%`}
         presets={RANGE_PRESETS.map((range) => ({ label: `±${range}%`, href: href({ range: String(range) }), active: range === rangePercent }))}
-        field={{ path: "/lp", name: "range", value: rangePercent, min: 1, max: 90, step: 1, prefix: "±", suffix: "%", keep: { pair: pairId, deposit: settings.deposit } }}
+        field={{ path: "/lp", name: "range", value: rangePercent, min: 1, max: 90, step: 1, prefix: "±", suffix: "%", keep: { pair: pairId, deposit: settings.deposit, days: settings.days } }}
       />{" "}
-      price range, here is how the last {HISTORY_DAYS} days would have gone.
+      price range, here is how the last{" "}
+      <LinkSelect label="Period" selected={String(days)} options={HISTORY_CHOICES.map((choice) => ({ id: String(choice), label: `${choice} days`, href: href({ days: String(choice) }) }))} /> would
+      have gone.
     </PlannerSentence>
   );
 }
@@ -107,22 +109,23 @@ async function Planner({ searchParams }: Pick<PageProps<"/lp">, "searchParams">)
   const pair = LP_PAIRS.find((entry) => entry.id === query.pair) ?? LP_PAIRS[0];
   const depositUsd = readNumber(query.deposit, DEFAULT_DEPOSIT_USD, 100, 10_000_000);
   const rangePercent = readNumber(query.range, DEFAULT_RANGE_PERCENT, 1, 90);
+  const days = HISTORY_CHOICES.find((choice) => String(choice) === query.days) ?? DEFAULT_HISTORY_DAYS;
   const [baseSymbol, quoteSymbol] = pair.label.split(" / ");
 
   const pairPools = getPairPools(pair);
   const fees = pairPools.then(({ pools }) => getPoolFees(pools.map((pool) => pool.address)));
-  const history = pairPools.then(getPairHistory);
+  const history = pairPools.then((found) => getPairHistory(found, days));
   const rows = Promise.all([pairPools, fees, history]).then(([{ pools }, feeByPool, pairHistory]) =>
     pairHistory.prices.length ? planPools(pools, feeByPool, pairHistory, depositUsd, rangePercent) : [],
   );
 
   return (
-    <StageProvider key={`${pair.id}:${depositUsd}:${rangePercent}`} stages={STAGES}>
+    <StageProvider key={`${pair.id}:${depositUsd}:${rangePercent}:${days}`} stages={STAGES}>
       <PageHeader title="LP planner">
         <StageTrace />
       </PageHeader>
       <PageTour id="lp" steps={TOUR} />
-      <LpSentence pairId={pair.id} depositUsd={depositUsd} rangePercent={rangePercent} />
+      <LpSentence pairId={pair.id} depositUsd={depositUsd} rangePercent={rangePercent} days={days} />
       <div className={grid.stats}>
         <LoadBlock stage="pools" height={STAT_CARD_HEIGHT} load={pairPools}>
           {({ pools }) => (
@@ -259,7 +262,9 @@ export default function LpPage({ searchParams }: PageProps<"/lp">) {
       fallback={
         <>
           <PageHeader title="LP planner" />
-          <BlockSkeleton shape={<LpSentence pairId={LP_PAIRS[0].id} depositUsd={DEFAULT_DEPOSIT_USD} rangePercent={DEFAULT_RANGE_PERCENT} />} />
+          <BlockSkeleton
+            shape={<LpSentence pairId={LP_PAIRS[0].id} depositUsd={DEFAULT_DEPOSIT_USD} rangePercent={DEFAULT_RANGE_PERCENT} days={DEFAULT_HISTORY_DAYS} />}
+          />
           <StatsSkeleton />
           <BlockSkeleton height={480} />
         </>
