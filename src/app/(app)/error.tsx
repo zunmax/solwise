@@ -3,7 +3,7 @@
 import { EmptyState } from "@/components/dashboard/EmptyState";
 import { Panel } from "@/components/dashboard/Panel";
 import button from "@/components/ui/Button.module.css";
-import styles from "./error.module.css";
+import styles from "@/components/shell/ProblemPanel.module.css";
 
 export default function ErrorPage({ retry }: { error: unknown; retry: () => void }) {
   return (

@@ -3,7 +3,7 @@ import "server-only";
 import { cacheLife } from "next/cache";
 import { coingecko } from "./client";
 
-const STABLECOIN_COUNT = 30;
+export const STABLECOIN_COUNT = 30;
 const WELL_KNOWN_COIN_COUNT = 250;
 
 type Market = { id: string; symbol: string; name: string; image: string; market_cap: number | null };

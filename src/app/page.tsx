@@ -1,302 +1,269 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
-import { BarChart } from "@/components/charts/BarChart";
-import { Badge } from "@/components/dashboard/Badge";
-import { CoinList } from "@/components/dashboard/CoinList";
-import { DeltaChip } from "@/components/dashboard/DeltaChip";
-import { EmptyState } from "@/components/dashboard/EmptyState";
-import { GoalCard, GoalFigure } from "@/components/dashboard/GoalCard";
-import type { Info } from "@/components/dashboard/InfoButton";
-import grid from "@/components/dashboard/PageGrid.module.css";
-import { Panel } from "@/components/dashboard/Panel";
-import { FEAR_GREED_ABOUT, SENTIMENT, sentimentOf } from "@/components/dashboard/sentiment";
-import { PageTour, type TourStep } from "@/components/learn/PageTour";
-import { BAR_CHART_HEIGHT, BAR_CHART_PHONE_HEIGHT, COIN_LIST_HEIGHT } from "@/components/loading/blockHeights";
-import { LoadBlock } from "@/components/loading/LoadBlock";
-import { StageMarker } from "@/components/loading/StagePanel";
-import { StageTrace } from "@/components/loading/StageTrace";
-import { StageProvider, type Stage } from "@/components/loading/Stages";
-import { PageHeader } from "@/components/shell/PageHeader";
-import { FUNDING_COINS, FUNDING_PERIOD_HOURS, HOURS_PER_YEAR } from "@/lib/fundingCoins";
-import { formatPercent, formatUsd } from "@/lib/format";
-import { DEFAULT_DEPOSIT_USD, DEFAULT_RANGE_PERCENT, LP_PAIRS } from "@/lib/lpPairs";
-import { RISK_LEVELS } from "@/lib/yieldFinder";
-import { getStablecoins } from "@/server/coingecko/listings";
-import { getFearGreedHistory, getGlobalMarket, getTrendingCoins } from "@/server/coingecko/market";
-import { highestYield, loadOpportunities, rankingYield, safestOption, scoreOpportunities, type FinderResult } from "@/server/earn/opportunities";
-import type { Exposure } from "@/server/earn/types";
-import { getFundingIntervals } from "@/server/funding/intervals";
-import { getPerpTickers } from "@/server/funding/perps";
-import { fundingRows, weightedFundingRate } from "@/server/funding/rows";
-import { getPairHistory, getPairPools, planPools } from "@/server/lp/planner";
-import { getPoolFees } from "@/server/lp/poolFees";
-import { countPowers, getSolanaPowersByCoin } from "@/server/stablecoins";
-import styles from "./overview.module.css";
+import Image from "next/image";
+import Link from "next/link";
+import type { CSSProperties, ReactNode } from "react";
+import { Icon } from "@/components/icons/Icon";
+import { CTA, FAQ, FEATURES, FLOW_OUTPUTS, FOOT_NOTE, HERO, LEARN, LEVELS, PROBLEM, SAFETY, SOLUTION, SOURCES, STEPS, TRUST } from "@/components/landing/content";
+import { DataFlow } from "@/components/landing/DataFlow";
+import { DitherField } from "@/components/landing/DitherField";
+import { FlickerBand } from "@/components/landing/FlickerBand";
+import styles from "@/components/landing/Landing.module.css";
+import { LandingMenu } from "@/components/landing/LandingMenu";
+import { LearnCards } from "@/components/landing/LearnCards";
+import { CAST, Owl } from "@/components/landing/Owl";
+import { OwlPile } from "@/components/landing/OwlPile";
+import { ProblemStack } from "@/components/landing/ProblemStack";
+import { Reveal } from "@/components/landing/Reveal";
+import { OwlMark } from "@/components/shell/OwlMark";
 
-export const metadata: Metadata = { title: "Overview" };
+export const metadata: Metadata = { title: { absolute: "Solwise · Every rate on Solana, with its risk" } };
 
-const EARN_SOURCES = "Kamino, Jupiter, Save, Project 0, Exponent, Hylo and Solana";
-const STAGES: Stage[] = [
-  { id: "market", label: "Market", source: "CoinGecko global" },
-  { id: "dollar", label: "Dollar yields", source: EARN_SOURCES },
-  { id: "sol", label: "SOL yields", source: EARN_SOURCES },
-  { id: "safety", label: "Safety scores", source: "CoinGecko onchain tokens" },
-  { id: "pools", label: "SOL / USDC pools", source: "CoinGecko pool search and candles, Solana pool accounts" },
-  { id: "perps", label: "SOL perps", source: "CoinGecko derivatives" },
-  { id: "intervals", label: "Funding intervals", source: "Binance, Bybit, OKX, Gate, Bitget, WhiteBIT" },
-  { id: "stablecoins", label: "Stablecoins", source: "CoinGecko markets" },
-  { id: "powers", label: "Issuer powers", source: "Solana mint accounts" },
-  { id: "fear", label: "Fear & Greed", source: "CoinGecko fear and greed" },
-  { id: "trending", label: "Trending", source: "CoinGecko trending" },
+const COINGECKO_URL = "https://www.coingecko.com/en/api?utm_source=solwise&utm_medium=referral";
+const TOSS_ID = "toss-owl";
+
+const MENU = [
+  { href: "#problem", label: "Problem" },
+  { href: "#features", label: "What it does" },
+  { href: "#how", label: "How it works" },
+  { href: "#safety", label: "Safety score" },
+  { href: "#learn", label: "Learn" },
+  { href: "#faq", label: "FAQ" },
+  { href: "/overview", label: "Open Solwise" },
 ];
 
-const INFO = {
-  fearGreed: { about: `${FEAR_GREED_ABOUT} Each bar is one day; the latest day is usually yesterday.` },
-  trending: { about: "The coins people searched for most on CoinGecko in the last 24 hours. Trending is attention, not a price signal." },
-} satisfies Record<string, Info>;
-
-const TOUR: TourStep[] = [
-  { target: "overview-market", title: "The market in one line", text: "The total value of all crypto and how it moved today, the market's mood, and how much of it sits in Bitcoin." },
-  { target: "overview-goals", title: "Five questions, five cards", text: "Each card answers one thing people ask, in plain words, with today's number. Its button opens the section with the full detail." },
-  { target: "overview-fear", title: "How scared or greedy people are", text: "Each bar is one day's mood, from 0 (scared) to 100 (greedy). Low readings usually come after prices fall." },
-  { target: "overview-trending", title: "What people look up", text: "The coins searched most on CoinGecko in the last day. Popular does not mean safe." },
-  { target: "nav-learn", title: "Learn at your own pace", text: "Short lessons explain every part of Solwise with comic stories, hands-on playgrounds and quizzes. Come back any time." },
+/** The safety bands of src/lib/safety.ts: Poor below 35, Weak to 55, Fair to 75, Strong from 75. */
+const BANDS = [
+  { from: 0, to: 35, color: "var(--bad-fill)" },
+  { from: 35, to: 55, color: "var(--warn-fill)" },
+  { from: 55, to: 75, color: "var(--brand)" },
+  { from: 75, to: 100, color: "var(--good-fill)" },
 ];
 
-const BALANCED = RISK_LEVELS.find((level) => level.id === "balanced")!;
-const LP_PAIR = LP_PAIRS[0];
-const SOL_FUNDING = FUNDING_COINS[0];
+/** A point on the gauge's half circle, centre (200, 200): 0% at the far left, 100% at the far right. */
+const gaugePoint = (percent: number, radius: number) => {
+  const angle = ((180 + percent * 1.8) * Math.PI) / 180;
+  return `${(200 + radius * Math.cos(angle)).toFixed(1)} ${(200 + radius * Math.sin(angle)).toFixed(1)}`;
+};
 
-const POOL_CARD = {
-  icon: "ArrowsExchangeBulk",
-  kicker: "I want to",
-  title: `Provide liquidity on ${LP_PAIR.label}`,
-  explain: "Add both tokens to a trading pool and earn a share of its fees. If the price moves a lot, you can end up with less than if you had just held them.",
-  href: "/lp",
-  action: "Plan a pool",
-} as const;
-
-const FUNDING_CARD = {
-  icon: "CirclePercentageBulk",
-  kicker: "I want to know",
-  title: `Are traders betting on ${SOL_FUNDING.label} going up?`,
-  explain: "Perps let traders bet on a price without owning the coin. Whichever side is more crowded pays a small fee, called funding, to the other side.",
-  href: "/funding",
-  action: "See funding",
-} as const;
-
-const FREEZE_CARD = {
-  icon: "LockBulk",
-  kicker: "I want to know",
-  title: "Can my stablecoin be frozen?",
-  explain: "Stablecoins are tokens built to hold a steady price, usually one dollar. Most are run by a company, and many of these companies can freeze the tokens in any wallet.",
-  href: "/stablecoins",
-  action: "Check issuers",
-} as const;
-const dayFormat = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
-
-/** The yield finder's default view: options at the Balanced level, highest yield first. */
-const balancedRows = (result: FinderResult) => result.rows.filter((row) => BALANCED.includes(row));
-
-/** The safest option's yield as the headline, and the highest yield with more risk as the note, as on the yield finder. */
-function yieldFigures(rows: FinderResult["rows"]) {
-  const safest = safestOption(rows);
-  const highest = highestYield(rows);
-  const safestYield = safest ? rankingYield(safest) : null;
-  const highestFigure = highest ? rankingYield(highest) : null;
-  return {
-    value: safestYield === null ? "None" : formatPercent(safestYield),
-    unit: safestYield === null ? undefined : "a year, safest",
-    note:
-      safest === undefined || safestYield === null
-        ? "No option passes the Safe rule today."
-        : `${safest.name}, ${safest.platform}. ${
-            highestFigure !== null && highestFigure > safestYield
-              ? `Up to ${formatPercent(highestFigure)} with more risk.`
-              : "It also pays the most today."
-          }`,
-  };
-}
-
-function YieldGoal({ exposure, load }: { exposure: Exposure; load: Promise<FinderResult["rows"]> }) {
-  const copy =
-    exposure === "dollar"
-      ? {
-          icon: "MoneybagBulk" as const,
-          title: "Earn on my dollars",
-          explain: "Put dollar tokens like USDC to work, for example by lending them to borrowers, and earn a yearly rate. Safer places usually pay less.",
-          action: "Find dollar yields",
-        }
-      : {
-          icon: "ShieldBulk" as const,
-          title: "Earn on my SOL",
-          explain: "Stake SOL to help run the Solana network and earn more SOL. Liquid staking hands you a token you can swap back to SOL.",
-          action: "Compare SOL yields",
-        };
-  const card = { kicker: "I want to", href: `/earn?exposure=${exposure}`, ...copy };
+function RoundLink({ href, children, light = false }: { href: string; children: ReactNode; light?: boolean }) {
   return (
-    <LoadBlock waitsFor={exposure} shape={<GoalCard {...card} />} load={load}>
-      {(rows) => (
-        <GoalCard {...card}>
-          <GoalFigure {...yieldFigures(rows)} />
-        </GoalCard>
-      )}
-    </LoadBlock>
+    <Link href={href} className={`${styles.round} ${light ? styles.roundLight : ""}`}>
+      {children}
+      <span className={styles.roundDisc}>
+        <Icon name="ArrowRight" size={20} />
+      </span>
+    </Link>
   );
 }
 
-export default function OverviewPage() {
-  const market = getGlobalMarket();
+function SectionHead({ id, label, title, lead }: { id: string; label: string; title: string; lead?: string }) {
+  return (
+    <div className={styles.head} id={id}>
+      <span className={styles.label}>{label}</span>
+      <h2>{title}</h2>
+      {lead && <p>{lead}</p>}
+    </div>
+  );
+}
 
-  const dollarSourced = loadOpportunities("dollar");
-  const solSourced = loadOpportunities("sol");
-  const dollarRows = dollarSourced.then(scoreOpportunities).then(balancedRows);
-  const solRows = solSourced.then(scoreOpportunities).then(balancedRows);
+const GeckoLogo = ({ size }: { size: number }) => <Image src="/brand/coingecko-symbol.svg" alt="" width={size} height={size} unoptimized />;
 
-  const lpRows = getPairPools(LP_PAIR).then(async (pairPools) => {
-    const [fees, history] = await Promise.all([getPoolFees(pairPools.pools.map((pool) => pool.address)), getPairHistory(pairPools)]);
-    return history.prices.length ? planPools(pairPools.pools, fees, history, DEFAULT_DEPOSIT_USD, DEFAULT_RANGE_PERCENT) : [];
-  });
-
-  const tickers = getPerpTickers(SOL_FUNDING.id);
-  const funding = tickers.then(async (perps) => fundingRows(perps, await getFundingIntervals(perps)));
-
-  const stablecoins = getStablecoins();
-  const powers = stablecoins.then(getSolanaPowersByCoin);
-
-  const fearHistory = getFearGreedHistory();
-  const trending = getTrendingCoins();
+export default function LandingPage() {
+  const sol = <Owl look={CAST[0]} />;
+  const featureById = Object.fromEntries(FEATURES.map((feature) => [feature.id, feature]));
 
   return (
-    <StageProvider stages={STAGES}>
-      <PageHeader title="Overview">
-        <StageTrace />
-      </PageHeader>
-      <PageTour id="overview" steps={TOUR} />
-      <LoadBlock stage="market" height={30} phoneHeight={106} load={market}>
-        {(global) => (
-          <div className={styles.strip} data-tour="overview-market">
-            <span className={styles.pill}>
-              Crypto market <b className="tabular">{formatUsd(global.marketCapUsd)}</b>
-              <DeltaChip value={global.change24h} />
-            </span>
-            {global.fearGreed && (
-              <span className={styles.pill}>
-                Fear &amp; Greed <b className="tabular">{global.fearGreed.value}</b>
-                <Badge tone={SENTIMENT[global.fearGreed.sentiment].tone}>{SENTIMENT[global.fearGreed.sentiment].label}</Badge>
-              </span>
-            )}
-            <span className={styles.pill}>
-              Bitcoin&apos;s share <b className="tabular">{formatPercent(global.btcDominance)}</b>
-            </span>
+    <div className={styles.page}>
+      <Reveal />
+      <header className={styles.top}>
+        <Link href="/" className={styles.logo}>
+          <OwlMark size={30} />
+          solwise
+        </Link>
+        <LandingMenu links={MENU} />
+      </header>
+
+      <main>
+        <section className={styles.hero} id="top">
+          <DitherField />
+          <OwlPile tosser={TOSS_ID} />
+          <h1>
+            Every rate, with its risk. One{" "}
+            <button type="button" id={TOSS_ID} className={styles.inlineOwl} aria-label="Toss an owl into the pile">
+              <Owl look={CAST[0]} />
+            </button>{" "}
+            at a time.
+          </h1>
+          <p className={styles.sub}>{HERO.sub}</p>
+          <div className={styles.actions}>
+            <RoundLink href="/overview">Open Solwise</RoundLink>
+            <RoundLink href="/learn" light>
+              Meet Sol
+            </RoundLink>
           </div>
-        )}
-      </LoadBlock>
-      <Suspense fallback={null}>
-        <StageMarker stage="dollar" load={dollarSourced} />
-        <StageMarker stage="sol" load={solSourced} />
-        <StageMarker stage="safety" load={Promise.all([dollarRows, solRows])} />
-        <StageMarker stage="perps" load={tickers} />
-        <StageMarker stage="stablecoins" load={stablecoins} />
-      </Suspense>
-      <div className={styles.goals} data-tour="overview-goals">
-        <YieldGoal exposure="dollar" load={dollarRows} />
-        <YieldGoal exposure="sol" load={solRows} />
-        <LoadBlock stage="pools" shape={<GoalCard {...POOL_CARD} />} load={lpRows}>
-          {(rows) => {
-            const best = rows.filter((row) => row.netUsd !== null).sort((a, b) => b.netUsd! - a.netUsd!)[0];
-            const net = best?.netUsd ?? null;
-            return (
-              <GoalCard {...POOL_CARD}>
-                <GoalFigure
-                  value={net === null ? "None" : `${net >= 0 ? "+" : "−"}${formatUsd(Math.abs(net))}`}
-                  unit={net === null ? undefined : `on ${formatUsd(DEFAULT_DEPOSIT_USD)}`}
-                  negative={net !== null && net < 0}
-                  note={
-                    net === null
-                      ? "No pool has enough history to estimate yet."
-                      : `Best pool over the last ${best.windowDays} days: fees earned minus the loss from the price move.`
-                  }
-                />
-              </GoalCard>
-            );
-          }}
-        </LoadBlock>
-        <LoadBlock stage="intervals" shape={<GoalCard {...FUNDING_CARD} />} load={funding}>
-          {(rows) => {
-            const yearly = rows.length ? (weightedFundingRate(rows) * HOURS_PER_YEAR) / FUNDING_PERIOD_HOURS : null;
-            return (
-              <GoalCard {...FUNDING_CARD}>
-                <GoalFigure
-                  value={yearly === null ? "None" : formatPercent(yearly, true)}
-                  unit={yearly === null ? undefined : "a year"}
-                  negative={yearly !== null && yearly < 0}
-                  note={
-                    yearly === null
-                      ? "No market with a confirmed funding interval right now."
-                      : `${yearly >= 0 ? "Positive: those betting on a rise pay" : "Negative: those betting on a fall pay"}, across ${rows.length} markets.`
-                  }
-                />
-              </GoalCard>
-            );
-          }}
-        </LoadBlock>
-        <LoadBlock stage="powers" shape={<GoalCard {...FREEZE_CARD} />} load={powers}>
-          {(byCoin) => {
-            const total = Object.keys(byCoin).length;
-            return (
-              <GoalCard {...FREEZE_CARD}>
-                <GoalFigure
-                  value={total ? `${countPowers(byCoin, "canFreeze", "yes")} of ${total}` : "None"}
-                  unit={total ? "can" : undefined}
-                  note={total ? "Large stablecoins on Solana whose issuer can freeze them, read from the chain." : "No stablecoin on Solana could be read."}
-                />
-              </GoalCard>
-            );
-          }}
-        </LoadBlock>
-      </div>
-      <div className={grid.split}>
-        <Panel icon="ChartCapsule" title="Fear & Greed, last 30 days" info={INFO.fearGreed} term="fearGreed" tour="overview-fear">
-          <LoadBlock
-            stage="fear"
-            lead={<p className={styles.plain}>This index shows the market&apos;s mood, from 0 when everyone is scared to 100 when everyone is greedy.</p>}
-            height={BAR_CHART_HEIGHT}
-            phoneHeight={BAR_CHART_PHONE_HEIGHT}
-            fit="fill"
-            load={fearHistory}
-          >
-            {(points) =>
-              points.length ? (
-                <BarChart
-                  description="Daily CoinGecko Fear and Greed index over the last 30 days"
-                  labelEvery={5}
-                  fill
-                  ticks={[0, 25, 50, 75, 100].map((value) => ({ value, label: String(value) }))}
-                  bars={points.map((point) => ({
-                    id: String(point.time),
-                    label: dayFormat.format(point.time),
-                    value: point.value,
-                    tooltip: { title: String(point.value), lines: [SENTIMENT[sentimentOf(point.value)].label] },
-                  }))}
-                />
-              ) : (
-                <EmptyState icon="ChartCapsule">No Fear &amp; Greed history yet</EmptyState>
-              )
+          <p className={styles.hint}>Tap the owl in the headline, then drag the pile around.</p>
+        </section>
+
+        <div className={styles.column}>
+          <SectionHead id="problem" label="The problem" title={PROBLEM.title} lead={PROBLEM.lead} />
+          <ProblemStack>
+            {PROBLEM.items.map((item, index) => (
+              <article key={item.title} className={`${styles.stackCard} ${index % 2 ? styles.deep : ""}`} style={{ "--index": index } as CSSProperties}>
+                <div className={styles.stackInner}>
+                  <div className={styles.stackTop}>
+                    <span className={`${styles.stackCount} tabular`}>
+                      0{index + 1} / 0{PROBLEM.items.length}
+                    </span>
+                    <span className={styles.disc}>
+                      <Icon name={item.icon} size={28} />
+                    </span>
+                  </div>
+                  <p className={`${styles.big} tabular`}>{item.stat}</p>
+                  <p className={styles.caption}>{item.caption}</p>
+                  <h3>{item.title}</h3>
+                  <p>{item.text}</p>
+                </div>
+              </article>
+            ))}
+          </ProblemStack>
+
+          <SectionHead id="features" label="What Solwise provides" title={SOLUTION.title} lead={SOLUTION.text} />
+        </div>
+        <div className={styles.flowCard} data-reveal>
+          <DataFlow
+            sources={SOURCES}
+            outputs={FLOW_OUTPUTS.map((id) => featureById[id])}
+            core={
+              <>
+                <span className={styles.coreOwl}>{sol}</span>
+                <b>Scores, ranks and explains</b>
+              </>
             }
-          </LoadBlock>
-        </Panel>
-        <Panel icon="FlameBulk" title="Trending on CoinGecko" info={INFO.trending} tour="overview-trending">
-          <LoadBlock
-            stage="trending"
-            lead={<p className={styles.plain}>The coins people looked up most in the last day. Popular does not mean safe.</p>}
-            height={COIN_LIST_HEIGHT}
-            load={trending}
-          >
-            {(coins) => <CoinList coins={coins.map((coin) => ({ ...coin, note: coin.rank ? `Rank ${coin.rank} · ${coin.name}` : coin.name }))} />}
-          </LoadBlock>
-        </Panel>
-      </div>
-    </StageProvider>
+          />
+          <p className={styles.flowNote}>{SOLUTION.note}</p>
+        </div>
+        <div className={styles.column}>
+          <ul className={styles.features}>
+            {FEATURES.map((feature, index) => (
+              <li key={feature.id} data-reveal style={{ "--index": index % 2 } as CSSProperties}>
+                <Link href={feature.href}>
+                  <span className={styles.featureIcon}>
+                    <Icon name={feature.icon} size={22} />
+                  </span>
+                  <span>
+                    <b>{feature.name}</b>
+                    <span>{feature.text}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+
+          <SectionHead id="how" label="How it works" title="Four cards, dealt in order." />
+          <ol className={styles.deal} data-reveal>
+            {STEPS.map((step, index) => (
+              <li key={step.title} style={{ "--index": index } as CSSProperties}>
+                <b>{index + 1}</b>
+                <h3>{step.title}</h3>
+                <p>{step.text}</p>
+              </li>
+            ))}
+          </ol>
+
+          <SectionHead id="safety" label="The safety score" title={SAFETY.title} lead={SAFETY.lead} />
+          <div className={styles.gauge} data-reveal>
+            <svg viewBox="0 0 400 252" role="img" aria-label="Safety gauge: Safe starts at a score of 75%">
+              {BANDS.map((band) => (
+                <path key={band.from} className={styles.arc} stroke={band.color} d={`M${gaugePoint(band.from + 0.5, 170)} A170 170 0 0 1 ${gaugePoint(band.to - 0.5, 170)}`} />
+              ))}
+              <g className={styles.needle}>
+                <path d="M200 200 L200 52" strokeWidth="6" strokeLinecap="round" />
+                <circle cx="200" cy="200" r="14" />
+              </g>
+              <text x="200" y="246" textAnchor="middle">
+                Safe starts at 75%
+              </text>
+            </svg>
+          </div>
+          <div className={styles.safety}>
+            <div className={styles.panel} data-reveal>
+              <h3>Five things it checks</h3>
+              <ol className={styles.factors}>
+                {SAFETY.factors.map((factor) => (
+                  <li key={factor.label}>
+                    {factor.label}
+                    <span className="tabular">{factor.weight}%</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+            <div className={`${styles.panel} ${styles.deep}`} data-reveal style={{ "--index": 1 } as CSSProperties}>
+              <h3>Three risk levels</h3>
+              <div className={styles.levels}>
+                {LEVELS.map((level) => (
+                  <div key={level.label}>
+                    <b>{level.label}</b>
+                    <span>{level.rule}</span>
+                  </div>
+                ))}
+              </div>
+              <p className={styles.note}>{SAFETY.note}</p>
+            </div>
+          </div>
+
+          <SectionHead id="learn" label="Learn" title={LEARN.title} lead={LEARN.text} />
+          <LearnCards topics={LEARN.topics} first={LEARN.first} lines={LEARN.lines} sol={sol} />
+
+          <SectionHead id="trust" label="Where the numbers come from" title="Real data, clear sources, nothing to sign." />
+          <ul className={styles.trust}>
+            {TRUST.map((item, index) => (
+              <li key={item.title} data-reveal style={{ "--index": index } as CSSProperties}>
+                {item.icon ? <Icon name={item.icon} size={26} /> : <GeckoLogo size={26} />}
+                <p>
+                  <b>{item.title}</b>
+                  <span>{item.text}</span>
+                </p>
+              </li>
+            ))}
+          </ul>
+
+          <SectionHead id="faq" label="Questions" title="Before you open it" />
+          <div className={styles.faq}>
+            {FAQ.map((item) => (
+              <details key={item.q}>
+                <summary>
+                  {item.q}
+                  <span className={styles.faqDisc}>
+                    <Icon name="ChevronDown" size={20} />
+                  </span>
+                </summary>
+                <p>{item.a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+
+        <section className={styles.band}>
+          <FlickerBand />
+          <div className={styles.bandBox}>
+            <h2>{CTA.title}</h2>
+            <p>{CTA.text}</p>
+            <RoundLink href="/overview">Open Solwise</RoundLink>
+          </div>
+        </section>
+      </main>
+
+      <footer className={styles.foot}>
+        <span className={styles.footBrand}>
+          <OwlMark size={26} />
+          solwise
+        </span>
+        <a href={COINGECKO_URL} target="_blank" rel="noopener noreferrer">
+          <GeckoLogo size={20} />
+          Powered by Coingecko API
+        </a>
+        <p>{FOOT_NOTE}</p>
+      </footer>
+    </div>
   );
 }

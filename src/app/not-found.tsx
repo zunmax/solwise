@@ -1,18 +1,11 @@
-import Link from "next/link";
-import { EmptyState } from "@/components/dashboard/EmptyState";
-import { Panel } from "@/components/dashboard/Panel";
-import button from "@/components/ui/Button.module.css";
-import styles from "./error.module.css";
+import { AppShell } from "@/components/shell/AppShell";
+import { NotFoundPanel } from "@/components/shell/NotFoundPanel";
 
+/** An address that matches no page; it sits outside the app's layout, so it brings the app shell with it. */
 export default function NotFound() {
   return (
-    <Panel icon="Search" title="Page not found">
-      <EmptyState icon="Search">
-        There is no page at this address.
-        <Link href="/" className={`${button.accent} ${styles.retry}`}>
-          Go to the overview
-        </Link>
-      </EmptyState>
-    </Panel>
+    <AppShell>
+      <NotFoundPanel />
+    </AppShell>
   );
 }

@@ -1,8 +1,5 @@
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans, Sora } from "next/font/google";
-import { WelcomeDialog } from "@/components/learn/WelcomeDialog";
-import { Sidebar } from "@/components/shell/Sidebar";
-import styles from "./layout.module.css";
 import "./globals.css";
 
 const sans = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
@@ -11,22 +8,14 @@ const brand = Sora({ subsets: ["latin"], weight: "800", variable: "--font-brand"
 
 export const metadata: Metadata = {
   title: { default: "Solwise", template: "%s · Solwise" },
-  description: "Check a Solana wallet for stablecoin, loan and exit risks.",
+  description: "Every yield on Solana with its risk beside it: safety scores, exits, fees and plain-word lessons, from CoinGecko and Solana data.",
 };
 
+/** The landing page sits straight on this; the section pages add the app's sidebar and sheet in `(app)/layout.tsx`. */
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${sans.variable} ${brand.variable}`}>
-      <body>
-        {/* Base UI needs its own stacking context here, so menus opened in a portal always sit above the page. */}
-        <div className={styles.app}>
-          <Sidebar />
-          <main className={styles.main}>
-            <div className={styles.content}>{children}</div>
-          </main>
-        </div>
-        <WelcomeDialog />
-      </body>
+      <body>{children}</body>
     </html>
   );
 }

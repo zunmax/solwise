@@ -1,0 +1,121 @@
+/**
+ * Eyes blink on their own beat (`--blink`, `--blink-delay`); a winking owl closes one eye and tilts its beak. Pupils
+ * look toward `--look-x` and `--look-y`, each from -1 to 1, set by whatever holds the owl. */
+.owl {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blink var(--blink, 5s) var(--blink-delay, 0s) infinite;
+}
+
+/** A wink closes the second eye, the owl's left. */
+.wink .eye + .eye {
+  animation: wink 4.2s var(--blink-delay, 0s) infinite;
+}
+
+.beak {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.wink .beak {
+  animation: beak 4.2s var(--blink-delay, 0s) infinite;
+}
+
+.pupil {
+  transform: translate(calc(var(--look-x, 0) * 6px), calc(var(--look-y, 0) * 5px));
+  transition: transform 180ms ease-out;
+}
+
+.hole {
+  fill: var(--frame);
+}
+
+/** The pixel owl blinks by swapping its open eye cells for shut ones, in hard steps. */
+.pixel .shut {
+  opacity: 0;
+  animation: pixelShut var(--blink, 5s) var(--blink-delay, 0s) steps(1, end) infinite;
+}
+
+.pixel .open {
+  animation: pixelOpen var(--blink, 5s) var(--blink-delay, 0s) steps(1, end) infinite;
+}
+
+@keyframes blink {
+  0%,
+  90%,
+  100% {
+    transform: scaleY(1);
+  }
+
+  93%,
+  95% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes wink {
+  0%,
+  58%,
+  100% {
+    transform: scaleY(1);
+  }
+
+  62%,
+  82% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes beak {
+  0%,
+  58%,
+  100% {
+    transform: none;
+  }
+
+  62%,
+  82% {
+    transform: rotate(-12deg) scale(1.08);
+  }
+}
+
+@keyframes pixelShut {
+  0%,
+  90% {
+    opacity: 0;
+  }
+
+  92%,
+  96% {
+    opacity: 1;
+  }
+
+  97%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes pixelOpen {
+  0%,
+  90% {
+    opacity: 1;
+  }
+
+  92%,
+  96% {
+    opacity: 0;
+  }
+
+  97%,
+  100% {
+    opacity: 1;
+  }
+}

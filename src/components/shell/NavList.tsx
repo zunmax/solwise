@@ -16,7 +16,7 @@ const SECTIONS: { title: string | null; items: NavItem[] }[] = [
   {
     title: null,
     items: [
-      { label: "Overview", icon: "LayoutDashboardBulk", href: () => "/", matches: (path) => path === "/" },
+      { label: "Overview", icon: "LayoutDashboardBulk", href: () => "/overview", matches: (path) => path === "/overview" },
       { label: "Learn", icon: "BookBulk", href: () => "/learn", matches: (path) => path.startsWith("/learn") },
     ],
   },
