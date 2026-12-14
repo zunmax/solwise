@@ -16,13 +16,12 @@ export function LearnSettings() {
     <section className={styles.card} aria-label="How Solwise teaches you">
       <div className={styles.role}>
         <p className={styles.label}>I am</p>
-        <div className={styles.segment} role="radiogroup" aria-label="Your level">
+        <div className={styles.segment} role="group" aria-label="Your level">
           {(["learner", "pro"] as const).map((role) => (
             <button
               key={role}
               type="button"
-              role="radio"
-              aria-checked={prefs?.role === role}
+              aria-pressed={prefs?.role === role}
               className={prefs?.role === role ? `${styles.option} ${styles.optionOn}` : styles.option}
               onClick={() => chooseRole(role)}
             >

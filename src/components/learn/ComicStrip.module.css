@@ -1,7 +1,9 @@
+/** Measured, so the panels go to two columns, then one, by the room the lesson leaves them, not by the screen's width. */
 .comic {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  container-type: inline-size;
 }
 
 /** A hard-edged dot pattern behind the panels, drawn with a gradient function. */
@@ -140,15 +142,25 @@
   }
 }
 
-@media (max-width: 1100px) {
+/** Three panels need about 260px each to keep a drawing's labels and a bubble's words whole. */
+@container (max-width: 820px) {
   .strip {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (max-width: 640px) {
+/** One column: each Next scrolls a tall panel into view, so the controls stay pinned to the screen's bottom edge. */
+@container (max-width: 600px) {
   .strip {
     grid-template-columns: minmax(0, 1fr);
     padding: 12px;
+  }
+
+  .controls {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    padding: 8px 0;
+    background: var(--card);
   }
 }

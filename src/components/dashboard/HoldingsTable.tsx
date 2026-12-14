@@ -17,12 +17,12 @@ export function TokenCell({ holding }: { holding: Holding }) {
       <div>
         <span className={table.name}>{holding.name}</span>
         <span className={table.symbol}>
+          {holding.isLookalike && <Badge tone="bad">Lookalike</Badge>}
           {holding.symbol}
           {/* Native SOL has no mint: its "address" is the system program, which is not worth copying. */}
           {holding.powers && <CopyAddress address={holding.mint} label={`${holding.symbol} mint`} />}
         </span>
       </div>
-      {holding.isLookalike && <Badge tone="bad">Lookalike</Badge>}
     </div>
   );
 }

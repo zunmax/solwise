@@ -15,40 +15,40 @@ type Props = {
 };
 
 /**
- * A copy icon that copies an address and turns into a tick for a moment. The full address shows as its tooltip, so it
- * can still be read. */
+ * A copy icon that copies an address and turns into a tick for a moment, or a cross if the copy was refused. The full
+ * address shows as its tooltip, so it can still be read. */
 export function CopyAddress({ address, label = "address", showAddress = false }: Props) {
-  const [copied, setCopied] = useState(false);
+  const [result, setResult] = useState<"copied" | "failed" | null>(null);
 
   useEffect(() => {
-    if (!copied) return;
-    const timer = setTimeout(() => setCopied(false), CONFIRM_MS);
+    if (!result) return;
+    const timer = setTimeout(() => setResult(null), CONFIRM_MS);
     return () => clearTimeout(timer);
-  }, [copied]);
+  }, [result]);
 
-  /** The browser refuses clipboard writes outside secure pages; the address stays readable in the tooltip then. */
+  /** The browser refuses clipboard writes outside secure pages or without permission; the address stays in the tooltip then. */
   async function copy() {
     try {
       await navigator.clipboard.writeText(address);
-      setCopied(true);
+      setResult("copied");
     } catch {
-      setCopied(false);
+      setResult("failed");
     }
   }
 
   return (
     <button
       type="button"
-      className={[styles.copy, showAddress && styles.withAddress, copied && styles.copied].filter(Boolean).join(" ")}
+      className={[styles.copy, showAddress && styles.withAddress, result && styles[result]].filter(Boolean).join(" ")}
       onClick={copy}
       title={address}
       aria-label={`Copy ${label}`}
     >
       {showAddress && <span className="tabular">{shortAddress(address)}</span>}
-      <Icon name={copied ? "Check" : "Copy"} size={13} />
-      {/* Screen readers hear the confirmation; nothing extra is shown on screen. */}
+      <Icon name={result === "copied" ? "Check" : result === "failed" ? "X" : "Copy"} size={13} />
+      {/* Screen readers hear the outcome; nothing extra is shown on screen. */}
       <span className={styles.announcement} aria-live="polite">
-        {copied ? `${label} copied` : ""}
+        {result === "copied" ? `${label} copied` : result === "failed" ? `Could not copy the ${label}` : ""}
       </span>
     </button>
   );

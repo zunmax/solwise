@@ -85,7 +85,8 @@
   }
 
   .row {
-    grid-template-columns: minmax(0, 1fr) 64px minmax(0, 1fr);
+    /** The middle track is the balance drawing's own 80px width. */
+    grid-template-columns: minmax(0, 1fr) 80px minmax(0, 1fr);
     row-gap: 6px;
     padding: 12px 14px;
   }

@@ -121,9 +121,10 @@
 }
 
 /** Each past move as a small tile: green if the loan would have held, red if it would not. */
+/** Three across where they fit, fewer on a narrow card; their words wrap rather than being cut. */
 .replay {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
   gap: 6px;
   list-style: none;
 }
@@ -138,15 +139,9 @@
   font-size: 12px;
 }
 
-.replay span,
-.replay small {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .replay b {
   font-size: 15px;
+  white-space: nowrap;
 }
 
 .held {

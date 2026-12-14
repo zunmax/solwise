@@ -40,14 +40,16 @@
   }
 }
 
-/** Five equal columns on wide screens; two on mid-size ones with the last card across both; one on phones. */
+/**
+ * Five equal columns from 1600px, where a card fits a figure such as "+$173.79 on $10,000" on one line; two on mid-size
+ * screens with the last card across both; one on phones. */
 .goals {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 12px;
 }
 
-@media (max-width: 1439px) {
+@media (max-width: 1599px) {
   .goals {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

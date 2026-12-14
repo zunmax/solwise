@@ -29,12 +29,15 @@
   }
 }
 
+/** Scrolls only on a screen too short to hold it, such as a phone on its side. */
 .tip {
   position: fixed;
   z-index: 71;
   display: flex;
   flex-direction: column;
   gap: 8px;
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
   padding: 16px;
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
@@ -127,6 +130,7 @@
 }
 
 .skips button {
+  min-height: 32px;
   padding: 0;
   border: 0;
   background: none;

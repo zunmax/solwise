@@ -15,8 +15,9 @@ type Box = { top: number; left: number; width: number; height: number };
 /** Space kept between the outline and the element, and between the outline and the step card. */
 const PAD = 6;
 const GAP = 12;
-/** The step card goes below or above the outline when this much room is free; otherwise it sits at the screen's foot. */
+/** The step card's height until it is first measured; it goes below or above the outline where it fits, else at the screen's foot. */
 const TIP_ROOM = 230;
+const EDGE = 12;
 const START_DELAY_MS = 600;
 
 const findTarget = (target: string) => document.querySelector<HTMLElement>(`[data-tour="${target}"]`);
@@ -37,18 +38,32 @@ export function PageTour({ id, steps }: { id: string; steps: TourStep[] }) {
   const settled = !stages || stages.stages.every((stage) => stages.outcomes[stage.id]);
   const [run, setRun] = useState<{ steps: TourStep[]; index: number } | null>(null);
   const [box, setBox] = useState<Box | null>(null);
+  const [tipHeight, setTipHeight] = useState(TIP_ROOM);
   const autoStarted = useRef(false);
   const nextButton = useRef<HTMLButtonElement>(null);
+  const returnFocus = useRef<HTMLElement | null>(null);
+
+  /** The card's real height, which grows with a long step on a narrow phone. */
+  const measureTip = useCallback((tip: HTMLDivElement | null) => {
+    if (!tip) return;
+    const observer = new ResizeObserver(() => setTipHeight(tip.offsetHeight));
+    observer.observe(tip);
+    return () => observer.disconnect();
+  }, []);
 
   const start = useCallback(() => {
     const present = steps.filter((step) => isVisible(step.target));
-    if (present.length) setRun({ steps: present, index: 0 });
+    if (!present.length) return;
+    returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    setRun({ steps: present, index: 0 });
   }, [steps]);
 
   const close = useCallback(
     (skipAll: boolean) => {
       setRun(null);
       setBox(null);
+      returnFocus.current?.focus({ preventScroll: true });
+      returnFocus.current = null;
       updatePrefs((current) => ({
         toursSeen: current.toursSeen.includes(id) ? current.toursSeen : [...current.toursSeen, id],
         ...(skipAll ? { tours: false } : {}),
@@ -95,9 +110,14 @@ export function PageTour({ id, steps }: { id: string; steps: TourStep[] }) {
       frame = requestAnimationFrame(follow);
     };
     frame = requestAnimationFrame(follow);
-    nextButton.current?.focus({ preventScroll: true });
     return () => cancelAnimationFrame(frame);
   }, [step]);
+
+  /** The card first renders once the outline has a box, so focus moves to Next only then, on every step. */
+  const shown = Boolean(step && box);
+  useEffect(() => {
+    if (shown) nextButton.current?.focus({ preventScroll: true });
+  }, [step, shown]);
 
   useEffect(() => {
     if (!run) return;
@@ -115,14 +135,20 @@ export function PageTour({ id, steps }: { id: string; steps: TourStep[] }) {
   const tipWidth = Math.min(340, width - 24);
   const spot = { top: box.top - PAD, left: box.left - PAD, width: box.width + PAD * 2, height: box.height + PAD * 2 };
   const below = height - (spot.top + spot.height);
-  const place = below >= TIP_ROOM ? { top: spot.top + spot.height + GAP } : spot.top >= TIP_ROOM ? { bottom: height - spot.top + GAP } : { bottom: 12 };
-  const left = Math.min(Math.max(12, spot.left), width - tipWidth - 12);
+  const room = tipHeight + GAP + EDGE;
+  const place =
+    below >= room
+      ? { top: spot.top + spot.height + GAP }
+      : spot.top >= room
+        ? { bottom: height - spot.top + GAP }
+        : { bottom: EDGE };
+  const left = Math.min(Math.max(EDGE, spot.left), width - tipWidth - EDGE);
   const isLast = run.index === run.steps.length - 1;
 
   return createPortal(
     <>
       <div className={styles.spot} style={spot} aria-hidden="true" />
-      <div className={styles.tip} style={{ ...place, left, width: tipWidth }} role="dialog" aria-labelledby="tour-title" aria-describedby="tour-text">
+      <div ref={measureTip} className={styles.tip} style={{ ...place, left, width: tipWidth }} role="dialog" aria-labelledby="tour-title" aria-describedby="tour-text">
         <p className={styles.count}>
           Step {run.index + 1} of {run.steps.length}
         </p>

@@ -37,7 +37,7 @@
   height: 60px;
   border: 0;
   border-radius: 50%;
-  color: #ffffff;
+  color: var(--brand-ink);
   cursor: pointer;
   transition:
     transform 120ms ease,

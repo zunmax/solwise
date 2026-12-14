@@ -55,7 +55,7 @@
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  gap: 14px;
+  gap: 6px;
   width: 100%;
   height: 120px;
 }
@@ -90,15 +90,22 @@
   border-radius: 6px 6px 3px 3px;
 }
 
+/** Two lines for every label, even a one-line one, so each bar's track is the same height and the bars compare fairly. */
 .barLabel {
+  display: -webkit-box;
+  flex: none;
   max-width: 100%;
+  height: 2.4em;
   overflow: hidden;
   color: var(--text-muted);
-  font-size: 11.5px;
+  font-size: 10.5px;
   font-weight: 600;
+  line-height: 1.2;
   text-align: center;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 
 .meter {

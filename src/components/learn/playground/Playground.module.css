@@ -1,3 +1,7 @@
+.labRoom {
+  container-type: inline-size;
+}
+
 .lab {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
@@ -113,6 +117,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
+  min-height: 36px;
   padding: 0;
   border: 0;
   background: none;
@@ -270,9 +275,13 @@
   background: var(--bad-fill);
 }
 
-.zones .neutral,
-.compareFill.neutral {
+.zones .neutral {
   background: var(--line-strong);
+}
+
+/** On the compare track, itself in the line colour, a neutral bar needs a stronger grey to be seen. */
+.compareFill.neutral {
+  background: var(--text-muted);
 }
 
 .compare {
@@ -580,7 +589,8 @@
   }
 }
 
-@media (max-width: 900px) {
+/** Under 640px of room, such as a lesson beside its rail on a laptop, or a phone, the halves stack. */
+@container (max-width: 640px) {
   .lab {
     grid-template-columns: minmax(0, 1fr);
   }

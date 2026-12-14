@@ -204,7 +204,7 @@ async function Planner({ searchParams }: Pick<PageProps<"/lp">, "searchParams">)
         </LoadBlock>
       </div>
       <Panel icon="ArrowsExchangeBulk" title={`${pair.label} pools`} info={INFO.table} tour="lp-table">
-        <LoadBlock waitsFor="history" height={tableHeight(6)} load={rows}>
+        <LoadBlock waitsFor="history" height={tableHeight(6.5)} load={rows}>
           {(planned) =>
             planned.length ? <LpTable rows={planned} /> : <EmptyState icon="ArrowsExchangeBulk">No pools with $50k or more in reserves</EmptyState>
           }

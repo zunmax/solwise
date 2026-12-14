@@ -46,7 +46,9 @@ export function PnlTable({ pnl }: { pnl: WalletPnl }) {
                 <Link className={table.name} href={`/token?mint=${token.mint}`}>
                   {token.symbol}
                 </Link>
-                <span className={table.symbol}>{token.name}</span>
+                <span className={`${table.symbol} ${table.detail}`} title={token.name}>
+                  {token.name}
+                </span>
               </td>
               <td>{token.averageBuyUsd === null || token.boughtUsd === 0 ? <span className={table.muted}>None bought</span> : formatPrice(token.averageBuyUsd)}</td>
               <td>{formatUsd(token.boughtUsd)}</td>

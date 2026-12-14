@@ -63,7 +63,9 @@ export function PowersMatrix({ rows, firstColumn }: { rows: Row[]; firstColumn: 
             <tr key={row.key}>
               <th scope="row">
                 <span className={styles.name}>
-                  {row.name}
+                  <span className={styles.nameText} title={row.name}>
+                    {row.name}
+                  </span>
                   {row.address && <CopyAddress address={row.address} label={`${row.name} address`} />}
                 </span>
                 {row.detail && <span className={styles.detail}>{row.detail}</span>}

@@ -46,8 +46,9 @@ const STAGES: Stage[] = [
   { id: "treasuries", label: "Company treasuries", source: "CoinGecko public treasuries" },
 ];
 
-/** Two lines of the since-your-last-visit line and its padding; the line never takes more. */
+/** Two lines of the since-your-last-visit line and its padding, three on phones; the line never takes more. */
 const SINCE_LAST_VISIT_HEIGHT = 68;
+const SINCE_LAST_VISIT_PHONE_HEIGHT = 90;
 
 /** How long ago a pool opened, in hours under two days and in days after. */
 function poolAge(ageHours: number): string {
@@ -126,7 +127,7 @@ export default function MoodPage() {
         <StageTrace />
       </PageHeader>
       <PageTour id="mood" steps={TOUR} />
-      <LoadBlock waitsFor="global" height={SINCE_LAST_VISIT_HEIGHT} load={Promise.all([market, orNull(solUsd)])}>
+      <LoadBlock waitsFor="global" height={SINCE_LAST_VISIT_HEIGHT} phoneHeight={SINCE_LAST_VISIT_PHONE_HEIGHT} load={Promise.all([market, orNull(solUsd)])}>
         {([global, sol]) => <SinceLastVisit marketCapUsd={global.marketCapUsd} solUsd={sol} fearGreed={global.fearGreed?.value ?? null} />}
       </LoadBlock>
       <Suspense fallback={<StatsSkeleton stage="global" />}>

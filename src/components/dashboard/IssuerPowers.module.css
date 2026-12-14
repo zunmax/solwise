@@ -72,6 +72,13 @@
   gap: 4px;
 }
 
+/** The name gives way first, so the copy button after it stays in the cell. */
+.nameText {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .detail {
   display: block;
   overflow: hidden;

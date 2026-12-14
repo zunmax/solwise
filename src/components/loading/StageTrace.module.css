@@ -130,6 +130,21 @@
   cursor: default;
 }
 
+/** On touch screens the summary and Retry answer a finger-sized area around their slim look. */
+@media (pointer: coarse) {
+  .line,
+  .retry {
+    position: relative;
+  }
+
+  .line::before,
+  .retry::before {
+    content: "";
+    position: absolute;
+    inset: -4px;
+  }
+}
+
 .credit {
   margin-top: 4px;
   padding: 8px 8px 4px;

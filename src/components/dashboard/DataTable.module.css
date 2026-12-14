@@ -127,6 +127,19 @@ a.name:hover {
   font-size: 12.5px;
 }
 
+/** Under a right-aligned figure, its second line lines up on the right too. */
+.table td:not(:first-child) .symbol {
+  justify-content: flex-end;
+}
+
+/** A second line of plain text, such as a platform's note, cut at the name's width so it cannot widen the pinned column. */
+.detail {
+  display: block;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .muted {
   color: var(--text-faint);
 }
@@ -143,11 +156,13 @@ a.name:hover {
  * On narrow screens a wide table scrolls sideways inside its box; its first column stays pinned with a solid
  * background, so each row keeps its name in view while the figures scroll under it. */
 @media (max-width: 960px) {
+  /** `width: 1%` keeps the pinned column to its content: the table's spare width goes to the figures that scroll. */
   .table th:first-child,
   .table td:first-child {
     position: sticky;
     left: 0;
     z-index: 1;
+    width: 1%;
     background: var(--card);
     box-shadow: 1px 0 0 var(--line);
   }
@@ -162,9 +177,16 @@ a.name:hover {
   }
 }
 
+/** In the pinned column on phones, a second line of mixed parts is cut at the name's width too; any badge in it comes first. */
 @media (max-width: 600px) {
-  .name {
+  .name,
+  .detail,
+  .table td:first-child .symbol {
     max-width: 150px;
+  }
+
+  .table td:first-child .symbol {
+    overflow: hidden;
   }
 
   .table td,
@@ -178,7 +200,9 @@ a.name:hover {
 
 /** On the smallest phones the pinned column leaves at least half the width for the figures. */
 @media (max-width: 400px) {
-  .name {
+  .name,
+  .detail,
+  .table td:first-child .symbol {
     max-width: 112px;
   }
 }

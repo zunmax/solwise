@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, type PointerEvent } from "react";
+import { useId, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { formatPrice, formatRatio } from "@/lib/format";
 import styles from "./LineChart.module.css";
 
@@ -39,12 +39,23 @@ export function LineChart({ points, ticks, description, unit }: Props) {
 
   const line = points.map((point) => `${(x(point) / 100) * VIEW_WIDTH},${VIEW_HEIGHT - (y(point.value) / 100) * VIEW_HEIGHT}`);
   const area = `0,${VIEW_HEIGHT} ${line.join(" ")} ${VIEW_WIDTH},${VIEW_HEIGHT}`;
-  const dateLabels = [0, 0.25, 0.5, 0.75, 1].map((share) => points[Math.round(share * latest)]);
+  /** Five dates across the axis, fewer when there are fewer points, so no date shows twice. */
+  const dateLabels = [...new Set([0, 0.25, 0.5, 0.75, 1].map((share) => Math.round(share * latest)))].map((index) => points[index]);
 
   const activePoint = points[active];
   const left = x(activePoint);
   const height = y(activePoint.value);
-  const align = left < 18 ? styles.alignStart : left > 82 ? styles.alignEnd : "";
+  /** The 160px tooltip, centred on a point near either side of a phone-width plot, would run off the screen. */
+  const align = left < 35 ? styles.alignStart : left > 65 ? styles.alignEnd : "";
+
+  /** Arrow keys step through the points, Home and End jump to the first and latest. */
+  function step(event: KeyboardEvent<HTMLDivElement>) {
+    const next = { ArrowLeft: active - 1, ArrowRight: active + 1, Home: 0, End: latest }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    setActive(Math.min(latest, Math.max(0, next)));
+    setHovering(true);
+  }
 
   function pick(event: PointerEvent<HTMLDivElement>) {
     const box = event.currentTarget.getBoundingClientRect();
@@ -66,11 +77,20 @@ export function LineChart({ points, ticks, description, unit }: Props) {
           </span>
         ))}
       </div>
+      {/* A finger lifting also leaves the plot, so only a mouse leaving puts the chart back to rest; a touch reading stays. */}
       <div
         className={styles.plot}
+        tabIndex={0}
+        aria-label={`${description}. Use the arrow keys to read each point.`}
+        onKeyDown={step}
+        onBlur={() => {
+          setActive(latest);
+          setHovering(false);
+        }}
         onPointerMove={pick}
         onPointerDown={pick}
-        onPointerLeave={() => {
+        onPointerLeave={(event) => {
+          if (event.pointerType !== "mouse") return;
           setActive(latest);
           setHovering(false);
         }}

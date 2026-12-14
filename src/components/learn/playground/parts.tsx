@@ -4,16 +4,20 @@ import type { ReactNode } from "react";
 import type { Tone } from "@/lib/learn/types";
 import styles from "./Playground.module.css";
 
-/** The playground's two halves: what you change on the left, what happens on the right. */
+/**
+ * The playground's two halves: what you change on the left, what happens on the right. The outer box is measured, so
+ * the halves stack by the room the lesson leaves them, not by the screen's width. */
 export function Lab({ intro, controls, result }: { intro: string; controls: ReactNode; result: ReactNode }) {
   return (
-    <div className={styles.lab}>
-      <div className={styles.controls}>
-        <p className={styles.intro}>{intro}</p>
-        {controls}
-      </div>
-      <div className={styles.result} aria-live="polite">
-        {result}
+    <div className={styles.labRoom}>
+      <div className={styles.lab}>
+        <div className={styles.controls}>
+          <p className={styles.intro}>{intro}</p>
+          {controls}
+        </div>
+        <div className={styles.result} aria-live="polite">
+          {result}
+        </div>
       </div>
     </div>
   );
@@ -61,13 +65,12 @@ export function Segment<T extends string | number>({
   return (
     <div className={styles.segmentRow}>
       <span className={styles.segmentLabel}>{label}</span>
-      <div className={styles.segment} role="radiogroup" aria-label={label}>
+      <div className={styles.segment} role="group" aria-label={label}>
         {options.map((option) => (
           <button
             key={String(option.value)}
             type="button"
-            role="radio"
-            aria-checked={option.value === value}
+            aria-pressed={option.value === value}
             className={option.value === value ? `${styles.segmentOption} ${styles.segmentOn}` : styles.segmentOption}
             onClick={() => onChange(option.value)}
           >

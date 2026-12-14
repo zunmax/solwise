@@ -37,7 +37,9 @@ export function IdleTable({ suggestions }: { suggestions: IdleSuggestion[] }) {
                     <Link className={table.name} href={`/earn/${exposure}/${option.id}`}>
                       {option.name}
                     </Link>
-                    <span className={table.symbol}>{option.platform}</span>
+                    <span className={`${table.symbol} ${table.detail}`} title={option.platform}>
+                      {option.platform}
+                    </span>
                   </>
                 ) : (
                   <span className={table.muted}>None passes the Safe rule</span>

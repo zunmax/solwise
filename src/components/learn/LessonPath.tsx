@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type CSSProperties } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import { Icon, type IconName } from "@/components/icons/Icon";
 import { useLearnPrefs } from "./learnPrefs";
 import styles from "./LessonPath.module.css";
@@ -17,6 +17,13 @@ const SWING = 72;
 export function LessonPath({ lessons, icon }: { lessons: PathLesson[]; icon: IconName }) {
   const prefs = useLearnPrefs();
   const [picked, setPicked] = useState<number | null>(null);
+  const card = useRef<HTMLDivElement>(null);
+
+  /** Below 960px the lesson card sits above the path, out of view of a lower lesson; picking one brings the card back. */
+  function pick(index: number) {
+    setPicked(index);
+    card.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
   const done = (lesson: PathLesson) => Boolean(prefs?.lessonsDone.includes(lesson.key));
   const firstOpen = lessons.findIndex((lesson) => !done(lesson));
   const next = firstOpen === -1 ? lessons.length - 1 : firstOpen;
@@ -34,7 +41,7 @@ export function LessonPath({ lessons, icon }: { lessons: PathLesson[]; icon: Ico
               <button
                 type="button"
                 className={`${styles.node} ${state} ${index === shown ? styles.picked : ""}`}
-                onClick={() => setPicked(index)}
+                onClick={() => pick(index)}
                 aria-pressed={index === shown}
                 aria-label={`${item.title}${done(item) ? ", done" : ""}`}
               >
@@ -46,7 +53,7 @@ export function LessonPath({ lessons, icon }: { lessons: PathLesson[]; icon: Ico
         })}
       </ol>
       <aside className={styles.rail}>
-        <div className={styles.card}>
+        <div ref={card} className={styles.card}>
           <span className={styles.badge}>
             Lesson {shown + 1} of {lessons.length}
           </span>

@@ -120,7 +120,7 @@ async function StablecoinDetail({ params }: Pick<PageProps<"/stablecoins/[id]">,
       <Panel icon="ChartLineBulk" title="Price, last 30 days" info={INFO.history}>
         <LoadBlock stage="history" height={LINE_CHART_HEIGHT} phoneHeight={LINE_CHART_PHONE_HEIGHT} load={history}>
           {(points) => {
-            if (!points.length) return <EmptyState icon="ChartLineBulk">No price history yet</EmptyState>;
+            if (points.length < 2) return <EmptyState icon="ChartLineBulk">Not enough price history yet</EmptyState>;
             const prices = points.map((point) => point.priceUsd);
             return (
               <LineChart

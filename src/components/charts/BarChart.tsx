@@ -8,14 +8,16 @@ export type Bar = { id: string; label: string; value: number; tooltip: { title: 
 /** Bars taller than this share of the chart get their tooltip beside them instead of above. */
 const TALL_BAR_PERCENT = 55;
 
-/** Above a short bar, centred; beside a tall bar, on the side with more room. */
+/**
+ * Above a short bar, centred; beside a tall bar, on the side with more room. Beside, it is held inside the plot by its
+ * widest size (`--tip-max`), so on a narrow phone plot it may cover the bar rather than run off the screen. */
 function tooltipPosition(index: number, count: number, heightPercent: number): { className: string; style: CSSProperties } {
   const center = (index + 0.5) / count;
   if (heightPercent > TALL_BAR_PERCENT) {
     const top = `${100 - heightPercent}%`;
     return center > 0.6
-      ? { className: styles.besideLeft, style: { left: `calc(${(index / count) * 100}% - 8px)`, top } }
-      : { className: styles.besideRight, style: { left: `calc(${((index + 1) / count) * 100}% + 8px)`, top } };
+      ? { className: styles.besideLeft, style: { left: `max(calc(${(index / count) * 100}% - 8px), var(--tip-max))`, top } }
+      : { className: styles.besideRight, style: { left: `min(calc(${((index + 1) / count) * 100}% + 8px), calc(100% - var(--tip-max)))`, top } };
   }
   const className = center < 0.2 ? styles.alignStart : center > 0.8 ? styles.alignEnd : "";
   return { className, style: { left: `${center * 100}%`, bottom: `calc(${heightPercent}% + 12px)` } };

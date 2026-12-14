@@ -97,7 +97,7 @@
 
 .right .letter {
   background: var(--good-fill);
-  color: #ffffff;
+  color: var(--brand-ink);
 }
 
 .wrong {
@@ -121,8 +121,9 @@
 }
 
 /** Holds two lines before an answer, so choosing does not push the page down. */
+/** Holds three lines, the length of most explanations on a small phone, so the page does not move on an answer. */
 .feedback {
-  min-height: 42px;
+  min-height: 63px;
   color: var(--body);
   font-size: 14px;
   line-height: 1.5;

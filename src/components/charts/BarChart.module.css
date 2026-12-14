@@ -110,8 +110,9 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
+  --tip-max: 240px;
   min-width: 160px;
-  max-width: 240px;
+  max-width: var(--tip-max);
   padding: 10px 12px;
   border: 1px solid var(--tooltip-line);
   border-radius: var(--radius-md);
@@ -192,10 +193,18 @@
   font-weight: 500;
 }
 
-/** Labelled bars sit between unlabelled ones, so their text may spill into the neighbours' space. */
+/**
+ * Labelled bars sit between unlabelled ones, so their text may spill into the neighbours' space. Flex centres text
+ * wider than its slot, which text-align does not; the latest bar's label ends at the plot's right edge instead. */
 .sparse > span {
+  display: flex;
+  justify-content: center;
   overflow: visible;
   text-overflow: clip;
+}
+
+.sparse > span:last-child {
+  justify-content: flex-end;
 }
 
 .unlabeled {
@@ -244,7 +253,7 @@
 /** On the narrowest phones the tooltip beside a bar stays inside the chart. */
 @media (max-width: 360px) {
   .tooltip {
+    --tip-max: 180px;
     min-width: 140px;
-    max-width: 180px;
   }
 }

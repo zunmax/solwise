@@ -271,7 +271,7 @@ async function TokenCheck({ searchParams }: Pick<PageProps<"/token">, "searchPar
       </div>
       <div className={grid.pair}>
         <Panel icon="WalletBulk" title="Largest holders" info={INFO.top}>
-          <LoadBlock stage="holders" height={RANKED_BARS_HEIGHT} load={orNull(topHolders)}>
+          <LoadBlock stage="holders" height={RANKED_BARS_HEIGHT} fit="fill" load={orNull(topHolders)}>
             {(holders) =>
               holders?.length ? (
                 <RankedBars

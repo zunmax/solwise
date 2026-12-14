@@ -31,9 +31,9 @@ export function HyloPoolTable({ rows }: { rows: HyloPoolRow[] }) {
               <td>
                 <span className={table.name}>{pool.collateralSymbol}</span>
                 <span className={table.symbol}>
+                  {pool.paused && <Badge tone="bad">Paused</Badge>}
                   {formatAmount(pool.collateralAmount)} {pool.collateralSymbol}
                   <CopyAddress address={pool.collateralMint} label={`${pool.collateralSymbol} mint address`} />
-                  {pool.paused && <Badge tone="bad">Paused</Badge>}
                 </span>
               </td>
               <td>{health ? formatUsd(health.tvlUsd) : <Missing>No price</Missing>}</td>

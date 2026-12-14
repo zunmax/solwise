@@ -21,6 +21,19 @@
   color: var(--text);
 }
 
+/** On touch screens the button answers a finger-sized 36px area around its 24px look. */
+@media (pointer: coarse) {
+  .button {
+    position: relative;
+  }
+
+  .button::before {
+    content: "";
+    position: absolute;
+    inset: -6px;
+  }
+}
+
 .backdrop {
   position: fixed;
   inset: 0;

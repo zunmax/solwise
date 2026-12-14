@@ -41,7 +41,9 @@ export function PlatformTable({ rows }: { rows: PlatformRow[] }) {
                   )}
                   <span>
                     <span className={table.name}>{name}</span>
-                    <span className={table.symbol}>{note ?? token?.symbol}</span>
+                    <span className={`${table.symbol} ${table.detail}`} title={note ?? token?.symbol}>
+                      {note ?? token?.symbol}
+                    </span>
                   </span>
                 </span>
               </td>

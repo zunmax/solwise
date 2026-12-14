@@ -18,6 +18,15 @@
     color 160ms ease;
 }
 
+/** On touch screens the button answers a finger-sized area around its one-line look. */
+@media (pointer: coarse) {
+  .copy::before {
+    content: "";
+    position: absolute;
+    inset: -7px;
+  }
+}
+
 /** With the address shown: text and icon side by side, still a single line high. */
 .withAddress {
   display: inline-flex;
@@ -38,6 +47,12 @@
 .copied:hover {
   background: var(--good-soft);
   color: var(--good);
+}
+
+.failed,
+.failed:hover {
+  background: var(--bad-soft);
+  color: var(--bad);
 }
 
 /** Read by screen readers only. */
