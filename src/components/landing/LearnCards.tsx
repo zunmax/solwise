@@ -36,7 +36,7 @@ export function LearnCards({ topics, first, lines, sol }: { topics: TopicCard[];
       key={id}
       type="button"
       className={`${styles.flip} ${own ? styles.flipSol : ""} ${turned === id ? styles.turned : ""}`}
-      data-scrub="0.4"
+      data-scrub="0.72"
       onClick={() => setTurned(turned === id ? null : id)}
       aria-pressed={turned === id}
     >

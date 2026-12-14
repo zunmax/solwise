@@ -47,12 +47,12 @@ export type ProblemSource = { label: string; href: string };
 
 export const PROBLEM = {
   title: "A big rate tells you half the story.",
-  lead: "Yield pages lead with the number that sells. The facts that decide whether you get your money back sit in other apps, or nowhere at all. Each card below is a real case, with its source.",
+  lead: "Yield pages lead with the number that sells. The facts that decide whether you get your money back sit in other apps, or nowhere at all. Each card below comes with its source.",
   items: [
     {
       icon: "AlertTriangleBulk",
       title: "Part of a rate can stop",
-      text: `On 14 Dec 2026, Kamino's PYUSD lending market paid ${KAMINO_PYUSD.rate}% a year, and ${KAMINO_PYUSD.rewards} points of it were token rewards, which last only as long as the program does. Points programs, as on Jupiter Lend, sit in no rate at all.`,
+      text: `On 14 Dec 2026, Kamino's PYUSD lending market paid ${KAMINO_PYUSD.rate}% a year, and ${KAMINO_PYUSD.rewards} points of it were token rewards, which last only as long as the program does. Points, such as Jupiter Lend's, are not in the rate at all.`,
       stat: `${KAMINO_PYUSD.rate}%`,
       caption: `with ${KAMINO_PYUSD.rewards}% of it in rewards that can stop`,
       figure: { kind: "rewards", total: KAMINO_PYUSD.rate, rewards: KAMINO_PYUSD.rewards },
@@ -61,7 +61,7 @@ export const PROBLEM = {
     {
       icon: "WalletBulk",
       title: "Getting out is not a given",
-      text: "When a lending pool is fully borrowed, savers wait. On 30 Oct 2026, Jupiter Lend's USDC vault held about $413.7M, yet only 8.44 USDC could be withdrawn. Kamino's own docs say it plainly: at 100% use, lenders cannot withdraw.",
+      text: "When a lending pool is fully borrowed, savers wait. On 30 Oct 2026, Jupiter Lend's USDC vault held about $413.7M, yet only 8.44 USDC could be withdrawn. Kamino's own docs say it plainly: once everything is lent out, lenders cannot withdraw.",
       stat: "$8.44",
       caption: "free to withdraw from a $413.7M USDC vault",
       figure: { kind: "lent", percent: 100 },
@@ -70,7 +70,7 @@ export const PROBLEM = {
     {
       icon: "LockBulk",
       title: "Issuers keep powers",
-      text: "USDC and USDT on Solana keep a freeze authority, and PYUSD has a permanent delegate that can move tokens out of any account. Tether alone has frozen more than $7.2 billion in over 10,100 wallets across its chains. Wallets rarely show who holds these powers.",
+      text: "USDC and USDT on Solana keep a freeze authority, and PYUSD has a permanent delegate that can move tokens out of any account. Tether alone has frozen more than $7.2 billion in over 10,100 wallets across its chains. Solwise reads these powers straight from each token's mint account.",
       stat: "Freeze",
       caption: "a power the largest issuers keep",
       figure: { kind: "freeze" },
@@ -192,18 +192,36 @@ export const LEARN = {
   first: "On your first visit, choose learner or pro. Learners get guided tours and words that explain themselves.",
 };
 
+const [SAFE_LEVEL, BALANCED_LEVEL, ALL_LEVEL] = RISK_LEVELS;
+
 export const FAQ = [
   {
     q: "Who is Solwise for?",
     a: "Anyone with money on Solana: holders deciding where to earn on dollars, SOL or BTC, liquidity providers sizing a pool position, traders watching funding, borrowers checking how close a loan is to liquidation, and people new to DeFi who want each idea explained before they risk anything.",
   },
   {
+    q: "Is it free? Do I need an account?",
+    a: "It is free, and there is no sign-up. Open any page and the data is there; to check a wallet or a token, paste its address.",
+  },
+  {
     q: "Does Solwise hold or move my money?",
     a: "No. It only reads public data and never asks you to connect a wallet or sign anything, so there is nothing to approve and nothing a bad signature could drain. Scams and fraud took about $17 billion from crypto users in 2025 (Chainalysis).",
   },
   {
+    q: `What do ${SAFE_LEVEL.label}, ${BALANCED_LEVEL.label} and ${ALL_LEVEL.label} mean?`,
+    a: `They are the yield finder's risk levels. ${SAFE_LEVEL.label} shows only options with ${midSentence(SAFE_LEVEL.rule)}. ${BALANCED_LEVEL.label} lowers the bar to ${midSentence(BALANCED_LEVEL.rule)}. ${ALL_LEVEL.label} shows ${midSentence(ALL_LEVEL.rule)}.`,
+  },
+  {
+    q: 'What does "exit" mean?',
+    a: "How much of your money you could get out. For lending, it is the cash not lent out right now; for a token you would hold, how much its busiest pools could pay for it; for a vault, it depends on the markets it lends to.",
+  },
+  {
+    q: "How fresh is the data?",
+    a: "Prices and loans refresh within about 20 seconds, rates and market lists within about 5 minutes, price history within 15 minutes, and slow-changing facts such as issuer powers within 6 hours. Each data page lists its sources beside its title.",
+  },
+  {
     q: "What does the CoinGecko API do here?",
-    a: "It is the main data source: prices and market data, GeckoTerminal's on-chain pools and their daily history, token details with mint and freeze authority, top holders, wallet balances and profit and loss, perp funding and open interest, trending coins and news. Each data page lists its sources beside its title.",
+    a: "It is the main data source: prices and market data, GeckoTerminal's on-chain pools and their daily history, token details with mint and freeze authority, top holders, wallet balances and profit and loss, perp funding and open interest, trending coins and news.",
   },
   {
     q: "How does it use Solana?",
@@ -212,6 +230,10 @@ export const FAQ = [
   {
     q: "Is the safety score a promise?",
     a: "No. It is Solwise's own score, not a CoinGecko field. It looks at the token you end up holding: its price, how easy it is to sell, its size, age and holders, and its issuer's powers. It does not cover bugs or hacks in a platform itself.",
+  },
+  {
+    q: "Is this financial advice?",
+    a: "No. Solwise shows data, its own scores and its own estimates from past data, so you can see the risk before you decide. The decision, and the money, stay yours.",
   },
   { q: "I'm new to DeFi. Where do I start?", a: `Choose "I'm learning" on your first visit. Tours and learning mode turn on, and the Learn hub has ${lessonCount} short lessons with Sol the owl.` },
 ];

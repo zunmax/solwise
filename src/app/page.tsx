@@ -64,7 +64,7 @@ function RoundLink({ href, children, light = false }: { href: string; children: 
 
 function SectionHead({ id, label, title, lead }: { id: string; label: string; title: string; lead?: string }) {
   return (
-    <div className={styles.head} id={id} data-scrub="0.45">
+    <div className={styles.head} id={id} data-scrub="0.72">
       <span className={styles.label}>{label}</span>
       <h2>{title}</h2>
       {lead && <p>{lead}</p>}
@@ -105,7 +105,7 @@ export default function LandingPage() {
             {PROBLEM.items.map((item, index) => (
               <Fragment key={item.title}>
                 <div data-marker aria-hidden="true" />
-                <article className={`${styles.stackCard} ${index % 2 ? styles.deep : ""}`} data-state="out" data-scrub="0.5" data-scrub-side style={{ "--index": index } as CSSProperties}>
+                <article className={`${styles.stackCard} ${index % 2 ? styles.deep : ""}`} data-state="out" data-scrub="0.75" data-scrub-side style={{ "--index": index } as CSSProperties}>
                   <div className={styles.stackInner}>
                     <div className={styles.stackTop}>
                       <span className={`${styles.stackCount} tabular`}>
@@ -131,7 +131,7 @@ export default function LandingPage() {
           <SectionHead id="features" label="What Solwise provides" title={SOLUTION.title} lead={SOLUTION.text} />
         </div>
         {/** The panel grows and rises inside this wrapper; ScrollScrub measures the wrapper, which never moves. */}
-        <div data-scrub="0.12">
+        <div data-scrub="0.55">
           <div className={styles.flowPanel}>
             <FlowSection
               sources={SOURCES}
@@ -154,7 +154,7 @@ export default function LandingPage() {
         </div>
         <div className={styles.column}>
 
-          <SectionHead id="how" label="How it works" title="Four cards, dealt in order." />
+          <SectionHead id="how" label="How it works" title="Four steps to a clear choice." />
           <ol className={styles.deal} data-reveal>
             {STEPS.map((step, index) => (
               <li key={step.title} data-reveal data-enter="deal" style={{ "--index": index } as CSSProperties}>
@@ -181,7 +181,7 @@ export default function LandingPage() {
             </svg>
           </div>
           <div className={styles.safety}>
-            <div className={styles.panel} data-scrub="0.35">
+            <div className={styles.panel} data-scrub="0.7">
               <h3>Five things it checks</h3>
               <ol className={styles.factors}>
                 {SAFETY.factors.map((factor) => (
@@ -192,7 +192,7 @@ export default function LandingPage() {
                 ))}
               </ol>
             </div>
-            <div className={`${styles.panel} ${styles.deep}`} data-scrub="0.35">
+            <div className={`${styles.panel} ${styles.deep}`} data-scrub="0.7">
               <h3>Three risk levels</h3>
               <div className={styles.levels}>
                 {LEVELS.map((level) => (
@@ -210,9 +210,10 @@ export default function LandingPage() {
           <LearnCards topics={LEARN.topics} first={LEARN.first} lines={LEARN.lines} sol={sol} />
 
           <SectionHead id="faq" label="Questions" title="Before you open it" />
+          {/** Sharing one `name` makes the questions an exclusive accordion: opening one closes the one that was open. */}
           <div className={styles.faq}>
             {FAQ.map((item, index) => (
-              <details key={item.q} data-scrub="0.55" style={{ "--side": index % 2 ? 1 : -1 } as CSSProperties}>
+              <details key={item.q} name="faq" data-scrub="0.82" style={{ "--side": index % 2 ? 1 : -1 } as CSSProperties}>
                 <summary>
                   {item.q}
                   <span className={styles.faqDisc}>
@@ -225,7 +226,7 @@ export default function LandingPage() {
           </div>
         </div>
 
-        <section className={styles.band} data-scrub="0.25">
+        <section className={styles.band} data-scrub="0.55">
           <FlickerBand />
           <div className={styles.bandBox}>
             <h2>{CTA.title}</h2>
