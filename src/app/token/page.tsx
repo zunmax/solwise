@@ -11,6 +11,7 @@ import grid from "@/components/dashboard/PageGrid.module.css";
 import { Panel } from "@/components/dashboard/Panel";
 import { SafetyBreakdown } from "@/components/dashboard/SafetyBreakdown";
 import { StatCard } from "@/components/dashboard/StatCard";
+import { WeighRows } from "@/components/dashboard/WeighRows";
 import { PageTour, type TourStep } from "@/components/learn/PageTour";
 import { LINE_CHART_HEIGHT, LINE_CHART_PHONE_HEIGHT, RANKED_BARS_HEIGHT, STAT_CARD_HEIGHT } from "@/components/loading/blockHeights";
 import { LoadBlock } from "@/components/loading/LoadBlock";
@@ -22,7 +23,8 @@ import { AddressSearch } from "@/components/shell/AddressSearch";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { niceTicks } from "@/lib/chartScale";
 import { formatAmount, formatPercent, formatPrice, formatUsd, shortAddress } from "@/lib/format";
-import { scoreSafety, type Safety } from "@/lib/safety";
+import { scoreSafety, type Safety, type SafetyInputs } from "@/lib/safety";
+import { weighTokens, type WeighedToken } from "@/lib/weigh";
 import { orNull } from "@/server/apiResponse";
 import { getHolderHistory, getOnchainTokens, getTokenInfo, getTopHolders, type TokenInfo } from "@/server/coingecko/onchainTokens";
 import { getSafetyInputs } from "@/server/earn/tokenRisk";
@@ -35,6 +37,24 @@ const STAGES: Stage[] = [
   { id: "safety", label: "Safety score", source: "CoinGecko markets, pools and prices; Solana mint account" },
   { id: "holders", label: "Holders", source: "CoinGecko top holders and holder history" },
 ];
+
+const WEIGH_STAGE: Stage = { id: "weigh", label: "Second token", source: "CoinGecko onchain token info and markets; Solana mint account" };
+/** The header band and seven point rows of the token comparison. */
+const WEIGH_HEIGHT = 44 + 7 * 84;
+
+/** A token as Weigh up compares it, from its GeckoTerminal info and Solwise's safety inputs. */
+function weighed(symbol: string, info: TokenInfo | null, inputs: SafetyInputs): WeighedToken {
+  return {
+    symbol,
+    safetyScore: scoreSafety(inputs, null).score,
+    holders: info?.holders ?? null,
+    top10Share: info?.holderShares?.top10 ?? null,
+    gtScore: info?.gtScore ?? null,
+    exitLiquidityUsd: inputs.exitLiquidityUsd,
+    canFreeze: inputs.powers?.canFreeze ?? null,
+    canMint: inputs.powers?.canMint ?? null,
+  };
+}
 
 const TOP_HOLDERS = 10;
 /** The facts list and the safety breakdown hold five to seven rows of about 64px; their loaders keep the smallest. */
@@ -59,12 +79,17 @@ const INFO = {
   breakdown: { about: "Each part of Solwise's safety score and the figure behind it." },
   top: { about: "The 10 wallets holding the most of this token, by share of the supply. A label marks a known wallet, such as an exchange." },
   history: { about: "How many wallets held the token each day over the last 30 days. A steady climb means more people are buying in." },
+  weigh: {
+    about: "Paste a second token's address to set the two side by side, point by point. Each beam tips toward the token that point favours; the points are not added up.",
+    method: "Amounts within 10% of each other count as level. Issuer powers count only when the chain confirms them.",
+  },
 } satisfies Record<string, Info>;
 
 const TOUR: TourStep[] = [
   { target: "token-search", title: "Check any token", text: "Paste a Solana token's address. Solwise never fills one in for you." },
   { target: "token-safety", title: "Solwise's safety score", text: "The same score the yield finder gives: price steadiness, how easy it is to sell, size, holders and issuer powers." },
   { target: "token-facts", title: "The plain facts", text: "Can it be frozen, can more be made, can it be sold? Red answers are reasons to be careful." },
+  { target: "token-weigh", title: "Weigh two tokens", text: "Paste a second token to set them side by side. Each beam tips toward the token that point favours." },
 ];
 
 const powerFact = (label: string, answer: TokenPowers[keyof TokenPowers] | undefined, yes: string, no: string, yesTone: Fact["tone"]): Fact =>
@@ -123,7 +148,7 @@ function SearchBox() {
 }
 
 async function TokenCheck({ searchParams }: Pick<PageProps<"/token">, "searchParams">) {
-  const { mint } = await searchParams;
+  const { mint, vs } = await searchParams;
   if (typeof mint !== "string" || !mint) {
     return (
       <>
@@ -163,8 +188,23 @@ async function TokenCheck({ searchParams }: Pick<PageProps<"/token">, "searchPar
   const holderHistory = getHolderHistory(mint);
   const shares = info?.holderShares ?? null;
 
+  const other = typeof vs === "string" && vs && vs !== mint ? vs : null;
+  const comparison =
+    other && isAddress(other)
+      ? Promise.all([
+          inputs,
+          getSafetyInputs([other]).then((byMint) => byMint[other]),
+          orNull(getTokenInfo(other)),
+          orNull(getOnchainTokens([other]).then((tokens) => tokens[other] ?? null)),
+        ]).then(([own, theirs, otherInfo, otherMarket]) => {
+          if (!otherInfo && !otherMarket) return null;
+          const otherSymbol = otherInfo?.symbol ?? otherMarket!.symbol;
+          return { otherSymbol, points: weighTokens(weighed(symbol, info, own), weighed(otherSymbol, otherInfo, theirs)) };
+        })
+      : null;
+
   return (
-    <StageProvider key={mint} stages={STAGES}>
+    <StageProvider key={`${mint}:${other ?? ""}`} stages={comparison ? [...STAGES, WEIGH_STAGE] : STAGES}>
       <PageHeader title={`${name} (${symbol})`}>
         <StageTrace />
       </PageHeader>
@@ -269,6 +309,21 @@ async function TokenCheck({ searchParams }: Pick<PageProps<"/token">, "searchPar
           </LoadBlock>
         </Panel>
       </div>
+      <Panel icon="ScaleBulk" title="Weigh it against another token" info={INFO.weigh} tour="token-weigh">
+        <AddressSearch destination="weigh-token" base={mint} />
+        {other && !comparison && <EmptyState icon="AlertTriangleBulk">That is not a Solana address</EmptyState>}
+        {comparison && (
+          <LoadBlock stage="weigh" height={WEIGH_HEIGHT} fit="grow" load={comparison}>
+            {(result) =>
+              result ? (
+                <WeighRows leftName={symbol} rightName={result.otherSymbol} points={result.points} />
+              ) : (
+                <EmptyState icon="AlertTriangleBulk">CoinGecko does not track that token</EmptyState>
+              )
+            }
+          </LoadBlock>
+        )}
+      </Panel>
     </StageProvider>
   );
 }

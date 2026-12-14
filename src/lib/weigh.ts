@@ -1,4 +1,4 @@
-import { formatPercent, formatUsd } from "@/lib/format";
+import { formatAmount, formatPercent, formatUsd } from "@/lib/format";
 import { RISK_LEVELS } from "@/lib/yieldFinder";
 import type { Exit, Opportunity } from "@/server/earn/types";
 
@@ -53,6 +53,103 @@ const sameAmount = (a: number, b: number) => (a === Infinity && b === Infinity) 
 function rewardShare(row: Opportunity): number {
   const total = headlineYield(row);
   return row.rewardsApy && total ? row.rewardsApy / total : 0;
+}
+
+/** What Weigh up needs of a token checked on Token check. Null figures could not be read. */
+export type WeighedToken = {
+  symbol: string;
+  safetyScore: number | null;
+  holders: number | null;
+  /** Percent of the supply held by the 10 largest wallets. */
+  top10Share: number | null;
+  gtScore: number | null;
+  exitLiquidityUsd: number | null;
+  canFreeze: "yes" | "no" | "unknown" | null;
+  canMint: "yes" | "no" | "unknown" | null;
+};
+
+/** Leans away from the side whose issuer has the power; "unknown" or unread counts as no lean. */
+function powerLean(left: WeighedToken["canFreeze"], right: WeighedToken["canFreeze"]): Lean {
+  if (left === "yes" && right === "no") return 1;
+  if (left === "no" && right === "yes") return -1;
+  return 0;
+}
+
+const powerText = (answer: WeighedToken["canFreeze"]) => (answer === "yes" ? "Yes" : answer === "no" ? "No" : "Not known");
+
+/** Two tokens compared point by point, with the same rule as options: each point on its own, never added up. */
+export function weighTokens(left: WeighedToken, right: WeighedToken): Point[] {
+  const name = (side: Lean) => (side === -1 ? left.symbol : right.symbol);
+  const safetyLean = leanToBigger(left.safetyScore, right.safetyScore, (a, b) => a === b);
+  const holderLean = leanToBigger(left.holders, right.holders, sameAmount);
+  const spreadLean = leanToBigger(
+    left.top10Share === null ? null : -left.top10Share,
+    right.top10Share === null ? null : -right.top10Share,
+    (a, b) => Math.abs(a - b) < 1,
+  );
+  const gtLean = leanToBigger(left.gtScore, right.gtScore, (a, b) => Math.abs(a - b) < 1);
+  const exitLean = leanToBigger(left.exitLiquidityUsd, right.exitLiquidityUsd, sameAmount);
+  const freezeLean = powerLean(left.canFreeze, right.canFreeze);
+  const mintLean = powerLean(left.canMint, right.canMint);
+  const percent = (value: number | null) => (value === null ? "Not known" : formatPercent(value));
+  return [
+    {
+      id: "safety",
+      label: "Solwise safety",
+      left: left.safetyScore === null ? "Not scored" : `${left.safetyScore}%`,
+      right: right.safetyScore === null ? "Not scored" : `${right.safetyScore}%`,
+      lean: safetyLean,
+      why: safetyLean === 0 ? "Both score the same, or neither could be scored." : `${name(safetyLean)} scores higher on Solwise's safety score.`,
+    },
+    {
+      id: "holders",
+      label: "Holders",
+      left: left.holders === null ? "Not counted" : formatAmount(left.holders),
+      right: right.holders === null ? "Not counted" : formatAmount(right.holders),
+      lean: holderLean,
+      why: holderLean === 0 ? "About as many wallets hold each." : `More wallets hold ${name(holderLean)}.`,
+    },
+    {
+      id: "spread",
+      label: "Top 10 wallets hold",
+      left: percent(left.top10Share),
+      right: percent(right.top10Share),
+      lean: spreadLean,
+      why: spreadLean === 0 ? "Their supply is about as spread out." : `${name(spreadLean)}'s supply is less bunched in a few wallets, so a few sellers move it less.`,
+    },
+    {
+      id: "exit",
+      label: "Money to sell into",
+      left: left.exitLiquidityUsd === null ? "Not known" : formatUsd(left.exitLiquidityUsd),
+      right: right.exitLiquidityUsd === null ? "Not known" : formatUsd(right.exitLiquidityUsd),
+      lean: exitLean,
+      why: exitLean === 0 ? "About as easy to sell either way." : `More of ${name(exitLean)} can be sold without moving its price much.`,
+    },
+    {
+      id: "gt",
+      label: "GeckoTerminal score",
+      left: left.gtScore === null ? "None" : String(Math.round(left.gtScore)),
+      right: right.gtScore === null ? "None" : String(Math.round(right.gtScore)),
+      lean: gtLean,
+      why: gtLean === 0 ? "GeckoTerminal scores them about the same." : `GeckoTerminal scores ${name(gtLean)} higher.`,
+    },
+    {
+      id: "freeze",
+      label: "Can be frozen",
+      left: powerText(left.canFreeze),
+      right: powerText(right.canFreeze),
+      lean: freezeLean,
+      why: freezeLean === 0 ? "No difference that the chain confirms." : `Only ${name(freezeLean === -1 ? 1 : -1)}'s issuer can freeze it in your wallet.`,
+    },
+    {
+      id: "mint",
+      label: "More can be made",
+      left: powerText(left.canMint),
+      right: powerText(right.canMint),
+      lean: mintLean,
+      why: mintLean === 0 ? "No difference that the chain confirms." : `Only ${name(mintLean === -1 ? 1 : -1)}'s issuer can make more of it.`,
+    },
+  ];
 }
 
 /**

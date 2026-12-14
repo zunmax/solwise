@@ -6,17 +6,25 @@ import { Icon } from "@/components/icons/Icon";
 import button from "@/components/ui/Button.module.css";
 import styles from "./AddressSearch.module.css";
 
-/** Where the address leads: a wallet's Holdings or Loans, or the Token check of a token's mint. */
-export type AddressDestination = "holdings" | "loans" | "token";
+/**
+ * Where the address leads: a wallet's Holdings or Loans, the Token check of a token's mint, or Token check weighing the
+ * token in `base` against the one entered. */
+export type AddressDestination = "holdings" | "loans" | "token" | "weigh-token";
 
-const FORMS: Record<AddressDestination, { placeholder: string; label: string; button: string; href: (address: string) => string }> = {
+const FORMS: Record<AddressDestination, { placeholder: string; label: string; button: string; href: (address: string, base: string) => string }> = {
   holdings: { placeholder: "Paste a Solana wallet address", label: "Solana wallet address", button: "Check wallet", href: (address) => `/wallet/${address}` },
   loans: { placeholder: "Paste a Solana wallet address", label: "Solana wallet address", button: "Check wallet", href: (address) => `/wallet/${address}/loans` },
   token: { placeholder: "Paste a Solana token address", label: "Solana token address", button: "Check token", href: (address) => `/token?mint=${address}` },
+  "weigh-token": {
+    placeholder: "Paste another token's address",
+    label: "Address of the token to weigh it against",
+    button: "Weigh up",
+    href: (address, base) => `/token?mint=${base}&vs=${address}`,
+  },
 };
 
-/** The address field with its button. Starts empty; the app never fills in an address. */
-export function AddressSearch({ destination }: { destination: AddressDestination }) {
+/** The address field with its button. Starts empty; the app never fills in an address. `base` is the token already open. */
+export function AddressSearch({ destination, base = "" }: { destination: AddressDestination; base?: string }) {
   const router = useRouter();
   const [address, setAddress] = useState("");
   const form = FORMS[destination];
@@ -24,7 +32,7 @@ export function AddressSearch({ destination }: { destination: AddressDestination
   function open(event: FormEvent) {
     event.preventDefault();
     const trimmed = address.trim();
-    if (trimmed) router.push(form.href(encodeURIComponent(trimmed)));
+    if (trimmed) router.push(form.href(encodeURIComponent(trimmed), encodeURIComponent(base)));
   }
 
   return (
