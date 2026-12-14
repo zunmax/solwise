@@ -9,7 +9,7 @@ import type { LinkOption } from "./LinkSelect";
 import styles from "./SentenceToken.module.css";
 import { useClothDrop } from "./useClothDrop";
 
-/** `figure` is a bold number, `badge` a coloured tag and `quiet` muted text. A `phoneHidden` column is left out on phones. */
+/** `figure` is a bold number, `badge` a coloured tag and `quiet` muted text. A `phoneHidden` column is left out of a narrow pop-up, as on phones. */
 export type SelectColumn = { label: string; look: "figure" | "badge" | "quiet"; sorted?: true; phoneHidden?: true };
 
 /**
