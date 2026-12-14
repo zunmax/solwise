@@ -7,19 +7,20 @@ import styles from "./Landing.module.css";
 type Drawing = "yield" | "token" | "mood" | "funding";
 
 /**
- * The bento's rows on a 12-column grid, in reading order: the main tools get the wide tiles and a drawing. Each tile
- * slides in from its own side as it scrolls in; `position` is its place in its row, so a row arrives one tile at a time. */
+ * The bento's rows on a 6-column grid, in reading order: the main tools get the wide tiles and a drawing, so the rows
+ * read 3 + 3, 2 + 2 + 2, 3 + 3, 2 + 2 + 2. Each tile is stamped down as it scrolls in; `position` is its place in its
+ * row, so a row lands one tile after another. */
 const LAYOUT: { id: string; span: number; position: number; drawing?: Drawing }[] = [
-  { id: "yield", span: 7, position: 0, drawing: "yield" },
-  { id: "token", span: 5, position: 1, drawing: "token" },
-  { id: "weigh", span: 4, position: 0 },
-  { id: "grow", span: 4, position: 1 },
-  { id: "lp", span: 4, position: 2 },
-  { id: "mood", span: 5, position: 0, drawing: "mood" },
-  { id: "funding", span: 7, position: 1, drawing: "funding" },
-  { id: "stable", span: 4, position: 0 },
-  { id: "wallet", span: 4, position: 1 },
-  { id: "loans", span: 4, position: 2 },
+  { id: "yield", span: 3, position: 0, drawing: "yield" },
+  { id: "token", span: 3, position: 1, drawing: "token" },
+  { id: "weigh", span: 2, position: 0 },
+  { id: "grow", span: 2, position: 1 },
+  { id: "lp", span: 2, position: 2 },
+  { id: "mood", span: 3, position: 0, drawing: "mood" },
+  { id: "funding", span: 3, position: 1, drawing: "funding" },
+  { id: "stable", span: 2, position: 0 },
+  { id: "wallet", span: 2, position: 1 },
+  { id: "loans", span: 2, position: 2 },
 ];
 
 /** The safety score's five parts and their weights, from src/lib/safety.ts, as the token tile's ring. */
@@ -36,20 +37,16 @@ export function FeatureBento({ features }: { features: Feature[] }) {
             key={tile.id}
             className={`${styles.tile} ${tile.drawing ? styles.tileWide : ""}`}
             data-reveal
-            data-enter="side"
-            data-scrub="0.45"
-            data-scrub-side
+            data-enter="stamp"
             style={{ "--span": tile.span, "--index": tile.position } as CSSProperties}
           >
             <Link href={feature.href}>
-              <span className={styles.tileHead}>
-                <span className={styles.featureIcon}>
-                  <Icon name={feature.icon} size={22} />
-                </span>
-                <Icon name="ArrowRight" size={18} className={styles.tileArrow} />
-              </span>
+              <span className={styles.tileTag}>{feature.line.replace(/\.$/, "")}</span>
               {tile.drawing && <TileDrawing drawing={tile.drawing} />}
-              <b>{feature.name}</b>
+              <b>
+                <Icon name={feature.icon} size={22} />
+                {feature.name}
+              </b>
               <span>{feature.text}</span>
             </Link>
           </li>

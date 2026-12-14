@@ -1066,18 +1066,19 @@ button.node {
   padding: 0 24px;
 }
 
-/** Twelve columns: each tile spans its share, so the rows read 7 + 5, 4 + 4 + 4, 5 + 7, 4 + 4 + 4. */
+/** Six columns: each tile spans its share, so the rows read 3 + 3, 2 + 2 + 2, 3 + 3, 2 + 2 + 2. */
 .bento {
   display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 22px;
   list-style: none;
 }
 
 /**
- * The tile itself is what Reveal and ScrollScrub measure, so it never moves or clips: a fully clipped element counts as
- * out of view, and a moved one would report the wrong side. Its card inside plays the entrance. */
+ * The tile itself is what Reveal watches, so it never moves: its card inside plays the entrance. `--delay` staggers a
+ * row by each tile's place in it. */
 .tile {
+  --delay: calc(var(--index, 0) * 110ms);
   grid-column: span var(--span);
   min-width: 0;
 }
@@ -1085,7 +1086,7 @@ button.node {
 /**
  * Two columns on mid-size screens, the tiles with a drawing across both; dense packing fills the cell a lone small tile
  * would leave. It must follow `.tile` to override its span. */
-@media (max-width: 1000px) {
+@media (max-width: 900px) {
   .bento {
     grid-auto-flow: dense;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1100,61 +1101,42 @@ button.node {
   }
 }
 
+/** A printed card: a dark outline and a hard offset shadow in the text colour, so it reads the same in both themes. */
 .tile a {
   display: flex;
   flex-direction: column;
   gap: 8px;
   height: 100%;
-  min-height: 190px;
-  padding: 20px;
-  border: 1px solid var(--line);
-  border-radius: 28px;
+  min-height: 200px;
+  padding: 22px;
+  border: 2px solid var(--text);
+  border-radius: 16px;
   background: var(--card);
-  clip-path: inset(0 0 0 0 round 28px);
+  box-shadow: 6px 6px 0 var(--text);
   transition: border-color 200ms;
-}
-
-.tileWide a {
-  min-height: 300px;
 }
 
 .tile a:hover {
   border-color: var(--brand);
 }
 
-.tileHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+.tileTag {
+  align-self: flex-start;
   margin-bottom: auto;
-}
-
-.tileArrow {
-  color: var(--text-muted);
-  transition:
-    transform 250ms cubic-bezier(0.3, 1.5, 0.5, 1),
-    color 200ms;
-}
-
-.tile a:hover .tileArrow {
-  color: var(--brand-strong);
-  transform: translateX(4px) rotate(-45deg);
-}
-
-.featureIcon {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: var(--brand-soft);
-  color: var(--brand-strong);
+  padding: 4px 10px;
+  border: 2px solid var(--text);
+  border-radius: 999px;
+  background: var(--brand);
+  color: var(--brand-ink);
+  font-size: 12px;
+  font-weight: 800;
 }
 
 .tile b {
-  display: block;
-  margin-top: 10px;
-  font-size: 17px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 18px;
   letter-spacing: -0.01em;
 }
 
@@ -1164,13 +1146,34 @@ button.node {
 }
 
 /**
- * Each tile slides in from its side (`--side`, set by ScrollScrub from where the tile sits) with the scroll, tilted until
- * it lands. `--q` is the tile's own share of the scroll, started later the further right it sits in its row, so a row
- * arrives one tile at a time. */
-.tile a {
-  --q: clamp(0, calc(var(--p, 1) * 1.4 - var(--index, 0) * 0.2), 1);
-  opacity: calc(0.25 + var(--q) * 0.75);
-  transform: translateX(calc((1 - var(--q)) * var(--side, -1) * 60vw)) rotate(calc((1 - var(--q)) * var(--side, -1) * 6deg));
+ * Each card is stamped down as it scrolls in: it drops from above, slightly large and turned, presses flat onto the page
+ * with its shadow squashed, then springs back to its resting shadow. It resets once the tile leaves through the bottom. */
+@keyframes stamp {
+  0% {
+    opacity: 0;
+    transform: translate(-12px, -40px) scale(1.14) rotate(-3deg);
+    box-shadow: 26px 30px 0 transparent;
+  }
+
+  65% {
+    opacity: 1;
+    transform: translate(3px, 3px) scale(0.985);
+    box-shadow: 1px 1px 0 var(--text);
+  }
+
+  100% {
+    opacity: 1;
+    transform: none;
+    box-shadow: 6px 6px 0 var(--text);
+  }
+}
+
+.page[data-motion="on"] .tile:not(.shown) a {
+  opacity: 0;
+}
+
+.page[data-motion="on"] .tile.shown a {
+  animation: stamp 620ms cubic-bezier(0.3, 0.9, 0.3, 1) var(--delay) both;
 }
 
 /* ───── The bento's drawings ───── */
@@ -1230,7 +1233,7 @@ button.node {
 }
 
 .tile.shown .rankBars i {
-  transition-delay: calc(350ms + var(--bar) * 70ms);
+  transition-delay: calc(var(--delay, 0ms) + 350ms + var(--bar) * 70ms);
 }
 
 .page[data-motion="on"] .tile:not(.shown) .rankBars i {
@@ -1258,7 +1261,7 @@ button.node {
 }
 
 .tile.shown .ring circle {
-  transition-delay: calc(350ms + var(--bar) * 110ms);
+  transition-delay: calc(var(--delay, 0ms) + 350ms + var(--bar) * 110ms);
 }
 
 .page[data-motion="on"] .tile:not(.shown) .ring circle {
@@ -1284,7 +1287,7 @@ button.node {
   stroke-width: 4;
   transform: rotate(28deg);
   transform-origin: 60px 62px;
-  transition: transform 1.4s cubic-bezier(0.3, 1.4, 0.4, 1) 300ms;
+  transition: transform 1.4s cubic-bezier(0.3, 1.4, 0.4, 1) calc(var(--delay, 0ms) + 300ms);
 }
 
 .page[data-motion="on"] .tile:not(.shown) .dialNeedle {
@@ -1337,7 +1340,7 @@ button.node {
 }
 
 .tile.shown .fundingBars i {
-  transition-delay: calc(350ms + var(--bar) * 60ms);
+  transition-delay: calc(var(--delay, 0ms) + 350ms + var(--bar) * 60ms);
 }
 
 .page[data-motion="on"] .tile:not(.shown) .fundingBars i {
