@@ -1148,10 +1148,12 @@
   opacity: 1;
 }
 
+/** One column the width of its slot: without `minmax(0, 1fr)` the widest node would stretch it past the panel's edge. */
 .flowColumn {
   position: relative;
   z-index: 1;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
 }
 
@@ -1226,14 +1228,12 @@ button.node {
   min-width: 0;
 }
 
+/** A node's note wraps rather than being cut short, so its full line always shows. */
 .nodeText small {
   display: block;
-  overflow: hidden;
   color: var(--flow-muted);
   font-size: 12px;
   font-weight: 500;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 /** Sol in the middle, inside a dashed green ring. */
@@ -1305,7 +1305,6 @@ button.node {
 
   .nodeText small {
     font-size: 10.5px;
-    white-space: normal;
   }
 
   .hub {
