@@ -769,21 +769,38 @@
 
 /* ───── What it does: the flow and the feature list ───── */
 
-.flowCard {
+/**
+ * A dark panel in both themes, so the green routes stand out: the brand ink, or a green-black a shade off the dark page
+ * with a hairline edge. It is measured, so the diagram stacks by the panel's own width. */
+.flowPanel {
+  --flow-bg: var(--brand-ink);
+  --flow-node: #13260b;
+  --flow-node-edge: #23391a;
+  --flow-ink: #eef6e6;
+  --flow-muted: #9fb394;
+  --flow-route: #3d5633;
+  container-type: inline-size;
   width: min(1180px, calc(100% - 48px));
   margin: 0 auto;
-  padding: 34px 34px 22px;
-  border: 1px solid var(--line);
+  padding: 40px 40px 26px;
+  border: 1px solid var(--flow-node-edge);
   border-radius: 34px;
-  background: var(--card);
+  background: var(--flow-bg);
+  color: var(--flow-ink);
+}
+
+@media (prefers-color-scheme: dark) {
+  .flowPanel {
+    --flow-bg: #0c1609;
+    border-color: var(--line);
+  }
 }
 
 .flow {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-columns: 260px minmax(0, 1fr) 260px;
   align-items: center;
-  gap: 34px;
 }
 
 .lines {
@@ -795,56 +812,58 @@
   pointer-events: none;
 }
 
+/** Idle routes are dashed; the lit source's routes turn solid green and the rest step back. */
 .lines path {
   fill: none;
-  stroke: var(--line-strong);
+  stroke: var(--flow-route);
+  stroke-dasharray: 4 4;
   stroke-width: 1.5;
   transition:
     stroke 250ms,
-    stroke-width 250ms,
     opacity 250ms;
-}
-
-.lines circle {
-  fill: var(--brand);
 }
 
 .lines path.hot {
   stroke: var(--brand);
-  stroke-width: 2.6;
+  stroke-dasharray: none;
+  stroke-width: 2;
 }
 
 .lines path.dim {
-  opacity: 0.25;
+  opacity: 0.35;
+}
+
+/** A square packet per route, shown only on lit routes. */
+.lines rect {
+  fill: var(--brand);
+  opacity: 0;
+}
+
+.lines rect.hot {
+  opacity: 1;
 }
 
 .flowColumn {
   position: relative;
   z-index: 1;
   display: grid;
-  gap: 9px;
-}
-
-.flowSources {
-  justify-items: start;
-}
-
-.flowOutputs {
-  justify-items: end;
+  gap: 10px;
 }
 
 .node {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 9px 13px;
-  border: 1px solid var(--line);
+  gap: 12px;
+  width: 100%;
+  min-height: 58px;
+  padding: 10px 14px 10px 10px;
+  border: 1px solid var(--flow-node-edge);
   border-radius: var(--radius-lg);
-  background: var(--card);
-  color: var(--text);
+  background: var(--flow-node);
+  color: var(--flow-ink);
   font: inherit;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 700;
   text-align: left;
   transition:
     border-color 200ms,
@@ -856,63 +875,147 @@ button.node {
   cursor: pointer;
 }
 
-.node small {
-  display: block;
-  color: var(--text-muted);
-  font-size: 11.5px;
-  font-weight: 500;
-}
-
-.node > svg,
-.node > img {
-  flex: none;
-  color: var(--brand-strong);
-}
-
 .node.hot {
   border-color: var(--brand);
-  transform: translateY(-2px);
+  transform: translateX(var(--nudge, 0));
+}
+
+.flowSources .node.hot {
+  --nudge: 4px;
+}
+
+.flowOutputs .node.hot {
+  --nudge: -4px;
 }
 
 .node.dim {
-  opacity: 0.4;
+  opacity: 0.45;
 }
 
-.core {
+/** Logos sit on a white tile in both themes, so full-colour marks keep their own colours. */
+.nodeTile {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: #ffffff;
+  color: var(--brand-ink);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.nodeTile img {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+}
+
+.flowOutputs .nodeTile {
+  background: var(--brand);
+}
+
+.nodeText {
+  min-width: 0;
+}
+
+.nodeText small {
+  display: block;
+  overflow: hidden;
+  color: var(--flow-muted);
+  font-size: 12px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/** Sol in the middle, inside a dashed green ring. */
+.hub {
   position: relative;
   z-index: 1;
   display: grid;
+  justify-self: center;
   place-items: center;
-  width: 210px;
-  height: 210px;
+  width: 188px;
+  height: 188px;
   border-radius: 50%;
-  background: var(--deep);
-  box-shadow:
-    0 0 0 10px var(--card),
-    0 0 0 11px var(--line);
-  color: var(--on-deep);
+  background: var(--flow-node);
+  box-shadow: 0 0 0 1px var(--flow-node-edge);
+  outline: 2px dashed var(--brand);
+  outline-offset: 10px;
   text-align: center;
 }
 
-.coreOwl {
-  width: 84px;
-  height: 84px;
+.hubOwl {
+  width: 78px;
+  height: 78px;
 }
 
-.core b {
-  max-width: 15ch;
-  margin-top: -26px;
+.hub b {
+  max-width: 14ch;
+  margin-top: -22px;
+  color: var(--flow-muted);
   font-size: 12.5px;
   font-weight: 600;
   line-height: 1.3;
-  opacity: 0.8;
 }
 
 .flowNote {
-  margin-top: 20px;
-  color: var(--text-muted);
+  margin-top: 26px;
+  color: var(--flow-muted);
   font-size: 13px;
   text-align: center;
+}
+
+/** Narrow panels run top to bottom: sources in two columns, Sol, then the sections in two columns. */
+@container (max-width: 760px) {
+  .flow {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 56px;
+  }
+
+  .flowColumn {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .node {
+    gap: 8px;
+    min-height: 52px;
+    padding: 8px 9px 8px 8px;
+    font-size: 12.5px;
+  }
+
+  .nodeTile {
+    width: 30px;
+    height: 30px;
+  }
+
+  .nodeTile img {
+    width: 20px;
+    height: 20px;
+  }
+
+  .nodeText small {
+    font-size: 10.5px;
+  }
+
+  .hub {
+    width: 150px;
+    height: 150px;
+  }
+
+  .hubOwl {
+    width: 62px;
+    height: 62px;
+  }
+
+  .flowSources .node.hot,
+  .flowOutputs .node.hot {
+    --nudge: 0;
+  }
 }
 
 .features {
@@ -1459,45 +1562,9 @@ button.node {
     padding: 24px;
   }
 
-  .flowCard {
+  .flowPanel {
     width: calc(100% - 32px);
-    padding: 20px 12px 16px;
-  }
-
-  .flow {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 44px;
-  }
-
-  .flowColumn {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 7px;
-  }
-
-  .flowSources,
-  .flowOutputs {
-    justify-items: stretch;
-  }
-
-  .node {
-    gap: 8px;
-    padding: 8px 9px;
-    font-size: 12.5px;
-  }
-
-  .node small {
-    font-size: 10.5px;
-  }
-
-  .core {
-    width: 150px;
-    height: 150px;
-    margin: 0 auto;
-  }
-
-  .coreOwl {
-    width: 64px;
-    height: 64px;
+    padding: 22px 12px 18px;
   }
 
   .features,

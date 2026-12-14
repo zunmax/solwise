@@ -5,7 +5,7 @@ import { Fragment, type CSSProperties, type ReactNode } from "react";
 import { Icon } from "@/components/icons/Icon";
 import { CTA, FAQ, FEATURES, FLOW_OUTPUTS, FOOT_NOTE, HERO, LEARN, LEVELS, PROBLEM, SAFETY, SOLUTION, SOURCES, STEPS, TRUST } from "@/components/landing/content";
 import { CursorTrail } from "@/components/landing/CursorTrail";
-import { DataFlow } from "@/components/landing/DataFlow";
+import { FlowSection } from "@/components/landing/FlowSection";
 import { DitherField } from "@/components/landing/DitherField";
 import { FlickerBand } from "@/components/landing/FlickerBand";
 import styles from "@/components/landing/Landing.module.css";
@@ -135,13 +135,13 @@ export default function LandingPage() {
 
           <SectionHead id="features" label="What Solwise provides" title={SOLUTION.title} lead={SOLUTION.text} />
         </div>
-        <div className={styles.flowCard} data-reveal>
-          <DataFlow
+        <div className={styles.flowPanel} data-reveal>
+          <FlowSection
             sources={SOURCES}
             outputs={FLOW_OUTPUTS.map((id) => featureById[id])}
             core={
               <>
-                <span className={styles.coreOwl}>{sol}</span>
+                <span className={styles.hubOwl}>{sol}</span>
                 <b>Scores, ranks and explains</b>
               </>
             }

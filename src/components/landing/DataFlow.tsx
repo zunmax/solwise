@@ -3,106 +3,152 @@
 import Image from "next/image";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Icon, type IconName } from "@/components/icons/Icon";
+import type { Source } from "./content";
 import { runWhileVisible } from "./animationLoop";
 import styles from "./Landing.module.css";
 
-type FlowSource = { name: string; what: string; icon: IconName | null; feeds: string[] };
 type FlowOutput = { id: string; name: string; line: string; icon: IconName };
-type Line = { path: SVGPathElement; length: number; source?: number; output?: string };
+type Point = { x: number; y: number };
+type Route = { path: SVGPathElement; length: number; source?: number; output?: string; packet?: SVGRectElement };
 
 /** Below this width the diagram runs top to bottom: sources, then Sol, then the sections. */
 const STACKED_WIDTH = 760;
+const CORNER = 14;
+const PACKET = 6;
+/** While nobody points at a source, the diagram lights each one in turn for this long. */
+const CYCLE_MS = 2600;
+
+/** A path through `points` with straight runs and rounded corners, so every route is drawn on a grid. */
+function elbowPath(points: Point[]): string {
+  let d = `M${points[0].x} ${points[0].y}`;
+  for (let index = 1; index < points.length - 1; index++) {
+    const [before, at, after] = [points[index - 1], points[index], points[index + 1]];
+    const inLength = Math.hypot(at.x - before.x, at.y - before.y);
+    const outLength = Math.hypot(after.x - at.x, after.y - at.y);
+    const radius = Math.min(CORNER, inLength / 2, outLength / 2);
+    if (radius < 0.5) {
+      d += ` L${at.x} ${at.y}`;
+      continue;
+    }
+    const start = { x: at.x - ((at.x - before.x) / inLength) * radius, y: at.y - ((at.y - before.y) / inLength) * radius };
+    const end = { x: at.x + ((after.x - at.x) / outLength) * radius, y: at.y + ((after.y - at.y) / outLength) * radius };
+    d += ` L${start.x} ${start.y} Q${at.x} ${at.y} ${end.x} ${end.y}`;
+  }
+  const last = points[points.length - 1];
+  return `${d} L${last.x} ${last.y}`;
+}
+
+function SourceLogo({ source, logos }: { source: Source; logos: Record<string, string> }) {
+  if (source.logo === "coingecko") return <Image src="/brand/coingecko-symbol.svg" alt="" width={24} height={24} unoptimized />;
+  if ("coinId" in source.logo && logos[source.logo.coinId]) return <Image src={logos[source.logo.coinId]} alt="" width={24} height={24} />;
+  return <b>{"initials" in source.logo ? source.logo.initials : source.name.slice(0, 1)}</b>;
+}
 
 /**
- * Where Solwise's numbers come from: a curve from each source into Sol and from Sol to each section, with dots running
- * along them. Hovering or tapping a source lights only the sections it feeds. */
-export function DataFlow({ sources, outputs, core }: { sources: FlowSource[]; outputs: FlowOutput[]; core: ReactNode }) {
+ * Where Solwise's numbers come from: each source runs into one trunk that feeds Sol, and Sol's trunk runs out to each
+ * section, every route drawn with straight runs and rounded corners. Pointing at or tapping a source lights its routes
+ * and the sections it feeds, with packets running along them; left alone, the diagram lights each source in turn. */
+export function DataFlow({ sources, outputs, logos, core }: { sources: Source[]; outputs: FlowOutput[]; logos: Record<string, string>; core: ReactNode }) {
   const flow = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
+  const routes = useRef<Route[]>([]);
   const [active, setActive] = useState<number | null>(null);
+  const [held, setHeld] = useState(false);
   const feeds = active === null ? null : sources[active].feeds;
 
+  /** Draws the routes from where the nodes sit now, again on every resize. */
   useEffect(() => {
     const box = flow.current!;
     const canvas = svg.current!;
     const NS = "http://www.w3.org/2000/svg";
-    let lines: Line[] = [];
-    let dots: { line: Line; dot: SVGCircleElement; offset: number }[] = [];
-
-    const anchor = (element: Element, side: "source" | "core" | "output") => {
-      const frame = box.getBoundingClientRect();
-      const rect = element.getBoundingClientRect();
-      const midX = rect.left - frame.left + rect.width / 2;
-      const midY = rect.top - frame.top + rect.height / 2;
-      if (box.clientWidth < STACKED_WIDTH) {
-        if (side === "source") return { x: midX, y: rect.bottom - frame.top };
-        if (side === "output") return { x: midX, y: rect.top - frame.top };
-        return { x: midX, y: midY };
-      }
-      if (side === "source") return { x: rect.right - frame.left, y: midY };
-      if (side === "output") return { x: rect.left - frame.left, y: midY };
-      return { x: midX, y: midY };
-    };
-    const curve = (a: { x: number; y: number }, b: { x: number; y: number }) => {
-      if (Math.abs(b.y - a.y) > Math.abs(b.x - a.x)) {
-        const middle = (a.y + b.y) / 2;
-        return `M${a.x} ${a.y} C${a.x} ${middle} ${b.x} ${middle} ${b.x} ${b.y}`;
-      }
-      const middle = (a.x + b.x) / 2;
-      return `M${a.x} ${a.y} C${middle} ${a.y} ${middle} ${b.y} ${b.x} ${b.y}`;
-    };
-
     const draw = () => {
+      const frame = box.getBoundingClientRect();
+      const rect = (element: Element) => {
+        const r = element.getBoundingClientRect();
+        return { left: r.left - frame.left, right: r.right - frame.left, top: r.top - frame.top, bottom: r.bottom - frame.top, x: r.left - frame.left + r.width / 2, y: r.top - frame.top + r.height / 2 };
+      };
+      const hub = rect(box.querySelector("[data-hub]")!);
+      const sourceNodes = [...box.querySelectorAll("[data-source]")].map(rect);
+      const outputNodes = [...box.querySelectorAll<HTMLElement>("[data-output]")];
+      const outputRects = outputNodes.map(rect);
+      const stacked = box.clientWidth < STACKED_WIDTH;
+      let inPaths: Point[][];
+      let outPaths: Point[][];
+      if (stacked) {
+        const busIn = (Math.max(...sourceNodes.map((node) => node.bottom)) + hub.top) / 2;
+        const busOut = (hub.bottom + Math.min(...outputRects.map((node) => node.top))) / 2;
+        inPaths = sourceNodes.map((node) => [{ x: node.x, y: node.bottom }, { x: node.x, y: busIn }, { x: hub.x, y: busIn }, { x: hub.x, y: hub.top }]);
+        outPaths = outputRects.map((node) => [{ x: hub.x, y: hub.bottom }, { x: hub.x, y: busOut }, { x: node.x, y: busOut }, { x: node.x, y: node.top }]);
+      } else {
+        const trunkIn = (Math.max(...sourceNodes.map((node) => node.right)) + hub.left) / 2;
+        const trunkOut = (hub.right + Math.min(...outputRects.map((node) => node.left))) / 2;
+        inPaths = sourceNodes.map((node) => [{ x: node.right, y: node.y }, { x: trunkIn, y: node.y }, { x: trunkIn, y: hub.y }, { x: hub.left, y: hub.y }]);
+        outPaths = outputRects.map((node) => [{ x: hub.right, y: hub.y }, { x: trunkOut, y: hub.y }, { x: trunkOut, y: node.y }, { x: node.left, y: node.y }]);
+      }
       canvas.replaceChildren();
-      const center = anchor(box.querySelector("[data-core]")!, "core");
-      const make = (d: string, extra: Partial<Line>) => {
+      const make = (points: Point[], extra: Partial<Route>): Route => {
         const path = document.createElementNS(NS, "path");
-        path.setAttribute("d", d);
+        path.setAttribute("d", elbowPath(points));
         canvas.appendChild(path);
         return { path, length: path.getTotalLength(), ...extra };
       };
-      lines = [
-        ...[...box.querySelectorAll("[data-source]")].map((node, index) => make(curve(anchor(node, "source"), center), { source: index })),
-        ...[...box.querySelectorAll<HTMLElement>("[data-output]")].map((node) => make(curve(center, anchor(node, "output")), { output: node.dataset.output })),
+      routes.current = [
+        ...inPaths.map((points, index) => make(points, { source: index })),
+        ...outPaths.map((points, index) => make(points, { output: outputNodes[index].dataset.output })),
       ];
-      dots = lines.flatMap((line, index) =>
-        [0, 0.5].map((start) => {
-          const dot = document.createElementNS(NS, "circle");
-          dot.setAttribute("r", "3.5");
-          canvas.appendChild(dot);
-          return { line, dot, offset: start + (index % 3) * 0.13 };
-        }),
-      );
-      move(0);
+      routes.current.forEach((route) => {
+        const packet = document.createElementNS(NS, "rect");
+        packet.setAttribute("width", String(PACKET));
+        packet.setAttribute("height", String(PACKET));
+        canvas.appendChild(packet);
+        route.packet = packet;
+      });
+      box.dispatchEvent(new Event("routes"));
     };
-    const move = (now: number) => {
-      const t = now / 2600;
-      for (const { line, dot, offset } of dots) {
-        const point = line.path.getPointAtLength(((t + offset) % 1) * line.length);
-        dot.setAttribute("transform", `translate(${point.x} ${point.y})`);
-      }
-    };
-
     draw();
     const resize = new ResizeObserver(draw);
     resize.observe(box);
     document.fonts?.ready.then(draw);
-    const stop = runWhileVisible(box, move);
-    return () => {
-      stop();
-      resize.disconnect();
-    };
+    return () => resize.disconnect();
   }, []);
 
-  /** Marks lines and nodes hot or dim for the source picked; the SVG children are drawn outside React. */
+  /** Marks routes hot or dim for the source lit now. */
   useEffect(() => {
-    svg.current?.querySelectorAll("path").forEach((path, index) => {
-      const fromSource = index < sources.length;
-      const on = feeds !== null && (fromSource ? index === active : feeds.includes(outputs[index - sources.length].id));
-      path.classList.toggle(styles.hot, on);
-      path.classList.toggle(styles.dim, feeds !== null && !on);
-    });
-  }, [active, feeds, sources.length, outputs]);
+    const box = flow.current!;
+    const mark = () =>
+      routes.current.forEach((route) => {
+        const on = feeds !== null && (route.source !== undefined ? route.source === active : feeds.includes(route.output!));
+        route.path.classList.toggle(styles.hot, on);
+        route.path.classList.toggle(styles.dim, feeds !== null && !on);
+        route.packet?.classList.toggle(styles.hot, on);
+      });
+    mark();
+    box.addEventListener("routes", mark);
+    return () => box.removeEventListener("routes", mark);
+  }, [active, feeds]);
+
+  /** Packets run in along the lit source's route, then out along its sections' routes. */
+  useEffect(() => {
+    const move = (now: number) => {
+      const t = (now % 1800) / 1800;
+      for (const route of routes.current) {
+        if (!route.packet) continue;
+        const inbound = route.source !== undefined;
+        const share = inbound ? Math.min(1, t * 2) : Math.max(0, t * 2 - 1);
+        const point = route.path.getPointAtLength(share * route.length);
+        route.packet.setAttribute("x", String(point.x - PACKET / 2));
+        route.packet.setAttribute("y", String(point.y - PACKET / 2));
+      }
+    };
+    return runWhileVisible(flow.current!, move);
+  }, []);
+
+  /** Left alone, each source lights in turn. */
+  useEffect(() => {
+    if (held || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = setInterval(() => setActive((current) => (current === null ? 0 : (current + 1) % sources.length)), CYCLE_MS);
+    return () => clearInterval(timer);
+  }, [held, sources.length]);
 
   const state = (on: boolean) => (feeds === null ? "" : on ? styles.hot : styles.dim);
 
@@ -117,26 +163,40 @@ export function DataFlow({ sources, outputs, core }: { sources: FlowSource[]; ou
             data-source
             className={`${styles.node} ${state(index === active)}`}
             aria-pressed={index === active}
-            onPointerEnter={(event) => event.pointerType === "mouse" && setActive(index)}
-            onPointerLeave={(event) => event.pointerType === "mouse" && setActive(null)}
-            onClick={() => setActive(index === active ? null : index)}
+            onPointerEnter={(event) => {
+              if (event.pointerType !== "mouse") return;
+              setHeld(true);
+              setActive(index);
+            }}
+            onPointerLeave={(event) => {
+              if (event.pointerType !== "mouse") return;
+              setHeld(false);
+            }}
+            onClick={() => {
+              setHeld(index !== active);
+              setActive(index === active ? null : index);
+            }}
           >
-            {source.icon ? <Icon name={source.icon} size={19} /> : <Image src="/brand/coingecko-symbol.svg" alt="" width={19} height={19} unoptimized />}
-            <span>
+            <span className={styles.nodeTile}>
+              <SourceLogo source={source} logos={logos} />
+            </span>
+            <span className={styles.nodeText}>
               {source.name}
               <small>{source.what}</small>
             </span>
           </button>
         ))}
       </div>
-      <div className={styles.core} data-core>
+      <div className={styles.hub} data-hub>
         {core}
       </div>
       <div className={`${styles.flowColumn} ${styles.flowOutputs}`}>
         {outputs.map((output) => (
           <span key={output.id} data-output={output.id} className={`${styles.node} ${state(Boolean(feeds?.includes(output.id)))}`}>
-            <Icon name={output.icon} size={19} />
-            <span>
+            <span className={styles.nodeTile}>
+              <Icon name={output.icon} size={20} />
+            </span>
+            <span className={styles.nodeText}>
               {output.name}
               <small>{output.line}</small>
             </span>

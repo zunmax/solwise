@@ -98,16 +98,18 @@ export const SOLUTION = {
   note: "Hover or tap a source to see where its data goes. Exponent, Jupiter Perps and Hylo feed their own options in the yield finder.",
 };
 
-/** Each source and the features it feeds, by feature id. */
-export type Source = { name: string; what: string; icon: IconName | null; feeds: string[] };
+/**
+ * Each source, the features it feeds by feature id, and the CoinGecko id whose coin image is its logo. CoinGecko's own
+ * logo is a local file; Project 0 has no coin on CoinGecko, so it shows its initials. */
+export type Source = { name: string; what: string; logo: "coingecko" | { coinId: string } | { initials: string }; feeds: string[] };
 
 export const SOURCES: Source[] = [
-  { name: "CoinGecko API", what: "prices, pools, perps, holders", icon: null, feeds: ["yield", "lp", "funding", "stable", "mood", "token", "wallet", "loans"] },
-  { name: "Kamino", what: "lending, vaults, loans", icon: "BuildingBankBulk", feeds: ["yield", "loans"] },
-  { name: "Jupiter Lend", what: "lending and loans", icon: "BuildingBankBulk", feeds: ["yield", "loans"] },
-  { name: "Save", what: "lending rates", icon: "BuildingBankBulk", feeds: ["yield"] },
-  { name: "Project 0", what: "lending rates", icon: "BuildingBankBulk", feeds: ["yield"] },
-  { name: "Solana chain", what: "token powers, pool fees", icon: "Stack2Bulk", feeds: ["yield", "lp", "stable", "mood", "token"] },
+  { name: "CoinGecko API", what: "prices, pools, perps, holders", logo: "coingecko", feeds: ["yield", "lp", "funding", "stable", "mood", "token", "wallet", "loans"] },
+  { name: "Kamino", what: "lending, vaults, loans", logo: { coinId: "kamino" }, feeds: ["yield", "loans"] },
+  { name: "Jupiter Lend", what: "lending and loans", logo: { coinId: "jupiter-exchange-solana" }, feeds: ["yield", "loans"] },
+  { name: "Save", what: "lending rates", logo: { coinId: "save" }, feeds: ["yield"] },
+  { name: "Project 0", what: "lending rates", logo: { initials: "P0" }, feeds: ["yield"] },
+  { name: "Solana chain", what: "token powers, pool fees", logo: { coinId: "solana" }, feeds: ["yield", "lp", "stable", "mood", "token"] },
 ];
 
 export const FLOW_OUTPUTS = ["yield", "lp", "funding", "stable", "mood", "token", "wallet", "loans"];
