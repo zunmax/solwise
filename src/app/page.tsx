@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import type { CSSProperties, ReactNode } from "react";
+import { Fragment, type CSSProperties, type ReactNode } from "react";
 import { Icon } from "@/components/icons/Icon";
 import { CTA, FAQ, FEATURES, FLOW_OUTPUTS, FOOT_NOTE, HERO, LEARN, LEVELS, PROBLEM, SAFETY, SOLUTION, SOURCES, STEPS, TRUST } from "@/components/landing/content";
 import { CursorTrail } from "@/components/landing/CursorTrail";
@@ -13,6 +13,7 @@ import { LandingMenu } from "@/components/landing/LandingMenu";
 import { LearnCards } from "@/components/landing/LearnCards";
 import { CAST, Owl } from "@/components/landing/Owl";
 import { OwlPile } from "@/components/landing/OwlPile";
+import { ProblemStat } from "@/components/landing/ProblemFigures";
 import { ProblemStack } from "@/components/landing/ProblemStack";
 import { Reveal } from "@/components/landing/Reveal";
 import { OwlMark } from "@/components/shell/OwlMark";
@@ -110,22 +111,25 @@ export default function LandingPage() {
           <SectionHead id="problem" label="The problem" title={PROBLEM.title} lead={PROBLEM.lead} />
           <ProblemStack>
             {PROBLEM.items.map((item, index) => (
-              <article key={item.title} className={`${styles.stackCard} ${index % 2 ? styles.deep : ""}`} style={{ "--index": index } as CSSProperties}>
-                <div className={styles.stackInner}>
-                  <div className={styles.stackTop}>
-                    <span className={`${styles.stackCount} tabular`}>
-                      0{index + 1} / 0{PROBLEM.items.length}
-                    </span>
-                    <span className={styles.disc}>
-                      <Icon name={item.icon} size={28} />
-                    </span>
+              <Fragment key={item.title}>
+                <div data-marker aria-hidden="true" />
+                <article className={`${styles.stackCard} ${index % 2 ? styles.deep : ""}`} data-state="out" style={{ "--index": index } as CSSProperties}>
+                  <div className={styles.stackInner}>
+                    <div className={styles.stackTop}>
+                      <span className={`${styles.stackCount} tabular`}>
+                        0{index + 1} / 0{PROBLEM.items.length}
+                      </span>
+                      <span className={styles.disc}>
+                        <Icon name={item.icon} size={28} />
+                      </span>
+                    </div>
+                    <ProblemStat stat={item.stat} figure={item.figure} />
+                    <p className={styles.caption}>{item.caption}</p>
+                    <h3>{item.title}</h3>
+                    <p>{item.text}</p>
                   </div>
-                  <p className={`${styles.big} tabular`}>{item.stat}</p>
-                  <p className={styles.caption}>{item.caption}</p>
-                  <h3>{item.title}</h3>
-                  <p>{item.text}</p>
-                </div>
-              </article>
+                </article>
+              </Fragment>
             ))}
           </ProblemStack>
 

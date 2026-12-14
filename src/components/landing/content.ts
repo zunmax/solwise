@@ -17,6 +17,11 @@ const POOL_FALL = 0.32;
 const POOL_RANGE = 0.1;
 const poolLoss = formatPercent(Math.abs(impermanentLoss(1 - POOL_FALL, POOL_RANGE)) * 100);
 
+/** Illustrative figures for the first two problem cards: a yearly rate and the share of it paid in rewards, and a market lent out. */
+const EXAMPLE_RATE = 9;
+const EXAMPLE_REWARDS = 5;
+const EXAMPLE_LENT = 95;
+
 const lessonCount = TOPICS.reduce((sum, topic) => sum + topic.lessons.length, 0);
 const minutesOf = (topic: (typeof TOPICS)[number]) => topic.lessons.reduce((sum, lesson) => sum + lesson.minutes, 0);
 const typicalMinutes = Math.round(TOPICS.reduce((sum, topic) => sum + minutesOf(topic), 0) / lessonCount);
@@ -29,18 +34,41 @@ export const PROBLEM = {
   title: "A big rate tells you half the story.",
   lead: "Yield pages lead with the number that sells. The facts that decide whether you get your money back sit in other apps, or nowhere at all.",
   items: [
-    { icon: "AlertTriangleBulk", title: "A rate hides its risk", text: "A high yearly rate can come from rewards that can stop, or from a token that is hard to sell. The rate alone does not tell you which.", stat: "9%", caption: "with 5% of it in rewards that can stop" },
-    { icon: "WalletBulk", title: "Getting out is not a given", text: "When a lending market is 95% lent out, there may not be enough left in it for you to withdraw today.", stat: "95%", caption: "lent out: your withdrawal can wait" },
-    { icon: "LockBulk", title: "Issuers keep powers", text: "Many stablecoin companies can freeze the tokens in any wallet. Most apps never say which ones can.", stat: "Freeze", caption: "a power many issuers keep" },
+    {
+      icon: "AlertTriangleBulk",
+      title: "A rate hides its risk",
+      text: "A high yearly rate can come from rewards that can stop, or from a token that is hard to sell. The rate alone does not tell you which.",
+      stat: `${EXAMPLE_RATE}%`,
+      caption: `with ${EXAMPLE_REWARDS}% of it in rewards that can stop`,
+      figure: { kind: "rewards", total: EXAMPLE_RATE, rewards: EXAMPLE_REWARDS },
+    },
+    {
+      icon: "WalletBulk",
+      title: "Getting out is not a given",
+      text: `When a lending market is ${EXAMPLE_LENT}% lent out, there may not be enough left in it for you to withdraw today.`,
+      stat: `${EXAMPLE_LENT}%`,
+      caption: "lent out: your withdrawal can wait",
+      figure: { kind: "lent", percent: EXAMPLE_LENT },
+    },
+    { icon: "LockBulk", title: "Issuers keep powers", text: "Many stablecoin companies can freeze the tokens in any wallet. Most apps never say which ones can.", stat: "Freeze", caption: "a power many issuers keep", figure: { kind: "freeze" } },
     {
       icon: "ArrowsExchangeBulk",
       title: "Pool fees leave out the loss",
       text: `If SOL falls ${POOL_FALL * 100}%, a SOL / USDC pool with a ±${POOL_RANGE * 100}% range ends up ${poolLoss} behind simply holding the two tokens, before fees, and it stops earning fees.`,
       stat: poolLoss,
       caption: `behind holding after a ${POOL_FALL * 100}% fall`,
+      figure: { kind: "pool", poolShare: 1 + impermanentLoss(1 - POOL_FALL, POOL_RANGE) },
     },
-  ] satisfies { icon: IconName; title: string; text: string; stat: string; caption: string }[],
+  ] satisfies { icon: IconName; title: string; text: string; stat: string; caption: string; figure: ProblemFigure }[],
 };
+
+/** What each problem card draws beside its figure; numbers are the card's own. */
+export type ProblemFigure =
+  | { kind: "rewards"; total: number; rewards: number }
+  | { kind: "lent"; percent: number }
+  | { kind: "freeze" }
+  /** `poolShare` is the pool position's value as a share of simply holding, such as 0.825. */
+  | { kind: "pool"; poolShare: number };
 
 export type Feature = { id: string; name: string; icon: IconName; href: string; line: string; text: string };
 
