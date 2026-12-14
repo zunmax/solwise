@@ -11,7 +11,7 @@ import { StatCard } from "@/components/dashboard/StatCard";
 import { PageTour, type TourStep } from "@/components/learn/PageTour";
 import { RANKED_BARS_HEIGHT, STAT_CARD_HEIGHT, tableHeight } from "@/components/loading/blockHeights";
 import { LoadBlock } from "@/components/loading/LoadBlock";
-import { BlockSkeleton, StatsSkeleton } from "@/components/loading/Skeletons";
+import { BlockSkeleton, SentenceSkeleton, StatsSkeleton } from "@/components/loading/Skeletons";
 import { StageTrace } from "@/components/loading/StageTrace";
 import { StageProvider, type Stage } from "@/components/loading/Stages";
 import { PageHeader } from "@/components/shell/PageHeader";
@@ -235,12 +235,14 @@ export default function FundingPage({ searchParams }: PageProps<"/funding">) {
   return (
     <Suspense
       fallback={
-        <>
-          <PageHeader title="Funding & basis" />
-          <BlockSkeleton shape={<FundingSentence coinId={FUNDING_COINS[0].id} />} />
+        <StageProvider stages={STAGES}>
+          <PageHeader title="Funding & basis">
+            <StageTrace />
+          </PageHeader>
+          <SentenceSkeleton sentence={<FundingSentence coinId={FUNDING_COINS[0].id} />} />
           <StatsSkeleton />
           <BlockSkeleton height={480} />
-        </>
+        </StageProvider>
       }
     >
       <Monitor searchParams={searchParams} />

@@ -44,6 +44,13 @@
   font-weight: 500;
 }
 
+/** iPhones zoom the page into any focused field set below 16px, and leave it zoomed. */
+@media (pointer: coarse) {
+  .input {
+    font-size: 16px;
+  }
+}
+
 /** The field around the input draws the focus ring, so the input's own outline would double it. */
 .input:focus-visible {
   outline: none;

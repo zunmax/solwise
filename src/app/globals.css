@@ -183,6 +183,13 @@ input {
   outline-offset: 2px;
 }
 
+/** Below 960px the 60px top bar stays pinned, so whatever is scrolled into view, by a tour or by focus, stops below it. */
+@media (max-width: 960px) {
+  html {
+    scroll-padding-top: 60px;
+  }
+}
+
 /** Applied to every list that scrolls inside its own container. Once the list reaches its end, the page scrolls on. */
 /** Positioned so it clips absolutely placed children too, such as screen-reader labels, which would otherwise stretch the page. */
 .scroll-list {

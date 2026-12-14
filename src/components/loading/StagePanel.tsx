@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { EmptyState } from "@/components/dashboard/EmptyState";
+import { EMPTY_STATE_HEIGHT, EmptyState } from "@/components/dashboard/EmptyState";
 import { logFailure, rethrowUnlessDataFailure } from "@/server/apiResponse";
 import { blockSize, type BlockSize } from "./blockSize";
 import { StageDone } from "./Stages";
@@ -9,6 +9,10 @@ import styles from "./StagePanel.module.css";
  * Without `stage` the content still develops in but marks no step, for summaries built from several steps. `size` keeps
  * the box its loader had; `lead` is text that needs no data, shown above the sized box and covered by the same loader. */
 type Props<T> = { stage?: string; load: Promise<T>; size?: BlockSize; lead?: ReactNode; children: (data: T) => ReactNode };
+
+/** A fixed box, at either width, too short to hold a full empty state without spilling over what sits below it. */
+const tooShortForEmptyState = ({ height, phoneHeight, fit = "fixed" }: BlockSize) =>
+  fit === "fixed" && Math.min(height, phoneHeight ?? height) < EMPTY_STATE_HEIGHT;
 
 /** The content in its box: the whole block takes the size, or with a lead only the part under it does. */
 function Block({ size, lead, children }: { size?: BlockSize; lead?: ReactNode; children: ReactNode }) {
@@ -55,7 +59,9 @@ export async function StagePanel<T>({ stage, load, size, lead, children }: Props
     return (
       <Block size={size} lead={lead}>
         {stage && <StageDone id={stage} failed />}
-        <EmptyState icon="AlertTriangleBulk">This data is unavailable right now</EmptyState>
+        <EmptyState icon="AlertTriangleBulk" compact={size !== undefined && tooShortForEmptyState(size)}>
+          This data is unavailable right now
+        </EmptyState>
       </Block>
     );
   }

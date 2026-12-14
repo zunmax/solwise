@@ -16,7 +16,7 @@ type Props = {
   display: string;
   presets: AmountPreset[];
   /** A box for any other amount, sent as `name` to `path` with the page's other settings in `keep`. */
-  field: { path: string; name: string; value: number; min: number; max: number; step: number; prefix?: string; suffix?: string; keep: Record<string, string> };
+  field: { path: string; name: string; value: number; min: number; max: number; prefix?: string; suffix?: string; keep: Record<string, string> };
 };
 
 /**
@@ -37,7 +37,7 @@ export function AmountSelect({ label, display, presets, field }: Props) {
               <canvas ref={canvas} />
             </div>
             <Popover.Popup ref={body} className={styles.popup}>
-              <div ref={inner} className={styles.panel}>
+              <div ref={inner} className={`${styles.panel} scroll-list`}>
                 <Popover.Title className={styles.label}>{label}</Popover.Title>
                 <div className={styles.presets}>
                   {presets.map((preset) => (
@@ -59,7 +59,8 @@ export function AmountSelect({ label, display, presets, field }: Props) {
                       defaultValue={field.value}
                       min={field.min}
                       max={field.max}
-                      step={field.step}
+                      step="any"
+                      inputMode="decimal"
                       aria-label={`Other ${label.toLowerCase()}`}
                     />
                     {field.suffix}

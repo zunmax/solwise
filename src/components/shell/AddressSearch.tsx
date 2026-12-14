@@ -46,6 +46,8 @@ export function AddressSearch({ destination, base = "" }: { destination: Address
           placeholder={form.placeholder}
           aria-label={form.label}
           autoComplete="off"
+          autoCapitalize="none"
+          autoCorrect="off"
           spellCheck={false}
         />
       </span>

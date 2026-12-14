@@ -17,6 +17,13 @@
   text-align: center;
 }
 
+.compact {
+  flex-direction: row;
+  gap: 8px;
+  min-height: 0;
+  padding: 0 12px;
+}
+
 .tile {
   display: grid;
   place-items: center;

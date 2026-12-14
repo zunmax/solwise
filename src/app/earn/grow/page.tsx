@@ -10,7 +10,7 @@ import { changeTag, StatCard } from "@/components/dashboard/StatCard";
 import { PageTour, type TourStep } from "@/components/learn/PageTour";
 import { LINE_CHART_HEIGHT, LINE_CHART_PHONE_HEIGHT, STAT_CARD_HEIGHT } from "@/components/loading/blockHeights";
 import { LoadBlock } from "@/components/loading/LoadBlock";
-import { BlockSkeleton, StatsSkeleton } from "@/components/loading/Skeletons";
+import { SentenceSkeleton, StatsSkeleton } from "@/components/loading/Skeletons";
 import { StageTrace } from "@/components/loading/StageTrace";
 import { StageProvider, type Stage } from "@/components/loading/Stages";
 import { PageHeader } from "@/components/shell/PageHeader";
@@ -37,8 +37,8 @@ const DEFAULT_HOLD = HOLDS[1];
 
 /** Amounts are in the option's own unit: SOL for staking tokens, dollars for yield-bearing dollars. */
 const AMOUNTS = {
-  SOL: { presets: [1, 10, 100], fallback: 10, min: 0.1, max: 1_000_000, step: 0.1 },
-  USD: { presets: [1_000, 10_000, 100_000], fallback: 10_000, min: 10, max: 10_000_000, step: 10 },
+  SOL: { presets: [1, 10, 100], fallback: 10, min: 0.1, max: 1_000_000 },
+  USD: { presets: [1_000, 10_000, 100_000], fallback: 10_000, min: 10, max: 10_000_000 },
 };
 
 const METHOD =
@@ -86,7 +86,6 @@ function GrowSentence({ options, option, amount, hold }: { options: GrowthOption
           value: amount,
           min: limits.min,
           max: limits.max,
-          step: limits.step,
           prefix: option.unit === "USD" ? "$" : undefined,
           suffix: option.unit === "SOL" ? "SOL" : undefined,
           keep: { option: option.id, hold: hold.id },
@@ -207,11 +206,13 @@ export default function GrowPage({ searchParams }: PageProps<"/earn/grow">) {
   return (
     <Suspense
       fallback={
-        <>
-          <PageHeader title="Grow" />
-          <BlockSkeleton shape={<GrowSentence options={[SHAPE_OPTION]} option={SHAPE_OPTION} amount={AMOUNTS.SOL.fallback} hold={DEFAULT_HOLD} />} />
+        <StageProvider stages={STAGES}>
+          <PageHeader title="Grow">
+            <StageTrace />
+          </PageHeader>
+          <SentenceSkeleton sentence={<GrowSentence options={[SHAPE_OPTION]} option={SHAPE_OPTION} amount={AMOUNTS.SOL.fallback} hold={DEFAULT_HOLD} />} />
           <StatsSkeleton />
-        </>
+        </StageProvider>
       }
     >
       <Grow searchParams={searchParams} />

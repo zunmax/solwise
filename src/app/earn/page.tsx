@@ -11,7 +11,7 @@ import { StatCard } from "@/components/dashboard/StatCard";
 import { PageTour, type TourStep } from "@/components/learn/PageTour";
 import { STAT_CARD_HEIGHT, tableHeight } from "@/components/loading/blockHeights";
 import { LoadBlock } from "@/components/loading/LoadBlock";
-import { BlockSkeleton, StatsSkeleton } from "@/components/loading/Skeletons";
+import { BlockSkeleton, SentenceSkeleton, StatsSkeleton } from "@/components/loading/Skeletons";
 import { StageMarker } from "@/components/loading/StagePanel";
 import { StageTrace } from "@/components/loading/StageTrace";
 import { StageProvider, type Stage } from "@/components/loading/Stages";
@@ -219,12 +219,14 @@ export default function EarnPage({ searchParams }: PageProps<"/earn">) {
   return (
     <Suspense
       fallback={
-        <>
-          <PageHeader title="Yield finder" />
-          <BlockSkeleton shape={<EarnSentence exposureId={EXPOSURES[0].id} riskId={RISK_LEVELS[1].id} />} />
+        <StageProvider stages={STAGES}>
+          <PageHeader title="Yield finder">
+            <StageTrace />
+          </PageHeader>
+          <SentenceSkeleton sentence={<EarnSentence exposureId={EXPOSURES[0].id} riskId={RISK_LEVELS[1].id} />} />
           <StatsSkeleton />
           <BlockSkeleton height={480} />
-        </>
+        </StageProvider>
       }
     >
       <Finder searchParams={searchParams} />

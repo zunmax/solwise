@@ -85,6 +85,17 @@ export function BlockSkeleton({ stage, ...size }: LoaderSize & { stage?: string 
   );
 }
 
+/**
+ * A page's planner sentence while the page loads. The wrapper keeps the loader at the sentence's height: placed bare in
+ * the page column, it would take the column's spare height, and the page would jump up when it loads. */
+export function SentenceSkeleton({ sentence }: { sentence: ReactNode }) {
+  return (
+    <div>
+      <BlockSkeleton shape={sentence} />
+    </div>
+  );
+}
+
 /** Three stat-card loaders in the stat row's grid, each the height of a stat card. */
 export function StatsSkeleton({ stage }: { stage?: string }) {
   return (

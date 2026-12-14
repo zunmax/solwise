@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Suspense, useState, type MouseEvent } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
 import { Icon } from "@/components/icons/Icon";
 import { LearnControls } from "@/components/learn/LearnControls";
 import { ActiveNav } from "./ActiveNav";
@@ -15,10 +15,34 @@ const COINGECKO_URL = "https://www.coingecko.com/en/api?utm_source=solwise&utm_m
 /** Fixed to the left edge on wide screens; a drawer opened from the top bar on narrow ones. */
 export function Sidebar() {
   const [open, setOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const closeButton = useRef<HTMLButtonElement>(null);
+
+  const close = useCallback(() => {
+    setOpen(false);
+    menuButton.current?.focus();
+  }, []);
 
   function closeOnLink(event: MouseEvent<HTMLElement>) {
     if ((event.target as HTMLElement).closest("a")) setOpen(false);
   }
+
+  /** While the drawer is open, focus starts in it, Escape closes it and the page behind it does not scroll. */
+  useEffect(() => {
+    if (!open) return;
+    closeButton.current?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") close();
+    };
+    const root = document.documentElement;
+    const overflow = root.style.overflow;
+    root.style.overflow = "hidden";
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      root.style.overflow = overflow;
+    };
+  }, [open, close]);
 
   const brand = (
     <Link href="/" className={styles.brand}>
@@ -39,15 +63,23 @@ export function Sidebar() {
             <span>Coingecko API</span>
           </span>
         </a>
-        <button type="button" className={styles.menuButton} onClick={() => setOpen(true)} aria-label="Open menu">
+        <button
+          ref={menuButton}
+          type="button"
+          className={styles.menuButton}
+          onClick={() => setOpen(true)}
+          aria-label="Open menu"
+          aria-expanded={open}
+          aria-controls="site-menu"
+        >
           <Icon name="Menu" size={20} />
         </button>
       </header>
-      <div className={open ? `${styles.backdrop} ${styles.backdropOpen}` : styles.backdrop} onClick={() => setOpen(false)} />
-      <aside className={open ? `${styles.sidebar} ${styles.open}` : styles.sidebar} onClick={closeOnLink}>
+      <div className={open ? `${styles.backdrop} ${styles.backdropOpen}` : styles.backdrop} onClick={close} />
+      <aside id="site-menu" className={open ? `${styles.sidebar} ${styles.open}` : styles.sidebar} onClick={closeOnLink}>
         <div className={styles.sidebarHead}>
           {brand}
-          <button type="button" className={styles.closeButton} onClick={() => setOpen(false)} aria-label="Close menu">
+          <button ref={closeButton} type="button" className={styles.closeButton} onClick={close} aria-label="Close menu">
             <Icon name="X" size={18} />
           </button>
         </div>

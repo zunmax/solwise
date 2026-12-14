@@ -276,11 +276,13 @@
 }
 
 /** The amount popover: preset choices, then a box for any other value. */
+/** On a short screen, such as a phone on its side with the keyboard up, the panel scrolls so the box and Use stay reachable. */
 .panel {
   display: flex;
   flex-direction: column;
   gap: 12px;
   width: 248px;
+  max-height: calc(var(--available-height) - 2px);
   padding: 12px;
 }
 
@@ -355,6 +357,14 @@
   font: inherit;
   font-weight: 600;
   text-align: right;
+}
+
+/** iPhones zoom the page into any focused field set below 16px, and leave it zoomed. */
+@media (pointer: coarse) {
+  .input,
+  .search input {
+    font-size: 16px;
+  }
 }
 
 /** The box around the input draws the focus ring, so the input's own outline would double it. */

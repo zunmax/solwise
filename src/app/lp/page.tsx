@@ -12,7 +12,7 @@ import { StatCard } from "@/components/dashboard/StatCard";
 import { PageTour, type TourStep } from "@/components/learn/PageTour";
 import { LINE_CHART_HEIGHT, LINE_CHART_PHONE_HEIGHT, RANKED_BARS_HEIGHT, STAT_CARD_HEIGHT, tableHeight } from "@/components/loading/blockHeights";
 import { LoadBlock } from "@/components/loading/LoadBlock";
-import { BlockSkeleton, StatsSkeleton } from "@/components/loading/Skeletons";
+import { BlockSkeleton, SentenceSkeleton, StatsSkeleton } from "@/components/loading/Skeletons";
 import { StageTrace } from "@/components/loading/StageTrace";
 import { StageProvider, type Stage } from "@/components/loading/Stages";
 import { PageHeader } from "@/components/shell/PageHeader";
@@ -80,7 +80,7 @@ function LpSentence({ pairId, depositUsd, rangePercent, days }: { pairId: string
         label="Deposit"
         display={formatUsd(depositUsd)}
         presets={DEPOSIT_PRESETS.map((amount) => ({ label: formatUsd(amount), href: href({ deposit: String(amount) }), active: amount === depositUsd }))}
-        field={{ path: "/lp", name: "deposit", value: depositUsd, min: 100, max: 10_000_000, step: 100, prefix: "$", keep: { pair: pairId, range: settings.range, days: settings.days } }}
+        field={{ path: "/lp", name: "deposit", value: depositUsd, min: 100, max: 10_000_000, prefix: "$", keep: { pair: pairId, range: settings.range, days: settings.days } }}
       />{" "}
       into{" "}
       <LinkSelect label="Pair" selected={pair.id} options={LP_PAIRS.map((entry) => ({ id: entry.id, label: entry.label, href: href({ pair: entry.id }) }))} /> pools
@@ -89,7 +89,7 @@ function LpSentence({ pairId, depositUsd, rangePercent, days }: { pairId: string
         label="Price range"
         display={`±${rangePercent}%`}
         presets={RANGE_PRESETS.map((range) => ({ label: `±${range}%`, href: href({ range: String(range) }), active: range === rangePercent }))}
-        field={{ path: "/lp", name: "range", value: rangePercent, min: 1, max: 90, step: 1, prefix: "±", suffix: "%", keep: { pair: pairId, deposit: settings.deposit, days: settings.days } }}
+        field={{ path: "/lp", name: "range", value: rangePercent, min: 1, max: 90, prefix: "±", suffix: "%", keep: { pair: pairId, deposit: settings.deposit, days: settings.days } }}
       />{" "}
       price range, here is how the last{" "}
       <LinkSelect label="Period" selected={String(days)} options={HISTORY_CHOICES.map((choice) => ({ id: String(choice), label: `${choice} days`, href: href({ days: String(choice) }) }))} /> would
@@ -260,14 +260,16 @@ export default function LpPage({ searchParams }: PageProps<"/lp">) {
   return (
     <Suspense
       fallback={
-        <>
-          <PageHeader title="LP planner" />
-          <BlockSkeleton
-            shape={<LpSentence pairId={LP_PAIRS[0].id} depositUsd={DEFAULT_DEPOSIT_USD} rangePercent={DEFAULT_RANGE_PERCENT} days={DEFAULT_HISTORY_DAYS} />}
+        <StageProvider stages={STAGES}>
+          <PageHeader title="LP planner">
+            <StageTrace />
+          </PageHeader>
+          <SentenceSkeleton
+            sentence={<LpSentence pairId={LP_PAIRS[0].id} depositUsd={DEFAULT_DEPOSIT_USD} rangePercent={DEFAULT_RANGE_PERCENT} days={DEFAULT_HISTORY_DAYS} />}
           />
           <StatsSkeleton />
           <BlockSkeleton height={480} />
-        </>
+        </StageProvider>
       }
     >
       <Planner searchParams={searchParams} />

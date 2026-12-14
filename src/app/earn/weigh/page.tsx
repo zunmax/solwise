@@ -8,7 +8,7 @@ import { PlannerSentence } from "@/components/dashboard/PlannerSentence";
 import { StatCard } from "@/components/dashboard/StatCard";
 import { WeighRows } from "@/components/dashboard/WeighRows";
 import { PageTour, type TourStep } from "@/components/learn/PageTour";
-import { BlockSkeleton, StatsSkeleton } from "@/components/loading/Skeletons";
+import { SentenceSkeleton, StatsSkeleton } from "@/components/loading/Skeletons";
 import { StageMarker } from "@/components/loading/StagePanel";
 import { StageTrace } from "@/components/loading/StageTrace";
 import { StageProvider, type Stage } from "@/components/loading/Stages";
@@ -197,11 +197,13 @@ export default function WeighPage({ searchParams }: PageProps<"/earn/weigh">) {
   return (
     <Suspense
       fallback={
-        <>
-          <PageHeader title="Weigh up" />
-          <BlockSkeleton shape={SHAPE_SENTENCE} />
+        <StageProvider stages={STAGES}>
+          <PageHeader title="Weigh up">
+            <StageTrace />
+          </PageHeader>
+          <SentenceSkeleton sentence={SHAPE_SENTENCE} />
           <StatsSkeleton />
-        </>
+        </StageProvider>
       }
     >
       <Weigh searchParams={searchParams} />

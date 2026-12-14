@@ -23,6 +23,7 @@
 /** On narrow screens the sheet runs edge to edge under the sidebar's 60px brand bar. */
 @media (max-width: 960px) {
   .main {
+    min-height: calc(100dvh - 60px);
     margin-left: 0;
     padding: 0;
   }

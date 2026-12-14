@@ -298,11 +298,13 @@ export default function OptionPage({ params }: PageProps<"/earn/[exposure]/[id]"
   return (
     <Suspense
       fallback={
-        <>
-          <PageHeader title="Option" />
+        <StageProvider stages={STAGES}>
+          <PageHeader title="Option">
+            <StageTrace />
+          </PageHeader>
           <StatsSkeleton />
           <BlockSkeleton height={480} />
-        </>
+        </StageProvider>
       }
     >
       <OptionDetail params={params} />
