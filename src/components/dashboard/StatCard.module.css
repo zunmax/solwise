@@ -1,12 +1,12 @@
 /**
- * Loopo's KPI card: a label row on the card, and the figures in a raised well inset 4px from its edges. Grows to fill
- * its grid cell, so cards in one row share the tallest card's height. */
+ * Loopo's KPI card: a label row on the card, and the figures in a raised well inset 4px from its edges. Always 176px,
+ * the height of its loader, so it never grows or shrinks when its figures arrive or wrap. */
 .card {
   display: flex;
   flex: 1;
   flex-direction: column;
   min-width: 0;
-  min-height: 176px;
+  height: 176px;
   padding: 0 4px 4px;
   border-radius: var(--radius-lg);
   background: var(--sunken);
@@ -41,7 +41,8 @@
   flex: 1;
   flex-direction: column;
   justify-content: space-between;
-  gap: 14px;
+  /** Small, so figures that wrap to a second line on a phone still fit the fixed card; spare room spreads between rows. */
+  gap: 6px;
   min-width: 0;
   padding: 12px 12px 10px;
   border-radius: var(--radius-sm);

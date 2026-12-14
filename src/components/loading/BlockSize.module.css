@@ -1,0 +1,32 @@
+/**
+ * `flex: none` makes the height the block's size in a column panel; a flex basis of 0% there falls back to the
+ * content's height and ignores this one. */
+.fixed {
+  flex: none;
+  height: var(--block-height);
+}
+
+.fill,
+.grow {
+  min-height: var(--block-height);
+}
+
+.grow {
+  flex: none;
+}
+
+.fill {
+  flex: 1 1 auto;
+}
+
+/** The same 600px as the bar and line charts' own phone layout, where their plots get shorter. */
+@media (max-width: 600px) {
+  .fixed {
+    height: var(--block-height-phone);
+  }
+
+  .fill,
+  .grow {
+    min-height: var(--block-height-phone);
+  }
+}

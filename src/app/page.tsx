@@ -5,14 +5,15 @@ import { Badge } from "@/components/dashboard/Badge";
 import { CoinList } from "@/components/dashboard/CoinList";
 import { DeltaChip } from "@/components/dashboard/DeltaChip";
 import { EmptyState } from "@/components/dashboard/EmptyState";
-import { GoalCard } from "@/components/dashboard/GoalCard";
+import { GoalCard, GoalFigure } from "@/components/dashboard/GoalCard";
 import type { Info } from "@/components/dashboard/InfoButton";
 import grid from "@/components/dashboard/PageGrid.module.css";
 import { Panel } from "@/components/dashboard/Panel";
 import { FEAR_GREED_ABOUT, SENTIMENT, sentimentOf } from "@/components/dashboard/sentiment";
 import { PageTour, type TourStep } from "@/components/learn/PageTour";
-import { BlockSkeleton } from "@/components/loading/Skeletons";
-import { StageMarker, StagePanel } from "@/components/loading/StagePanel";
+import { BAR_CHART_HEIGHT, BAR_CHART_PHONE_HEIGHT, COIN_LIST_HEIGHT } from "@/components/loading/blockHeights";
+import { LoadBlock } from "@/components/loading/LoadBlock";
+import { StageMarker } from "@/components/loading/StagePanel";
 import { StageTrace } from "@/components/loading/StageTrace";
 import { StageProvider, type Stage } from "@/components/loading/Stages";
 import { PageHeader } from "@/components/shell/PageHeader";
@@ -62,10 +63,36 @@ const TOUR: TourStep[] = [
   { target: "nav-learn", title: "Learn at your own pace", text: "Short lessons explain every part of Solwise with comic stories, hands-on playgrounds and quizzes. Come back any time." },
 ];
 
-const SKELETON_HEIGHT = 330;
 const BALANCED = RISK_LEVELS.find((level) => level.id === "balanced")!;
 const LP_PAIR = LP_PAIRS[0];
 const SOL_FUNDING = FUNDING_COINS[0];
+
+const POOL_CARD = {
+  icon: "ArrowsExchangeBulk",
+  kicker: "I want to",
+  title: `Provide liquidity on ${LP_PAIR.label}`,
+  explain: "Add both tokens to a trading pool and earn a share of its fees. If the price moves a lot, you can end up with less than if you had just held them.",
+  href: "/lp",
+  action: "Plan a pool",
+} as const;
+
+const FUNDING_CARD = {
+  icon: "CirclePercentageBulk",
+  kicker: "I want to know",
+  title: `Are traders betting on ${SOL_FUNDING.label} going up?`,
+  explain: "Perps let traders bet on a price without owning the coin. Whichever side is more crowded pays a small fee, called funding, to the other side.",
+  href: "/funding",
+  action: "See funding",
+} as const;
+
+const FREEZE_CARD = {
+  icon: "LockBulk",
+  kicker: "I want to know",
+  title: "Can my stablecoin be frozen?",
+  explain: "Stablecoins are tokens built to hold a steady price, usually one dollar. Most are run by a company, and many of these companies can freeze the tokens in any wallet.",
+  href: "/stablecoins",
+  action: "Check issuers",
+} as const;
 const dayFormat = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 
 /** The yield finder's default view: options at the Balanced level, highest yield first. */
@@ -106,12 +133,15 @@ function YieldGoal({ exposure, load }: { exposure: Exposure; load: Promise<Finde
           explain: "Stake SOL to help run the Solana network and earn more SOL. Liquid staking hands you a token you can swap back to SOL.",
           action: "Compare SOL yields",
         };
+  const card = { kicker: "I want to", href: `/earn?exposure=${exposure}`, ...copy };
   return (
-    <Suspense fallback={<BlockSkeleton height={SKELETON_HEIGHT} stage={exposure} />}>
-      <StagePanel load={load}>
-        {(rows) => <GoalCard kicker="I want to" href={`/earn?exposure=${exposure}`} {...copy} {...yieldFigures(rows)} />}
-      </StagePanel>
-    </Suspense>
+    <LoadBlock waitsFor={exposure} shape={<GoalCard {...card} />} load={load}>
+      {(rows) => (
+        <GoalCard {...card}>
+          <GoalFigure {...yieldFigures(rows)} />
+        </GoalCard>
+      )}
+    </LoadBlock>
   );
 }
 
@@ -143,27 +173,25 @@ export default function OverviewPage() {
         <StageTrace />
       </PageHeader>
       <PageTour id="overview" steps={TOUR} />
-      <Suspense fallback={<BlockSkeleton height={30} stage="market" />}>
-        <StagePanel stage="market" load={market}>
-          {(global) => (
-            <div className={styles.strip} data-tour="overview-market">
+      <LoadBlock stage="market" height={30} phoneHeight={106} load={market}>
+        {(global) => (
+          <div className={styles.strip} data-tour="overview-market">
+            <span className={styles.pill}>
+              Crypto market <b className="tabular">{formatUsd(global.marketCapUsd)}</b>
+              <DeltaChip value={global.change24h} />
+            </span>
+            {global.fearGreed && (
               <span className={styles.pill}>
-                Crypto market <b className="tabular">{formatUsd(global.marketCapUsd)}</b>
-                <DeltaChip value={global.change24h} />
+                Fear &amp; Greed <b className="tabular">{global.fearGreed.value}</b>
+                <Badge tone={SENTIMENT[global.fearGreed.sentiment].tone}>{SENTIMENT[global.fearGreed.sentiment].label}</Badge>
               </span>
-              {global.fearGreed && (
-                <span className={styles.pill}>
-                  Fear &amp; Greed <b className="tabular">{global.fearGreed.value}</b>
-                  <Badge tone={SENTIMENT[global.fearGreed.sentiment].tone}>{SENTIMENT[global.fearGreed.sentiment].label}</Badge>
-                </span>
-              )}
-              <span className={styles.pill}>
-                Bitcoin&apos;s share <b className="tabular">{formatPercent(global.btcDominance)}</b>
-              </span>
-            </div>
-          )}
-        </StagePanel>
-      </Suspense>
+            )}
+            <span className={styles.pill}>
+              Bitcoin&apos;s share <b className="tabular">{formatPercent(global.btcDominance)}</b>
+            </span>
+          </div>
+        )}
+      </LoadBlock>
       <Suspense fallback={null}>
         <StageMarker stage="dollar" load={dollarSourced} />
         <StageMarker stage="sol" load={solSourced} />
@@ -174,17 +202,13 @@ export default function OverviewPage() {
       <div className={styles.goals} data-tour="overview-goals">
         <YieldGoal exposure="dollar" load={dollarRows} />
         <YieldGoal exposure="sol" load={solRows} />
-        <Suspense fallback={<BlockSkeleton height={SKELETON_HEIGHT} stage="pools" />}>
-          <StagePanel stage="pools" load={lpRows}>
-            {(rows) => {
-              const best = rows.filter((row) => row.netUsd !== null).sort((a, b) => b.netUsd! - a.netUsd!)[0];
-              const net = best?.netUsd ?? null;
-              return (
-                <GoalCard
-                  icon="ArrowsExchangeBulk"
-                  kicker="I want to"
-                  title={`Provide liquidity on ${LP_PAIR.label}`}
-                  explain="Add both tokens to a trading pool and earn a share of its fees. If the price moves a lot, you can end up with less than if you had just held them."
+        <LoadBlock stage="pools" shape={<GoalCard {...POOL_CARD} />} load={lpRows}>
+          {(rows) => {
+            const best = rows.filter((row) => row.netUsd !== null).sort((a, b) => b.netUsd! - a.netUsd!)[0];
+            const net = best?.netUsd ?? null;
+            return (
+              <GoalCard {...POOL_CARD}>
+                <GoalFigure
                   value={net === null ? "None" : `${net >= 0 ? "+" : "−"}${formatUsd(Math.abs(net))}`}
                   unit={net === null ? undefined : `on ${formatUsd(DEFAULT_DEPOSIT_USD)}`}
                   negative={net !== null && net < 0}
@@ -193,23 +217,17 @@ export default function OverviewPage() {
                       ? "No pool has enough history to estimate yet."
                       : `Best pool over the last ${best.windowDays} days: fees earned minus the loss from the price move.`
                   }
-                  href="/lp"
-                  action="Plan a pool"
                 />
-              );
-            }}
-          </StagePanel>
-        </Suspense>
-        <Suspense fallback={<BlockSkeleton height={SKELETON_HEIGHT} stage="intervals" />}>
-          <StagePanel stage="intervals" load={funding}>
-            {(rows) => {
-              const yearly = rows.length ? (weightedFundingRate(rows) * HOURS_PER_YEAR) / FUNDING_PERIOD_HOURS : null;
-              return (
-                <GoalCard
-                  icon="CirclePercentageBulk"
-                  kicker="I want to know"
-                  title={`Are traders betting on ${SOL_FUNDING.label} going up?`}
-                  explain="Perps let traders bet on a price without owning the coin. Whichever side is more crowded pays a small fee, called funding, to the other side."
+              </GoalCard>
+            );
+          }}
+        </LoadBlock>
+        <LoadBlock stage="intervals" shape={<GoalCard {...FUNDING_CARD} />} load={funding}>
+          {(rows) => {
+            const yearly = rows.length ? (weightedFundingRate(rows) * HOURS_PER_YEAR) / FUNDING_PERIOD_HOURS : null;
+            return (
+              <GoalCard {...FUNDING_CARD}>
+                <GoalFigure
                   value={yearly === null ? "None" : formatPercent(yearly, true)}
                   unit={yearly === null ? undefined : "a year"}
                   negative={yearly !== null && yearly < 0}
@@ -218,76 +236,65 @@ export default function OverviewPage() {
                       ? "No market with a confirmed funding interval right now."
                       : `${yearly >= 0 ? "Positive: those betting on a rise pay" : "Negative: those betting on a fall pay"}, across ${rows.length} markets.`
                   }
-                  href="/funding"
-                  action="See funding"
                 />
-              );
-            }}
-          </StagePanel>
-        </Suspense>
-        <Suspense fallback={<BlockSkeleton height={SKELETON_HEIGHT} stage="powers" />}>
-          <StagePanel stage="powers" load={powers}>
-            {(byCoin) => {
-              const total = Object.keys(byCoin).length;
-              return (
-                <GoalCard
-                  icon="LockBulk"
-                  kicker="I want to know"
-                  title="Can my stablecoin be frozen?"
-                  explain="Stablecoins are tokens built to hold a steady price, usually one dollar. Most are run by a company, and many of these companies can freeze the tokens in any wallet."
+              </GoalCard>
+            );
+          }}
+        </LoadBlock>
+        <LoadBlock stage="powers" shape={<GoalCard {...FREEZE_CARD} />} load={powers}>
+          {(byCoin) => {
+            const total = Object.keys(byCoin).length;
+            return (
+              <GoalCard {...FREEZE_CARD}>
+                <GoalFigure
                   value={total ? `${countPowers(byCoin, "canFreeze", "yes")} of ${total}` : "None"}
                   unit={total ? "can" : undefined}
                   note={total ? "Large stablecoins on Solana whose issuer can freeze them, read from the chain." : "No stablecoin on Solana could be read."}
-                  href="/stablecoins"
-                  action="Check issuers"
                 />
-              );
-            }}
-          </StagePanel>
-        </Suspense>
+              </GoalCard>
+            );
+          }}
+        </LoadBlock>
       </div>
       <div className={grid.split}>
         <Panel icon="ChartCapsule" title="Fear & Greed, last 30 days" info={INFO.fearGreed} term="fearGreed" tour="overview-fear">
-          <Suspense fallback={<BlockSkeleton height={392} stage="fear" />}>
-            <StagePanel stage="fear" load={Promise.all([fearHistory, market])}>
-              {([points, global]) =>
-                points.length ? (
-                  <>
-                    <p className={styles.plain}>
-                      This index shows the market&apos;s mood, from 0 when everyone is scared to 100 when everyone is greedy.
-                      {global.fearGreed && ` Today it reads ${global.fearGreed.value}: ${SENTIMENT[global.fearGreed.sentiment].label.toLowerCase()}.`}
-                    </p>
-                    <BarChart
-                      description="Daily CoinGecko Fear and Greed index over the last 30 days"
-                      labelEvery={5}
-                      fill
-                      ticks={[0, 25, 50, 75, 100].map((value) => ({ value, label: String(value) }))}
-                      bars={points.map((point) => ({
-                        id: String(point.time),
-                        label: dayFormat.format(point.time),
-                        value: point.value,
-                        tooltip: { title: String(point.value), lines: [SENTIMENT[sentimentOf(point.value)].label] },
-                      }))}
-                    />
-                  </>
-                ) : (
-                  <EmptyState icon="ChartCapsule">No Fear &amp; Greed history yet</EmptyState>
-                )
-              }
-            </StagePanel>
-          </Suspense>
+          <LoadBlock
+            stage="fear"
+            lead={<p className={styles.plain}>This index shows the market&apos;s mood, from 0 when everyone is scared to 100 when everyone is greedy.</p>}
+            height={BAR_CHART_HEIGHT}
+            phoneHeight={BAR_CHART_PHONE_HEIGHT}
+            fit="fill"
+            load={fearHistory}
+          >
+            {(points) =>
+              points.length ? (
+                <BarChart
+                  description="Daily CoinGecko Fear and Greed index over the last 30 days"
+                  labelEvery={5}
+                  fill
+                  ticks={[0, 25, 50, 75, 100].map((value) => ({ value, label: String(value) }))}
+                  bars={points.map((point) => ({
+                    id: String(point.time),
+                    label: dayFormat.format(point.time),
+                    value: point.value,
+                    tooltip: { title: String(point.value), lines: [SENTIMENT[sentimentOf(point.value)].label] },
+                  }))}
+                />
+              ) : (
+                <EmptyState icon="ChartCapsule">No Fear &amp; Greed history yet</EmptyState>
+              )
+            }
+          </LoadBlock>
         </Panel>
         <Panel icon="FlameBulk" title="Trending on CoinGecko" info={INFO.trending} tour="overview-trending">
-          <Suspense fallback={<BlockSkeleton height={392} stage="trending" />}>
-            <StagePanel stage="trending" load={trending}>
-              {(coins) => (
-                <>
-                  <p className={styles.plain}>The coins people looked up most in the last day. Popular does not mean safe.</p>
-                  <CoinList coins={coins.map((coin) => ({ ...coin, note: coin.rank ? `Rank ${coin.rank} · ${coin.name}` : coin.name }))} />
-                </>
-              )}
-            </StagePanel>
-          </Suspense>
+          <LoadBlock
+            stage="trending"
+            lead={<p className={styles.plain}>The coins people looked up most in the last day. Popular does not mean safe.</p>}
+            height={COIN_LIST_HEIGHT}
+            load={trending}
+          >
+            {(coins) => <CoinList coins={coins.map((coin) => ({ ...coin, note: coin.rank ? `Rank ${coin.rank} · ${coin.name}` : coin.name }))} />}
+          </LoadBlock>
         </Panel>
       </div>
     </StageProvider>

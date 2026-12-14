@@ -1,15 +1,20 @@
+/**
+ * One row on wide screens and one pill per row on phones, never a wrap that depends on the figures, so the strip is
+ * exactly as tall as its loader: 30px, or 106px below the loaders' 600px phone width. */
 .strip {
   display: flex;
-  flex-wrap: wrap;
+  align-items: flex-start;
   gap: 8px;
-  min-height: 30px;
 }
 
 .pill {
   display: inline-flex;
+  flex: 0 1 auto;
   align-items: center;
   gap: 7px;
+  min-width: 0;
   height: 30px;
+  overflow: hidden;
   padding: 0 6px 0 12px;
   border-radius: var(--radius-pill);
   background: var(--sunken);
@@ -27,6 +32,12 @@
 .pill b {
   color: var(--text);
   font-weight: 600;
+}
+
+@media (max-width: 600px) {
+  .strip {
+    flex-direction: column;
+  }
 }
 
 /** Five equal columns on wide screens; two on mid-size ones with the last card across both; one on phones. */

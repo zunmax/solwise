@@ -1,18 +1,42 @@
-/** Fills the rest of its panel or grid cell, so an empty or failed state can centre itself in that space. */
 .reveal {
+  position: relative;
   display: flex;
-  flex: 1;
   flex-direction: column;
   gap: 16px;
   min-width: 0;
-  /** `backwards`, not `both`: a kept end transform would trap info popovers under the next block. */
-  animation: settle 500ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
 }
 
-/** The content settles into the space the Lattice loader held for it. */
-@keyframes settle {
-  from {
-    opacity: 0;
-    transform: scale(0.97);
+/**
+ * A block without a size fills the rest of its panel or grid cell, so an empty or failed state can centre itself in
+ * that space. A sized block takes its flex from BlockSize.module.css instead. */
+.stretch {
+  flex: 1;
+}
+
+/** The sized part under a lead, laid out like a sized block. */
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+/**
+ * The content develops like a photo print: faint, grey and blurred, then sharp and in full colour. `backwards`, not
+ * `both`: a kept transform or filter would trap info popovers under the next block. */
+.reveal > * {
+  animation: develop 950ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+@keyframes develop {
+  0% {
+    opacity: 0.35;
+    filter: grayscale(1) blur(4px) contrast(0.6);
+    transform: scale(1.015);
+  }
+
+  45% {
+    opacity: 1;
+    filter: grayscale(0.5) blur(1.5px) contrast(0.85);
   }
 }

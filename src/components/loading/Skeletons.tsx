@@ -1,70 +1,96 @@
 "use client";
 
-import { useEffect, useState, type CSSProperties } from "react";
+import type { ReactNode } from "react";
+import grid from "@/components/dashboard/PageGrid.module.css";
+import { STAT_CARD_HEIGHT } from "./blockHeights";
+import { blockSize, type BlockSize } from "./blockSize";
 import { useStages } from "./Stages";
 import styles from "./Skeletons.module.css";
 
-/** Boxes shorter than this, such as the Overview market line, get the small inline loader. */
-const INLINE_HEIGHT = 60;
-/** Ripple order of each cell, from the outside in, and the order the 4 × 4 and 3 × 3 grids light up in. */
-const RIPPLE_4 = [3, 2, 2, 3, 2, 1, 1, 2, 2, 1, 1, 2, 3, 2, 2, 3];
-const RIPPLE_3 = [2, 1, 2, 1, 0, 1, 2, 1, 2];
+/** Boxes shorter than this, such as the Overview market line or a goal card's figure, get the small inline owl. */
+const INLINE_HEIGHT = 100;
 
-/** Seconds since the page's loads began, or since this loader appeared outside a page's steps. */
-function useElapsed(startedAt: number | undefined) {
-  const [now, setNow] = useState<number | null>(null);
-  const [mountedAt] = useState(() => (typeof performance === "undefined" ? 0 : performance.now()));
-  useEffect(() => {
-    const timer = setInterval(() => setNow(performance.now()), 100);
-    return () => clearInterval(timer);
-  }, []);
-  return now === null ? 0 : Math.max(0, (now - (startedAt ?? mountedAt)) / 1000);
-}
+/** A loader shaped by a copy of its content has no height of its own; its owl takes the size of a card-sized box. */
+const COVER_HEIGHT = 300;
 
-/**
- * What the box is waiting for: its own step when given, else the page's first step still loading, else the page
- * itself when there are no steps. */
+/** The owl grows with the box it waits in. */
+const owlSize = (height: number) => (height < INLINE_HEIGHT ? 22 : height < 200 ? 40 : height < 340 ? 52 : 56);
+
+/** "Dollar yields" reads "dollar yields" inside a sentence, while "SOL / USDC pools" keeps its capitals. */
+const inSentence = (label: string) => (/^[A-Z][a-z]/.test(label) ? label[0].toLowerCase() + label.slice(1) : label);
+
+/** What the box is waiting for: its own step when given, else the page's first step still loading, else the page itself. */
 function useWaitingFor(stage: string | undefined) {
   const context = useStages();
   const steps = context?.stages ?? [];
-  const named = stage ? steps.find((step) => step.id === stage) : undefined;
-  const pending = named ?? steps.find((step) => !context?.outcomes[step.id]);
-  return {
-    label: pending?.label ?? "Loading this page",
-    source: pending?.source ?? null,
-    startedAt: context?.startedAt,
-  };
+  const step = (stage ? steps.find((entry) => entry.id === stage) : undefined) ?? steps.find((entry) => !context?.outcomes[entry.id]);
+  return step ? `Looking up ${inSentence(step.label)}` : "Loading this page";
 }
 
 /**
- * The Lattice loader: a grid of cells lit in a ripple, with what is loading, where it comes from and how long it has
- * taken. It has the height of the content it stands for, so nothing jumps when the data arrives. */
-export function BlockSkeleton({ height, stage }: { height: number; stage?: string }) {
-  const { label, source, startedAt } = useWaitingFor(stage);
-  const seconds = useElapsed(startedAt);
-  const inline = height < INLINE_HEIGHT;
+ * How the loader gets its size: from a block size, from a block size under a lead of text that needs no data, or from
+ * `shape`, a copy of the content without its data, such as a goal card without its figure. */
+export type LoaderSize = (BlockSize & { lead?: ReactNode }) | { shape: ReactNode };
+
+function Owl({ size, text }: { size: number; text: string }) {
   return (
-    <div className={inline ? `${styles.loader} ${styles.inline}` : styles.loader} style={{ height }} aria-hidden="true">
-      <span className={styles.lattice}>
-        {(inline ? RIPPLE_3 : RIPPLE_4).map((ring, index) => (
-          <i key={index} style={{ "--ring": ring } as CSSProperties} />
-        ))}
-      </span>
-      <span className={styles.caption}>
-        <b>{label}</b>
-        {source && <small>{source}</small>}
-        <span className={`${styles.time} tabular`}>{seconds.toFixed(1)}s</span>
-      </span>
+    <>
+      <svg className={styles.owl} width={size} height={size} viewBox="0 0 88 88">
+        <path d="M18 22 L24 10 L32 20 Z M70 22 L64 10 L56 20 Z" fill="currentColor" />
+        <g className={styles.eyes}>
+          <circle cx="30" cy="40" r="15" fill="none" stroke="currentColor" strokeWidth="6" />
+          <circle cx="58" cy="40" r="15" fill="none" stroke="currentColor" strokeWidth="6" />
+          <circle className={styles.pupil} cx="30" cy="40" r="6" />
+          <circle className={styles.pupil} cx="58" cy="40" r="6" />
+        </g>
+        <path d="M37 62 L44 70 L56 56" fill="none" stroke="currentColor" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+      <span className={styles.say}>{text}</span>
+    </>
+  );
+}
+
+/**
+ * Owl watch: the Solwise owl looks around and blinks while the line says what it is looking up. The loader covers the
+ * whole block and keeps the size its content will have, so nothing jumps when the data arrives. */
+export function BlockSkeleton({ stage, ...size }: LoaderSize & { stage?: string }) {
+  const text = useWaitingFor(stage);
+  if ("shape" in size || size.lead !== undefined) {
+    /** The hidden copy lays out exactly like the content, and the owl covers it. */
+    const sizing = "shape" in size ? null : blockSize(size);
+    return (
+      <div className={styles.covered} aria-hidden="true">
+        <div className={styles.shape}>
+          {"shape" in size ? (
+            size.shape
+          ) : (
+            <>
+              {size.lead}
+              <div className={sizing!.className} style={sizing!.style} />
+            </>
+          )}
+        </div>
+        <div className={`${styles.loader} ${styles.cover}`}>
+          <Owl size={owlSize("shape" in size ? COVER_HEIGHT : size.height)} text={text} />
+        </div>
+      </div>
+    );
+  }
+  const sizing = blockSize(size);
+  const inline = size.height < INLINE_HEIGHT;
+  return (
+    <div className={`${styles.loader} ${inline ? styles.inline : ""} ${sizing.className}`} style={sizing.style} aria-hidden="true">
+      <Owl size={owlSize(size.height)} text={text} />
     </div>
   );
 }
 
-/** Three stat-card loaders in the stat row's grid. */
+/** Three stat-card loaders in the stat row's grid, each the height of a stat card. */
 export function StatsSkeleton({ stage }: { stage?: string }) {
   return (
-    <div className={styles.stats}>
+    <div className={grid.stats}>
       {[0, 1, 2].map((card) => (
-        <BlockSkeleton key={card} height={176} stage={stage} />
+        <BlockSkeleton key={card} height={STAT_CARD_HEIGHT} stage={stage} />
       ))}
     </div>
   );

@@ -10,8 +10,9 @@ import { Panel } from "@/components/dashboard/Panel";
 import { PlannerControls } from "@/components/dashboard/PlannerControls";
 import { StatCard } from "@/components/dashboard/StatCard";
 import { PageTour, type TourStep } from "@/components/learn/PageTour";
+import { LINE_CHART_HEIGHT, LINE_CHART_PHONE_HEIGHT, RANKED_BARS_HEIGHT, STAT_CARD_HEIGHT, tableHeight } from "@/components/loading/blockHeights";
+import { LoadBlock } from "@/components/loading/LoadBlock";
 import { BlockSkeleton, StatsSkeleton } from "@/components/loading/Skeletons";
-import { StagePanel } from "@/components/loading/StagePanel";
 import { StageTrace } from "@/components/loading/StageTrace";
 import { StageProvider, type Stage } from "@/components/loading/Stages";
 import { PageHeader } from "@/components/shell/PageHeader";
@@ -100,127 +101,116 @@ async function Planner({ searchParams }: Pick<PageProps<"/lp">, "searchParams">)
         ]}
       />
       <div className={grid.stats}>
-        <Suspense fallback={<BlockSkeleton height={176} stage="pools" />}>
-          <StagePanel stage="pools" load={pairPools}>
-            {({ pools }) => (
+        <LoadBlock stage="pools" height={STAT_CARD_HEIGHT} load={pairPools}>
+          {({ pools }) => (
+            <StatCard
+              icon="Stack2Bulk"
+              title="Pools compared"
+              note="Orca, Raydium and Meteora"
+              info={INFO.pools}
+              metrics={[
+                { value: String(pools.length), label: "Pools" },
+                { value: formatUsd(pools.reduce((sum, pool) => sum + pool.reserveUsd, 0)), label: "Reserves" },
+              ]}
+            />
+          )}
+        </LoadBlock>
+        <LoadBlock stage="fees" height={STAT_CARD_HEIGHT} load={Promise.all([pairPools, fees])}>
+          {([{ pools }, feeByPool]) => {
+            const rates = pools.flatMap((pool) => (feeByPool[pool.address] ? [feeByPool[pool.address].feeRate * 100] : []));
+            return (
               <StatCard
-                icon="Stack2Bulk"
-                title="Pools compared"
-                note="Orca, Raydium and Meteora"
-                info={INFO.pools}
+                icon="ReceiptDollarBulk"
+                title="Fee tiers"
+                term="swapFee"
+                tour="lp-fees"
+                note="Read from each pool account"
+                info={INFO.fees}
+                badge={{ label: `${rates.length} of ${pools.length} known`, tone: rates.length === pools.length ? "good" : "neutral" }}
+                metrics={
+                  rates.length
+                    ? [
+                        { value: formatPercent(Math.min(...rates)), label: "Lowest" },
+                        { value: formatPercent(Math.max(...rates)), label: "Highest" },
+                      ]
+                    : [{ value: "None", label: "Known" }]
+                }
+              />
+            );
+          }}
+        </LoadBlock>
+        <LoadBlock stage="history" height={STAT_CARD_HEIGHT} load={history}>
+          {({ prices }) => {
+            if (prices.length < 2) {
+              return (
+                <StatCard icon="ChartLineBulk" title="Price move" note={`${baseSymbol} in ${quoteSymbol}`} info={INFO.price} metrics={[]} tour="lp-price" />
+              );
+            }
+            const change = (prices[prices.length - 1].price / prices[0].price - 1) * 100;
+            return (
+              <StatCard
+                icon="ChartLineBulk"
+                title="Price move"
+                tour="lp-price"
+                note={`${baseSymbol} in ${quoteSymbol}, ${prices.length} days`}
+                info={INFO.price}
+                badge={{ label: formatPercent(change, true), tone: Math.abs(change) < 5 ? "good" : "warn" }}
                 metrics={[
-                  { value: String(pools.length), label: "Pools" },
-                  { value: formatUsd(pools.reduce((sum, pool) => sum + pool.reserveUsd, 0)), label: "Reserves" },
+                  { value: formatRatio(prices[0].price, quoteSymbol), label: "Then" },
+                  { value: formatRatio(prices[prices.length - 1].price, quoteSymbol), label: "Now" },
                 ]}
               />
-            )}
-          </StagePanel>
-        </Suspense>
-        <Suspense fallback={<BlockSkeleton height={176} stage="fees" />}>
-          <StagePanel stage="fees" load={Promise.all([pairPools, fees])}>
-            {([{ pools }, feeByPool]) => {
-              const rates = pools.flatMap((pool) => (feeByPool[pool.address] ? [feeByPool[pool.address].feeRate * 100] : []));
-              return (
-                <StatCard
-                  icon="ReceiptDollarBulk"
-                  title="Fee tiers"
-                  term="swapFee"
-                  tour="lp-fees"
-                  note="Read from each pool account"
-                  info={INFO.fees}
-                  badge={{ label: `${rates.length} of ${pools.length} known`, tone: rates.length === pools.length ? "good" : "neutral" }}
-                  metrics={
-                    rates.length
-                      ? [
-                          { value: formatPercent(Math.min(...rates)), label: "Lowest" },
-                          { value: formatPercent(Math.max(...rates)), label: "Highest" },
-                        ]
-                      : [{ value: "None", label: "Known" }]
-                  }
-                />
-              );
-            }}
-          </StagePanel>
-        </Suspense>
-        <Suspense fallback={<BlockSkeleton height={176} stage="history" />}>
-          <StagePanel stage="history" load={history}>
-            {({ prices }) => {
-              if (prices.length < 2) {
-                return (
-                  <StatCard icon="ChartLineBulk" title="Price move" note={`${baseSymbol} in ${quoteSymbol}`} info={INFO.price} metrics={[]} tour="lp-price" />
-                );
-              }
-              const change = (prices[prices.length - 1].price / prices[0].price - 1) * 100;
-              return (
-                <StatCard
-                  icon="ChartLineBulk"
-                  title="Price move"
-                  tour="lp-price"
-                  note={`${baseSymbol} in ${quoteSymbol}, ${prices.length} days`}
-                  info={INFO.price}
-                  badge={{ label: formatPercent(change, true), tone: Math.abs(change) < 5 ? "good" : "warn" }}
-                  metrics={[
-                    { value: formatRatio(prices[0].price, quoteSymbol), label: "Then" },
-                    { value: formatRatio(prices[prices.length - 1].price, quoteSymbol), label: "Now" },
-                  ]}
-                />
-              );
-            }}
-          </StagePanel>
-        </Suspense>
+            );
+          }}
+        </LoadBlock>
       </div>
       <Panel icon="ArrowsExchangeBulk" title={`${pair.label} pools`} info={INFO.table} tour="lp-table">
-        <Suspense fallback={<BlockSkeleton height={44 + 64 * 6} stage="history" />}>
-          <StagePanel load={rows}>
-            {(planned) =>
-              planned.length ? <LpTable rows={planned} /> : <EmptyState icon="ArrowsExchangeBulk">No pools with $50k or more in reserves</EmptyState>
-            }
-          </StagePanel>
-        </Suspense>
+        <LoadBlock waitsFor="history" height={tableHeight(6)} load={rows}>
+          {(planned) =>
+            planned.length ? <LpTable rows={planned} /> : <EmptyState icon="ArrowsExchangeBulk">No pools with $50k or more in reserves</EmptyState>
+          }
+        </LoadBlock>
       </Panel>
       <div className={grid.pair}>
         <Panel icon="ListBulk" title="Fees earned by pool" info={INFO.feesChart} term="feesEarned" tour="lp-chart">
-          <Suspense fallback={<BlockSkeleton height={360} stage="history" />}>
-            <StagePanel load={rows}>
-              {(planned) => {
-                const earning = planned.filter((row) => (row.feesUsd ?? 0) > 0);
-                if (!earning.length) return <EmptyState icon="ListBulk">No fee estimates yet</EmptyState>;
-                return (
-                  <RankedBars
-                    description={`Estimated fees for a ${formatUsd(depositUsd)} deposit in each pool`}
-                    labelHeading="Pool"
-                    valueHeading="Fees"
-                    rows={earning.map((row) => ({
-                      id: row.address,
-                      label: row.kind,
-                      /** The fee and reserve tell apart pools of one DEX, and match the table's columns. */
-                      detail: `${formatPercent(row.feeRate! * 100)} fee · ${formatUsd(row.reserveUsd)} reserve`,
-                      value: row.feesUsd!,
-                      display: formatUsd(row.feesUsd!),
-                    }))}
-                  />
-                );
-              }}
-            </StagePanel>
-          </Suspense>
+          {/** Stretches to the price chart beside it on wide screens, so both panels share one height. */}
+          <LoadBlock waitsFor="history" height={RANKED_BARS_HEIGHT} fit="fill" load={rows}>
+            {(planned) => {
+              const earning = planned.filter((row) => (row.feesUsd ?? 0) > 0);
+              if (!earning.length) return <EmptyState icon="ListBulk">No fee estimates yet</EmptyState>;
+              return (
+                <RankedBars
+                  description={`Estimated fees for a ${formatUsd(depositUsd)} deposit in each pool`}
+                  labelHeading="Pool"
+                  valueHeading="Fees"
+                  rows={earning.map((row) => ({
+                    id: row.address,
+                    label: row.kind,
+                    /** The fee and reserve tell apart pools of one DEX, and match the table's columns. */
+                    detail: `${formatPercent(row.feeRate! * 100)} fee · ${formatUsd(row.reserveUsd)} reserve`,
+                    value: row.feesUsd!,
+                    display: formatUsd(row.feesUsd!),
+                  }))}
+                />
+              );
+            }}
+          </LoadBlock>
         </Panel>
         <Panel icon="ChartLineBulk" title={`${baseSymbol} in ${quoteSymbol}`} info={INFO.price}>
-          <Suspense fallback={<BlockSkeleton height={406} stage="history" />}>
-            <StagePanel stage="history" load={history}>
-              {({ prices }) => {
-                if (prices.length < 2) return <EmptyState icon="ChartLineBulk">No price history yet</EmptyState>;
-                const values = prices.map((point) => point.price);
-                return (
-                  <LineChart
-                    description={`Price of ${baseSymbol} in ${quoteSymbol} over ${prices.length} days`}
-                    unit={quoteSymbol}
-                    points={prices.map((point) => ({ time: point.time, value: point.price }))}
-                    ticks={niceTicks(Math.min(...values), Math.max(...values)).map((value) => ({ value, label: formatRatio(value, "") }))}
-                  />
-                );
-              }}
-            </StagePanel>
-          </Suspense>
+          <LoadBlock stage="history" height={LINE_CHART_HEIGHT} phoneHeight={LINE_CHART_PHONE_HEIGHT} load={history}>
+            {({ prices }) => {
+              if (prices.length < 2) return <EmptyState icon="ChartLineBulk">No price history yet</EmptyState>;
+              const values = prices.map((point) => point.price);
+              return (
+                <LineChart
+                  description={`Price of ${baseSymbol} in ${quoteSymbol} over ${prices.length} days`}
+                  unit={quoteSymbol}
+                  points={prices.map((point) => ({ time: point.time, value: point.price }))}
+                  ticks={niceTicks(Math.min(...values), Math.max(...values)).map((value) => ({ value, label: formatRatio(value, "") }))}
+                />
+              );
+            }}
+          </LoadBlock>
         </Panel>
       </div>
     </StageProvider>

@@ -36,7 +36,7 @@ Solwise is a Solana trading and risk dashboard built on the Coingecko API. It ra
 | `src/app` | One folder per section, plus the root layout with the fixed sidebar. |
 | `src/app/api` | JSON routes. They validate input and shape the response, nothing else. |
 | `src/components/shell` | Sidebar (a drawer on narrow screens), page header, wallet address search. |
-| `src/components/loading` | `StageProvider`, `StagePanel` and skeletons that make each section stream in panel by panel. |
+| `src/components/loading` | `StageProvider`, `LoadBlock`, `StagePanel`, the owl loader and the block heights that make each section stream in panel by panel. |
 | `src/components/dashboard` | Stat cards, panels, tables, lists, issuer-power matrix, loan cards, planner controls. |
 | `src/components/charts` | Loopo's bar chart, line chart and ranked list, all plain SVG and CSS. |
 | `src/components/learn` | The first-visit question, guided tours, learning-mode terms, the Learn pages' path, steps and settings, and the saved learning preferences. |
@@ -108,7 +108,13 @@ flowchart TD
 
 ### Loading panel by panel
 
-Each section only loads its own data, listed as steps in the page's `STAGES`. Every panel streams on its own, so a slow or failing source blanks only its panel. Each placeholder is the Lattice loader (`BlockSkeleton`): a small grid of green cells lit in a ripple, with the name and source of the step it waits for (its `stage` prop, or the page's first step still loading) and the seconds since the page's loads began. Boxes under 60px tall, such as the Overview market line, get a small inline version. The arriving content settles in from 97% scale. A sidebar link shows a spinner while its page loads (`useLinkStatus`). With reduced motion on, animations run once instead of looping.
+Each section only loads its own data, listed as steps in the page's `STAGES`. Every panel streams on its own, so a slow or failing source blanks only its panel. A sidebar link shows a spinner while its page loads (`useLinkStatus`). With reduced motion on, animations run once instead of looping.
+
+- **`LoadBlock`** wraps one streamed block: a `Suspense` whose fallback is the loader, around a `StagePanel` that awaits the data and renders it. Its `stage` marks that step done; `waitsFor` only names the step in the loader, for a block that reuses another block's data.
+- **Owl watch** (`BlockSkeleton`) is the loader: the Solwise owl looks around and blinks beside "Looking up …", naming the block's step, or the page's first step still loading. Boxes under 100px tall, such as the Overview market line and the goal cards' figures, get a small inline owl.
+- **Develop reveal:** when the data arrives, the content develops like a photo print: faint, grey and blurred at first, then sharp and in full colour within a second.
+- **Fixed sizes:** the owl covers the whole block, and the loader and the arrived content share one size (`BlockSize`): a height, an optional phone height for widths up to 600px, and a fit. `fixed` holds the height exactly, `fill` also stretches to a taller neighbour in the same row, and `grow` is a minimum for lists whose length is not known, such as loans. The heights live in `blockHeights.ts` and must match each component's CSS. Tables fill their box and scroll inside it, and stat cards are always 176px.
+- **Shapes and leads:** a block whose size depends on its text gets its size from a hidden copy instead. `shape` is the content without its data, such as a goal card without its figure, whose figure slot is a fixed 86px. `lead` is text above a sized block that needs no data, such as a chart's explaining line. The owl covers the copy, so the loader is exactly the content's size at every width.
 
 `StageProvider` records each step as done or failed, and when, as `StageDone` runs inside the streamed panel. `StageMarker` marks a step whose data only feeds a later one, such as the yield finder's platform rates before its safety scores.
 
@@ -122,8 +128,8 @@ Pages with a choice in the URL (pair, coin, exposure, wallet) key their `StagePr
 ```mermaid
 flowchart LR
   P[Page] --> SP[StageProvider: steps]
-  P --> S1["Suspense > StagePanel step 1"]
-  P --> S2["Suspense > StagePanel step 2"]
+  P --> S1["LoadBlock step 1"]
+  P --> S2["LoadBlock step 2"]
   S1 -- data arrives --> D1[StageDone marks step 1]
   S2 -- data arrives --> D2[StageDone marks step 2]
   D1 --> SP

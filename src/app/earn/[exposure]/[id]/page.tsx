@@ -16,6 +16,9 @@ import grid from "@/components/dashboard/PageGrid.module.css";
 import { Panel } from "@/components/dashboard/Panel";
 import { SafetyBreakdown } from "@/components/dashboard/SafetyBreakdown";
 import { StatCard } from "@/components/dashboard/StatCard";
+import { LINE_CHART_HEIGHT, LINE_CHART_PHONE_HEIGHT, tableHeight } from "@/components/loading/blockHeights";
+import type { BlockSize } from "@/components/loading/blockSize";
+import { LoadBlock } from "@/components/loading/LoadBlock";
 import { BlockSkeleton, StatsSkeleton } from "@/components/loading/Skeletons";
 import { StagePanel } from "@/components/loading/StagePanel";
 import { StageTrace } from "@/components/loading/StageTrace";
@@ -151,6 +154,16 @@ const DETAIL_TITLES: Partial<Record<ScoredOpportunity["kind"], string>> = {
   "stablecoin-pool": "What backs the Earn Pool",
 };
 
+/**
+ * One table that fills the box and scrolls, except Hylo's three stacked tables, whose height is that of its fixed set of
+ * pools and LSTs and grows only if Hylo adds one. */
+/** Three headed tables: five collateral pools, five leveraged tokens, and the LST check at the table's 200px minimum. */
+const HYLO_DETAILS_HEIGHT = 1077;
+
+function detailSize(kind: ScoredOpportunity["kind"]): BlockSize {
+  return kind === "stablecoin-pool" ? { height: HYLO_DETAILS_HEIGHT, fit: "grow" } : { height: tableHeight(4) };
+}
+
 async function OptionDetail({ params }: Pick<PageProps<"/earn/[exposure]/[id]">, "params">) {
   const { exposure, id } = await params;
   const option = findOption(exposure, id);
@@ -239,31 +252,27 @@ async function OptionDetail({ params }: Pick<PageProps<"/earn/[exposure]/[id]">,
         </Panel>
       </div>
       <Panel icon="ChartLineBulk" title={`Price, last ${HISTORY_DAYS} days`} info={INFO.history}>
-        <Suspense fallback={<BlockSkeleton height={406} stage="history" />}>
-          <StagePanel stage="history" load={history}>
-            {(chart) => {
-              if (!chart || chart.points.length < 2) return <EmptyState icon="ChartLineBulk">CoinGecko has no price history for it</EmptyState>;
-              const prices = chart.points.map((point) => point.price);
-              const label = (value: number) => (chart.inSol ? formatRatio(value, "SOL") : formatPrice(value));
-              return (
-                <LineChart
-                  description={`${chart.symbol} price over the last ${HISTORY_DAYS} days`}
-                  unit={chart.inSol ? "SOL" : undefined}
-                  points={chart.points.map((point) => ({ time: point.time, value: point.price }))}
-                  ticks={niceTicks(Math.min(...prices), Math.max(...prices)).map((value) => ({ value, label: label(value) }))}
-                />
-              );
-            }}
-          </StagePanel>
-        </Suspense>
+        <LoadBlock stage="history" height={LINE_CHART_HEIGHT} phoneHeight={LINE_CHART_PHONE_HEIGHT} load={history}>
+          {(chart) => {
+            if (!chart || chart.points.length < 2) return <EmptyState icon="ChartLineBulk">CoinGecko has no price history for it</EmptyState>;
+            const prices = chart.points.map((point) => point.price);
+            const label = (value: number) => (chart.inSol ? formatRatio(value, "SOL") : formatPrice(value));
+            return (
+              <LineChart
+                description={`${chart.symbol} price over the last ${HISTORY_DAYS} days`}
+                unit={chart.inSol ? "SOL" : undefined}
+                points={chart.points.map((point) => ({ time: point.time, value: point.price }))}
+                ticks={niceTicks(Math.min(...prices), Math.max(...prices)).map((value) => ({ value, label: label(value) }))}
+              />
+            );
+          }}
+        </LoadBlock>
       </Panel>
       {DETAIL_TITLES[loaded.kind] && (
         <Panel icon="ListBulk" title={DETAIL_TITLES[loaded.kind]!} info={INFO.details}>
-          <Suspense fallback={<BlockSkeleton height={44 + 64 * 4} stage="details" />}>
-            <StagePanel stage="details" load={details}>
-              {(content) => content ?? <EmptyState icon="ListBulk">No more detail from the platform</EmptyState>}
-            </StagePanel>
-          </Suspense>
+          <LoadBlock stage="details" {...detailSize(loaded.kind)} load={details}>
+            {(content) => content ?? <EmptyState icon="ListBulk">No more detail from the platform</EmptyState>}
+          </LoadBlock>
         </Panel>
       )}
     </StageProvider>

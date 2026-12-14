@@ -9,8 +9,10 @@ import { PlannerControls } from "@/components/dashboard/PlannerControls";
 import { PlatformTable } from "@/components/dashboard/PlatformTable";
 import { StatCard } from "@/components/dashboard/StatCard";
 import { PageTour, type TourStep } from "@/components/learn/PageTour";
+import { STAT_CARD_HEIGHT, tableHeight } from "@/components/loading/blockHeights";
+import { LoadBlock } from "@/components/loading/LoadBlock";
 import { BlockSkeleton, StatsSkeleton } from "@/components/loading/Skeletons";
-import { StageMarker, StagePanel } from "@/components/loading/StagePanel";
+import { StageMarker } from "@/components/loading/StagePanel";
 import { StageTrace } from "@/components/loading/StageTrace";
 import { StageProvider, type Stage } from "@/components/loading/Stages";
 import { PageHeader } from "@/components/shell/PageHeader";
@@ -107,100 +109,90 @@ async function Finder({ searchParams }: Pick<PageProps<"/earn">, "searchParams">
         <StageMarker stage="rates" load={sourced} />
       </Suspense>
       <div className={grid.stats}>
-        <Suspense fallback={<BlockSkeleton height={176} stage="options" />}>
-          <StagePanel stage="options" load={options}>
-            {({ rows }) => {
-              const best = highestYield(rows);
-              return (
-                <StatCard
-                  icon="CrownBulk"
-                  title="Highest yield"
-                  term="yield"
-                  tour="earn-highest"
-                  note={best ? `${best.name}, ${best.platform}` : "No scored option of $1M or more"}
-                  info={INFO.best}
-                  badge={best ? { label: `Safety ${best.safety.score}%`, tone: best.safety.band.tone } : undefined}
-                  metrics={best ? [{ value: formatPercent(rankingYield(best)!), label: "Yield" }] : []}
-                  meter={best ? { share: best.safety.score! / 100, label: "Safety score out of 100" } : undefined}
-                  empty="No option to show"
-                />
-              );
-            }}
-          </StagePanel>
-        </Suspense>
-        <Suspense fallback={<BlockSkeleton height={176} stage="options" />}>
-          <StagePanel stage="options" load={options}>
-            {({ rows }) => {
-              const top = safestOption(rows);
-              return (
-                <StatCard
-                  icon="ShieldBulk"
-                  title="Safest"
-                  term="safety"
-                  tour="earn-safest"
-                  note={top ? `${top.name}, ${top.platform}` : "No option here passes the Safe rule"}
-                  info={INFO.safest}
-                  metrics={
-                    top
-                      ? [
-                          { value: `${top.safety.score}%`, label: "Safety" },
-                          { value: rankingYield(top) === null ? "No figure" : formatPercent(rankingYield(top)!), label: "Yield" },
-                        ]
-                      : []
-                  }
-                  meter={top ? { share: top.safety.score! / 100, label: "Safety score out of 100" } : undefined}
-                  empty="No option to show"
-                />
-              );
-            }}
-          </StagePanel>
-        </Suspense>
-        <Suspense fallback={<BlockSkeleton height={176} stage="options" />}>
-          <StagePanel stage="options" load={options}>
-            {({ rows, unavailable }) => (
+        <LoadBlock stage="options" height={STAT_CARD_HEIGHT} load={options}>
+          {({ rows }) => {
+            const best = highestYield(rows);
+            return (
               <StatCard
-                icon="Stack2Bulk"
-                title="Options"
-                note={risk.rule}
-                info={INFO.count}
-                badge={unavailable.length ? { label: `${unavailable.join(", ")} unavailable`, tone: "warn" } : undefined}
-                metrics={[
-                  { value: String(rows.length), label: "Options" },
-                  {
-                    value: formatUsd(rows.reduce((sum, row) => sum + (row.kind === "vault" ? 0 : (row.sizeUsd ?? 0)), 0)),
-                    label: "In them",
-                  },
-                ]}
+                icon="CrownBulk"
+                title="Highest yield"
+                term="yield"
+                tour="earn-highest"
+                note={best ? `${best.name}, ${best.platform}` : "No scored option of $1M or more"}
+                info={INFO.best}
+                badge={best ? { label: `Safety ${best.safety.score}%`, tone: best.safety.band.tone } : undefined}
+                metrics={best ? [{ value: formatPercent(rankingYield(best)!), label: "Yield" }] : []}
+                meter={best ? { share: best.safety.score! / 100, label: "Safety score out of 100" } : undefined}
+                empty="No option to show"
               />
-            )}
-          </StagePanel>
-        </Suspense>
+            );
+          }}
+        </LoadBlock>
+        <LoadBlock stage="options" height={STAT_CARD_HEIGHT} load={options}>
+          {({ rows }) => {
+            const top = safestOption(rows);
+            return (
+              <StatCard
+                icon="ShieldBulk"
+                title="Safest"
+                term="safety"
+                tour="earn-safest"
+                note={top ? `${top.name}, ${top.platform}` : "No option here passes the Safe rule"}
+                info={INFO.safest}
+                metrics={
+                  top
+                    ? [
+                        { value: `${top.safety.score}%`, label: "Safety" },
+                        { value: rankingYield(top) === null ? "No figure" : formatPercent(rankingYield(top)!), label: "Yield" },
+                      ]
+                    : []
+                }
+                meter={top ? { share: top.safety.score! / 100, label: "Safety score out of 100" } : undefined}
+                empty="No option to show"
+              />
+            );
+          }}
+        </LoadBlock>
+        <LoadBlock stage="options" height={STAT_CARD_HEIGHT} load={options}>
+          {({ rows, unavailable }) => (
+            <StatCard
+              icon="Stack2Bulk"
+              title="Options"
+              note={risk.rule}
+              info={INFO.count}
+              badge={unavailable.length ? { label: `${unavailable.join(", ")} unavailable`, tone: "warn" } : undefined}
+              metrics={[
+                { value: String(rows.length), label: "Options" },
+                {
+                  value: formatUsd(rows.reduce((sum, row) => sum + (row.kind === "vault" ? 0 : (row.sizeUsd ?? 0)), 0)),
+                  label: "In them",
+                },
+              ]}
+            />
+          )}
+        </LoadBlock>
       </div>
       <Panel icon="ListBulk" title={`${exposure.label} options by yield`} info={INFO.table} tour="earn-table">
-        <Suspense fallback={<BlockSkeleton height={44 + 64 * 8.5} stage="options" />}>
-          <StagePanel stage="options" load={tableData}>
-            {({ rows, platformFacts }) =>
-              rows.length ? (
-                <OpportunityTable rows={rows} platforms={platformFacts} />
-              ) : (
-                <EmptyState icon="ListBulk">No option matches this risk level</EmptyState>
-              )
-            }
-          </StagePanel>
-        </Suspense>
+        <LoadBlock stage="options" height={tableHeight(8.5)} load={tableData}>
+          {({ rows, platformFacts }) =>
+            rows.length ? (
+              <OpportunityTable rows={rows} platforms={platformFacts} />
+            ) : (
+              <EmptyState icon="ListBulk">No option matches this risk level</EmptyState>
+            )
+          }
+        </LoadBlock>
       </Panel>
       <Panel icon="BuildingStoreBulk" title="Platforms by TVL" info={INFO.platforms} term="tvl" tour="earn-platforms">
-        <Suspense fallback={<BlockSkeleton height={44 + 64 * 8.5} stage="platforms" />}>
-          <StagePanel stage="platforms" load={platforms}>
-            {(coins) => (
-              <PlatformTable
-                rows={[...EARN_PLATFORMS]
-                  .sort((a, b) => (coins[b.coinId]?.tvlUsd ?? 0) - (coins[a.coinId]?.tvlUsd ?? 0))
-                  .map((platform) => ({ name: platform.name, note: platform.does, token: coins[platform.coinId] ?? null }))}
-              />
-            )}
-          </StagePanel>
-        </Suspense>
+        <LoadBlock stage="platforms" height={tableHeight(8.5)} load={platforms}>
+          {(coins) => (
+            <PlatformTable
+              rows={[...EARN_PLATFORMS]
+                .sort((a, b) => (coins[b.coinId]?.tvlUsd ?? 0) - (coins[a.coinId]?.tvlUsd ?? 0))
+                .map((platform) => ({ name: platform.name, note: platform.does, token: coins[platform.coinId] ?? null }))}
+            />
+          )}
+        </LoadBlock>
       </Panel>
     </StageProvider>
   );

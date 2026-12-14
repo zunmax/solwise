@@ -2,6 +2,8 @@
  * Row height 64px: eight rows and half of the ninth, plus the 44px header. At least as tall as the empty state, so a
  * one-row table and an empty one keep the same box. */
 .wrap {
+  /** Fills a loading block's reserved height and scrolls inside it, so a short table keeps its frame. */
+  flex: 1 1 auto;
   min-height: 200px;
   max-height: calc(44px + 64px * 8.5);
   overflow-x: auto;

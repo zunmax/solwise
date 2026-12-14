@@ -61,9 +61,23 @@
   line-height: 1.55;
 }
 
-/** Pushed to the bottom block, so every card's number lines up whatever the length of its explanation. */
-.value {
+/**
+ * Pushed to the bottom, so every card's number lines up whatever the length of its explanation. 86px holds the number's
+ * line, the gap and the note's two lines, with or without a figure, so the card is the same size while it loads. */
+.figure {
+  display: flex;
+  flex-direction: column;
+  height: 86px;
   margin-top: auto;
+}
+
+.figureBody {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.value {
   padding-top: 6px;
   color: var(--text);
   font-size: 30px;

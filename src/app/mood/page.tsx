@@ -9,7 +9,9 @@ import type { Info } from "@/components/dashboard/InfoButton";
 import { Panel } from "@/components/dashboard/Panel";
 import { StatCard } from "@/components/dashboard/StatCard";
 import { PageTour, type TourStep } from "@/components/learn/PageTour";
-import { BlockSkeleton, StatsSkeleton } from "@/components/loading/Skeletons";
+import { BAR_CHART_HEIGHT, BAR_CHART_PHONE_HEIGHT, COIN_LIST_HEIGHT, NEWS_LIST_HEIGHT, SECTOR_LIST_HEIGHT } from "@/components/loading/blockHeights";
+import { LoadBlock } from "@/components/loading/LoadBlock";
+import { StatsSkeleton } from "@/components/loading/Skeletons";
 import { StagePanel } from "@/components/loading/StagePanel";
 import { StageTrace } from "@/components/loading/StageTrace";
 import { StageProvider, type Stage } from "@/components/loading/Stages";
@@ -122,76 +124,61 @@ export default function MoodPage() {
         </StagePanel>
       </Suspense>
       <Panel icon="ChartCapsule" title="Fear & Greed, last 30 days" info={INFO.fearGreedHistory} tour="mood-history">
-        <Suspense fallback={<BlockSkeleton height={360} stage="fear" />}>
-          <StagePanel stage="fear" load={fearHistory}>
-            {(points) =>
-              points.length ? (
-                <BarChart
-                  description="Daily CoinGecko Fear and Greed index over the last 30 days"
-                  labelEvery={5}
-                  ticks={[0, 25, 50, 75, 100].map((value) => ({ value, label: String(value) }))}
-                  bars={points.map((point) => ({
-                    id: String(point.time),
-                    label: dayFormat.format(point.time),
-                    value: point.value,
-                    tooltip: { title: String(point.value), lines: [SENTIMENT[sentimentOf(point.value)].label] },
-                  }))}
-                />
-              ) : (
-                <EmptyState icon="ChartCapsule">No Fear &amp; Greed history yet</EmptyState>
-              )
-            }
-          </StagePanel>
-        </Suspense>
+        <LoadBlock stage="fear" height={BAR_CHART_HEIGHT} phoneHeight={BAR_CHART_PHONE_HEIGHT} load={fearHistory}>
+          {(points) =>
+            points.length ? (
+              <BarChart
+                description="Daily CoinGecko Fear and Greed index over the last 30 days"
+                labelEvery={5}
+                ticks={[0, 25, 50, 75, 100].map((value) => ({ value, label: String(value) }))}
+                bars={points.map((point) => ({
+                  id: String(point.time),
+                  label: dayFormat.format(point.time),
+                  value: point.value,
+                  tooltip: { title: String(point.value), lines: [SENTIMENT[sentimentOf(point.value)].label] },
+                }))}
+              />
+            ) : (
+              <EmptyState icon="ChartCapsule">No Fear &amp; Greed history yet</EmptyState>
+            )
+          }
+        </LoadBlock>
       </Panel>
       <div className={grid.split}>
         <Panel icon="FlameBulk" title="Trending on CoinGecko" info={INFO.trending} tour="mood-trending">
-          <Suspense fallback={<BlockSkeleton height={510} stage="trending" />}>
-            <StagePanel stage="trending" load={trending}>
-              {(coins) => (
-                <CoinList coins={coins.map((coin) => ({ ...coin, note: coin.rank ? `Rank ${coin.rank} · ${coin.name}` : coin.name }))} />
-              )}
-            </StagePanel>
-          </Suspense>
+          <LoadBlock stage="trending" height={COIN_LIST_HEIGHT} load={trending}>
+            {(coins) => <CoinList coins={coins.map((coin) => ({ ...coin, note: coin.rank ? `Rank ${coin.rank} · ${coin.name}` : coin.name }))} />}
+          </LoadBlock>
         </Panel>
         <Panel icon="NewsBulk" title="Solana news" info={INFO.news} tour="mood-news">
-          <Suspense fallback={<BlockSkeleton height={510} stage="news" />}>
-            <StagePanel stage="news" load={news}>
-              {(items) => <NewsList items={items} />}
-            </StagePanel>
-          </Suspense>
+          {/** Stretches to the trending list beside it on wide screens, so both panels share one height. */}
+          <LoadBlock stage="news" height={NEWS_LIST_HEIGHT} fit="fill" load={news}>
+            {(items) => <NewsList items={items} />}
+          </LoadBlock>
         </Panel>
       </div>
       <div className={grid.pair}>
         <Panel icon="TrendingUpBulk"title="Solana gainers, 24h" info={INFO.gainers}>
-          <Suspense fallback={<BlockSkeleton height={510} stage="movers" />}>
-            <StagePanel stage="movers" load={movers}>
-              {({ gainers }) => <CoinList coins={gainers} />}
-            </StagePanel>
-          </Suspense>
+          <LoadBlock stage="movers" height={COIN_LIST_HEIGHT} load={movers}>
+            {({ gainers }) => <CoinList coins={gainers} />}
+          </LoadBlock>
         </Panel>
         <Panel icon="TrendingDownBulk"title="Solana losers, 24h" info={INFO.losers}>
-          <Suspense fallback={<BlockSkeleton height={510} stage="movers" />}>
-            <StagePanel stage="movers" load={movers}>
-              {({ losers }) => <CoinList coins={losers} />}
-            </StagePanel>
-          </Suspense>
+          <LoadBlock stage="movers" height={COIN_LIST_HEIGHT} load={movers}>
+            {({ losers }) => <CoinList coins={losers} />}
+          </LoadBlock>
         </Panel>
       </div>
       <div className={grid.pair}>
         <Panel icon="LayoutGridBulk" title="Sectors rising"info={INFO.sectorsUp}>
-          <Suspense fallback={<BlockSkeleton height={480} stage="sectors" />}>
-            <StagePanel stage="sectors" load={sectors}>
-              {({ up }) => <SectorList sectors={up} />}
-            </StagePanel>
-          </Suspense>
+          <LoadBlock stage="sectors" height={SECTOR_LIST_HEIGHT} load={sectors}>
+            {({ up }) => <SectorList sectors={up} />}
+          </LoadBlock>
         </Panel>
         <Panel icon="LayoutGridBulk" title="Sectors falling"info={INFO.sectorsDown}>
-          <Suspense fallback={<BlockSkeleton height={480} stage="sectors" />}>
-            <StagePanel stage="sectors" load={sectors}>
-              {({ down }) => <SectorList sectors={down} />}
-            </StagePanel>
-          </Suspense>
+          <LoadBlock stage="sectors" height={SECTOR_LIST_HEIGHT} load={sectors}>
+            {({ down }) => <SectorList sectors={down} />}
+          </LoadBlock>
         </Panel>
       </div>
     </StageProvider>

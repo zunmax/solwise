@@ -8,8 +8,9 @@ import { PowersMatrix } from "@/components/dashboard/IssuerPowers";
 import grid from "@/components/dashboard/PageGrid.module.css";
 import { Panel } from "@/components/dashboard/Panel";
 import { StatCard } from "@/components/dashboard/StatCard";
+import { LINE_CHART_HEIGHT, LINE_CHART_PHONE_HEIGHT, STAT_CARD_HEIGHT, tableHeight } from "@/components/loading/blockHeights";
+import { LoadBlock } from "@/components/loading/LoadBlock";
 import { BlockSkeleton, StatsSkeleton } from "@/components/loading/Skeletons";
-import { StagePanel } from "@/components/loading/StagePanel";
 import { StageTrace } from "@/components/loading/StageTrace";
 import { StageProvider, type Stage } from "@/components/loading/Stages";
 import { PageHeader } from "@/components/shell/PageHeader";
@@ -66,92 +67,82 @@ async function StablecoinDetail({ params }: Pick<PageProps<"/stablecoins/[id]">,
         <StageTrace />
       </PageHeader>
       <div className={grid.stats}>
-        <Suspense fallback={<BlockSkeleton height={176} stage="history" />}>
-          <StagePanel stage="history" load={Promise.all([history, priceNow])}>
-            {([points, price]) => {
-              const prices = points.map((point) => point.priceUsd);
-              return (
-                <StatCard
-                  icon="CurrencyDollarBulk"
-                  title="Price"
-                  note="30-day high"
-                  info={INFO.price}
-                  badge={prices.length ? { label: formatPrice(Math.max(...prices)), tone: "brand" } : undefined}
-                  metrics={[
-                    { value: price === null ? "No fresh price" : formatPrice(price), label: "Now" },
-                    { value: prices.length ? formatPrice(Math.min(...prices)) : "None", label: "30-day low" },
-                  ]}
-                />
-              );
-            }}
-          </StagePanel>
-        </Suspense>
-        <Suspense fallback={<BlockSkeleton height={176} stage="venues" />}>
-          <StagePanel stage="venues" load={venues}>
-            {(summary) => (
+        <LoadBlock stage="history" height={STAT_CARD_HEIGHT} load={Promise.all([history, priceNow])}>
+          {([points, price]) => {
+            const prices = points.map((point) => point.priceUsd);
+            return (
               <StatCard
-                icon="ArrowsExchangeBulk"
-                title="Venue prices"
-                note="Dollar-quoted markets"
-                info={INFO.venues}
-                badge={{ label: `${summary.venues?.count ?? 0} venues`, tone: "neutral" }}
-                metrics={
-                  summary.venues
-                    ? [
-                        { value: formatPrice(summary.venues.lowUsd), label: "Lowest" },
-                        { value: formatPrice(summary.venues.highUsd), label: "Highest" },
-                      ]
-                    : [{ value: "None", label: "Usable markets" }]
-                }
-              />
-            )}
-          </StagePanel>
-        </Suspense>
-        <Suspense fallback={<BlockSkeleton height={176} stage="venues" />}>
-          <StagePanel stage="venues" load={venues}>
-            {(summary) => (
-              <StatCard
-                icon="ReceiptDollarBulk"
-                title="Sell depth"
-                note="Sellable before a 2% drop"
-                info={INFO.depth}
+                icon="CurrencyDollarBulk"
+                title="Price"
+                note="30-day high"
+                info={INFO.price}
+                badge={prices.length ? { label: formatPrice(Math.max(...prices)), tone: "brand" } : undefined}
                 metrics={[
-                  { value: formatUsd(summary.sellDepthUsd), label: "All venues" },
-                  { value: coin.marketCapUsd === null ? "Unknown" : formatUsd(coin.marketCapUsd), label: "Market cap" },
+                  { value: price === null ? "No fresh price" : formatPrice(price), label: "Now" },
+                  { value: prices.length ? formatPrice(Math.min(...prices)) : "None", label: "30-day low" },
                 ]}
               />
-            )}
-          </StagePanel>
-        </Suspense>
+            );
+          }}
+        </LoadBlock>
+        <LoadBlock stage="venues" height={STAT_CARD_HEIGHT} load={venues}>
+          {(summary) => (
+            <StatCard
+              icon="ArrowsExchangeBulk"
+              title="Venue prices"
+              note="Dollar-quoted markets"
+              info={INFO.venues}
+              badge={{ label: `${summary.venues?.count ?? 0} venues`, tone: "neutral" }}
+              metrics={
+                summary.venues
+                  ? [
+                      { value: formatPrice(summary.venues.lowUsd), label: "Lowest" },
+                      { value: formatPrice(summary.venues.highUsd), label: "Highest" },
+                    ]
+                  : [{ value: "None", label: "Usable markets" }]
+              }
+            />
+          )}
+        </LoadBlock>
+        <LoadBlock stage="venues" height={STAT_CARD_HEIGHT} load={venues}>
+          {(summary) => (
+            <StatCard
+              icon="ReceiptDollarBulk"
+              title="Sell depth"
+              note="Sellable before a 2% drop"
+              info={INFO.depth}
+              metrics={[
+                { value: formatUsd(summary.sellDepthUsd), label: "All venues" },
+                { value: coin.marketCapUsd === null ? "Unknown" : formatUsd(coin.marketCapUsd), label: "Market cap" },
+              ]}
+            />
+          )}
+        </LoadBlock>
       </div>
       <Panel icon="ChartLineBulk" title="Price, last 30 days" info={INFO.history}>
-        <Suspense fallback={<BlockSkeleton height={406} stage="history" />}>
-          <StagePanel stage="history" load={history}>
-            {(points) => {
-              if (!points.length) return <EmptyState icon="ChartLineBulk">No price history yet</EmptyState>;
-              const prices = points.map((point) => point.priceUsd);
-              return (
-                <LineChart
-                  description={`${coin.name} price over the last 30 days`}
-                  points={points.map((point) => ({ time: point.time, value: point.priceUsd }))}
-                  ticks={niceTicks(Math.min(...prices), Math.max(...prices)).map((value) => ({ value, label: formatPrice(value) }))}
-                />
-              );
-            }}
-          </StagePanel>
-        </Suspense>
+        <LoadBlock stage="history" height={LINE_CHART_HEIGHT} phoneHeight={LINE_CHART_PHONE_HEIGHT} load={history}>
+          {(points) => {
+            if (!points.length) return <EmptyState icon="ChartLineBulk">No price history yet</EmptyState>;
+            const prices = points.map((point) => point.priceUsd);
+            return (
+              <LineChart
+                description={`${coin.name} price over the last 30 days`}
+                points={points.map((point) => ({ time: point.time, value: point.priceUsd }))}
+                ticks={niceTicks(Math.min(...prices), Math.max(...prices)).map((value) => ({ value, label: formatPrice(value) }))}
+              />
+            );
+          }}
+        </LoadBlock>
       </Panel>
       <Panel icon="LayoutGridBulk" title="Issuer powers by chain" info={INFO.powers}>
-        <Suspense fallback={<BlockSkeleton height={44 + 60 * 8.5} stage="powers" />}>
-          <StagePanel stage="powers" load={powersByChain}>
-            {(entries) => (
-              <PowersMatrix
-                firstColumn="Chain"
-                rows={entries.map((entry) => ({ key: entry.chain, name: entry.chain, address: entry.address, powers: entry.powers }))}
-              />
-            )}
-          </StagePanel>
-        </Suspense>
+        <LoadBlock stage="powers" height={tableHeight(8.5, 60)} load={powersByChain}>
+          {(entries) => (
+            <PowersMatrix
+              firstColumn="Chain"
+              rows={entries.map((entry) => ({ key: entry.chain, name: entry.chain, address: entry.address, powers: entry.powers }))}
+            />
+          )}
+        </LoadBlock>
       </Panel>
     </StageProvider>
   );

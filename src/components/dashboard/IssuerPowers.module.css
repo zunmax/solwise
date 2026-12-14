@@ -6,6 +6,8 @@
 
 /** Row height 60px: eight rows and half of the ninth, plus the 44px header. At least as tall as the empty state. */
 .matrix {
+  /** Fills a loading block's reserved height and scrolls inside it, so a short table keeps its frame. */
+  flex: 1 1 auto;
   min-height: 200px;
   max-height: calc(44px + 60px * 8.5);
   overflow-x: auto;

@@ -7,6 +7,7 @@ import type { Info } from "@/components/dashboard/InfoButton";
 import { Panel } from "@/components/dashboard/Panel";
 import { StatCard } from "@/components/dashboard/StatCard";
 import { PageTour, type TourStep } from "@/components/learn/PageTour";
+import { LoadBlock } from "@/components/loading/LoadBlock";
 import { BlockSkeleton, StatsSkeleton } from "@/components/loading/Skeletons";
 import { StagePanel } from "@/components/loading/StagePanel";
 import { StageTrace } from "@/components/loading/StageTrace";
@@ -57,6 +58,9 @@ const TOUR: TourStep[] = [
   { target: "loans-debt", title: "What is owed", text: "What this wallet has borrowed, counted the way each lender counts it." },
   { target: "loans-kamino", title: "Each loan, one by one", text: "Every open loan with its health and how much to repay to bring it back to a safe 1.5." },
 ];
+
+/** The loader's height and the list's minimum, so "No open loans" keeps it; loan cards grow the list to fit them all. */
+const LOAN_LIST_HEIGHT = 240;
 
 function LoanList({ loans, protocol }: { loans: Loan[]; protocol: string }) {
   if (!loans.length) return <EmptyState icon="BuildingBankBulk">No open loans on {protocol}</EmptyState>;
@@ -131,18 +135,14 @@ async function LoansSection({ params }: Pick<PageProps<"/wallet/[address]/loans"
         </StagePanel>
       </Suspense>
       <Panel icon="BuildingBankBulk" title="Kamino" info={INFO.kamino} tour="loans-kamino">
-        <Suspense fallback={<BlockSkeleton height={240} stage="kamino" />}>
-          <StagePanel stage="kamino" load={kamino}>
-            {(loans) => <LoanList loans={loans} protocol="Kamino" />}
-          </StagePanel>
-        </Suspense>
+        <LoadBlock stage="kamino" height={LOAN_LIST_HEIGHT} fit="grow" load={kamino}>
+          {(loans) => <LoanList loans={loans} protocol="Kamino" />}
+        </LoadBlock>
       </Panel>
       <Panel icon="BuildingBankBulk" title="Jupiter Lend" info={INFO.jupiter}>
-        <Suspense fallback={<BlockSkeleton height={240} stage="jupiter" />}>
-          <StagePanel stage="jupiter" load={jupiter}>
-            {(loans) => <LoanList loans={loans} protocol="Jupiter Lend" />}
-          </StagePanel>
-        </Suspense>
+        <LoadBlock stage="jupiter" height={LOAN_LIST_HEIGHT} fit="grow" load={jupiter}>
+          {(loans) => <LoanList loans={loans} protocol="Jupiter Lend" />}
+        </LoadBlock>
       </Panel>
     </StageProvider>
   );

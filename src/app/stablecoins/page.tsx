@@ -14,8 +14,9 @@ import { Panel } from "@/components/dashboard/Panel";
 import { StatCard } from "@/components/dashboard/StatCard";
 import { PageTour, type TourStep } from "@/components/learn/PageTour";
 import { Term } from "@/components/learn/Term";
-import { BlockSkeleton } from "@/components/loading/Skeletons";
-import { StageMarker, StagePanel } from "@/components/loading/StagePanel";
+import { RANKED_BARS_HEIGHT, STAT_CARD_HEIGHT, tableHeight } from "@/components/loading/blockHeights";
+import { LoadBlock } from "@/components/loading/LoadBlock";
+import { StageMarker } from "@/components/loading/StagePanel";
 import { StageTrace } from "@/components/loading/StageTrace";
 import { StageProvider, type Stage } from "@/components/loading/Stages";
 import { PageHeader } from "@/components/shell/PageHeader";
@@ -163,127 +164,115 @@ export default function StablecoinsPage() {
         <StageMarker stage="list" load={stablecoins} />
       </Suspense>
       <div className={grid.stats}>
-        <Suspense fallback={<BlockSkeleton height={176} stage="solana" />}>
-          <StagePanel stage="solana" load={Promise.all([stablecoins, supplyRead])}>
-            {([list, onSolana]) => {
-              const total = list.reduce((sum, coin) => sum + (coin.marketCapUsd ?? 0), 0);
-              const solanaTotal = onSolana && Object.values(onSolana).reduce<number>((sum, value) => sum + (value ?? 0), 0);
-              return (
-                <StatCard
-                  icon="CurrencyDollarBulk"
-                  title="Stablecoin supply"
-                  tour="stable-supply"
-                  note={list.length ? `${list[0].symbol} share` : "Largest stablecoins"}
-                  info={INFO.supply}
-                  badge={list.length && total ? { label: formatPercent(((list[0].marketCapUsd ?? 0) / total) * 100), tone: "brand" } : undefined}
-                  meter={list.length && total ? { share: (list[0].marketCapUsd ?? 0) / total, label: `${list[0].symbol}'s share of stablecoin supply` } : undefined}
-                  metrics={
-                    list.length
-                      ? [
-                          { value: formatUsd(total), label: "All chains" },
-                          { value: solanaTotal === null ? "Unknown" : formatUsd(solanaTotal), label: "On Solana" },
-                        ]
-                      : []
-                  }
-                  empty="No stablecoins listed right now"
-                />
-              );
-            }}
-          </StagePanel>
-        </Suspense>
-        <Suspense fallback={<BlockSkeleton height={176} stage="powers" />}>
-          <StagePanel stage="powers" load={powers}>
-            {(byCoin) => (
+        <LoadBlock stage="solana" height={STAT_CARD_HEIGHT} load={Promise.all([stablecoins, supplyRead])}>
+          {([list, onSolana]) => {
+            const total = list.reduce((sum, coin) => sum + (coin.marketCapUsd ?? 0), 0);
+            const solanaTotal = onSolana && Object.values(onSolana).reduce<number>((sum, value) => sum + (value ?? 0), 0);
+            return (
               <StatCard
-                icon="LockBulk"
-                title="Freeze power"
-                term="freeze"
-                tour="stable-freeze"
-                note="Issuers on Solana"
-                info={INFO.freeze}
-                badge={{ label: `${countPowers(byCoin, "canFreeze", "unknown")} unknown`, tone: "neutral" }}
-                metrics={[
-                  { value: String(countPowers(byCoin, "canFreeze", "yes")), label: "Can freeze" },
-                  { value: String(Object.keys(byCoin).length), label: "On Solana" },
-                ]}
+                icon="CurrencyDollarBulk"
+                title="Stablecoin supply"
+                tour="stable-supply"
+                note={list.length ? `${list[0].symbol} share` : "Largest stablecoins"}
+                info={INFO.supply}
+                badge={list.length && total ? { label: formatPercent(((list[0].marketCapUsd ?? 0) / total) * 100), tone: "brand" } : undefined}
+                meter={list.length && total ? { share: (list[0].marketCapUsd ?? 0) / total, label: `${list[0].symbol}'s share of stablecoin supply` } : undefined}
+                metrics={
+                  list.length
+                    ? [
+                        { value: formatUsd(total), label: "All chains" },
+                        { value: solanaTotal === null ? "Unknown" : formatUsd(solanaTotal), label: "On Solana" },
+                      ]
+                    : []
+                }
+                empty="No stablecoins listed right now"
               />
-            )}
-          </StagePanel>
-        </Suspense>
-        <Suspense fallback={<BlockSkeleton height={176} stage="powers" />}>
-          <StagePanel stage="powers" load={powers}>
-            {(byCoin) => (
-              <StatCard
-                icon="ShieldBulk"
-                title="Take-back power"
-                term="takeBack"
-                note="Issuers on Solana"
-                info={INFO.takeBack}
-                badge={{ label: `${countPowers(byCoin, "canPause", "yes")} can pause`, tone: "warn" }}
-                metrics={[
-                  { value: String(countPowers(byCoin, "canTakeBack", "yes")), label: "Can take back" },
-                  { value: String(Object.keys(byCoin).length), label: "On Solana" },
-                ]}
-              />
-            )}
-          </StagePanel>
-        </Suspense>
+            );
+          }}
+        </LoadBlock>
+        <LoadBlock stage="powers" height={STAT_CARD_HEIGHT} load={powers}>
+          {(byCoin) => (
+            <StatCard
+              icon="LockBulk"
+              title="Freeze power"
+              term="freeze"
+              tour="stable-freeze"
+              note="Issuers on Solana"
+              info={INFO.freeze}
+              badge={{ label: `${countPowers(byCoin, "canFreeze", "unknown")} unknown`, tone: "neutral" }}
+              metrics={[
+                { value: String(countPowers(byCoin, "canFreeze", "yes")), label: "Can freeze" },
+                { value: String(Object.keys(byCoin).length), label: "On Solana" },
+              ]}
+            />
+          )}
+        </LoadBlock>
+        <LoadBlock stage="powers" height={STAT_CARD_HEIGHT} load={powers}>
+          {(byCoin) => (
+            <StatCard
+              icon="ShieldBulk"
+              title="Take-back power"
+              term="takeBack"
+              note="Issuers on Solana"
+              info={INFO.takeBack}
+              badge={{ label: `${countPowers(byCoin, "canPause", "yes")} can pause`, tone: "warn" }}
+              metrics={[
+                { value: String(countPowers(byCoin, "canTakeBack", "yes")), label: "Can take back" },
+                { value: String(Object.keys(byCoin).length), label: "On Solana" },
+              ]}
+            />
+          )}
+        </LoadBlock>
       </div>
       <Panel icon="CurrencyDollarBulk" title="Largest stablecoins" info={INFO.table} tour="stable-table">
-        <Suspense fallback={<BlockSkeleton height={44 + 64 * 8.5} stage="prices" />}>
-          <StagePanel stage="prices" load={Promise.all([stablecoins, prices, supplyRead])}>
-            {([list, priceById, onSolana]) =>
-              list.length ? (
-                <PriceTable stablecoins={list} prices={priceById} solanaSupply={onSolana ?? {}} />
-              ) : (
-                <EmptyState icon="CurrencyDollarBulk">No stablecoins listed right now</EmptyState>
-              )
-            }
-          </StagePanel>
-        </Suspense>
+        <LoadBlock stage="prices" height={tableHeight(8.5)} load={Promise.all([stablecoins, prices, supplyRead])}>
+          {([list, priceById, onSolana]) =>
+            list.length ? (
+              <PriceTable stablecoins={list} prices={priceById} solanaSupply={onSolana ?? {}} />
+            ) : (
+              <EmptyState icon="CurrencyDollarBulk">No stablecoins listed right now</EmptyState>
+            )
+          }
+        </LoadBlock>
       </Panel>
       <Panel icon="ListBulk" title="Largest on Solana" info={INFO.onSolana}>
-        <Suspense fallback={<BlockSkeleton height={360} stage="solana" />}>
-          <StagePanel stage="solana" load={Promise.all([stablecoins, solanaSupply])}>
-            {([list, onSolana]) => {
-              const charted = list
-                .flatMap((coin) => (onSolana[coin.id] ? [{ ...coin, onSolana: onSolana[coin.id]! }] : []))
-                .sort((a, b) => b.onSolana - a.onSolana)
-                .slice(0, CHART_COINS);
-              if (!charted.length) return <EmptyState icon="ListBulk">No stablecoin value read on Solana</EmptyState>;
-              return (
-                <RankedBars
-                  description={`Value on Solana of the ${charted.length} stablecoins with the most there`}
-                  labelHeading="Stablecoin"
-                  valueHeading="On Solana"
-                  rows={charted.map((coin) => ({
-                    id: coin.id,
-                    label: coin.symbol,
-                    detail: coin.marketCapUsd === null ? coin.name : `${coin.name} · ${formatUsd(coin.marketCapUsd)} on all chains`,
-                    value: coin.onSolana,
-                    display: formatUsd(coin.onSolana),
-                  }))}
-                />
-              );
-            }}
-          </StagePanel>
-        </Suspense>
+        <LoadBlock stage="solana" height={RANKED_BARS_HEIGHT} load={Promise.all([stablecoins, solanaSupply])}>
+          {([list, onSolana]) => {
+            const charted = list
+              .flatMap((coin) => (onSolana[coin.id] ? [{ ...coin, onSolana: onSolana[coin.id]! }] : []))
+              .sort((a, b) => b.onSolana - a.onSolana)
+              .slice(0, CHART_COINS);
+            if (!charted.length) return <EmptyState icon="ListBulk">No stablecoin value read on Solana</EmptyState>;
+            return (
+              <RankedBars
+                description={`Value on Solana of the ${charted.length} stablecoins with the most there`}
+                labelHeading="Stablecoin"
+                valueHeading="On Solana"
+                rows={charted.map((coin) => ({
+                  id: coin.id,
+                  label: coin.symbol,
+                  detail: coin.marketCapUsd === null ? coin.name : `${coin.name} · ${formatUsd(coin.marketCapUsd)} on all chains`,
+                  value: coin.onSolana,
+                  display: formatUsd(coin.onSolana),
+                }))}
+              />
+            );
+          }}
+        </LoadBlock>
       </Panel>
       <Panel icon="LayoutGridBulk" title="Issuer powers on Solana" info={INFO.powers} tour="stable-powers">
-        <Suspense fallback={<BlockSkeleton height={44 + 60 * 8.5} stage="powers" />}>
-          <StagePanel stage="powers" load={listWithPowers}>
-            {([list, byCoin]) => (
-              <PowersMatrix
-                firstColumn="Stablecoin"
-                rows={list.flatMap((coin) =>
-                  byCoin[coin.id]
-                    ? [{ key: coin.id, name: coin.symbol, detail: coin.name, address: coin.addressByChain.solana, powers: byCoin[coin.id] }]
-                    : [],
-                )}
-              />
-            )}
-          </StagePanel>
-        </Suspense>
+        <LoadBlock stage="powers" height={tableHeight(8.5, 60)} load={listWithPowers}>
+          {([list, byCoin]) => (
+            <PowersMatrix
+              firstColumn="Stablecoin"
+              rows={list.flatMap((coin) =>
+                byCoin[coin.id]
+                  ? [{ key: coin.id, name: coin.symbol, detail: coin.name, address: coin.addressByChain.solana, powers: byCoin[coin.id] }]
+                  : [],
+              )}
+            />
+          )}
+        </LoadBlock>
       </Panel>
     </StageProvider>
   );

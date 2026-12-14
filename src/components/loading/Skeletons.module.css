@@ -3,115 +3,129 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 14px;
+  gap: 10px;
   min-width: 0;
   padding: 12px;
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
-  background: var(--sunken);
+  background: var(--card);
 }
 
 .inline {
   flex-direction: row;
   justify-content: flex-start;
-  gap: 10px;
-  padding: 0 12px;
-  border-style: dashed;
-  border-radius: var(--radius-pill);
-}
-
-/** Each cell lights in turn by its ring, so the light ripples in from the edge and fades. */
-.lattice {
-  display: grid;
-  flex: none;
-  grid-template-columns: repeat(4, 8px);
-  gap: 3px;
-}
-
-.lattice i {
-  width: 8px;
-  height: 8px;
-  border-radius: 2px;
-  background: var(--brand);
-  opacity: 0.15;
-  animation: light 1.1s cubic-bezier(0.77, 0, 0.175, 1) infinite;
-  animation-delay: calc(var(--ring) * 110ms);
-}
-
-.inline .lattice {
-  grid-template-columns: repeat(3, 4px);
-  gap: 2px;
-}
-
-.inline .lattice i {
-  width: 4px;
-  height: 4px;
-  border-radius: 1px;
-}
-
-.caption {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  min-width: 0;
-  max-width: 100%;
-  text-align: center;
-}
-
-.inline .caption {
-  flex-direction: row;
   gap: 8px;
-  white-space: nowrap;
+  padding: 0 10px;
+  border: 0;
+  background: none;
 }
 
-.caption b {
+/** Takes the size of the hidden copy inside it, and stretches like the content does in a panel or grid row. */
+.covered {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/** Laid out like the revealed block, gap included, but never seen, focused or read aloud. */
+.shape {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  visibility: hidden;
+}
+
+/** Over the whole block, with its edge drawn inside so it adds no size. */
+.cover {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.owl {
+  display: block;
+  flex: none;
   color: var(--text);
+}
+
+/** The pupils glance left and right and the eyes blink now and then. */
+.pupil {
+  fill: var(--brand);
+  animation: look 2.8s ease-in-out infinite;
+}
+
+.eyes {
+  transform-origin: 50% 45%;
+  animation: blink 3.4s ease-in-out infinite;
+}
+
+/**
+ * A green band runs along the words. It is drawn with a gradient function in hard-edged stops, a moving band and not a
+ * colour fade, and clipped to the text. */
+.say {
+  overflow: hidden;
+  max-width: 100%;
+  color: transparent;
+  background: linear-gradient(90deg, var(--text-muted) 0 40%, var(--brand-strong) 40% 60%, var(--text-muted) 60% 100%) 0 0 / 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
   font-size: 13px;
   font-weight: 600;
-}
-
-.caption small {
-  max-width: 100%;
-  overflow: hidden;
-  color: var(--text-muted);
-  font-size: 11.5px;
   text-overflow: ellipsis;
+  white-space: nowrap;
+  animation: shine 2.2s linear infinite;
 }
 
-.time {
-  color: var(--text-faint);
-  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
-  font-size: 11px;
+.inline .say {
+  font-size: 12.5px;
 }
 
-.stats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-}
+@keyframes look {
+  0%,
+  12% {
+    transform: translateX(0);
+  }
 
-@keyframes light {
-  18%,
+  22%,
   42% {
-    opacity: 1;
+    transform: translateX(-5px);
   }
 
-  62%,
+  54%,
+  74% {
+    transform: translateX(5px);
+  }
+
+  86%,
   100% {
-    opacity: 0.15;
+    transform: translateX(0);
   }
 }
 
-@media (max-width: 1080px) {
-  .stats {
-    grid-template-columns: minmax(0, 1fr);
+@keyframes blink {
+  0%,
+  90%,
+  100% {
+    transform: scaleY(1);
+  }
+
+  94% {
+    transform: scaleY(0.08);
   }
 }
 
-@media (max-width: 600px) {
-  .inline small {
-    display: none;
+@keyframes shine {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: 0 0;
   }
 }

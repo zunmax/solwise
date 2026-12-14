@@ -9,8 +9,9 @@ import type { Info } from "@/components/dashboard/InfoButton";
 import { Panel } from "@/components/dashboard/Panel";
 import { StatCard } from "@/components/dashboard/StatCard";
 import { PageTour, type TourStep } from "@/components/learn/PageTour";
+import { RANKED_BARS_HEIGHT, STAT_CARD_HEIGHT, tableHeight } from "@/components/loading/blockHeights";
+import { LoadBlock } from "@/components/loading/LoadBlock";
 import { BlockSkeleton, StatsSkeleton } from "@/components/loading/Skeletons";
-import { StagePanel } from "@/components/loading/StagePanel";
 import { StageTrace } from "@/components/loading/StageTrace";
 import { StageProvider, type Stage } from "@/components/loading/Stages";
 import { PageHeader } from "@/components/shell/PageHeader";
@@ -99,130 +100,116 @@ async function HoldingsSection({ params }: Pick<PageProps<"/wallet/[address]">, 
       </PageHeader>
       <PageTour id="holdings" steps={TOUR} />
       <div className={grid.stats}>
-        <Suspense fallback={<BlockSkeleton height={176} stage="balances" />}>
-          <StagePanel stage="balances" load={Promise.all([holdings, holdingsCapped(address)])}>
-            {([items, capped]) => {
-              const change = walletChange24h(items);
-              const lookalikes = items.filter((holding) => holding.isLookalike).length;
-              return (
-                <StatCard
-                  icon="WalletBulk"
-                  title="Wallet value"
-                  tour="wallet-value"
-                  note="Last 24 hours"
-                  info={INFO.value}
-                  delta={change ?? undefined}
-                  metrics={[
-                    { value: formatUsd(totalValueUsd(items)), label: "Value" },
-                    { value: `${items.length - lookalikes}${capped ? "+" : ""}`, label: "Tokens" },
-                  ]}
-                />
-              );
-            }}
-          </StagePanel>
-        </Suspense>
-        <Suspense fallback={<BlockSkeleton height={176} stage="balances" />}>
-          <StagePanel stage="balances" load={holdings}>
-            {(items) => {
-              const lookalikes = items.filter((holding) => holding.isLookalike).length;
-              const canFreeze = items.filter((holding) => holding.powers?.canFreeze === "yes").length;
-              return (
-                <StatCard
-                  icon="AlertTriangleBulk"
-                  title="Token risks"
-                  tour="wallet-risks"
-                  note="Lookalikes are left out of value"
-                  info={INFO.risks}
-                  badge={{ label: `${lookalikes} lookalike${lookalikes === 1 ? "" : "s"}`, tone: lookalikes ? "bad" : "good" }}
-                  metrics={[
-                    { value: String(canFreeze), label: "Freezable" },
-                    { value: String(lookalikes), label: "Lookalikes" },
-                  ]}
-                />
-              );
-            }}
-          </StagePanel>
-        </Suspense>
-        <Suspense fallback={<BlockSkeleton height={176} stage="exit" />}>
-          <StagePanel stage="exit" load={withSellable}>
-            {([items, byMint]) => {
-              const total = totalValueUsd(items);
-              const sellableTotal = Object.values(byMint).reduce((sum, value) => sum + value, 0);
-              return (
-                <StatCard
-                  icon="ArrowsExchangeBulk"
-                  title="Exit value"
-                  term="exitValue"
-                  tour="wallet-exit"
-                  note="Within a 2% drop"
-                  info={INFO.exit}
-                  badge={total > 0 ? { label: `${formatPercent((sellableTotal / total) * 100)} of wallet`, tone: "brand" } : undefined}
-                  metrics={[
-                    { value: formatUsd(sellableTotal), label: "Sellable" },
-                    { value: String(Object.keys(byMint).length), label: "Checked" },
-                  ]}
-                  meter={total > 0 ? { share: sellableTotal / total, label: "Share of the wallet that can be sold within a 2% drop" } : undefined}
-                />
-              );
-            }}
-          </StagePanel>
-        </Suspense>
+        <LoadBlock stage="balances" height={STAT_CARD_HEIGHT} load={Promise.all([holdings, holdingsCapped(address)])}>
+          {([items, capped]) => {
+            const change = walletChange24h(items);
+            const lookalikes = items.filter((holding) => holding.isLookalike).length;
+            return (
+              <StatCard
+                icon="WalletBulk"
+                title="Wallet value"
+                tour="wallet-value"
+                note="Last 24 hours"
+                info={INFO.value}
+                delta={change ?? undefined}
+                metrics={[
+                  { value: formatUsd(totalValueUsd(items)), label: "Value" },
+                  { value: `${items.length - lookalikes}${capped ? "+" : ""}`, label: "Tokens" },
+                ]}
+              />
+            );
+          }}
+        </LoadBlock>
+        <LoadBlock stage="balances" height={STAT_CARD_HEIGHT} load={holdings}>
+          {(items) => {
+            const lookalikes = items.filter((holding) => holding.isLookalike).length;
+            const canFreeze = items.filter((holding) => holding.powers?.canFreeze === "yes").length;
+            return (
+              <StatCard
+                icon="AlertTriangleBulk"
+                title="Token risks"
+                tour="wallet-risks"
+                note="Lookalikes are left out of value"
+                info={INFO.risks}
+                badge={{ label: `${lookalikes} lookalike${lookalikes === 1 ? "" : "s"}`, tone: lookalikes ? "bad" : "good" }}
+                metrics={[
+                  { value: String(canFreeze), label: "Freezable" },
+                  { value: String(lookalikes), label: "Lookalikes" },
+                ]}
+              />
+            );
+          }}
+        </LoadBlock>
+        <LoadBlock stage="exit" height={STAT_CARD_HEIGHT} load={withSellable}>
+          {([items, byMint]) => {
+            const total = totalValueUsd(items);
+            const sellableTotal = Object.values(byMint).reduce((sum, value) => sum + value, 0);
+            return (
+              <StatCard
+                icon="ArrowsExchangeBulk"
+                title="Exit value"
+                term="exitValue"
+                tour="wallet-exit"
+                note="Within a 2% drop"
+                info={INFO.exit}
+                badge={total > 0 ? { label: `${formatPercent((sellableTotal / total) * 100)} of wallet`, tone: "brand" } : undefined}
+                metrics={[
+                  { value: formatUsd(sellableTotal), label: "Sellable" },
+                  { value: String(Object.keys(byMint).length), label: "Checked" },
+                ]}
+                meter={total > 0 ? { share: sellableTotal / total, label: "Share of the wallet that can be sold within a 2% drop" } : undefined}
+              />
+            );
+          }}
+        </LoadBlock>
       </div>
       <Panel icon="MoneybagBulk" title="Idle money" info={INFO.idle} term="idle" tour="wallet-idle">
-        <Suspense fallback={<BlockSkeleton height={44 + 64 * 3.5} stage="idle" />}>
-          <StagePanel stage="idle" load={idle}>
-            {(suggestions) =>
-              suggestions.length ? (
-                <IdleTable suggestions={suggestions} />
-              ) : (
-                <EmptyState icon="MoneybagBulk">No idle stablecoins, SOL or BTC in this wallet</EmptyState>
-              )
-            }
-          </StagePanel>
-        </Suspense>
+        <LoadBlock stage="idle" height={tableHeight(3.5)} load={idle}>
+          {(suggestions) =>
+            suggestions.length ? (
+              <IdleTable suggestions={suggestions} />
+            ) : (
+              <EmptyState icon="MoneybagBulk">No idle stablecoins, SOL or BTC in this wallet</EmptyState>
+            )
+          }
+        </LoadBlock>
       </Panel>
       <Panel icon="ListBulk" title="Holdings by value" info={INFO.chart}>
-        <Suspense fallback={<BlockSkeleton height={360} stage="balances" />}>
-          <StagePanel stage="balances" load={holdings}>
-            {(items) => {
-              const charted = items.filter((holding) => !holding.isLookalike && (holding.valueUsd ?? 0) > 0).slice(0, CHART_HOLDINGS);
-              if (!charted.length) return <EmptyState icon="ListBulk">No priced tokens yet</EmptyState>;
-              return (
-                <RankedBars
-                  description={`Value of the ${charted.length} largest holdings`}
-                  labelHeading="Token"
-                  valueHeading="Value"
-                  rows={charted.map((holding) => ({
-                    id: holding.mint,
-                    label: holding.symbol,
-                    detail:
-                      holding.priceUsd === null
-                        ? `${formatAmount(holding.amount)} ${holding.symbol}`
-                        : `${formatAmount(holding.amount)} at ${formatPrice(holding.priceUsd)}`,
-                    value: holding.valueUsd!,
-                    display: formatUsd(holding.valueUsd!),
-                  }))}
-                />
-              );
-            }}
-          </StagePanel>
-        </Suspense>
+        <LoadBlock stage="balances" height={RANKED_BARS_HEIGHT} load={holdings}>
+          {(items) => {
+            const charted = items.filter((holding) => !holding.isLookalike && (holding.valueUsd ?? 0) > 0).slice(0, CHART_HOLDINGS);
+            if (!charted.length) return <EmptyState icon="ListBulk">No priced tokens yet</EmptyState>;
+            return (
+              <RankedBars
+                description={`Value of the ${charted.length} largest holdings`}
+                labelHeading="Token"
+                valueHeading="Value"
+                rows={charted.map((holding) => ({
+                  id: holding.mint,
+                  label: holding.symbol,
+                  detail:
+                    holding.priceUsd === null
+                      ? `${formatAmount(holding.amount)} ${holding.symbol}`
+                      : `${formatAmount(holding.amount)} at ${formatPrice(holding.priceUsd)}`,
+                  value: holding.valueUsd!,
+                  display: formatUsd(holding.valueUsd!),
+                }))}
+              />
+            );
+          }}
+        </LoadBlock>
       </Panel>
       <Panel icon="CurrencyDollarBulk" title="Tokens" info={INFO.tokens} tour="wallet-tokens">
-        <Suspense fallback={<BlockSkeleton height={44 + 64 * 8.5} stage="balances" />}>
-          <StagePanel stage="balances" load={holdings}>
-            {(items) =>
-              items.length ? <HoldingsTable holdings={items} /> : <EmptyState icon="CurrencyDollarBulk">No tokens in this wallet</EmptyState>
-            }
-          </StagePanel>
-        </Suspense>
+        <LoadBlock stage="balances" height={tableHeight(8.5)} load={holdings}>
+          {(items) =>
+            items.length ? <HoldingsTable holdings={items} /> : <EmptyState icon="CurrencyDollarBulk">No tokens in this wallet</EmptyState>
+          }
+        </LoadBlock>
       </Panel>
       <Panel icon="ArrowsExchangeBulk" title="Exit value" info={INFO.exitTable}>
-        <Suspense fallback={<BlockSkeleton height={44 + 64 * 8.5} stage="exit" />}>
-          <StagePanel stage="exit" load={withSellable}>
-            {([items, byMint]) => <ExitTable holdings={items} sellable={byMint} />}
-          </StagePanel>
-        </Suspense>
+        <LoadBlock stage="exit" height={tableHeight(8.5)} load={withSellable}>
+          {([items, byMint]) => <ExitTable holdings={items} sellable={byMint} />}
+        </LoadBlock>
       </Panel>
     </StageProvider>
   );
