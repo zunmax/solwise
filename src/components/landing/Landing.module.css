@@ -135,7 +135,8 @@
 .blinds nav a {
   width: fit-content;
   color: var(--on-deep);
-  font-size: clamp(32px, 6vw, 72px);
+  /** Capped by the screen's height too, so all the links fit on a phone held sideways. */
+  font-size: clamp(min(32px, 7.5svh), min(6vw, 7.5svh), 72px);
   font-weight: 800;
   letter-spacing: -0.04em;
   line-height: 1.1;
@@ -434,6 +435,11 @@
   margin-bottom: 28px;
 }
 
+/** Set by ProblemStack when a card would not fit below where it sticks. */
+.stack[data-flat] .stackCard {
+  position: static;
+}
+
 .stackInner {
   display: flex;
   flex-direction: column;
@@ -539,6 +545,7 @@
 
 .drawing {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
   min-width: 0;
   max-width: 100%;
@@ -1022,6 +1029,7 @@ button.node {
 
   .nodeText small {
     font-size: 10.5px;
+    white-space: normal;
   }
 
   .hub {
@@ -1037,6 +1045,14 @@ button.node {
   .flowSources .node.hot,
   .flowOutputs .node.hot {
     --nudge: 0;
+  }
+}
+
+/** On the narrowest phones each tile sits above its text, so the words get the node's full width. */
+@container (max-width: 300px) {
+  .node {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }
 
@@ -1056,9 +1072,20 @@ button.node {
   list-style: none;
 }
 
-/** Two columns on mid-size screens, the tiles with a drawing across both. */
+/**
+ * The tile itself is what Reveal watches, so it never moves or clips: a fully clipped element counts as out of view.
+ * Its card inside plays the entrance, clipped to its own rounded box so a wipe can open it from one side. */
+.tile {
+  grid-column: span var(--span);
+  min-width: 0;
+}
+
+/**
+ * Two columns on mid-size screens, the tiles with a drawing across both; dense packing fills the cell a lone small tile
+ * would leave. It must follow `.tile` to override its span. */
 @media (max-width: 1000px) {
   .bento {
+    grid-auto-flow: dense;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
@@ -1069,14 +1096,6 @@ button.node {
   .tileWide {
     grid-column: span 2;
   }
-}
-
-/**
- * The tile itself is what Reveal watches, so it never moves or clips: a fully clipped element counts as out of view.
- * Its card inside plays the entrance, clipped to its own rounded box so a wipe can open it from one side. */
-.tile {
-  grid-column: span var(--span);
-  min-width: 0;
 }
 
 .tile a {

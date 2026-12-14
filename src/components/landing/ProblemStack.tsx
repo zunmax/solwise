@@ -17,6 +17,21 @@ const COVERED_LIMIT = 0.55;
 export function ProblemStack({ children }: { children: ReactNode }) {
   const stack = useRef<HTMLDivElement>(null);
 
+  /** On a short screen a card can be taller than the room below where it sticks; then the cards scroll normally (`data-flat`). */
+  useEffect(() => {
+    const box = stack.current!;
+    const cards = [...box.querySelectorAll<HTMLElement>("[data-state]")];
+    const fit = () => box.toggleAttribute("data-flat", cards.some((card) => parseFloat(getComputedStyle(card).top) + card.offsetHeight > innerHeight));
+    fit();
+    const resize = new ResizeObserver(fit);
+    cards.forEach((card) => resize.observe(card));
+    addEventListener("resize", fit);
+    return () => {
+      resize.disconnect();
+      removeEventListener("resize", fit);
+    };
+  }, []);
+
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const markers = [...stack.current!.querySelectorAll<HTMLElement>("[data-marker]")];
@@ -27,10 +42,11 @@ export function ProblemStack({ children }: { children: ReactNode }) {
       const boxes = cards.map((card) => card.getBoundingClientRect());
       const stuckAt = cards.map((card) => parseFloat(getComputedStyle(card).top));
       const markerTops = markers.map((marker) => marker.getBoundingClientRect().top);
+      const flat = stack.current!.hasAttribute("data-flat");
       cards.forEach((card, index) => {
         const box = boxes[index];
         const next = boxes[index + 1];
-        const sliding = next === undefined ? 0 : Math.min(1, Math.max(0, 1 - (next.top - stuckAt[index]) / (innerHeight * 0.7)));
+        const sliding = next === undefined || flat ? 0 : Math.min(1, Math.max(0, 1 - (next.top - stuckAt[index]) / (innerHeight * 0.7)));
         const covered = next === undefined ? 0 : Math.min(1, Math.max(0, (box.bottom - next.top) / box.height));
         card.style.setProperty("--shrink", (1 - sliding * 0.07).toFixed(4));
         const state = markerTops[index] < innerHeight * ENTER_LINE && covered < COVERED_LIMIT ? "in" : "out";

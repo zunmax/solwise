@@ -11,7 +11,8 @@ export function runWhileVisible(element: Element, frame: (now: number) => void, 
   const gap = 1000 / fps;
   const tick = (now: number) => {
     handle = requestAnimationFrame(tick);
-    if (now - last < gap) return;
+    /** Frame times jitter by a fraction of a millisecond, so a 60 Hz frame can arrive just under `gap` and still count. */
+    if (now - last < gap - 1) return;
     last = now;
     frame(now);
   };

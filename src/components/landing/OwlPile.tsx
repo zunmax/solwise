@@ -7,7 +7,11 @@ import styles from "./Landing.module.css";
 
 type Body = { id: number; look: number; x: number; y: number; vx: number; vy: number; r: number; angle: number; held: boolean };
 
-const GRAVITY = 0.42;
+const GRAVITY = 0.62;
+/** The physics advances in fixed steps of this many milliseconds, so owls fall at the same speed at any frame rate. */
+const STEP_MS = 1000 / 120;
+/** After a long pause, such as the hero being off screen, catch up at most this much time. */
+const MOST_CATCH_UP_MS = 100;
 /** Phones get fewer, smaller owls, so the pile never buries the buttons. */
 const sizes = (narrow: boolean) => ({ radius: narrow ? 30 : 44, start: narrow ? 14 : 26, most: narrow ? 22 : 40 });
 
@@ -43,7 +47,7 @@ export function OwlPile({ tosser }: { tosser: string }) {
       for (let index = 0; index < start; index++) add(radius + ((index * 2 * radius * 0.9) % Math.max(1, width - radius * 2)), height - radius * (1 + Math.floor((index * 2 * radius * 0.9) / width) * 1.6), 0, 0);
     } else {
       for (let index = 0; index < start; index++) {
-        timers.push(window.setTimeout(() => add(40 + Math.random() * (width - 80), -60 - Math.random() * 300, (Math.random() - 0.5) * 4, 0), 300 + index * 90));
+        timers.push(window.setTimeout(() => add(40 + Math.random() * (width - 80), -60 - Math.random() * 300, (Math.random() - 0.5) * 4, 6 + Math.random() * 4), 200 + index * 55));
       }
     }
 
@@ -51,7 +55,7 @@ export function OwlPile({ tosser }: { tosser: string }) {
     const onToss = () => {
       const button = toss!.getBoundingClientRect();
       const box = element.getBoundingClientRect();
-      add(button.left - box.left + button.width / 2, button.top - box.top + button.height / 2, (Math.random() - 0.5) * 14, still ? 0 : -12 - Math.random() * 6);
+      add(button.left - box.left + button.width / 2, button.top - box.top + button.height / 2, (Math.random() - 0.5) * 17, still ? 0 : -15 - Math.random() * 7);
     };
     toss?.addEventListener("click", onToss);
 
@@ -90,9 +94,15 @@ export function OwlPile({ tosser }: { tosser: string }) {
     });
     resize.observe(element);
 
-    const step = () => {
+    let last = 0;
+    let spare = 0;
+    const step = (now: number) => {
       const list = bodies.current;
-      for (let pass = 0; pass < 2; pass++) {
+      spare += last ? Math.min(now - last, MOST_CATCH_UP_MS) : 2 * STEP_MS;
+      last = now;
+      const passes = Math.floor(spare / STEP_MS);
+      spare -= passes * STEP_MS;
+      for (let pass = 0; pass < passes; pass++) {
         for (const body of list) {
           if (body.held) continue;
           body.vy += GRAVITY;
@@ -149,7 +159,7 @@ export function OwlPile({ tosser }: { tosser: string }) {
         }
       }
       for (const body of list) {
-        body.angle += body.vx / body.r;
+        body.angle += ((body.vx / body.r) * passes) / 2;
         const node = nodes.current.get(body.id);
         if (node) node.style.transform = `translate(${body.x - body.r}px, ${body.y - body.r}px) rotate(${body.angle}rad)`;
       }
