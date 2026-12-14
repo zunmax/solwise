@@ -229,6 +229,25 @@
   image-rendering: pixelated;
 }
 
+/**
+ * The page-wide trail: fixed to the screen above the page colour and below everything else, so its dots show only in
+ * the space between cards and never over text. */
+.trail {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.page > main,
+.page > footer {
+  position: relative;
+  z-index: 1;
+}
+
 .hero h1 {
   position: relative;
   z-index: 2;

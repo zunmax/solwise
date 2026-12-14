@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { Icon } from "@/components/icons/Icon";
 import { CTA, FAQ, FEATURES, FLOW_OUTPUTS, FOOT_NOTE, HERO, LEARN, LEVELS, PROBLEM, SAFETY, SOLUTION, SOURCES, STEPS, TRUST } from "@/components/landing/content";
+import { CursorTrail } from "@/components/landing/CursorTrail";
 import { DataFlow } from "@/components/landing/DataFlow";
 import { DitherField } from "@/components/landing/DitherField";
 import { FlickerBand } from "@/components/landing/FlickerBand";
@@ -74,6 +75,7 @@ export default function LandingPage() {
 
   return (
     <div className={styles.page}>
+      <CursorTrail />
       <Reveal />
       <header className={styles.top}>
         <Link href="/" className={styles.logo}>
