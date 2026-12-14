@@ -17,6 +17,7 @@ import { OwlPile } from "@/components/landing/OwlPile";
 import { ProblemStat } from "@/components/landing/ProblemFigures";
 import { ProblemStack } from "@/components/landing/ProblemStack";
 import { Reveal } from "@/components/landing/Reveal";
+import { TrustReceipt } from "@/components/landing/TrustReceipt";
 import { OwlMark } from "@/components/shell/OwlMark";
 
 export const metadata: Metadata = { title: { absolute: "Solwise · Every rate on Solana, with its risk" } };
@@ -210,17 +211,7 @@ export default function LandingPage() {
           <LearnCards topics={LEARN.topics} first={LEARN.first} lines={LEARN.lines} sol={sol} />
 
           <SectionHead id="trust" label="Where the numbers come from" title="Real data, clear sources, nothing to sign." />
-          <ul className={styles.trust}>
-            {TRUST.map((item, index) => (
-              <li key={item.title} data-reveal style={{ "--index": index } as CSSProperties}>
-                {item.icon ? <Icon name={item.icon} size={26} /> : <GeckoLogo size={26} />}
-                <p>
-                  <b>{item.title}</b>
-                  <span>{item.text}</span>
-                </p>
-              </li>
-            ))}
-          </ul>
+          <TrustReceipt rows={TRUST} />
 
           <SectionHead id="faq" label="Questions" title="Before you open it" />
           <div className={styles.faq}>

@@ -148,12 +148,13 @@ export const LEARN = {
   first: "On your first visit, choose learner or pro. Learners get guided tours and words that explain themselves.",
 };
 
+/** The receipt's lines: what each part of the data is, and the plain fact behind it. */
 export const TRUST = [
-  { icon: null, title: "Powered by Coingecko API", text: "Prices, pools, perps, holders, trending coins and Fear & Greed come from the CoinGecko API." },
-  { icon: "ShieldBulk", title: "Read only", text: "Solwise never asks you to connect a wallet or sign anything. Paste any address; it is never filled in for you." },
-  { icon: "ListBulk", title: "Sources on every page", text: "Each page lists the sources it used, and how long each took, beside its title." },
-  { icon: "ChartCapsule", title: "Own scores, clearly marked", text: "Safety scores, risk levels and LP estimates are computed by Solwise from CoinGecko and Solana data." },
-] satisfies { icon: IconName | null; title: string; text: string }[];
+  { key: "Data", value: "Powered by Coingecko API", text: "Prices, pools, perps, holders, trending coins and Fear & Greed come from the CoinGecko API." },
+  { key: "Wallet access", value: "Read only", text: "Solwise never asks you to connect a wallet or sign anything. Paste any address; it is never filled in for you." },
+  { key: "Sources", value: "On every page", text: "Each page lists the sources it used, and how long each took, beside its title." },
+  { key: "Scores", value: "Solwise's own, marked", text: "Safety scores, risk levels and LP estimates are computed by Solwise from CoinGecko and Solana data." },
+];
 
 export const FAQ = [
   { q: "Does Solwise hold or move my money?", a: "No. It only reads public data. It never asks you to connect a wallet or sign anything." },

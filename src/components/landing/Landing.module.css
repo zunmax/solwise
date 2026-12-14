@@ -1626,33 +1626,174 @@ button.node {
 
 /* ───── Trust and questions ───── */
 
-.trust {
-  border-top: 1px solid var(--line);
+/** A paper receipt: white in both themes' card colour, with a torn bottom edge (an inline clip-path). */
+.receipt {
+  position: relative;
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 30px 32px 96px;
+  border: 1px solid var(--line);
+  border-radius: 22px 22px 0 0;
+  background: var(--card);
+}
+
+.receiptHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 16px;
+  border-bottom: 2px dashed var(--line-strong);
+  color: var(--text-muted);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.receiptBrand {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text);
+  font-family: var(--font-brand), var(--font-sans), sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  text-transform: none;
+}
+
+.receiptRows {
   list-style: none;
 }
 
-.trust li {
-  display: grid;
-  grid-template-columns: 52px minmax(0, 1fr);
-  gap: 16px;
-  padding: 22px 0;
+.receiptRows li {
+  padding: 18px 0;
   border-bottom: 1px solid var(--line);
 }
 
-.trust li > svg,
-.trust li > img {
-  margin-top: 3px;
+/** One printed line: tick, what it is, a dotted leader, and its value. */
+.receiptLine,
+.receiptTotal {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+}
+
+/** The key keeps its one line; on a narrow receipt the value wraps instead. */
+.receiptLine > span,
+.receiptTotal > span {
+  flex: none;
+  white-space: nowrap;
+}
+
+.receiptLine b,
+.receiptTotal b {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  min-width: 0;
+  max-width: 60%;
   color: var(--brand-strong);
+  text-align: right;
 }
 
-.trust b {
-  display: block;
-  font-size: 19px;
-  letter-spacing: -0.02em;
+.leader {
+  flex: 1;
+  min-width: 16px;
+  border-bottom: 2px dotted var(--line-strong);
+  transform-origin: left;
+  transition: transform 500ms cubic-bezier(0.65, 0, 0.35, 1);
 }
 
-.trust b + span {
+.receiptRows p {
+  margin: 6px 0 0 30px;
   color: var(--text-muted);
+  font-size: 14px;
+}
+
+.tick {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: var(--brand);
+  stroke-dasharray: 20;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.6;
+  transition: stroke-dashoffset 400ms ease-out;
+}
+
+.receiptTotal {
+  padding-top: 18px;
+  font-size: 18px;
+}
+
+.receiptTotal b {
+  font-size: 26px;
+}
+
+/** Stamped on once every line has printed. */
+.stamp {
+  position: absolute;
+  right: 32px;
+  bottom: 32px;
+  padding: 6px 12px;
+  border: 3px solid var(--brand);
+  border-radius: var(--radius-sm);
+  color: var(--brand-strong);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transform: rotate(-8deg);
+  transition:
+    transform 450ms cubic-bezier(0.3, 1.6, 0.5, 1),
+    opacity 200ms;
+}
+
+/** Printing: each line wipes in after the last, its tick draws and its leader runs across. */
+.receiptRows li,
+.receiptTotal {
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 500ms steps(12, end);
+}
+
+.receipt.shown .receiptRows li,
+.receipt.shown .receiptTotal {
+  transition-delay: calc(200ms + var(--row) * 380ms);
+}
+
+.receipt.shown .tick {
+  transition-delay: calc(500ms + var(--row) * 380ms);
+}
+
+.receipt.shown .leader {
+  transition-delay: calc(400ms + var(--row) * 380ms);
+}
+
+.receipt.shown .stamp {
+  transition-delay: 2.3s;
+}
+
+.page[data-motion="on"] .receipt:not(.shown) :is(.receiptRows li, .receiptTotal) {
+  clip-path: inset(0 100% 0 0);
+}
+
+.page[data-motion="on"] .receipt:not(.shown) .tick {
+  stroke-dashoffset: 20;
+}
+
+.page[data-motion="on"] .receipt:not(.shown) .leader {
+  transform: scaleX(0);
+}
+
+.page[data-motion="on"] .receipt:not(.shown) .stamp {
+  opacity: 0;
+  transform: rotate(-20deg) scale(1.5);
 }
 
 .faq details {
