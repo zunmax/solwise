@@ -47,7 +47,7 @@
 }
 
 .logo,
-.footBrand {
+.footerLogo {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -1624,177 +1624,7 @@ button.node {
   transform: translateX(10px);
 }
 
-/* ───── Trust and questions ───── */
-
-/** A paper receipt: white in both themes' card colour, with a torn bottom edge (an inline clip-path). */
-.receipt {
-  position: relative;
-  max-width: 600px;
-  margin: 0 auto;
-  padding: 30px 32px 96px;
-  border: 1px solid var(--line);
-  border-radius: 22px 22px 0 0;
-  background: var(--card);
-}
-
-.receiptHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-bottom: 16px;
-  border-bottom: 2px dashed var(--line-strong);
-  color: var(--text-muted);
-  font-size: 12.5px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.receiptBrand {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--text);
-  font-family: var(--font-brand), var(--font-sans), sans-serif;
-  font-size: 18px;
-  font-weight: 800;
-  letter-spacing: -0.04em;
-  text-transform: none;
-}
-
-.receiptRows {
-  list-style: none;
-}
-
-.receiptRows li {
-  padding: 18px 0;
-  border-bottom: 1px solid var(--line);
-}
-
-/** One printed line: tick, what it is, a dotted leader, and its value. */
-.receiptLine,
-.receiptTotal {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-weight: 700;
-}
-
-/** The key keeps its one line; on a narrow receipt the value wraps instead. */
-.receiptLine > span,
-.receiptTotal > span {
-  flex: none;
-  white-space: nowrap;
-}
-
-.receiptLine b,
-.receiptTotal b {
-  display: flex;
-  flex: 0 1 auto;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 6px;
-  min-width: 0;
-  max-width: 60%;
-  color: var(--brand-strong);
-  text-align: right;
-}
-
-.leader {
-  flex: 1;
-  min-width: 16px;
-  border-bottom: 2px dotted var(--line-strong);
-  transform-origin: left;
-  transition: transform 500ms cubic-bezier(0.65, 0, 0.35, 1);
-}
-
-.receiptRows p {
-  margin: 6px 0 0 30px;
-  color: var(--text-muted);
-  font-size: 14px;
-}
-
-.tick {
-  flex: none;
-  width: 20px;
-  height: 20px;
-  fill: none;
-  stroke: var(--brand);
-  stroke-dasharray: 20;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 2.6;
-  transition: stroke-dashoffset 400ms ease-out;
-}
-
-.receiptTotal {
-  padding-top: 18px;
-  font-size: 18px;
-}
-
-.receiptTotal b {
-  font-size: 26px;
-}
-
-/** Stamped on once every line has printed. */
-.stamp {
-  position: absolute;
-  right: 32px;
-  bottom: 32px;
-  padding: 6px 12px;
-  border: 3px solid var(--brand);
-  border-radius: var(--radius-sm);
-  color: var(--brand-strong);
-  font-size: 13px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  transform: rotate(-8deg);
-  transition:
-    transform 450ms cubic-bezier(0.3, 1.6, 0.5, 1),
-    opacity 200ms;
-}
-
-/** Printing: each line wipes in after the last, its tick draws and its leader runs across. */
-.receiptRows li,
-.receiptTotal {
-  clip-path: inset(0 0 0 0);
-  transition: clip-path 500ms steps(12, end);
-}
-
-.receipt.shown .receiptRows li,
-.receipt.shown .receiptTotal {
-  transition-delay: calc(200ms + var(--row) * 380ms);
-}
-
-.receipt.shown .tick {
-  transition-delay: calc(500ms + var(--row) * 380ms);
-}
-
-.receipt.shown .leader {
-  transition-delay: calc(400ms + var(--row) * 380ms);
-}
-
-.receipt.shown .stamp {
-  transition-delay: 2.3s;
-}
-
-.page[data-motion="on"] .receipt:not(.shown) :is(.receiptRows li, .receiptTotal) {
-  clip-path: inset(0 100% 0 0);
-}
-
-.page[data-motion="on"] .receipt:not(.shown) .tick {
-  stroke-dashoffset: 20;
-}
-
-.page[data-motion="on"] .receipt:not(.shown) .leader {
-  transform: scaleX(0);
-}
-
-.page[data-motion="on"] .receipt:not(.shown) .stamp {
-  opacity: 0;
-  transform: rotate(-20deg) scale(1.5);
-}
+/* ───── Questions ───── */
 
 .faq details {
   margin-bottom: 10px;
@@ -1887,34 +1717,145 @@ button.node {
   color: var(--text-muted);
 }
 
-.foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 18px;
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: 30px 24px 46px;
-  color: var(--text-muted);
-  font-size: 13px;
+/**
+ * The footer: a dark panel like the flow diagram's, rounded at the top, with the brand and CoinGecko's attribution on
+ * the left, the sections in columns on the right, and the note below a hairline. */
+.footer {
+  --foot-bg: var(--brand-ink);
+  --foot-ink: #eef6e6;
+  --foot-muted: #9fb394;
+  --foot-line: #23391a;
+  margin-top: 24px;
+  padding: 56px max(24px, calc((100% - 1180px) / 2)) 34px;
+  border-radius: 34px 34px 0 0;
+  background: var(--foot-bg);
+  color: var(--foot-ink);
 }
 
-.footBrand {
-  color: var(--text);
-  font-size: 19px;
+@media (prefers-color-scheme: dark) {
+  .footer {
+    --foot-bg: #0c1609;
+    box-shadow: inset 0 1px 0 var(--line);
+  }
 }
 
-.foot a {
+.footerTop {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 2fr);
+  gap: 48px;
+}
+
+.footerBrand {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 16px;
+}
+
+.footerLogo {
+  color: var(--foot-ink);
+  font-size: 26px;
+}
+
+.footerBrand > p {
+  max-width: 42ch;
+  color: var(--foot-muted);
+  font-size: 14.5px;
+}
+
+/** CoinGecko's attribution, as the sidebar shows it: its logo on a white tile, "Powered by", the name and a link arrow. */
+.gecko {
   display: flex;
   align-items: center;
-  gap: 8px;
-  color: var(--text);
+  gap: 12px;
+  padding: 10px 14px 10px 10px;
+  border: 1px solid var(--foot-line);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--foot-ink) 6%, transparent);
+  color: var(--foot-ink);
+  transition: border-color 200ms;
+}
+
+.gecko:hover {
+  border-color: var(--brand);
+}
+
+.geckoTile {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  background: #ffffff;
+}
+
+.geckoText {
+  display: grid;
+  line-height: 1.25;
+}
+
+.geckoText span {
+  color: var(--foot-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.geckoText b {
+  font-size: 15px;
+}
+
+.footerLinks {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.footerLinks h3 {
+  color: var(--foot-muted);
+  font-size: 12px;
   font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
-.foot p {
-  max-width: 62ch;
+.footerLinks ul {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+  list-style: none;
+}
+
+.footerLinks a {
+  color: var(--foot-ink);
+  font-size: 14.5px;
+  font-weight: 600;
+  transition: color 150ms;
+}
+
+.footerLinks a:hover {
+  color: var(--brand);
+}
+
+.footerNote {
+  margin-top: 44px;
+  padding-top: 22px;
+  border-top: 1px solid var(--foot-line);
+  color: var(--foot-muted);
+  font-size: 12.5px;
+}
+
+@media (max-width: 1000px) {
+  .footerTop {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+  }
+}
+
+@media (max-width: 600px) {
+  .footerLinks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 18px;
+  }
 }
 
 /* ───── Phones ───── */
@@ -2029,7 +1970,8 @@ button.node {
     padding: 28px 20px;
   }
 
-  .foot {
-    padding: 26px 16px 40px;
+  .footer {
+    padding: 40px 16px 30px;
+    border-radius: 26px 26px 0 0;
   }
 }

@@ -1,33 +1,34 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { Fragment, type CSSProperties, type ReactNode } from "react";
 import { Icon } from "@/components/icons/Icon";
-import { CTA, FAQ, FEATURES, FLOW_OUTPUTS, FOOT_NOTE, HERO, LEARN, LEVELS, PROBLEM, SAFETY, SOLUTION, SOURCES, STEPS, TRUST } from "@/components/landing/content";
+import { CTA, FAQ, FEATURES, FLOW_OUTPUTS, FOOT_NOTE, FOOT_TAGLINE, HERO, LEARN, LEVELS, PROBLEM, SAFETY, SOLUTION, SOURCES, STEPS } from "@/components/landing/content";
 import { CursorTrail } from "@/components/landing/CursorTrail";
 import { FeatureBento } from "@/components/landing/FeatureBento";
 import { FlowSection } from "@/components/landing/FlowSection";
 import { DitherField } from "@/components/landing/DitherField";
 import { FlickerBand } from "@/components/landing/FlickerBand";
 import styles from "@/components/landing/Landing.module.css";
+import { LandingFooter } from "@/components/landing/LandingFooter";
 import { LandingMenu } from "@/components/landing/LandingMenu";
 import { LearnCards } from "@/components/landing/LearnCards";
 import { CAST, Owl } from "@/components/landing/Owl";
 import { OwlPile } from "@/components/landing/OwlPile";
 import { ProblemStat } from "@/components/landing/ProblemFigures";
 import { ProblemStack } from "@/components/landing/ProblemStack";
+import { OwlGaze } from "@/components/landing/OwlGaze";
 import { Reveal } from "@/components/landing/Reveal";
-import { TrustReceipt } from "@/components/landing/TrustReceipt";
+import { SmoothScroll } from "@/components/landing/SmoothScroll";
 import { OwlMark } from "@/components/shell/OwlMark";
 
 export const metadata: Metadata = { title: { absolute: "Solwise · Every rate on Solana, with its risk" } };
 
-const COINGECKO_URL = "https://www.coingecko.com/en/api?utm_source=solwise&utm_medium=referral";
 const TOSS_ID = "toss-owl";
 
 const MENU = [
   { href: "#problem", label: "Problem" },
   { href: "#features", label: "What it does" },
+  { href: "#tools", label: "Tools" },
   { href: "#how", label: "How it works" },
   { href: "#safety", label: "Safety score" },
   { href: "#learn", label: "Learn" },
@@ -70,15 +71,15 @@ function SectionHead({ id, label, title, lead }: { id: string; label: string; ti
   );
 }
 
-const GeckoLogo = ({ size }: { size: number }) => <Image src="/brand/coingecko-symbol.svg" alt="" width={size} height={size} unoptimized />;
-
 export default function LandingPage() {
   const sol = <Owl look={CAST[0]} />;
   const featureById = Object.fromEntries(FEATURES.map((feature) => [feature.id, feature]));
 
   return (
     <div className={styles.page}>
+      <SmoothScroll />
       <CursorTrail />
+      <OwlGaze />
       <Reveal />
       <header className={styles.top}>
         <Link href="/" className={styles.logo}>
@@ -150,6 +151,9 @@ export default function LandingPage() {
           />
           <p className={styles.flowNote}>{SOLUTION.note}</p>
         </div>
+        <div className={styles.column}>
+          <SectionHead id="tools" label="Inside Solwise" title={`${FEATURES.length} tools, one place.`} lead="Each one opens its own section, with live data and every figure explained in plain words." />
+        </div>
         <div className={styles.wideColumn}>
           <FeatureBento features={FEATURES} />
         </div>
@@ -210,9 +214,6 @@ export default function LandingPage() {
           <SectionHead id="learn" label="Learn" title={LEARN.title} lead={LEARN.text} />
           <LearnCards topics={LEARN.topics} first={LEARN.first} lines={LEARN.lines} sol={sol} />
 
-          <SectionHead id="trust" label="Where the numbers come from" title="Real data, clear sources, nothing to sign." />
-          <TrustReceipt rows={TRUST} />
-
           <SectionHead id="faq" label="Questions" title="Before you open it" />
           <div className={styles.faq}>
             {FAQ.map((item) => (
@@ -239,17 +240,7 @@ export default function LandingPage() {
         </section>
       </main>
 
-      <footer className={styles.foot}>
-        <span className={styles.footBrand}>
-          <OwlMark size={26} />
-          solwise
-        </span>
-        <a href={COINGECKO_URL} target="_blank" rel="noopener noreferrer">
-          <GeckoLogo size={20} />
-          Powered by Coingecko API
-        </a>
-        <p>{FOOT_NOTE}</p>
-      </footer>
+      <LandingFooter features={FEATURES} tagline={FOOT_TAGLINE} note={FOOT_NOTE} />
     </div>
   );
 }

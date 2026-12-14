@@ -39,7 +39,7 @@ export function Owl({ look, beat = 0 }: { look: OwlLook; beat?: number }) {
   if (look.shape === "pixel") {
     const cell = (x: number, y: number) => ({ x: x * 8 + 2, y: y * 8 + 2, width: 8.4, height: 8.4 });
     return (
-      <svg className={`${className} ${styles.pixel}`} style={timing} viewBox="0 0 100 100" aria-hidden="true">
+      <svg className={`${className} ${styles.pixel}`} style={timing} viewBox="0 0 100 100" data-gaze aria-hidden="true">
         {PIXEL_OWL.flatMap((row, y) =>
           [...row].map((mark, x) => {
             if (mark === "B") return <rect key={`${x}-${y}`} {...cell(x, y)} fill={look.body} />;
@@ -64,7 +64,7 @@ export function Owl({ look, beat = 0 }: { look: OwlLook; beat?: number }) {
   );
   const tufts = <path d="M17 27 L24 7 L37 21 Z M83 27 L76 7 L63 21 Z" fill={look.body} stroke={INK} strokeWidth="3.5" strokeLinejoin="round" />;
   return (
-    <svg className={className} style={timing} viewBox="0 0 100 100" aria-hidden="true">
+    <svg className={className} style={timing} viewBox="0 0 100 100" data-gaze aria-hidden="true">
       {look.shape === "round" && (
         <>
           {tufts}

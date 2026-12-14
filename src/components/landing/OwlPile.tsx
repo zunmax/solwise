@@ -24,7 +24,6 @@ export function OwlPile({ tosser }: { tosser: string }) {
 
   useEffect(() => {
     const element = field.current!;
-    const hero = element.parentElement!;
     const narrow = innerWidth <= 760;
     const { radius, start, most } = sizes(narrow);
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -85,18 +84,6 @@ export function OwlPile({ tosser }: { tosser: string }) {
     element.addEventListener("pointerup", release);
     element.addEventListener("pointercancel", release);
 
-    /** Pupils look toward the pointer. */
-    const look = (event: PointerEvent) => {
-      hero.querySelectorAll<SVGElement>("svg").forEach((owl) => {
-        const box = owl.getBoundingClientRect();
-        const dx = event.clientX - (box.left + box.width / 2);
-        const dy = event.clientY - (box.top + box.height / 2);
-        const distance = Math.max(1, Math.hypot(dx, dy));
-        owl.style.setProperty("--look-x", (dx / distance).toFixed(2));
-        owl.style.setProperty("--look-y", (dy / distance).toFixed(2));
-      });
-    };
-    hero.addEventListener("pointermove", look);
     const resize = new ResizeObserver(() => {
       width = element.clientWidth;
       height = element.clientHeight;
@@ -179,7 +166,6 @@ export function OwlPile({ tosser }: { tosser: string }) {
       element.removeEventListener("pointermove", move);
       element.removeEventListener("pointerup", release);
       element.removeEventListener("pointercancel", release);
-      hero.removeEventListener("pointermove", look);
     };
   }, [tosser]);
 
