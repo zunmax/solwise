@@ -83,41 +83,175 @@
 }
 
 /**
- * A menu shows eight and a half 34px rows, plus its 4px padding top and bottom, and scrolls past that, so the cut row
+ * A menu shows eight and a half 40px rows, plus its 1px border top and bottom, and scrolls past that, so the cut row
  * shows there is more; a short screen makes it shorter still. */
 .menu {
-  max-height: min(var(--available-height), calc(8px + 34px * 8.5));
+  max-height: min(var(--available-height), calc(2px + 40px * 8.5));
+  padding: 0;
 }
 
-.item {
-  display: flex;
+/** A row of a menu or of a table select: ruled lines between rows, and the chosen row tinted. */
+.item,
+.row {
   flex: none;
   align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  height: 34px;
-  padding: 0 10px;
-  border-radius: var(--radius-xs);
+  height: 40px;
+  padding: 0 14px;
   color: var(--body);
   white-space: nowrap;
   outline: none;
   cursor: default;
   user-select: none;
+  animation: row-in 300ms ease both;
 }
 
-.item[data-highlighted] {
+.item {
+  display: flex;
+}
+
+.item + .item,
+.row + .row {
+  border-top: 1px solid var(--line);
+}
+
+.item[data-highlighted],
+.row[data-highlighted] {
   background: var(--hover);
   color: var(--text);
 }
 
-.item[aria-current="page"] {
+.item[aria-current="page"],
+.row[data-selected] {
+  background: var(--brand-soft);
   color: var(--text);
   font-weight: 600;
 }
 
-.check {
+@keyframes row-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/**
+ * The table select: a search box, a header band naming the columns, then the rows. Only the rows scroll: eight and a
+ * half of them, fewer on a short screen. */
+.table {
+  display: flex;
+  flex-direction: column;
+  width: min(360px, var(--available-width));
+  min-width: min(var(--anchor-width), var(--available-width));
+  overflow: hidden;
+  padding: 0;
+}
+
+.wide {
+  width: min(620px, var(--available-width));
+}
+
+.search {
+  display: flex;
   flex: none;
-  color: var(--brand-strong);
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--line);
+  color: var(--text-muted);
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+}
+
+/** A row's cells: the name takes the room left, each column a fixed width so the columns line up across rows. */
+.cells {
+  display: grid;
+  grid-template-columns: var(--columns);
+  column-gap: 10px;
+}
+
+.head {
+  flex: none;
+  align-items: center;
+  height: 34px;
+  padding: 0 14px;
+  background: var(--sunken);
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.sorted {
+  color: var(--text);
+}
+
+.rows {
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: calc(40px * 8.5);
+}
+
+.name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.name small {
+  margin-left: 6px;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.head > :not(:first-child),
+.cells > :not(:first-child) {
+  display: flex;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.figure {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.quiet {
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+/** At least three rows tall, so the menu keeps its size when nothing matches. */
+.noMatch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 120px;
+  color: var(--text-muted);
+}
+
+@media (max-width: 720px) {
+  .cells {
+    grid-template-columns: var(--phone-columns);
+  }
+
+  .head > .phoneHidden,
+  .cells > .phoneHidden {
+    display: none;
+  }
 }
 
 /** The amount popover: preset choices, then a box for any other value. */

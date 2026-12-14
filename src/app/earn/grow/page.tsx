@@ -16,6 +16,7 @@ import { StageProvider, type Stage } from "@/components/loading/Stages";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { AmountSelect } from "@/components/ui/AmountSelect";
 import { LinkSelect } from "@/components/ui/LinkSelect";
+import { SearchSelect } from "@/components/ui/SearchSelect";
 import { niceTicks } from "@/lib/chartScale";
 import { formatAmount, formatDate, formatPercent, formatUsd } from "@/lib/format";
 import { stretchOutcomes, yearlyRate, type Stretch } from "@/lib/stretches";
@@ -92,7 +93,7 @@ function GrowSentence({ options, option, amount, hold }: { options: GrowthOption
         }}
       />{" "}
       into{" "}
-      <LinkSelect
+      <SearchSelect
         label="Option"
         selected={option.id}
         options={options.map((entry) => ({

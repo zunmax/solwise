@@ -14,7 +14,8 @@ import { StageTrace } from "@/components/loading/StageTrace";
 import { StageProvider, type Stage } from "@/components/loading/Stages";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { LinkSelect } from "@/components/ui/LinkSelect";
-import { formatPercent } from "@/lib/format";
+import { SearchSelect, type SearchOption, type SelectColumn } from "@/components/ui/SearchSelect";
+import { formatPercent, formatUsd } from "@/lib/format";
 import { headlineYield, optionName, weighPoints } from "@/lib/weigh";
 import { EXPOSURES, HOLDING_WORDS, SAFETY_METHOD } from "@/lib/yieldFinder";
 import { getOpportunities, highestYield, safestOption, type ScoredOpportunity } from "@/server/earn/opportunities";
@@ -48,7 +49,28 @@ const TOUR: TourStep[] = [
 const pick = <T extends { id: string }>(choices: readonly T[], value: string | string[] | undefined, fallback: T) =>
   choices.find((choice) => choice.id === value) ?? fallback;
 
-const menuLabel = (row: ScoredOpportunity) => `${row.name} · ${row.platform}`;
+/** Rows come highest yield first, by the same figure the yield column shows. */
+const OPTION_COLUMNS: SelectColumn[] = [
+  { label: "Yield", look: "figure", sorted: true },
+  { label: "Safety", look: "badge" },
+  { label: "Money in it", look: "quiet", phoneHidden: true },
+];
+
+function menuOption(row: ScoredOpportunity, href: string): SearchOption {
+  const yearly = headlineYield(row);
+  return {
+    id: row.id,
+    label: `${row.name} · ${row.platform}`,
+    href,
+    name: row.name,
+    detail: row.platform,
+    cells: [
+      { text: yearly === null ? "No figure" : formatPercent(yearly) },
+      { text: row.safety.score === null ? row.safety.band.label : `${row.safety.score}%`, tone: row.safety.band.tone },
+      { text: row.sizeUsd === null ? "Unknown" : formatUsd(row.sizeUsd) },
+    ],
+  };
+}
 
 function WeighSentence({ exposureId, rows, left, right }: { exposureId: string; rows: ScoredOpportunity[]; left: ScoredOpportunity; right: ScoredOpportunity }) {
   const href = (a: string, b: string) => `/earn/weigh?${new URLSearchParams({ exposure: exposureId, a, b })}`;
@@ -61,9 +83,20 @@ function WeighSentence({ exposureId, rows, left, right }: { exposureId: string; 
         options={EXPOSURES.map((entry) => ({ id: entry.id, label: HOLDING_WORDS[entry.id], href: `/earn/weigh?exposure=${entry.id}` }))}
       />{" "}
       and want to weigh{" "}
-      <LinkSelect label="First option" selected={left.id} options={rows.filter((row) => row.id !== right.id).map((row) => ({ id: row.id, label: menuLabel(row), href: href(row.id, right.id) }))} />{" "}
+      <SearchSelect
+        label="First option"
+        selected={left.id}
+        columns={OPTION_COLUMNS}
+        options={rows.filter((row) => row.id !== right.id).map((row) => menuOption(row, href(row.id, right.id)))}
+      />{" "}
       against{" "}
-      <LinkSelect label="Second option" selected={right.id} options={rows.filter((row) => row.id !== left.id).map((row) => ({ id: row.id, label: menuLabel(row), href: href(left.id, row.id) }))} />.
+      <SearchSelect
+        label="Second option"
+        selected={right.id}
+        columns={OPTION_COLUMNS}
+        options={rows.filter((row) => row.id !== left.id).map((row) => menuOption(row, href(left.id, row.id)))}
+      />
+      .
     </PlannerSentence>
   );
 }

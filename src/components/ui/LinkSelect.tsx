@@ -19,16 +19,16 @@ export function LinkSelect({ label, options, selected }: { label: string; option
       <Menu.Portal>
         <Menu.Positioner className={styles.positioner} align="start" sideOffset={6}>
           <Menu.Popup className={`${styles.popup} ${styles.menu} scroll-list`}>
-            {options.map((option) => (
+            {options.map((option, index) => (
               <Menu.LinkItem
                 key={option.id}
                 className={styles.item}
+                style={{ animationDelay: `${index * 18}ms` }}
                 closeOnClick
                 aria-current={option.id === current.id ? "page" : undefined}
                 render={<Link href={option.href} />}
               >
                 {option.label}
-                {option.id === current.id && <Icon name="Check" size={14} className={styles.check} />}
               </Menu.LinkItem>
             ))}
           </Menu.Popup>
