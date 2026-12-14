@@ -118,7 +118,7 @@ export default function LandingPage() {
             {PROBLEM.items.map((item, index) => (
               <Fragment key={item.title}>
                 <div data-marker aria-hidden="true" />
-                <article className={`${styles.stackCard} ${index % 2 ? styles.deep : ""}`} data-state="out" style={{ "--index": index } as CSSProperties}>
+                <article className={`${styles.stackCard} ${index % 2 ? styles.deep : ""}`} data-state="out" data-scrub="0.5" data-scrub-side style={{ "--index": index } as CSSProperties}>
                   <div className={styles.stackInner}>
                     <div className={styles.stackTop}>
                       <span className={`${styles.stackCount} tabular`}>

@@ -4,23 +4,22 @@ import { Icon } from "@/components/icons/Icon";
 import type { Feature } from "./content";
 import styles from "./Landing.module.css";
 
-type Entrance = "wipe-left" | "wipe-right" | "tip" | "slide-left" | "slide-right";
 type Drawing = "yield" | "token" | "mood" | "funding";
 
 /**
  * The bento's rows on a 12-column grid, in reading order: the main tools get the wide tiles and a drawing. Each tile
- * enters its own way; `position` is its place in its row, which staggers the row. */
-const LAYOUT: { id: string; span: number; enter: Entrance; position: number; drawing?: Drawing }[] = [
-  { id: "yield", span: 7, enter: "wipe-left", position: 0, drawing: "yield" },
-  { id: "token", span: 5, enter: "tip", position: 1, drawing: "token" },
-  { id: "weigh", span: 4, enter: "slide-left", position: 0 },
-  { id: "grow", span: 4, enter: "tip", position: 1 },
-  { id: "lp", span: 4, enter: "slide-right", position: 2 },
-  { id: "mood", span: 5, enter: "tip", position: 0, drawing: "mood" },
-  { id: "funding", span: 7, enter: "wipe-right", position: 1, drawing: "funding" },
-  { id: "stable", span: 4, enter: "slide-left", position: 0 },
-  { id: "wallet", span: 4, enter: "tip", position: 1 },
-  { id: "loans", span: 4, enter: "slide-right", position: 2 },
+ * slides in from its own side as it scrolls in; `position` is its place in its row, so a row arrives one tile at a time. */
+const LAYOUT: { id: string; span: number; position: number; drawing?: Drawing }[] = [
+  { id: "yield", span: 7, position: 0, drawing: "yield" },
+  { id: "token", span: 5, position: 1, drawing: "token" },
+  { id: "weigh", span: 4, position: 0 },
+  { id: "grow", span: 4, position: 1 },
+  { id: "lp", span: 4, position: 2 },
+  { id: "mood", span: 5, position: 0, drawing: "mood" },
+  { id: "funding", span: 7, position: 1, drawing: "funding" },
+  { id: "stable", span: 4, position: 0 },
+  { id: "wallet", span: 4, position: 1 },
+  { id: "loans", span: 4, position: 2 },
 ];
 
 /** The safety score's five parts and their weights, from src/lib/safety.ts, as the token tile's ring. */
@@ -37,7 +36,9 @@ export function FeatureBento({ features }: { features: Feature[] }) {
             key={tile.id}
             className={`${styles.tile} ${tile.drawing ? styles.tileWide : ""}`}
             data-reveal
-            data-enter={tile.enter}
+            data-enter="side"
+            data-scrub="0.45"
+            data-scrub-side
             style={{ "--span": tile.span, "--index": tile.position } as CSSProperties}
           >
             <Link href={feature.href}>
