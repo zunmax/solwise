@@ -59,7 +59,6 @@
   z-index: 50;
 }
 
-/** Scrolls only when the screen is shorter than the list. */
 .popup {
   min-width: max(var(--anchor-width), 180px);
   max-height: var(--available-height);
@@ -83,14 +82,24 @@
   transform: scale(0.97);
 }
 
+/**
+ * A menu shows eight and a half 34px rows, plus its 4px padding top and bottom, and scrolls past that, so the cut row
+ * shows there is more; a short screen makes it shorter still. */
+.menu {
+  max-height: min(var(--available-height), calc(8px + 34px * 8.5));
+}
+
 .item {
   display: flex;
+  flex: none;
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  padding: 8px 10px;
+  height: 34px;
+  padding: 0 10px;
   border-radius: var(--radius-xs);
   color: var(--body);
+  white-space: nowrap;
   outline: none;
   cursor: default;
   user-select: none;

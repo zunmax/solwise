@@ -18,7 +18,7 @@ export function LinkSelect({ label, options, selected }: { label: string; option
       </Menu.Trigger>
       <Menu.Portal>
         <Menu.Positioner className={styles.positioner} align="start" sideOffset={6}>
-          <Menu.Popup className={styles.popup}>
+          <Menu.Popup className={`${styles.popup} ${styles.menu} scroll-list`}>
             {options.map((option) => (
               <Menu.LinkItem
                 key={option.id}
