@@ -65,8 +65,9 @@
   font-size: 22px;
 }
 
+/** The unit gives way before the tag when the line is short. */
 .unit {
-  flex: 0 1 auto;
+  flex: 0 10 auto;
   min-width: 0;
   overflow: hidden;
   color: var(--text-muted);

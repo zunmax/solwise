@@ -155,8 +155,7 @@ async function Planner({ searchParams }: Pick<PageProps<"/lp">, "searchParams">)
                 tour="lp-fees"
                 info={INFO.fees}
                 value={rates.length ? (lowest === highest ? formatPercent(lowest) : `${formatPercent(lowest)}–${formatPercent(highest)}`) : undefined}
-                unit="per swap"
-                tag={rates.length ? { label: `${rates.length} of ${pools.length} known`, tone: missing ? "neutral" : "good" } : undefined}
+                tag={rates.length ? { label: `${rates.length} of ${pools.length} read`, tone: missing ? "neutral" : "good" } : undefined}
                 empty="No fee known"
                 sentence={
                   rates.length

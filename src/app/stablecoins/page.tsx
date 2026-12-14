@@ -175,15 +175,14 @@ export default function StablecoinsPage() {
                 tour="stable-supply"
                 info={INFO.supply}
                 value={list.length ? formatUsd(total) : undefined}
-                unit="on all chains"
-                tag={list.length && total ? { label: `${list[0].symbol} ${formatPercent(((list[0].marketCapUsd ?? 0) / total) * 100)}`, tone: "brand" } : undefined}
+                unit="all chains"
                 empty="No stablecoins listed"
                 sentence={
                   !list.length
                     ? "CoinGecko lists no stablecoins right now."
-                    : solanaTotal === null
-                      ? `The ${list.length} largest stablecoins. How much of it is on Solana could not be read.`
-                      : `The ${list.length} largest stablecoins, of which ${formatUsd(solanaTotal)} is on Solana. ${list[0].symbol} is the biggest.`
+                    : `The ${list.length} largest stablecoins. ${solanaTotal === null ? "The Solana share could not be read." : `${formatUsd(solanaTotal)} of it is on Solana.`} ${
+                        list[0].symbol
+                      } makes up ${formatPercent(total ? ((list[0].marketCapUsd ?? 0) / total) * 100 : 0)}.`
                 }
               />
             );

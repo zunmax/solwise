@@ -153,7 +153,6 @@ async function Monitor({ searchParams }: Pick<PageProps<"/funding">, "searchPara
                 tour="funding-rate"
                 info={INFO.funding}
                 value={fundingRate(average)}
-                unit="average"
                 tag={{ label: `${formatPercent((average * HOURS_PER_YEAR) / FUNDING_PERIOD_HOURS, true)} a year`, tone: average >= 0 ? "good" : "bad" }}
                 sentence={`${average >= 0 ? "Longs pay shorts" : "Shorts pay longs"} on average. Rates run from ${fundingRate(Math.min(...rates))} to ${fundingRate(Math.max(...rates))} across ${compared.length} of ${perps.length} markets.`}
               />
@@ -181,7 +180,6 @@ async function Monitor({ searchParams }: Pick<PageProps<"/funding">, "searchPara
                 tour="funding-spot"
                 info={INFO.spot}
                 value={premium === null ? undefined : `${premium >= 0 ? "+" : ""}${premium.toFixed(3)}%`}
-                unit="premium"
                 tag={
                   premium === null
                     ? undefined
