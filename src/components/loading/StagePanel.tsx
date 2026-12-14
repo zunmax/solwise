@@ -22,7 +22,8 @@ function Block({ size, lead, children }: { size?: BlockSize; lead?: ReactNode; c
   }
   return (
     <div className={`${styles.reveal} ${styles.stretch}`}>
-      {lead}
+      {/** Its own wrapper, because the same lead element is also handed to the loader, and React flags a reused element that sits in a list. */}
+      <div>{lead}</div>
       <div className={`${styles.body} ${sizing.className}`} style={sizing.style}>
         {children}
       </div>

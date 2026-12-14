@@ -65,7 +65,7 @@ export function BlockSkeleton({ stage, ...size }: LoaderSize & { stage?: string 
             size.shape
           ) : (
             <>
-              {size.lead}
+              <div>{size.lead}</div>
               <div className={sizing!.className} style={sizing!.style} />
             </>
           )}
