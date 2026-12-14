@@ -159,6 +159,3 @@ export const FAQ = [
 export const CTA = { title: "See the risk before you chase the rate.", text: "Nothing to connect. Nothing to sign. Just the facts next to every rate." };
 
 export const FOOT_TAGLINE = "Every way to earn on Solana, with its risk beside the rate, explained in plain words. Read only: nothing to connect.";
-
-export const FOOT_NOTE =
-  "Safety scores, risk levels and LP estimates are computed by Solwise; they are not CoinGecko fields. Built for the CoinGecko × Superteam Long Tail hackathon, December 2026.";

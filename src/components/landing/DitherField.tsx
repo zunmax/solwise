@@ -34,6 +34,8 @@ export function DitherField() {
     const size = () => {
       const cols = Math.ceil(element.clientWidth / PITCH);
       const rows = Math.ceil(element.clientHeight / PITCH);
+      /** A detached or hidden canvas measures 0, and an empty image cannot be made; the next resize sizes it. */
+      if (!cols || !rows) return;
       element.width = cols * 2;
       element.height = rows * 2;
       image = context.createImageData(element.width, element.height);
@@ -41,6 +43,7 @@ export function DitherField() {
     };
 
     const draw = (now: number) => {
+      if (!image) return;
       pointer.step(now);
       const t = now / 1000;
       const { cols, rows } = pointer;

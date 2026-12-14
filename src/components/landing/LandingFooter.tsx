@@ -17,9 +17,8 @@ const COLUMNS: { title: string; ids: string[]; extra?: { href: string; label: st
 
 /**
  * The landing page's footer: the brand and what Solwise is, the sections in the sidebar's groups, CoinGecko's
- * attribution as its guide asks (its logo, linked, with "Powered by Coingecko API"), and the note that the scores are
- * Solwise's own. */
-export function LandingFooter({ features, tagline, note }: { features: Feature[]; tagline: string; note: string }) {
+ * attribution as its guide asks (its logo, linked, with "Powered by Coingecko API"). */
+export function LandingFooter({ features, tagline }: { features: Feature[]; tagline: string }) {
   const byId = Object.fromEntries(features.map((feature) => [feature.id, feature]));
   return (
     <footer className={styles.footer}>
@@ -61,7 +60,6 @@ export function LandingFooter({ features, tagline, note }: { features: Feature[]
           ))}
         </nav>
       </div>
-      <p className={styles.footerNote}>{note}</p>
     </footer>
   );
 }

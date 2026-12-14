@@ -12,8 +12,20 @@ const GRAVITY = 0.62;
 const STEP_MS = 1000 / 120;
 /** After a long pause, such as the hero being off screen, catch up at most this much time. */
 const MOST_CATCH_UP_MS = 100;
-/** Phones get fewer, smaller owls, so the pile never buries the buttons. */
-const sizes = (narrow: boolean) => ({ radius: narrow ? 30 : 44, start: narrow ? 14 : 26, most: narrow ? 22 : 40 });
+const MOST_OWLS = 40;
+const MOST_AT_START = 26;
+
+/**
+ * Owl size from the hero's width, and how many owls fit in the `room` below its text: whole rows of owls, so the pile
+ * stays under the buttons on any screen. Owls vary from 0.8 to 1.2 times `radius`. */
+function fitPile(width: number, room: number) {
+  const radius = Math.min(44, Math.max(22, width / 16));
+  const perRow = Math.max(1, Math.floor(width / (radius * 2)));
+  const rows = Math.max(1, Math.floor(room / (radius * 1.8)));
+  /** Mixed sizes never pack into perfect rows, so fill three quarters of them. */
+  const most = Math.min(MOST_OWLS, Math.floor(perRow * rows * 0.75));
+  return { radius, most, start: Math.min(MOST_AT_START, Math.ceil(most * 0.65)) };
+}
 
 /**
  * The hero's owl pile: each owl is a circle in a small physics world with gravity, walls, a floor and owl-on-owl pushes.
@@ -28,11 +40,18 @@ export function OwlPile({ tosser }: { tosser: string }) {
 
   useEffect(() => {
     const element = field.current!;
-    const narrow = innerWidth <= 760;
-    const { radius, start, most } = sizes(narrow);
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     let width = element.clientWidth;
     let height = element.clientHeight;
+    /** The free height between the bottom of the hero's text and buttons and the hero's floor. */
+    const roomBelowText = () => {
+      const box = element.getBoundingClientRect();
+      const text = [...element.parentElement!.children].filter((child) => child !== element && child.tagName !== "CANVAS");
+      return box.bottom - Math.max(box.top, ...text.map((child) => child.getBoundingClientRect().bottom));
+    };
+    const first = fitPile(width, roomBelowText());
+    const start = first.start;
+    let { radius, most } = first;
 
     const add = (x: number, y: number, vx: number, vy: number) => {
       const id = nextId.current++;
@@ -88,9 +107,17 @@ export function OwlPile({ tosser }: { tosser: string }) {
     element.addEventListener("pointerup", release);
     element.addEventListener("pointercancel", release);
 
+    /** A resize, such as turning a phone, rescales the owls and drops the oldest ones that no longer fit. */
     const resize = new ResizeObserver(() => {
       width = element.clientWidth;
       height = element.clientHeight;
+      const fit = fitPile(width, roomBelowText());
+      if (fit.radius === radius && fit.most === most) return;
+      const scale = fit.radius / radius;
+      ({ radius, most } = fit);
+      bodies.current = bodies.current.slice(-most);
+      bodies.current.forEach((body) => (body.r *= scale));
+      setOwls([...bodies.current]);
     });
     resize.observe(element);
 

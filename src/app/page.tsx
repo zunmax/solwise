@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Fragment, type CSSProperties, type ReactNode } from "react";
 import { Icon } from "@/components/icons/Icon";
-import { CTA, FAQ, FEATURES, FLOW_OUTPUTS, FOOT_NOTE, FOOT_TAGLINE, HERO, LEARN, LEVELS, PROBLEM, SAFETY, SOLUTION, SOURCES, STEPS } from "@/components/landing/content";
+import { CTA, FAQ, FEATURES, FLOW_OUTPUTS, FOOT_TAGLINE, HERO, LEARN, LEVELS, PROBLEM, SAFETY, SOLUTION, SOURCES, STEPS } from "@/components/landing/content";
 import { CursorTrail } from "@/components/landing/CursorTrail";
 import { FeatureBento } from "@/components/landing/FeatureBento";
 import { FlowSection } from "@/components/landing/FlowSection";
@@ -242,7 +242,7 @@ export default function LandingPage() {
         </section>
       </main>
 
-      <LandingFooter features={FEATURES} tagline={FOOT_TAGLINE} note={FOOT_NOTE} />
+      <LandingFooter features={FEATURES} tagline={FOOT_TAGLINE} />
     </div>
   );
 }

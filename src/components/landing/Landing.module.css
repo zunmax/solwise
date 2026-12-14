@@ -218,7 +218,8 @@
   align-items: center;
   min-height: 100svh;
   overflow: hidden;
-  padding: 150px 24px 0;
+  /** The bottom padding keeps a floor below the text for the owl pile, even when the text fills the screen. */
+  padding: 150px 24px 120px;
   background: var(--frame);
   text-align: center;
 }
@@ -1871,14 +1872,6 @@ button.node {
   color: var(--brand);
 }
 
-.footerNote {
-  margin-top: 44px;
-  padding-top: 22px;
-  border-top: 1px solid var(--foot-line);
-  color: var(--foot-muted);
-  font-size: 12.5px;
-}
-
 @media (max-width: 1000px) {
   .footerTop {
     grid-template-columns: minmax(0, 1fr);
@@ -2011,7 +2004,7 @@ button.node {
   }
 
   .hero {
-    padding: 112px 16px 0;
+    padding: 112px 16px 110px;
   }
 
   .sub {
