@@ -5,6 +5,8 @@ import styles from "./Landing.module.css";
 
 /** A card plays once its marker has risen past this share of the screen's height... */
 const ENTER_LINE = 0.85;
+/** When the cards scroll normally, a card's figure sits well below its top, so it plays once the card is further up. */
+const FLAT_ENTER_LINE = 0.6;
 /** ...and stops once the next card covers more than this share of it. */
 const COVERED_LIMIT = 0.55;
 
@@ -49,7 +51,7 @@ export function ProblemStack({ children }: { children: ReactNode }) {
         const sliding = next === undefined || flat ? 0 : Math.min(1, Math.max(0, 1 - (next.top - stuckAt[index]) / (innerHeight * 0.7)));
         const covered = next === undefined ? 0 : Math.min(1, Math.max(0, (box.bottom - next.top) / box.height));
         card.style.setProperty("--shrink", (1 - sliding * 0.07).toFixed(4));
-        const state = markerTops[index] < innerHeight * ENTER_LINE && covered < COVERED_LIMIT ? "in" : "out";
+        const state = markerTops[index] < innerHeight * (flat ? FLAT_ENTER_LINE : ENTER_LINE) && covered < COVERED_LIMIT ? "in" : "out";
         if (card.dataset.state !== state) card.dataset.state = state;
       });
     };

@@ -46,9 +46,13 @@ export function ScrollScrub() {
       if (sidesStale) measureSides(sided);
       sidesStale = false;
       const height = innerHeight;
+      const scrollLeft = document.documentElement.scrollHeight - height - scrollY;
       const tops = elements.map((element) => element.getBoundingClientRect().top);
       elements.forEach((element, index) => {
-        const progress = Math.min(1, Math.max(0, (height - tops[index]) / (height * (1 - ends[index]))));
+        /** Near the page's end the top may never rise to its end line; then the line is as high as the top can get. */
+        const endLine = Math.max(height * ends[index], tops[index] - scrollLeft);
+        const span = height - endLine;
+        const progress = span <= 0 ? 1 : Math.min(1, Math.max(0, (height - tops[index]) / span));
         const value = progress.toFixed(3);
         if (element.style.getPropertyValue("--p") !== value) element.style.setProperty("--p", value);
       });

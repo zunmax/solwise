@@ -273,6 +273,11 @@
   opacity: 1;
 }
 
+/** Mid-flight, Sol would float over the open menu's panels, so it hides until the menu closes; once landed it stays in the bar. */
+.page[data-owl-flight] .nav[data-open]:not([data-landed]) + .flyer {
+  opacity: 0;
+}
+
 .page[data-owl-flight] .inlineOwl > svg {
   visibility: hidden;
 }
@@ -308,10 +313,6 @@
     justify-self: center;
   }
 
-  .navPanels {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   .navPanel {
     min-height: 0;
   }
@@ -322,6 +323,53 @@
     justify-content: center;
     height: 48px;
     margin: 0 8px 8px;
+  }
+}
+
+/** A phone held upright stacks the panels; held sideways it keeps them side by side, so the open menu fits the short screen. */
+@media (max-width: 700px) and (orientation: portrait) {
+  .navPanels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 700px) and (orientation: landscape) {
+  .navPanel {
+    padding: 12px;
+  }
+
+  .navPanel a {
+    font-size: 15.5px;
+  }
+}
+
+/** On a screen too short for the open menu, the card stops at the screen's edge and scrolls inside. */
+.nav[data-open] .navCard {
+  max-height: calc(100svh - 20px);
+  overflow-y: auto;
+}
+
+.navCard::-webkit-scrollbar {
+  width: 6px;
+}
+
+.navCard::-webkit-scrollbar-button {
+  display: none;
+}
+
+.navCard::-webkit-scrollbar-thumb {
+  border-radius: var(--radius-xs);
+  background: var(--bar-hover);
+}
+
+.navCard::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .navCard {
+    scrollbar-width: thin;
+    scrollbar-color: var(--bar-hover) transparent;
   }
 }
 
@@ -399,9 +447,9 @@
 }
 
 /**
- * The page's content is opaque and sits above the footer, which waits pinned to the bottom of the screen: scrolling
- * to the end slides the content up off it. The cursor trail lives inside the content, under its sections; the clip
- * keeps that screen-fixed trail off the footer, which `overflow` would not. */
+ * The page's content is opaque and sits above the footer, which, when it fits the screen, waits pinned to the bottom:
+ * scrolling to the end slides the content up off it. The cursor trail lives inside the content, under its sections;
+ * the clip keeps that screen-fixed trail off the footer, which `overflow` would not. */
 .page > main {
   position: relative;
   z-index: 1;
@@ -415,9 +463,14 @@
 }
 
 .page > footer {
+  position: relative;
+  z-index: 0;
+}
+
+/** Pinned for the reveal only while the whole footer fits on the screen (FooterReveal). */
+.page > footer[data-pinned] {
   position: sticky;
   bottom: 0;
-  z-index: 0;
 }
 
 .hero h1 {
@@ -1199,7 +1252,9 @@ button.node {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  /** `--index` is a tile's place in a desktop row; in these narrower rows a tile lands as soon as it scrolls in. */
   .tile {
+    --delay: 0ms;
     grid-column: span 1;
   }
 
@@ -1258,7 +1313,7 @@ button.node {
 @keyframes stamp {
   0% {
     opacity: 0;
-    transform: translate(-12px, -40px) scale(1.14) rotate(-3deg);
+    transform: translate(-12px, -40px) scale(var(--stamp-scale, 1.14)) rotate(-3deg);
     box-shadow: 26px 30px 0 transparent;
   }
 
@@ -1471,15 +1526,26 @@ button.node {
   border: 1px solid var(--line);
   border-radius: 28px;
   background: var(--card);
-  transition: transform 900ms cubic-bezier(0.3, 1.2, 0.4, 1);
 }
 
-.deal.shown li {
-  transition-delay: calc(var(--index) * 120ms);
+/** More specific than the page's general reveal rule, which each card also matches as a Reveal block. */
+.page[data-motion="on"] .deal li {
+  transition:
+    transform 900ms cubic-bezier(0.3, 1.2, 0.4, 1),
+    opacity 400ms;
 }
 
-.page[data-motion="on"] .deal:not(.shown) li {
-  transform: translateX(calc((1.5 - var(--index)) * 100% + (1.5 - var(--index)) * 14px)) rotate(calc((var(--index) - 1.5) * 6deg));
+/**
+ * Side by side, the four cards start gathered and turned in the middle of the row and are dealt out to their places,
+ * one after another, once the row scrolls in. Each card is also a Reveal block of its own, for the phone layout below. */
+@media (min-width: 761px) {
+  .page[data-motion="on"] .deal.shown li {
+    transition-delay: calc(var(--index) * 120ms);
+  }
+
+  .page[data-motion="on"] .deal:not(.shown) li {
+    transform: translateX(calc((1.5 - var(--index)) * 100% + (1.5 - var(--index)) * 14px)) rotate(calc((var(--index) - 1.5) * 6deg));
+  }
 }
 
 .deal b {
@@ -1633,12 +1699,15 @@ button.node {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
-  perspective: 1200px;
 }
 
+/**
+ * Both faces share one grid cell, so a card is as tall as its longer face and the back's text never spills out. The
+ * perspective sits on each card, so every card turns over with the same depth. */
 .flip {
   position: relative;
-  height: 180px;
+  display: grid;
+  min-height: 180px;
   padding: 0;
   border: 0;
   background: none;
@@ -1646,12 +1715,12 @@ button.node {
   font: inherit;
   text-align: left;
   cursor: pointer;
+  perspective: 1000px;
 }
 
 .flipFront,
 .flipBack {
-  position: absolute;
-  inset: 0;
+  grid-area: 1 / 1;
   display: flex;
   flex-direction: column;
   padding: 18px;
@@ -1688,16 +1757,25 @@ button.node {
   transform: rotateY(180deg);
 }
 
-.flip:hover .flipFront,
 .flip:focus-visible .flipFront,
 .turned .flipFront {
   transform: rotateY(-180deg);
 }
 
-.flip:hover .flipBack,
 .flip:focus-visible .flipBack,
 .turned .flipBack {
   transform: none;
+}
+
+/** Hovering turns a card only with a mouse: a touch screen keeps a tapped card "hovered", so it could not be turned back. */
+@media (hover: hover) {
+  .flip:hover .flipFront {
+    transform: rotateY(-180deg);
+  }
+
+  .flip:hover .flipBack {
+    transform: none;
+  }
 }
 
 .flipSol .flipFront {
@@ -1733,7 +1811,13 @@ button.node {
   height: 58px;
 }
 
+/** All of Sol's lines stack in one cell, so the box is as tall as the longest and never changes height between lines. */
+.solLines {
+  display: grid;
+}
+
 .solSays p {
+  grid-area: 1 / 1;
   font-size: 19px;
   font-weight: 700;
   letter-spacing: -0.015em;
@@ -1745,6 +1829,12 @@ button.node {
 .solSays p.sayOut {
   opacity: 0;
   transform: translateX(10px);
+}
+
+.solSays p.sayHidden {
+  visibility: hidden;
+  opacity: 0;
+  transition: none;
 }
 
 /* ───── Questions ───── */
@@ -1981,7 +2071,7 @@ button.node {
 /** Section titles: the label slides in from the left, the title wipes open left to right, the lead slides from the right. */
 .head > span {
   opacity: var(--p, 1);
-  transform: translateX(calc((1 - var(--p, 1)) * -70px));
+  transform: translateX(calc((1 - var(--p, 1)) * -1 * min(70px, 9vw)));
 }
 
 .head h2 {
@@ -1990,10 +2080,12 @@ button.node {
 
 .head p {
   opacity: var(--p, 1);
-  transform: translateX(calc((1 - var(--p, 1)) * 70px));
+  transform: translateX(calc((1 - var(--p, 1)) * min(70px, 9vw)));
 }
 
-/** The flow diagram rises and grows out from its centre into place, lifted on a shadow that settles as it lands. */
+/**
+ * The flow diagram rises and grows out from its centre into place, lifted on a shadow that settles as it lands. `--p`
+ * comes from its wrapper, which never moves, so the panel's own movement never feeds back into its progress. */
 .flowPanel {
   --rest: calc(1 - var(--p, 1));
   border-radius: calc(34px + var(--rest) * 26px);
@@ -2002,32 +2094,45 @@ button.node {
   transform-origin: 50% 50%;
 }
 
-/** The safety panels open like a pair of doors from the middle. */
+/** The safety panels open like a pair of doors from the middle; each panel has its own progress. */
 .safety {
   perspective: 1400px;
 }
 
 .safety > :first-child {
   opacity: calc(0.2 + var(--p, 1) * 0.8);
-  transform: translateX(calc((1 - var(--p, 1)) * -45%)) rotateY(calc((1 - var(--p, 1)) * 28deg));
+  transform: translateX(calc((1 - var(--p, 1)) * -1 * min(45%, 140px))) rotateY(calc((1 - var(--p, 1)) * 28deg));
   transform-origin: 0 50%;
 }
 
 .safety > :last-child {
   opacity: calc(0.2 + var(--p, 1) * 0.8);
-  transform: translateX(calc((1 - var(--p, 1)) * 45%)) rotateY(calc((1 - var(--p, 1)) * -28deg));
+  transform: translateX(calc((1 - var(--p, 1)) * min(45%, 140px))) rotateY(calc((1 - var(--p, 1)) * -28deg));
   transform-origin: 100% 50%;
 }
 
-/** Learn: the cards ride in from the right like a conveyor, each column from further out. */
+/** Learn: the cards ride in from the right like a conveyor, each column (`--order`) from further out. */
 .flips > .flip {
+  --order: 0;
   transform: translateX(calc((1 - var(--p, 1)) * (110% + var(--order) * 45%)));
+}
+
+.flips > .flip:nth-child(4n + 2) {
+  --order: 1;
+}
+
+.flips > .flip:nth-child(4n + 3) {
+  --order: 2;
+}
+
+.flips > .flip:nth-child(4n) {
+  --order: 3;
 }
 
 /** Questions slide in from alternating sides. */
 .faq details {
   opacity: calc(0.15 + var(--p, 1) * 0.85);
-  transform: translateX(calc((1 - var(--p, 1)) * var(--side, 1) * 90px));
+  transform: translateX(calc((1 - var(--p, 1)) * var(--side, 1) * min(90px, 12vw)));
 }
 
 /** The closing band: two dark curtains, edged in green, part to reveal the call to action. */
@@ -2120,9 +2225,14 @@ button.node {
     min-height: 0;
   }
 
-  .page[data-motion="on"] .deal:not(.shown) li {
+  /** Stacked, each card is dealt on its own as it scrolls in: it slides in from the right, turned, and lands flat. */
+  .page[data-motion="on"] .deal li:not(.shown) {
     opacity: 0;
-    transform: translateY(calc((1.5 - var(--index)) * 40px)) rotate(calc((var(--index) - 1.5) * 4deg));
+    transform: translateX(min(64px, 16vw)) rotate(6deg);
+  }
+
+  .page[data-motion="on"] .deal li.shown {
+    transition-delay: 0s;
   }
 
   .flips {
@@ -2130,7 +2240,34 @@ button.node {
   }
 
   .flip {
-    height: 168px;
+    min-height: 168px;
+  }
+
+  /** Two columns: the right-hand card of each row travels a little further. */
+  .flips > .flip:nth-child(odd) {
+    --order: 0;
+  }
+
+  .flips > .flip:nth-child(even) {
+    --order: 1;
+  }
+
+  /** The diagram rises and grows a little, from its top edge, so a tall stacked panel never sweeps across the screen. */
+  .flowPanel {
+    transform: translateY(calc(var(--rest) * 60px)) scale(calc(1 - var(--rest) * 0.2));
+    transform-origin: 50% 0;
+  }
+
+  /** Stacked, the safety panels each unfold downward from their top edge instead of opening as side-by-side doors. */
+  .safety > :first-child,
+  .safety > :last-child {
+    transform: rotateX(calc((1 - var(--p, 1)) * -70deg));
+    transform-origin: 50% 0;
+  }
+
+  /** A full-width tile drops in a little larger than it lands, not so large it passes the screen's edge. */
+  .tile {
+    --stamp-scale: 1.05;
   }
 
   .solSays p {
@@ -2150,5 +2287,14 @@ button.node {
   .footer {
     padding: 40px 16px 30px;
     border-radius: 26px 26px 0 0;
+  }
+}
+
+/* ───── Short screens, such as a phone held sideways ───── */
+
+/** Less room above each title, so a title has wiped in by the time it is well on the screen. */
+@media (max-height: 500px) {
+  .head {
+    padding: 48px 0 24px;
   }
 }

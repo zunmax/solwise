@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Icon } from "@/components/icons/Icon";
 import styles from "./Landing.module.css";
 
@@ -30,13 +30,13 @@ export function LearnCards({ topics, first, lines, sol }: { topics: TopicCard[];
     };
   }, [lines.length]);
 
-  /** `order` is the card's place in the row, which spaces out how far it travels in from the right. */
-  const card = (id: string, order: number, front: ReactNode, back: string, own = false) => (
+  /** Each card rides in with its own scroll progress, so on a phone's taller grid every row arrives as it scrolls in. */
+  const card = (id: string, front: ReactNode, back: string, own = false) => (
     <button
       key={id}
       type="button"
       className={`${styles.flip} ${own ? styles.flipSol : ""} ${turned === id ? styles.turned : ""}`}
-      style={{ "--order": order } as CSSProperties}
+      data-scrub="0.4"
       onClick={() => setTurned(turned === id ? null : id)}
       aria-pressed={turned === id}
     >
@@ -47,11 +47,10 @@ export function LearnCards({ topics, first, lines, sol }: { topics: TopicCard[];
 
   return (
     <>
-      <div className={styles.flips} data-scrub="0.4">
-        {topics.map((topic, index) =>
+      <div className={styles.flips}>
+        {topics.map((topic) =>
           card(
             topic.id,
-            index % 4,
             <>
               <Icon name="BookBulk" size={24} />
               <b>{topic.title}</b>
@@ -64,7 +63,6 @@ export function LearnCards({ topics, first, lines, sol }: { topics: TopicCard[];
         )}
         {card(
           "sol",
-          topics.length % 4,
           <>
             <span className={styles.flipOwl}>{sol}</span>
             <b>Tap a card</b>
@@ -74,9 +72,16 @@ export function LearnCards({ topics, first, lines, sol }: { topics: TopicCard[];
           true,
         )}
       </div>
+      {/** Every line sits in the same place and only the current one shows, so the box keeps the longest line's height. */}
       <div className={styles.solSays}>
         <span className={styles.solSaysOwl}>{sol}</span>
-        <p className={fading ? styles.sayOut : undefined}>{lines[line]}</p>
+        <div className={styles.solLines}>
+          {lines.map((text, index) => (
+            <p key={text} className={index !== line ? styles.sayHidden : fading ? styles.sayOut : undefined} aria-hidden={index !== line}>
+              {text}
+            </p>
+          ))}
+        </div>
       </div>
     </>
   );

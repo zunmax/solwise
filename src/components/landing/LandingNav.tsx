@@ -67,10 +67,10 @@ export function LandingNav({ links, cta, owl, home }: { links: SectionLink[]; ct
     };
   }, [links]);
 
-  /** The open card grows to exactly the height of what it holds. */
+  /** The open card grows to exactly the height of what it holds, plus its own top and bottom borders. */
   useEffect(() => {
     const box = card.current!;
-    const measure = () => box.style.setProperty("--open-height", `${box.scrollHeight}px`);
+    const measure = () => box.style.setProperty("--open-height", `${box.scrollHeight + box.offsetHeight - box.clientHeight}px`);
     measure();
     addEventListener("resize", measure);
     return () => removeEventListener("resize", measure);
@@ -120,6 +120,7 @@ export function LandingNav({ links, cta, owl, home }: { links: SectionLink[]; ct
       landsAt = travel * REACH;
       progress = Math.min(1, Math.max(0, scrollY / landsAt));
       header.current!.style.setProperty("--fly", progress.toFixed(4));
+      header.current!.toggleAttribute("data-landed", progress === 1);
       const eased = easeInOut(progress);
       const arc = Math.sin(Math.PI * eased);
       const x = startX + (endX - startX) * eased;
@@ -156,7 +157,8 @@ export function LandingNav({ links, cta, owl, home }: { links: SectionLink[]; ct
   return (
     <>
       <header ref={header} className={styles.nav} data-scrolled={scrolled || undefined} data-open={open || undefined}>
-        <div ref={card} className={styles.navCard}>
+        {/** `data-lenis-prevent` lets the mouse wheel scroll the open menu itself on a screen too short for it, not the page behind. */}
+        <div ref={card} className={styles.navCard} data-lenis-prevent>
           <div className={styles.navRow}>
             <button type="button" className={styles.navToggle} onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="landing-menu">
               <span className={styles.navBars} aria-hidden="true">

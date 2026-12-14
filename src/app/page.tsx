@@ -18,6 +18,7 @@ import { ProblemStack } from "@/components/landing/ProblemStack";
 import { OwlGaze } from "@/components/landing/OwlGaze";
 import { Reveal } from "@/components/landing/Reveal";
 import { ScrollScrub } from "@/components/landing/ScrollScrub";
+import { FooterReveal } from "@/components/landing/FooterReveal";
 import { SmoothScroll } from "@/components/landing/SmoothScroll";
 
 export const metadata: Metadata = { title: { absolute: "Solwise · Every rate on Solana, with its risk" } };
@@ -80,6 +81,7 @@ export default function LandingPage() {
       <OwlGaze />
       <Reveal />
       <ScrollScrub />
+      <FooterReveal />
       <LandingNav links={SECTIONS} cta={{ href: "/overview", label: "Open Solwise" }} owl={sol} home={HERO_OWL_ID} />
 
       <main>
@@ -130,18 +132,21 @@ export default function LandingPage() {
 
           <SectionHead id="features" label="What Solwise provides" title={SOLUTION.title} lead={SOLUTION.text} />
         </div>
-        <div className={styles.flowPanel} data-scrub="0.12">
-          <FlowSection
-            sources={SOURCES}
-            outputs={FLOW_OUTPUTS.map((id) => featureById[id])}
-            core={
-              <>
-                <span className={styles.hubOwl}>{sol}</span>
-                <b>Scores, ranks and explains</b>
-              </>
-            }
-          />
-          <p className={styles.flowNote}>{SOLUTION.note}</p>
+        {/** The panel grows and rises inside this wrapper; ScrollScrub measures the wrapper, which never moves. */}
+        <div data-scrub="0.12">
+          <div className={styles.flowPanel}>
+            <FlowSection
+              sources={SOURCES}
+              outputs={FLOW_OUTPUTS.map((id) => featureById[id])}
+              core={
+                <>
+                  <span className={styles.hubOwl}>{sol}</span>
+                  <b>Scores, ranks and explains</b>
+                </>
+              }
+            />
+            <p className={styles.flowNote}>{SOLUTION.note}</p>
+          </div>
         </div>
         <div className={styles.column}>
           <SectionHead id="tools" label="Inside Solwise" title={`${FEATURES.length} tools, one place.`} lead="Each one opens its own section, with live data and every figure explained in plain words." />
@@ -154,7 +159,7 @@ export default function LandingPage() {
           <SectionHead id="how" label="How it works" title="Four cards, dealt in order." />
           <ol className={styles.deal} data-reveal>
             {STEPS.map((step, index) => (
-              <li key={step.title} style={{ "--index": index } as CSSProperties}>
+              <li key={step.title} data-reveal data-enter="deal" style={{ "--index": index } as CSSProperties}>
                 <b>{index + 1}</b>
                 <h3>{step.title}</h3>
                 <p>{step.text}</p>
@@ -177,8 +182,8 @@ export default function LandingPage() {
               </text>
             </svg>
           </div>
-          <div className={styles.safety} data-scrub="0.35">
-            <div className={styles.panel}>
+          <div className={styles.safety}>
+            <div className={styles.panel} data-scrub="0.35">
               <h3>Five things it checks</h3>
               <ol className={styles.factors}>
                 {SAFETY.factors.map((factor) => (
@@ -189,7 +194,7 @@ export default function LandingPage() {
                 ))}
               </ol>
             </div>
-            <div className={`${styles.panel} ${styles.deep}`}>
+            <div className={`${styles.panel} ${styles.deep}`} data-scrub="0.35">
               <h3>Three risk levels</h3>
               <div className={styles.levels}>
                 {LEVELS.map((level) => (
