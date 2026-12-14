@@ -94,6 +94,11 @@
     grid-column: 1 / -1;
   }
 
+  /** Two narrow columns: a figure wraps to a second line rather than being cut. */
+  .value {
+    white-space: normal;
+  }
+
   .why {
     grid-column: 1 / -1;
   }
