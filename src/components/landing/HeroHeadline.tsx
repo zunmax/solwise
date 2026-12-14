@@ -15,10 +15,10 @@ const TERM_MS = 2800;
 function Swap({ words, index, delay = 0 }: { words: string[]; index: number; delay?: number }) {
   const slot = useRef<HTMLSpanElement>(null);
   const current = useRef(index);
-  current.current = index;
   const previous = (index - 1 + words.length) % words.length;
 
   useLayoutEffect(() => {
+    current.current = index;
     const box = slot.current!;
     box.style.width = `${(box.children[index] as HTMLElement).offsetWidth}px`;
   }, [index]);
