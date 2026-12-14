@@ -1,126 +1,103 @@
 /**
- * Loopo's KPI card: a label row on the card, and the figures in a raised well inset 4px from its edges. Always 176px,
- * the height of its loader, so it never grows or shrinks when its figures arrive or wrap. */
+ * A white card on the stat row's mint ground. Always 196px, the height of its loader, so it never grows or shrinks
+ * when its figures arrive; the figure keeps to one line and the sentence to four, which holds about 110 characters in
+ * the narrowest card. */
 .card {
   display: flex;
   flex: 1;
   flex-direction: column;
+  gap: 6px;
   min-width: 0;
-  height: 176px;
-  padding: 0 4px 4px;
-  border-radius: var(--radius-lg);
-  background: var(--sunken);
-  box-shadow: inset 0 0 0 1px var(--line), var(--shadow);
+  height: 196px;
+  overflow: hidden;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow:
+    0 1px 0 var(--line),
+    0 0 0 1px var(--line);
 }
 
 .head {
   display: flex;
   align-items: center;
-  gap: 7px;
-  min-height: 40px;
-  padding: 0 8px;
+  gap: 6px;
+  min-height: 24px;
 }
 
 .icon {
   flex: none;
-  color: var(--text-muted);
+  color: var(--brand-strong);
 }
 
 .title {
   min-width: 0;
   overflow: hidden;
   color: var(--text-muted);
-  font-size: 14px;
-  font-weight: 500;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
   text-overflow: ellipsis;
+  text-transform: uppercase;
   white-space: nowrap;
 }
 
-.well {
+/** One line: the unit and the tag shrink with an ellipsis before the number ever wraps. */
+.figure {
   display: flex;
-  flex: 1;
-  flex-direction: column;
-  justify-content: space-between;
-  /** Small, so figures that wrap to a second line on a phone still fit the fixed card; spare room spreads between rows. */
-  gap: 6px;
-  min-width: 0;
-  padding: 12px 12px 10px;
-  border-radius: var(--radius-sm);
-  background: var(--inset);
-  box-shadow: 0 0 1px rgb(0 0 0 / 0.25);
-}
-
-.metrics {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 24px;
-}
-
-.metric {
-  display: flex;
-  flex-direction: row-reverse;
   align-items: baseline;
-  gap: 6px;
-}
-
-.metricValue {
-  color: var(--text);
-  font-size: 22px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 1.25;
-}
-
-.metricLabel {
-  color: var(--text-muted);
-  font-size: 12.5px;
-}
-
-/** Loopo's tick meter: thin rounded ticks, the filled share in green and the rest in the strong line grey. */
-.meter {
-  display: flex;
-  justify-content: space-between;
-  height: 7px;
-}
-
-.tick,
-.tickOn {
-  width: 2px;
-  height: 100%;
-  border-radius: var(--radius-pill);
-  background: var(--line-strong);
-}
-
-.tickOn {
-  background: var(--brand);
-}
-
-.note {
-  display: flex;
-  align-items: center;
-  gap: 6px;
+  gap: 8px;
   min-width: 0;
-  color: var(--text-muted);
-  font-size: 12.5px;
+  margin-top: 4px;
+  white-space: nowrap;
 }
 
-/** One line, cut with an ellipsis, so every card in a row keeps the same height. */
-.noteText {
+.value {
+  flex: none;
+  color: var(--text);
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.long {
+  font-size: 22px;
+}
+
+.unit {
+  flex: 0 1 auto;
   min-width: 0;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/** Takes the space the numbers would fill and centres its line in it, with the note kept at the bottom. */
-.empty {
-  align-items: stretch;
   color: var(--text-muted);
   font-size: 13px;
+  font-weight: 600;
+  text-overflow: ellipsis;
 }
 
-.empty > p:first-child {
-  display: grid;
-  flex: 1;
-  place-items: center;
+.figure > :last-child:not(.value, .unit) {
+  flex: 0 1 auto;
+  align-self: center;
+}
+
+.empty {
+  margin-top: 4px;
+  color: var(--text-muted);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 32px;
+}
+
+.sentence {
+  display: -webkit-box;
+  margin-top: auto;
+  padding-top: 10px;
+  overflow: hidden;
+  border-top: 1px solid var(--line);
+  color: var(--body);
+  font-size: 13px;
+  line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
 }

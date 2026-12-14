@@ -7,7 +7,7 @@ import { LpTable } from "@/components/dashboard/LpTable";
 import grid from "@/components/dashboard/PageGrid.module.css";
 import type { Info } from "@/components/dashboard/InfoButton";
 import { Panel } from "@/components/dashboard/Panel";
-import { PlannerControls } from "@/components/dashboard/PlannerControls";
+import { PlannerSentence } from "@/components/dashboard/PlannerSentence";
 import { StatCard } from "@/components/dashboard/StatCard";
 import { PageTour, type TourStep } from "@/components/learn/PageTour";
 import { LINE_CHART_HEIGHT, LINE_CHART_PHONE_HEIGHT, RANKED_BARS_HEIGHT, STAT_CARD_HEIGHT, tableHeight } from "@/components/loading/blockHeights";
@@ -16,10 +16,12 @@ import { BlockSkeleton, StatsSkeleton } from "@/components/loading/Skeletons";
 import { StageTrace } from "@/components/loading/StageTrace";
 import { StageProvider, type Stage } from "@/components/loading/Stages";
 import { PageHeader } from "@/components/shell/PageHeader";
+import { AmountSelect } from "@/components/ui/AmountSelect";
+import { LinkSelect } from "@/components/ui/LinkSelect";
 import { niceTicks } from "@/lib/chartScale";
-import { formatPercent, formatRatio, formatUsd } from "@/lib/format";
+import { changeDirection, formatPercent, formatRatio, formatUsd } from "@/lib/format";
 import { DEFAULT_DEPOSIT_USD, DEFAULT_RANGE_PERCENT, LP_PAIRS } from "@/lib/lpPairs";
-import { getPairHistory, getPairPools, planPools } from "@/server/lp/planner";
+import { getPairHistory, getPairPools, HISTORY_DAYS, planPools } from "@/server/lp/planner";
 import { getPoolFees } from "@/server/lp/poolFees";
 
 export const metadata: Metadata = { title: "LP planner" };
@@ -54,12 +56,45 @@ const INFO = {
 } satisfies Record<string, Info>;
 
 const TOUR: TourStep[] = [
-  { target: "lp-controls", title: "Set up your pool", text: "Pick a pair of tokens, how much you would put in, and how wide a price range to use. Everything below updates to match." },
+  { target: "lp-controls", title: "Set up your pool", text: "Tap the underlined words to pick a pair of tokens, how much you would put in, and how wide a price range to use. Everything below updates to match." },
   { target: "lp-fees", title: "What each pool charges", text: "Every swap pays the pool a small fee. That fee is where your earnings come from." },
   { target: "lp-price", title: "How far the prices moved", text: "When the two tokens move apart, you end up with less than if you had just held them. That is impermanent loss." },
   { target: "lp-table", title: "The result for each pool", text: "Fees earned minus impermanent loss gives the Net column. Positive means the pool beat simply holding both tokens." },
   { target: "lp-chart", title: "Pools side by side", text: "The fees each pool would have paid on your deposit, as a chart, so you can compare them at a glance." },
 ];
+
+/** A price move this large or larger shows as a warning, since it brings real impermanent loss. */
+const BIG_MOVE_PERCENT = 5;
+const DEPOSIT_PRESETS = [1_000, 10_000, 100_000];
+const RANGE_PRESETS = [5, 10, 20, 50];
+
+/** The planner's settings as one sentence. Every choice is a link that keeps the other two settings. */
+function LpSentence({ pairId, depositUsd, rangePercent }: { pairId: string; depositUsd: number; rangePercent: number }) {
+  const settings = { pair: pairId, deposit: String(depositUsd), range: String(rangePercent) };
+  const href = (change: Partial<typeof settings>) => `/lp?${new URLSearchParams({ ...settings, ...change })}`;
+  const pair = LP_PAIRS.find((entry) => entry.id === pairId) ?? LP_PAIRS[0];
+  return (
+    <PlannerSentence tour="lp-controls">
+      If I put{" "}
+      <AmountSelect
+        label="Deposit"
+        display={formatUsd(depositUsd)}
+        presets={DEPOSIT_PRESETS.map((amount) => ({ label: formatUsd(amount), href: href({ deposit: String(amount) }), active: amount === depositUsd }))}
+        field={{ path: "/lp", name: "deposit", value: depositUsd, min: 100, max: 10_000_000, step: 100, prefix: "$", keep: { pair: pairId, range: settings.range } }}
+      />{" "}
+      into{" "}
+      <LinkSelect label="Pair" selected={pair.id} options={LP_PAIRS.map((entry) => ({ id: entry.id, label: entry.label, href: href({ pair: entry.id }) }))} /> pools
+      with a{" "}
+      <AmountSelect
+        label="Price range"
+        display={`±${rangePercent}%`}
+        presets={RANGE_PRESETS.map((range) => ({ label: `±${range}%`, href: href({ range: String(range) }), active: range === rangePercent }))}
+        field={{ path: "/lp", name: "range", value: rangePercent, min: 1, max: 90, step: 1, prefix: "±", suffix: "%", keep: { pair: pairId, deposit: settings.deposit } }}
+      />{" "}
+      price range, here is how the last {HISTORY_DAYS} days would have gone.
+    </PlannerSentence>
+  );
+}
 
 /** Reads a number from the URL, falling back to `fallback` when it is missing or outside [min, max]. */
 function readNumber(value: string | string[] | undefined, fallback: number, min: number, max: number): number {
@@ -87,53 +122,46 @@ async function Planner({ searchParams }: Pick<PageProps<"/lp">, "searchParams">)
         <StageTrace />
       </PageHeader>
       <PageTour id="lp" steps={TOUR} />
-      <PlannerControls
-        tour="lp-controls"
-        path="/lp"
-        param="pair"
-        label="Pair"
-        choices={LP_PAIRS}
-        selected={pair.id}
-        keep={{ deposit: String(depositUsd), range: String(rangePercent) }}
-        fields={[
-          { name: "deposit", label: "Deposit", value: depositUsd, min: 100, max: 10_000_000, step: 100, suffix: "USD" },
-          { name: "range", label: "Concentrated range", value: rangePercent, min: 1, max: 90, step: 1, suffix: "± %" },
-        ]}
-      />
+      <LpSentence pairId={pair.id} depositUsd={depositUsd} rangePercent={rangePercent} />
       <div className={grid.stats}>
         <LoadBlock stage="pools" height={STAT_CARD_HEIGHT} load={pairPools}>
           {({ pools }) => (
             <StatCard
               icon="Stack2Bulk"
-              title="Pools compared"
-              note="Orca, Raydium and Meteora"
+              title="Pool reserves"
               info={INFO.pools}
-              metrics={[
-                { value: String(pools.length), label: "Pools" },
-                { value: formatUsd(pools.reduce((sum, pool) => sum + pool.reserveUsd, 0)), label: "Reserves" },
-              ]}
+              value={pools.length ? formatUsd(pools.reduce((sum, pool) => sum + pool.reserveUsd, 0)) : undefined}
+              unit={`in ${pools.length} ${pools.length === 1 ? "pool" : "pools"}`}
+              empty="No pools found"
+              sentence={
+                pools.length
+                  ? `The money in ${pair.label} pools on Orca, Raydium and Meteora. Pools under $50k are left out.`
+                  : `No ${pair.label} pool on Orca, Raydium or Meteora holds $50k or more.`
+              }
             />
           )}
         </LoadBlock>
         <LoadBlock stage="fees" height={STAT_CARD_HEIGHT} load={Promise.all([pairPools, fees])}>
           {([{ pools }, feeByPool]) => {
             const rates = pools.flatMap((pool) => (feeByPool[pool.address] ? [feeByPool[pool.address].feeRate * 100] : []));
+            const lowest = Math.min(...rates);
+            const highest = Math.max(...rates);
+            const missing = pools.length - rates.length;
             return (
               <StatCard
                 icon="ReceiptDollarBulk"
                 title="Fee tiers"
                 term="swapFee"
                 tour="lp-fees"
-                note="Read from each pool account"
                 info={INFO.fees}
-                badge={{ label: `${rates.length} of ${pools.length} known`, tone: rates.length === pools.length ? "good" : "neutral" }}
-                metrics={
+                value={rates.length ? (lowest === highest ? formatPercent(lowest) : `${formatPercent(lowest)}–${formatPercent(highest)}`) : undefined}
+                unit="per swap"
+                tag={rates.length ? { label: `${rates.length} of ${pools.length} known`, tone: missing ? "neutral" : "good" } : undefined}
+                empty="No fee known"
+                sentence={
                   rates.length
-                    ? [
-                        { value: formatPercent(Math.min(...rates)), label: "Lowest" },
-                        { value: formatPercent(Math.max(...rates)), label: "Highest" },
-                      ]
-                    : [{ value: "None", label: "Known" }]
+                    ? `Each swap pays the pool this share of the trade. ${missing ? `${missing} of the pools' fees could not be read.` : "Every fee was read from its pool on Solana."}`
+                    : "No pool's fee could be read from Solana yet."
                 }
               />
             );
@@ -143,22 +171,31 @@ async function Planner({ searchParams }: Pick<PageProps<"/lp">, "searchParams">)
           {({ prices }) => {
             if (prices.length < 2) {
               return (
-                <StatCard icon="ChartLineBulk" title="Price move" note={`${baseSymbol} in ${quoteSymbol}`} info={INFO.price} metrics={[]} tour="lp-price" />
+                <StatCard
+                  icon="ChartLineBulk"
+                  title="Price move"
+                  tour="lp-price"
+                  info={INFO.price}
+                  empty="No price history yet"
+                  sentence={`CoinGecko has too few days of ${baseSymbol} in ${quoteSymbol} to show a move.`}
+                />
               );
             }
-            const change = (prices[prices.length - 1].price / prices[0].price - 1) * 100;
+            const then = prices[0].price;
+            const now = prices[prices.length - 1].price;
+            const change = (now / then - 1) * 100;
+            const direction = changeDirection(change);
+            const moved = direction === "flat" ? "stayed level" : `${direction === "up" ? "rose" : "fell"} ${formatPercent(Math.abs(change))}`;
             return (
               <StatCard
                 icon="ChartLineBulk"
                 title="Price move"
                 tour="lp-price"
-                note={`${baseSymbol} in ${quoteSymbol}, ${prices.length} days`}
                 info={INFO.price}
-                badge={{ label: formatPercent(change, true), tone: Math.abs(change) < 5 ? "good" : "warn" }}
-                metrics={[
-                  { value: formatRatio(prices[0].price, quoteSymbol), label: "Then" },
-                  { value: formatRatio(prices[prices.length - 1].price, quoteSymbol), label: "Now" },
-                ]}
+                value={formatRatio(now, "")}
+                unit={`${quoteSymbol} now`}
+                tag={{ label: formatPercent(change, true), tone: Math.abs(change) < BIG_MOVE_PERCENT ? "good" : "warn" }}
+                sentence={`${baseSymbol} ${moved} against ${quoteSymbol} in ${prices.length} days, from ${formatRatio(then, "")}. Big moves cause impermanent loss.`}
               />
             );
           }}
@@ -223,7 +260,7 @@ export default function LpPage({ searchParams }: PageProps<"/lp">) {
       fallback={
         <>
           <PageHeader title="LP planner" />
-          <BlockSkeleton height={58} />
+          <BlockSkeleton shape={<LpSentence pairId={LP_PAIRS[0].id} depositUsd={DEFAULT_DEPOSIT_USD} rangePercent={DEFAULT_RANGE_PERCENT} />} />
           <StatsSkeleton />
           <BlockSkeleton height={480} />
         </>

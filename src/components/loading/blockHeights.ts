@@ -3,7 +3,7 @@
  * so the loader holds exactly the space the content takes and nothing moves when the data arrives. */
 
 /** StatCard.module.css `.card`. */
-export const STAT_CARD_HEIGHT = 176;
+export const STAT_CARD_HEIGHT = 196;
 
 /** DataTable.module.css: a 44px header row, then rows of 64px, or 60px in the issuer powers matrix. */
 export function tableHeight(rows: number, rowHeight = 64): number {

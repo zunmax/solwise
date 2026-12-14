@@ -126,24 +126,37 @@ async function kindDetails(option: ScoredOpportunity): Promise<ReactNode> {
   }
 }
 
-/** At most three tokens are named, so the note keeps to one line; the detail panel lists them all. */
+/** At most three tokens are named, so the sentence keeps to the card; the detail panel lists them all. */
 const NAMED_TOKENS = 3;
 
 function redeemsInto(labels: string[]): string {
-  if (!labels.length) return "Token held";
+  if (!labels.length) return "";
   const more = labels.length - NAMED_TOKENS;
-  return `Redeems into ${labels.slice(0, NAMED_TOKENS).join(", ")}${more > 0 ? ` and ${more} more` : ""}`;
+  return `It redeems into ${labels.slice(0, NAMED_TOKENS).join(", ")}${more > 0 ? ` and ${more} more` : ""}.`;
 }
 
-/** How much can leave at once, as stat card figures. */
-function exitMetrics(exit: Exit): { value: string; label: string }[] {
-  if (exit.kind === "pool") return [{ value: "Any time", label: "Remove liquidity" }];
-  if (exit.kind === "sell") return [{ value: exit.liquidityUsd === null ? "No pool" : formatUsd(exit.liquidityUsd), label: "To sell into" }];
-  return [
-    ...(exit.availableUsd !== null ? [{ value: formatUsd(exit.availableUsd), label: "Can leave now" }] : []),
-    ...(exit.utilization !== null ? [{ value: formatPercent(exit.utilization), label: "Lent out" }] : []),
-    ...(exit.queuedUsd ? [{ value: formatUsd(exit.queuedUsd), label: "Waiting to withdraw" }] : []),
+/** How much can leave at once, in words. */
+function exitSentence(exit: Exit): string {
+  if (exit.kind === "pool") return "Liquidity can be removed at any time.";
+  if (exit.kind === "sell") return exit.liquidityUsd === null ? "There is no pool to sell it into." : `Its pools could absorb about ${formatUsd(exit.liquidityUsd)} of selling.`;
+  const parts = [
+    ...(exit.availableUsd !== null ? [`${formatUsd(exit.availableUsd)} can leave now`] : []),
+    ...(exit.utilization !== null ? [`${formatPercent(exit.utilization)} is lent out`] : []),
+    ...(exit.queuedUsd ? [`${formatUsd(exit.queuedUsd)} is waiting to withdraw`] : []),
   ];
+  return parts.length ? `${parts.join(", ")}.` : "How much can leave at once is not known.";
+}
+
+/** The yield's basis and its parts in words: the rate now, staking and reward shares, and the cost of price moves. */
+function yieldSentence(option: ScoredOpportunity): string {
+  return [
+    `${option.apyBasis}.`,
+    ...(option.apy7d !== null && option.apy !== null ? [`Right now it pays ${formatPercent(option.apy)}.`] : []),
+    ...(option.stakingApy !== undefined ? [`${formatPercent(option.stakingApy)} of it is staking.`] : []),
+    ...(option.rewardsApy ? [`${formatPercent(option.rewardsApy)} of it is rewards, which can stop.`] : []),
+    ...(option.priceMoveLoss !== undefined ? [`Price moves cost about ${formatPercent(option.priceMoveLoss)} a year at full range.`] : []),
+    ...(option.apyUncertainty !== undefined ? [`Measured to within ±${option.apyUncertainty.toFixed(2)} points.`] : []),
+  ].join(" ");
 }
 
 const DETAIL_TITLES: Partial<Record<ScoredOpportunity["kind"], string>> = {
@@ -154,12 +167,12 @@ const DETAIL_TITLES: Partial<Record<ScoredOpportunity["kind"], string>> = {
   "stablecoin-pool": "What backs the Earn Pool",
 };
 
-/**
- * One table that fills the box and scrolls, except Hylo's three stacked tables, whose height is that of its fixed set of
- * pools and LSTs and grows only if Hylo adds one. */
 /** Three headed tables: five collateral pools, five leveraged tokens, and the LST check at the table's 200px minimum. */
 const HYLO_DETAILS_HEIGHT = 1077;
 
+/**
+ * One table that fills the box and scrolls, except Hylo's three stacked tables, whose height is that of its fixed set of
+ * pools and LSTs and grows only if Hylo adds one. */
 function detailSize(kind: ScoredOpportunity["kind"]): BlockSize {
   return kind === "stablecoin-pool" ? { height: HYLO_DETAILS_HEIGHT, fit: "grow" } : { height: tableHeight(4) };
 }
@@ -197,32 +210,34 @@ async function OptionDetail({ params }: Pick<PageProps<"/earn/[exposure]/[id]">,
         <StatCard
           icon="CurrencyDollarBulk"
           title="Yield"
-          note={loaded.apyBasis}
           info={INFO.apy}
-          metrics={[
-            { value: headline === null ? "No figure" : formatPercent(headline), label: loaded.apy7d === null ? "A year" : "7-day average" },
-            ...(loaded.apy7d !== null && loaded.apy !== null ? [{ value: formatPercent(loaded.apy), label: "Now" }] : []),
-            ...(loaded.stakingApy !== undefined ? [{ value: formatPercent(loaded.stakingApy), label: "Of it staking" }] : []),
-            ...(loaded.priceMoveLoss !== undefined ? [{ value: `−${formatPercent(loaded.priceMoveLoss)}`, label: "Price moves, full range" }] : []),
-            ...(loaded.rewardsApy ? [{ value: formatPercent(loaded.rewardsApy), label: "Of it in rewards" }] : []),
-            ...(loaded.apyUncertainty !== undefined ? [{ value: `±${loaded.apyUncertainty.toFixed(2)}`, label: "Uncertainty" }] : []),
-          ]}
+          value={headline === null ? undefined : formatPercent(headline)}
+          unit={loaded.apy7d === null ? "a year" : "a year, 7-day average"}
+          empty="No figure"
+          sentence={yieldSentence(loaded)}
         />
         <StatCard
           icon="ShieldBulk"
           title="Safety"
-          note={loaded.scoredBy ? `Rates ${loaded.scoredBy}, not the platform` : "Solwise's own score"}
           info={INFO.safety}
-          badge={{ label: loaded.safety.band.label, tone: loaded.safety.band.tone }}
-          metrics={[{ value: loaded.safety.score === null ? "Not scored" : `${loaded.safety.score}%`, label: loaded.safety.cap ?? "Score" }]}
-          meter={loaded.safety.score === null ? undefined : { share: loaded.safety.score / 100, label: "Safety score out of 100" }}
+          value={loaded.safety.score === null ? undefined : `${loaded.safety.score}%`}
+          unit="safety"
+          tag={{ label: loaded.safety.band.label, tone: loaded.safety.band.tone }}
+          empty="Not scored"
+          sentence={[
+            ...(loaded.safety.cap ? [`Warning: ${loaded.safety.cap}.`] : []),
+            loaded.scoredBy ? `It rates ${loaded.scoredBy}, not the platform.` : "Solwise's own score of this option.",
+            "The breakdown below shows each part.",
+          ].join(" ")}
         />
         <StatCard
           icon="Stack2Bulk"
           title="Size and exit"
-          note={redeemsInto(loaded.underlyingLabels)}
           info={INFO.size}
-          metrics={[{ value: loaded.sizeUsd === null ? "Unknown" : formatUsd(loaded.sizeUsd), label: "In it" }, ...exitMetrics(loaded.exit)]}
+          value={loaded.sizeUsd === null ? undefined : formatUsd(loaded.sizeUsd)}
+          unit="in it"
+          empty="Size unknown"
+          sentence={`${exitSentence(loaded.exit)} ${redeemsInto(loaded.underlyingLabels)}`.trim()}
         />
       </div>
       <div className={grid.pair}>

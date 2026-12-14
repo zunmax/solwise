@@ -7,7 +7,7 @@ import { NewsList, SectorList } from "@/components/dashboard/MarketLists";
 import grid from "@/components/dashboard/PageGrid.module.css";
 import type { Info } from "@/components/dashboard/InfoButton";
 import { Panel } from "@/components/dashboard/Panel";
-import { StatCard } from "@/components/dashboard/StatCard";
+import { changeTag, StatCard } from "@/components/dashboard/StatCard";
 import { PageTour, type TourStep } from "@/components/learn/PageTour";
 import { BAR_CHART_HEIGHT, BAR_CHART_PHONE_HEIGHT, COIN_LIST_HEIGHT, NEWS_LIST_HEIGHT, SECTOR_LIST_HEIGHT } from "@/components/loading/blockHeights";
 import { LoadBlock } from "@/components/loading/LoadBlock";
@@ -89,35 +89,30 @@ export default function MoodPage() {
                 title="Crypto market cap"
                 term="marketCap"
                 tour="mood-cap"
-                note="Last 24 hours"
                 info={INFO.marketCap}
-                delta={global.change24h}
-                metrics={[
-                  { value: formatUsd(global.marketCapUsd), label: "Market cap" },
-                  { value: formatUsd(global.volumeUsd), label: "Volume" },
-                ]}
+                value={formatUsd(global.marketCapUsd)}
+                tag={changeTag(global.change24h)}
+                sentence={`The value of every tracked coin together, and its change in 24 hours. ${formatUsd(global.volumeUsd)} traded in that time.`}
               />
               <StatCard
                 icon="Activity"
                 title="Fear & Greed"
                 term="fearGreed"
                 tour="mood-fear"
-                note="Index from 0 to 100"
                 info={INFO.fearGreed}
-                badge={global.fearGreed ? SENTIMENT[global.fearGreed.sentiment] : undefined}
-                metrics={[{ value: global.fearGreed ? String(global.fearGreed.value) : "None", label: "Today" }]}
-                meter={global.fearGreed ? { share: global.fearGreed.value / 100, label: "Fear and Greed index out of 100" } : undefined}
+                value={global.fearGreed ? String(global.fearGreed.value) : undefined}
+                unit="of 100"
+                tag={global.fearGreed ? SENTIMENT[global.fearGreed.sentiment] : undefined}
+                empty="No reading today"
+                sentence="The market's mood today: 0 when everyone is scared, 100 when everyone is greedy."
               />
               <StatCard
                 icon="CirclePercentageBulk"
                 title="Dominance"
-                note="Share of total market cap"
                 info={INFO.dominance}
-                metrics={[
-                  { value: formatPercent(global.btcDominance), label: "BTC" },
-                  { value: formatPercent(global.ethDominance), label: "ETH" },
-                ]}
-                meter={{ share: global.btcDominance / 100, label: "Bitcoin's share of the market cap" }}
+                value={formatPercent(global.btcDominance)}
+                unit="Bitcoin"
+                sentence={`Bitcoin's share of the whole crypto market's value. Ether's share is ${formatPercent(global.ethDominance)}.`}
               />
             </div>
           )}

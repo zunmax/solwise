@@ -50,9 +50,9 @@ export function changeDirection(value: number): "up" | "down" | "flat" {
 
 const ratioFormat = new Intl.NumberFormat("en-US", { maximumSignificantDigits: 5 });
 
-/** A price quoted in another token, such as 0.0034 SOL per JUP. */
+/** A price quoted in another token, such as 0.0034 SOL per JUP; with an empty unit, the number alone. */
 export function formatRatio(value: number, unit: string): string {
-  return `${ratioFormat.format(value)} ${unit}`;
+  return unit ? `${ratioFormat.format(value)} ${unit}` : ratioFormat.format(value);
 }
 
 const dateFormat = new Intl.DateTimeFormat("en-US", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });

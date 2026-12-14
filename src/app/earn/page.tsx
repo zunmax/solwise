@@ -5,7 +5,7 @@ import type { Info } from "@/components/dashboard/InfoButton";
 import { OpportunityTable } from "@/components/dashboard/OpportunityTable";
 import grid from "@/components/dashboard/PageGrid.module.css";
 import { Panel } from "@/components/dashboard/Panel";
-import { PlannerControls } from "@/components/dashboard/PlannerControls";
+import { PlannerSentence } from "@/components/dashboard/PlannerSentence";
 import { PlatformTable } from "@/components/dashboard/PlatformTable";
 import { StatCard } from "@/components/dashboard/StatCard";
 import { PageTour, type TourStep } from "@/components/learn/PageTour";
@@ -16,6 +16,7 @@ import { StageMarker } from "@/components/loading/StagePanel";
 import { StageTrace } from "@/components/loading/StageTrace";
 import { StageProvider, type Stage } from "@/components/loading/Stages";
 import { PageHeader } from "@/components/shell/PageHeader";
+import { LinkSelect } from "@/components/ui/LinkSelect";
 import { formatPercent, formatUsd } from "@/lib/format";
 import { EXPOSURES, RISK_LEVELS, SAFETY_METHOD } from "@/lib/yieldFinder";
 import { section } from "@/server/apiResponse";
@@ -57,12 +58,30 @@ const INFO = {
 } satisfies Record<string, Info>;
 
 const TOUR: TourStep[] = [
-  { target: "earn-controls", title: "Choose what you hold and your risk", text: "Pick Dollar, SOL, BTC or Mixed, then a risk level. Safe shows only options that pass Solwise's strictest rule." },
+  { target: "earn-controls", title: "Choose what you hold and your risk", text: "Tap the underlined words to say what you hold, dollars, SOL, BTC or a mix, and which options to see. Safe shows only those that pass Solwise's strictest rule." },
   { target: "earn-highest", title: "The highest yield", text: "The best rate shown with a safety score, no warning and at least $1M in it. A higher rate usually means more risk." },
   { target: "earn-safest", title: "The safest option", text: "The option with the best safety score. A good place to start if you are new." },
   { target: "earn-table", title: "Every way to earn", text: "All options, highest yield first, with their safety, how much can leave at once, fees and size. Open a row for its full details." },
   { target: "earn-platforms", title: "Who runs them", text: "The platforms behind these options, biggest first. A bigger platform has more at stake, but size does not prove it is safe." },
 ];
+
+/** How each choice reads inside the sentence "I hold … and want to see … options". */
+const HOLDING_WORDS: Record<(typeof EXPOSURES)[number]["id"], string> = { dollar: "dollars", sol: "SOL", btc: "BTC", mixed: "a mix of tokens" };
+const RISK_WORDS: Record<(typeof RISK_LEVELS)[number]["id"], string> = { safe: "safe", balanced: "balanced", all: "all" };
+
+/** The finder's two choices as one sentence; each choice is a link that keeps the other. */
+function EarnSentence({ exposureId, riskId }: { exposureId: string; riskId: string }) {
+  const href = (exposure: string, risk: string) => `/earn?${new URLSearchParams({ exposure, risk })}`;
+  return (
+    <PlannerSentence tour="earn-controls">
+      I hold{" "}
+      <LinkSelect label="I hold" selected={exposureId} options={EXPOSURES.map((entry) => ({ id: entry.id, label: HOLDING_WORDS[entry.id], href: href(entry.id, riskId) }))} />{" "}
+      and want to see{" "}
+      <LinkSelect label="Risk level" selected={riskId} options={RISK_LEVELS.map((entry) => ({ id: entry.id, label: RISK_WORDS[entry.id], href: href(exposureId, entry.id) }))} />{" "}
+      options.
+    </PlannerSentence>
+  );
+}
 
 const pick = <T extends { id: string }>(choices: readonly T[], value: string | string[] | undefined, fallback: T) =>
   choices.find((choice) => choice.id === value) ?? fallback;
@@ -101,10 +120,7 @@ async function Finder({ searchParams }: Pick<PageProps<"/earn">, "searchParams">
         <StageTrace />
       </PageHeader>
       <PageTour id="earn" steps={TOUR} />
-      <div className={grid.toolbar} data-tour="earn-controls">
-        <PlannerControls path="/earn" param="exposure" label="Exposure" choices={EXPOSURES} selected={exposure.id} keep={{ risk: risk.id }} />
-        <PlannerControls path="/earn" param="risk" label="Risk level" choices={RISK_LEVELS} selected={risk.id} keep={{ exposure: exposure.id }} />
-      </div>
+      <EarnSentence exposureId={exposure.id} riskId={risk.id} />
       <Suspense fallback={null}>
         <StageMarker stage="rates" load={sourced} />
       </Suspense>
@@ -118,12 +134,16 @@ async function Finder({ searchParams }: Pick<PageProps<"/earn">, "searchParams">
                 title="Highest yield"
                 term="yield"
                 tour="earn-highest"
-                note={best ? `${best.name}, ${best.platform}` : "No scored option of $1M or more"}
                 info={INFO.best}
-                badge={best ? { label: `Safety ${best.safety.score}%`, tone: best.safety.band.tone } : undefined}
-                metrics={best ? [{ value: formatPercent(rankingYield(best)!), label: "Yield" }] : []}
-                meter={best ? { share: best.safety.score! / 100, label: "Safety score out of 100" } : undefined}
+                value={best ? formatPercent(rankingYield(best)!) : undefined}
+                unit="a year"
+                tag={best ? { label: `Safety ${best.safety.score}%`, tone: best.safety.band.tone } : undefined}
                 empty="No option to show"
+                sentence={
+                  best
+                    ? `${best.name} (${best.platform}) pays the most of the scored options with $1M or more and no warning.`
+                    : "No option here has a safety score, no warning and $1M or more in it."
+                }
               />
             );
           }}
@@ -131,45 +151,43 @@ async function Finder({ searchParams }: Pick<PageProps<"/earn">, "searchParams">
         <LoadBlock stage="options" height={STAT_CARD_HEIGHT} load={options}>
           {({ rows }) => {
             const top = safestOption(rows);
+            const yearly = top ? rankingYield(top) : null;
             return (
               <StatCard
                 icon="ShieldBulk"
                 title="Safest"
                 term="safety"
                 tour="earn-safest"
-                note={top ? `${top.name}, ${top.platform}` : "No option here passes the Safe rule"}
                 info={INFO.safest}
-                metrics={
-                  top
-                    ? [
-                        { value: `${top.safety.score}%`, label: "Safety" },
-                        { value: rankingYield(top) === null ? "No figure" : formatPercent(rankingYield(top)!), label: "Yield" },
-                      ]
-                    : []
-                }
-                meter={top ? { share: top.safety.score! / 100, label: "Safety score out of 100" } : undefined}
+                value={top ? `${top.safety.score}%` : undefined}
+                unit="safety"
+                tag={top ? { label: yearly === null ? "No yield figure" : `${formatPercent(yearly)} a year`, tone: "neutral" } : undefined}
                 empty="No option to show"
+                sentence={
+                  top
+                    ? `${top.name} (${top.platform}) scores best of the options that pass the Safe rule.`
+                    : "None of these options passes the Safe rule."
+                }
               />
             );
           }}
         </LoadBlock>
         <LoadBlock stage="options" height={STAT_CARD_HEIGHT} load={options}>
-          {({ rows, unavailable }) => (
-            <StatCard
-              icon="Stack2Bulk"
-              title="Options"
-              note={risk.rule}
-              info={INFO.count}
-              badge={unavailable.length ? { label: `${unavailable.join(", ")} unavailable`, tone: "warn" } : undefined}
-              metrics={[
-                { value: String(rows.length), label: "Options" },
-                {
-                  value: formatUsd(rows.reduce((sum, row) => sum + (row.kind === "vault" ? 0 : (row.sizeUsd ?? 0)), 0)),
-                  label: "In them",
-                },
-              ]}
-            />
-          )}
+          {({ rows, unavailable }) => {
+            const rule = risk.rule[0].toLowerCase() + risk.rule.slice(1);
+            return (
+              <StatCard
+                icon="Stack2Bulk"
+                title="Options"
+                info={INFO.count}
+                value={rows.length ? formatUsd(rows.reduce((sum, row) => sum + (row.kind === "vault" ? 0 : (row.sizeUsd ?? 0)), 0)) : undefined}
+                unit={`in ${rows.length} ${rows.length === 1 ? "option" : "options"}`}
+                tag={unavailable.length ? { label: `${unavailable.join(", ")} unavailable`, tone: "warn" } : undefined}
+                empty="No options"
+                sentence={rows.length ? `Every option shown at the ${risk.label} level: ${rule}.` : `No option passes the ${risk.label} level: ${rule}.`}
+              />
+            );
+          }}
         </LoadBlock>
       </div>
       <Panel icon="ListBulk" title={`${exposure.label} options by yield`} info={INFO.table} tour="earn-table">
@@ -204,7 +222,7 @@ export default function EarnPage({ searchParams }: PageProps<"/earn">) {
       fallback={
         <>
           <PageHeader title="Yield finder" />
-          <BlockSkeleton height={36} />
+          <BlockSkeleton shape={<EarnSentence exposureId={EXPOSURES[0].id} riskId={RISK_LEVELS[1].id} />} />
           <StatsSkeleton />
           <BlockSkeleton height={480} />
         </>

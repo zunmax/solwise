@@ -14,8 +14,8 @@ import { StageTrace } from "@/components/loading/StageTrace";
 import { StageProvider, type Stage } from "@/components/loading/Stages";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { WalletProblem } from "@/components/shell/WalletProblem";
-import { formatUsd } from "@/lib/format";
-import { healthStatus } from "@/lib/loanHealth";
+import { formatPercent, formatUsd } from "@/lib/format";
+import { COMFORTABLE_HEALTH, healthStatus } from "@/lib/loanHealth";
 import { section } from "@/server/apiResponse";
 import { getJupiterLoans } from "@/server/loans/jupiterLend";
 import { getKaminoLoans } from "@/server/loans/kamino";
@@ -102,32 +102,37 @@ async function LoansSection({ params }: Pick<PageProps<"/wallet/[address]/loans"
                   title="Loan health"
                   term="health"
                   tour="loans-health"
-                  note="Lowest of all loans"
                   info={INFO.health}
-                  badge={lowest === null ? undefined : { label: healthStatus(lowest), tone: STATUS_TONE[healthStatus(lowest)] }}
-                  metrics={[
-                    { value: lowest === null ? "None" : lowest.toFixed(2), label: "Lowest" },
-                    { value: String(loans.length), label: "Loans" },
-                  ]}
+                  value={lowest === null ? undefined : lowest.toFixed(2)}
+                  unit="lowest"
+                  tag={lowest === null ? undefined : { label: healthStatus(lowest), tone: STATUS_TONE[healthStatus(lowest)] }}
+                  empty="No open loans"
+                  sentence={
+                    lowest === null
+                      ? "This wallet has no open loan on Kamino or Jupiter Lend."
+                      : `The lowest health of its ${loans.length} ${loans.length === 1 ? "loan" : "loans"}. Below 1 a loan can be liquidated; ${COMFORTABLE_HEALTH} and up is healthy.`
+                  }
                 />
                 <StatCard
                   icon="CurrencyDollarBulk"
                   title="Collateral"
                   term="collateral"
                   tour="loans-collateral"
-                  note="Kamino and Jupiter Lend"
                   info={INFO.collateral}
-                  metrics={[{ value: formatUsd(collateral), label: "Deposited" }]}
+                  value={formatUsd(collateral)}
+                  unit="deposited"
+                  sentence="Everything this wallet has locked on Kamino and Jupiter Lend so that it could borrow."
                 />
                 <StatCard
                   icon="ReceiptDollarBulk"
                   title="Debt"
                   term="debt"
                   tour="loans-debt"
-                  note="As the protocols count it"
                   info={INFO.debt}
-                  metrics={[{ value: formatUsd(debt), label: "Borrowed" }]}
-                  meter={collateral > 0 ? { share: debt / collateral, label: "Debt as a share of collateral" } : undefined}
+                  value={formatUsd(debt)}
+                  unit="borrowed"
+                  tag={collateral > 0 ? { label: `${formatPercent((debt / collateral) * 100)} of collateral`, tone: "neutral" } : undefined}
+                  sentence="What this wallet owes, counted the way each lender counts it."
                 />
               </div>
             );

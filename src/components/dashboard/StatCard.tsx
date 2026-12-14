@@ -1,36 +1,44 @@
 import { Icon, type IconName } from "@/components/icons/Icon";
 import { Term } from "@/components/learn/Term";
+import { changeDirection, formatPercent } from "@/lib/format";
 import type { TermId } from "@/lib/learn/terms";
 import { Badge, type Tone } from "./Badge";
-import { DeltaChip } from "./DeltaChip";
 import { InfoButton, type Info } from "./InfoButton";
 import styles from "./StatCard.module.css";
 
-/** Tick marks in the meter: about Loopo's 3px spacing on a desktop card, and each tick is under 2% of the whole. */
-const METER_TICKS = 64;
+export type StatTag = { label: string; tone: Tone };
+
+/** Figures longer than this, such as a low–high range, print smaller so they fit the narrowest card on one line. */
+const LONG_VALUE = 10;
 
 type Props = {
   icon: IconName;
   title: string;
-  note: string;
-  badge?: { label: string; tone: Tone };
-  /** A percent change, shown as a delta chip before the note. */
-  delta?: number;
-  metrics: { value: string; label: string }[];
-  /** A share from 0 to 1 drawn as a row of ticks, for a figure that is part of a whole or a score out of 100. */
-  meter?: { share: number; label: string };
+  /** The one main figure. Left out when there is nothing to show; `empty` then says so in its place. */
+  value?: string;
+  /** A few words after the figure, such as "a year" or "in 6 pools". */
+  unit?: string;
+  /** A short coloured figure beside the main one, such as a change or a safety score. */
+  tag?: StatTag;
+  /** What the figure means in plain words, with the other numbers worth knowing. Four lines at most, about 110 characters. */
+  sentence: string;
+  empty?: string;
   /** Explains the numbers behind an info button next to the title. */
   info?: Info;
-  /** Shown when there are no metrics, saying why. */
-  empty?: string;
   /** Learning mode explains the title with this term. */
   term?: TermId;
   /** Names the card as a step of the page's guided tour. */
   tour?: string;
 };
 
-export function StatCard({ icon, title, note, badge, delta, metrics, meter, info, empty = "No data available yet", term, tour }: Props) {
-  const filled = meter ? Math.round(Math.min(1, Math.max(0, meter.share)) * METER_TICKS) : 0;
+/** A percent change as a tag: green when it rose, red when it fell, grey when it prints as 0.00%. */
+export function changeTag(value: number): StatTag {
+  const direction = changeDirection(value);
+  return { label: formatPercent(value, true), tone: direction === "up" ? "good" : direction === "down" ? "bad" : "neutral" };
+}
+
+/** A KPI card: the title, one main figure with an optional tag, and a sentence saying what it means. */
+export function StatCard({ icon, title, value, unit, tag, sentence, empty = "No data yet", info, term, tour }: Props) {
   return (
     <section className={styles.card} data-tour={tour}>
       <div className={styles.head}>
@@ -38,41 +46,22 @@ export function StatCard({ icon, title, note, badge, delta, metrics, meter, info
         <h2 className={styles.title}>{term ? <Term id={term}>{title}</Term> : title}</h2>
         {info && <InfoButton title={title} info={info} icon={icon} />}
       </div>
-      {metrics.length ? (
-        <div className={styles.well}>
-          <dl className={styles.metrics}>
-            {metrics.map((metric) => (
-              <div key={metric.label} className={styles.metric}>
-                <dt className={styles.metricLabel}>{metric.label}</dt>
-                <dd className={`${styles.metricValue} tabular`}>{metric.value}</dd>
-              </div>
-            ))}
-          </dl>
-          {meter && (
-            <span className={styles.meter} role="meter" aria-label={meter.label} aria-valuenow={Math.round(meter.share * 100)} aria-valuemin={0} aria-valuemax={100}>
-              {Array.from({ length: METER_TICKS }, (_, index) => (
-                <span key={index} className={index < filled ? styles.tickOn : styles.tick} />
-              ))}
-            </span>
-          )}
-          <p className={styles.note}>
-            {delta !== undefined && <DeltaChip value={delta} />}
-            {badge && <Badge tone={badge.tone}>{badge.label}</Badge>}
-            <span className={styles.noteText} title={note}>
-              {note}
-            </span>
-          </p>
-        </div>
+      {value === undefined ? (
+        <p className={styles.empty}>{empty}</p>
       ) : (
-        <div className={`${styles.well} ${styles.empty}`}>
-          <p>{empty}</p>
-          <p className={styles.note}>
-            <span className={styles.noteText} title={note}>
-              {note}
-            </span>
-          </p>
-        </div>
+        <p className={styles.figure}>
+          <span className={`${styles.value} ${value.length > LONG_VALUE ? styles.long : ""} tabular`}>{value}</span>
+          {unit && <span className={styles.unit}>{unit}</span>}
+          {tag && (
+            <Badge tone={tag.tone} square>
+              {tag.label}
+            </Badge>
+          )}
+        </p>
       )}
+      <p className={styles.sentence} title={sentence}>
+        {sentence}
+      </p>
     </section>
   );
 }

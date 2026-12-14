@@ -74,13 +74,15 @@ async function StablecoinDetail({ params }: Pick<PageProps<"/stablecoins/[id]">,
               <StatCard
                 icon="CurrencyDollarBulk"
                 title="Price"
-                note="30-day high"
                 info={INFO.price}
-                badge={prices.length ? { label: formatPrice(Math.max(...prices)), tone: "brand" } : undefined}
-                metrics={[
-                  { value: price === null ? "No fresh price" : formatPrice(price), label: "Now" },
-                  { value: prices.length ? formatPrice(Math.min(...prices)) : "None", label: "30-day low" },
-                ]}
+                value={price === null ? undefined : formatPrice(price)}
+                unit="now"
+                empty="No fresh price"
+                sentence={
+                  prices.length
+                    ? `Over 30 days it traded between ${formatPrice(Math.min(...prices))} and ${formatPrice(Math.max(...prices))}.`
+                    : "CoinGecko has no price history for it yet."
+                }
               />
             );
           }}
@@ -90,16 +92,14 @@ async function StablecoinDetail({ params }: Pick<PageProps<"/stablecoins/[id]">,
             <StatCard
               icon="ArrowsExchangeBulk"
               title="Venue prices"
-              note="Dollar-quoted markets"
               info={INFO.venues}
-              badge={{ label: `${summary.venues?.count ?? 0} venues`, tone: "neutral" }}
-              metrics={
+              value={summary.venues ? `${formatPrice(summary.venues.lowUsd)}–${formatPrice(summary.venues.highUsd)}` : undefined}
+              tag={summary.venues ? { label: `${summary.venues.count} venues`, tone: "neutral" } : undefined}
+              empty="No usable markets"
+              sentence={
                 summary.venues
-                  ? [
-                      { value: formatPrice(summary.venues.lowUsd), label: "Lowest" },
-                      { value: formatPrice(summary.venues.highUsd), label: "Highest" },
-                    ]
-                  : [{ value: "None", label: "Usable markets" }]
+                  ? "Its lowest and highest dollar price across exchanges right now. A wide gap means some markets are stressed."
+                  : "No exchange market quoting it in dollars passed the checks."
               }
             />
           )}
@@ -109,12 +109,10 @@ async function StablecoinDetail({ params }: Pick<PageProps<"/stablecoins/[id]">,
             <StatCard
               icon="ReceiptDollarBulk"
               title="Sell depth"
-              note="Sellable before a 2% drop"
               info={INFO.depth}
-              metrics={[
-                { value: formatUsd(summary.sellDepthUsd), label: "All venues" },
-                { value: coin.marketCapUsd === null ? "Unknown" : formatUsd(coin.marketCapUsd), label: "Market cap" },
-              ]}
+              value={formatUsd(summary.sellDepthUsd)}
+              unit="sellable"
+              sentence={`How much could be sold on all usable exchanges before the price falls 2%. Market cap: ${coin.marketCapUsd === null ? "unknown" : formatUsd(coin.marketCapUsd)}.`}
             />
           )}
         </LoadBlock>

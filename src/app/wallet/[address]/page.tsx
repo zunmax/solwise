@@ -7,7 +7,7 @@ import { IdleTable } from "@/components/dashboard/IdleTable";
 import grid from "@/components/dashboard/PageGrid.module.css";
 import type { Info } from "@/components/dashboard/InfoButton";
 import { Panel } from "@/components/dashboard/Panel";
-import { StatCard } from "@/components/dashboard/StatCard";
+import { changeTag, StatCard } from "@/components/dashboard/StatCard";
 import { PageTour, type TourStep } from "@/components/learn/PageTour";
 import { RANKED_BARS_HEIGHT, STAT_CARD_HEIGHT, tableHeight } from "@/components/loading/blockHeights";
 import { LoadBlock } from "@/components/loading/LoadBlock";
@@ -109,13 +109,10 @@ async function HoldingsSection({ params }: Pick<PageProps<"/wallet/[address]">, 
                 icon="WalletBulk"
                 title="Wallet value"
                 tour="wallet-value"
-                note="Last 24 hours"
                 info={INFO.value}
-                delta={change ?? undefined}
-                metrics={[
-                  { value: formatUsd(totalValueUsd(items)), label: "Value" },
-                  { value: `${items.length - lookalikes}${capped ? "+" : ""}`, label: "Tokens" },
-                ]}
+                value={formatUsd(totalValueUsd(items))}
+                tag={change === null ? undefined : changeTag(change)}
+                sentence={`What its ${items.length - lookalikes}${capped ? "+" : ""} tokens are worth at today's prices, and the change in 24 hours. Lookalikes are left out.`}
               />
             );
           }}
@@ -129,13 +126,13 @@ async function HoldingsSection({ params }: Pick<PageProps<"/wallet/[address]">, 
                 icon="AlertTriangleBulk"
                 title="Token risks"
                 tour="wallet-risks"
-                note="Lookalikes are left out of value"
                 info={INFO.risks}
-                badge={{ label: `${lookalikes} lookalike${lookalikes === 1 ? "" : "s"}`, tone: lookalikes ? "bad" : "good" }}
-                metrics={[
-                  { value: String(canFreeze), label: "Freezable" },
-                  { value: String(lookalikes), label: "Lookalikes" },
-                ]}
+                value={String(canFreeze)}
+                unit="can be frozen"
+                tag={{ label: `${lookalikes} lookalike${lookalikes === 1 ? "" : "s"}`, tone: lookalikes ? "bad" : "good" }}
+                sentence={`Tokens here whose issuer can freeze them. ${
+                  lookalikes === 0 ? "No token copies a famous coin's symbol." : "Lookalikes copy a famous coin's symbol and are left out of the value."
+                }`}
               />
             );
           }}
@@ -144,20 +141,18 @@ async function HoldingsSection({ params }: Pick<PageProps<"/wallet/[address]">, 
           {([items, byMint]) => {
             const total = totalValueUsd(items);
             const sellableTotal = Object.values(byMint).reduce((sum, value) => sum + value, 0);
+            const checked = Object.keys(byMint).length;
             return (
               <StatCard
                 icon="ArrowsExchangeBulk"
                 title="Exit value"
                 term="exitValue"
                 tour="wallet-exit"
-                note="Within a 2% drop"
                 info={INFO.exit}
-                badge={total > 0 ? { label: `${formatPercent((sellableTotal / total) * 100)} of wallet`, tone: "brand" } : undefined}
-                metrics={[
-                  { value: formatUsd(sellableTotal), label: "Sellable" },
-                  { value: String(Object.keys(byMint).length), label: "Checked" },
-                ]}
-                meter={total > 0 ? { share: sellableTotal / total, label: "Share of the wallet that can be sold within a 2% drop" } : undefined}
+                value={formatUsd(sellableTotal)}
+                unit="sellable"
+                tag={total > 0 ? { label: `${formatPercent((sellableTotal / total) * 100)} of wallet`, tone: "brand" } : undefined}
+                sentence={`How much of the ${checked} checked ${checked === 1 ? "token" : "tokens"} could be sold before prices fall 2%.`}
               />
             );
           }}

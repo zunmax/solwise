@@ -8,7 +8,7 @@ import type { PoolFee } from "./poolFees";
 import { findPairPools, getDailyCandles, type Pool } from "./pools";
 
 /** The planner replays the last 30 days. */
-const HISTORY_DAYS = 30;
+export const HISTORY_DAYS = 30;
 
 export type PairPools ={ baseMint: string; quoteMint: string; pools: Pool[] };
 export type PairHistory = {

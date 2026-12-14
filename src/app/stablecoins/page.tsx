@@ -173,55 +173,68 @@ export default function StablecoinsPage() {
                 icon="CurrencyDollarBulk"
                 title="Stablecoin supply"
                 tour="stable-supply"
-                note={list.length ? `${list[0].symbol} share` : "Largest stablecoins"}
                 info={INFO.supply}
-                badge={list.length && total ? { label: formatPercent(((list[0].marketCapUsd ?? 0) / total) * 100), tone: "brand" } : undefined}
-                meter={list.length && total ? { share: (list[0].marketCapUsd ?? 0) / total, label: `${list[0].symbol}'s share of stablecoin supply` } : undefined}
-                metrics={
-                  list.length
-                    ? [
-                        { value: formatUsd(total), label: "All chains" },
-                        { value: solanaTotal === null ? "Unknown" : formatUsd(solanaTotal), label: "On Solana" },
-                      ]
-                    : []
+                value={list.length ? formatUsd(total) : undefined}
+                unit="on all chains"
+                tag={list.length && total ? { label: `${list[0].symbol} ${formatPercent(((list[0].marketCapUsd ?? 0) / total) * 100)}`, tone: "brand" } : undefined}
+                empty="No stablecoins listed"
+                sentence={
+                  !list.length
+                    ? "CoinGecko lists no stablecoins right now."
+                    : solanaTotal === null
+                      ? `The ${list.length} largest stablecoins. How much of it is on Solana could not be read.`
+                      : `The ${list.length} largest stablecoins, of which ${formatUsd(solanaTotal)} is on Solana. ${list[0].symbol} is the biggest.`
                 }
-                empty="No stablecoins listed right now"
               />
             );
           }}
         </LoadBlock>
         <LoadBlock stage="powers" height={STAT_CARD_HEIGHT} load={powers}>
-          {(byCoin) => (
-            <StatCard
-              icon="LockBulk"
-              title="Freeze power"
-              term="freeze"
-              tour="stable-freeze"
-              note="Issuers on Solana"
-              info={INFO.freeze}
-              badge={{ label: `${countPowers(byCoin, "canFreeze", "unknown")} unknown`, tone: "neutral" }}
-              metrics={[
-                { value: String(countPowers(byCoin, "canFreeze", "yes")), label: "Can freeze" },
-                { value: String(Object.keys(byCoin).length), label: "On Solana" },
-              ]}
-            />
-          )}
+          {(byCoin) => {
+            const total = Object.keys(byCoin).length;
+            const unknown = countPowers(byCoin, "canFreeze", "unknown");
+            return (
+              <StatCard
+                icon="LockBulk"
+                title="Freeze power"
+                term="freeze"
+                tour="stable-freeze"
+                info={INFO.freeze}
+                value={total ? `${countPowers(byCoin, "canFreeze", "yes")} of ${total}` : undefined}
+                unit="can freeze"
+                tag={unknown ? { label: `${unknown} unknown`, tone: "neutral" } : undefined}
+                empty="None read"
+                sentence={
+                  total
+                    ? `Issuers that can freeze the tokens in your wallet, among the ${total} large stablecoins on Solana.`
+                    : "No stablecoin's mint account could be read on Solana."
+                }
+              />
+            );
+          }}
         </LoadBlock>
         <LoadBlock stage="powers" height={STAT_CARD_HEIGHT} load={powers}>
-          {(byCoin) => (
-            <StatCard
-              icon="ShieldBulk"
-              title="Take-back power"
-              term="takeBack"
-              note="Issuers on Solana"
-              info={INFO.takeBack}
-              badge={{ label: `${countPowers(byCoin, "canPause", "yes")} can pause`, tone: "warn" }}
-              metrics={[
-                { value: String(countPowers(byCoin, "canTakeBack", "yes")), label: "Can take back" },
-                { value: String(Object.keys(byCoin).length), label: "On Solana" },
-              ]}
-            />
-          )}
+          {(byCoin) => {
+            const total = Object.keys(byCoin).length;
+            const canPause = countPowers(byCoin, "canPause", "yes");
+            return (
+              <StatCard
+                icon="ShieldBulk"
+                title="Take-back power"
+                term="takeBack"
+                info={INFO.takeBack}
+                value={total ? `${countPowers(byCoin, "canTakeBack", "yes")} of ${total}` : undefined}
+                unit="can take back"
+                tag={total ? { label: `${canPause} can pause`, tone: canPause ? "warn" : "neutral" } : undefined}
+                empty="None read"
+                sentence={
+                  total
+                    ? `Issuers that can take tokens out of any wallet, among the ${total} on Solana. A pause would stop every transfer.`
+                    : "No stablecoin's mint account could be read on Solana."
+                }
+              />
+            );
+          }}
         </LoadBlock>
       </div>
       <Panel icon="CurrencyDollarBulk" title="Largest stablecoins" info={INFO.table} tour="stable-table">

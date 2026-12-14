@@ -6,7 +6,7 @@ import { FundingTable } from "@/components/dashboard/FundingTable";
 import grid from "@/components/dashboard/PageGrid.module.css";
 import type { Info } from "@/components/dashboard/InfoButton";
 import { Panel } from "@/components/dashboard/Panel";
-import { PlannerControls } from "@/components/dashboard/PlannerControls";
+import { PlannerSentence } from "@/components/dashboard/PlannerSentence";
 import { StatCard } from "@/components/dashboard/StatCard";
 import { PageTour, type TourStep } from "@/components/learn/PageTour";
 import { RANKED_BARS_HEIGHT, STAT_CARD_HEIGHT, tableHeight } from "@/components/loading/blockHeights";
@@ -15,6 +15,7 @@ import { BlockSkeleton, StatsSkeleton } from "@/components/loading/Skeletons";
 import { StageTrace } from "@/components/loading/StageTrace";
 import { StageProvider, type Stage } from "@/components/loading/Stages";
 import { PageHeader } from "@/components/shell/PageHeader";
+import { LinkSelect } from "@/components/ui/LinkSelect";
 import { FUNDING_COINS, FUNDING_PERIOD_HOURS, HOURS_PER_YEAR } from "@/lib/fundingCoins";
 import { formatPercent, formatPrice, formatUsd, priceDigits } from "@/lib/format";
 import { median } from "@/lib/median";
@@ -33,6 +34,8 @@ const STAGES: Stage[] = [
 const VENUES_CHARTED = 12;
 /** Contracts priced this far from spot cover more than one token, such as 1000BONK, and are left out of the spot comparison. */
 const SAME_UNIT_TOLERANCE = 0.05;
+/** A premium this small, either way, reads as perps and spot being almost level. */
+const ALMOST_LEVEL_PERCENT = 0.05;
 const OI_CAVEAT = "Bybit, Bitget, MEXC and Hyperliquid open interest comes out at about half of those venues' own figures.";
 
 const INFO = {
@@ -70,6 +73,21 @@ const TOUR: TourStep[] = [
   { target: "funding-table", title: "Every market side by side", text: "Each venue's funding, turned into the same 8-hour period so you can compare them. The bar grows right when longs pay." },
 ];
 
+/** A funding rate per period, signed, to four decimals. */
+const fundingRate = (rate: number) => `${rate > 0 ? "+" : ""}${rate.toFixed(4)}%`;
+
+/** The coin choice as one sentence; each coin is a link. */
+function FundingSentence({ coinId }: { coinId: string }) {
+  const coin = FUNDING_COINS.find((entry) => entry.id === coinId) ?? FUNDING_COINS[0];
+  return (
+    <PlannerSentence tour="funding-coin">
+      Show me how traders are betting on{" "}
+      <LinkSelect label="Coin" selected={coin.id} options={FUNDING_COINS.map((entry) => ({ id: entry.id, label: entry.label, href: `/funding?coin=${entry.id}` }))} />{" "}
+      with perps.
+    </PlannerSentence>
+  );
+}
+
 async function Monitor({ searchParams }: Pick<PageProps<"/funding">, "searchParams">) {
   const query = await searchParams;
   const coin = FUNDING_COINS.find((entry) => entry.id === query.coin) ?? FUNDING_COINS[0];
@@ -85,24 +103,30 @@ async function Monitor({ searchParams }: Pick<PageProps<"/funding">, "searchPara
         <StageTrace />
       </PageHeader>
       <PageTour id="funding" steps={TOUR} />
-      <PlannerControls tour="funding-coin" path="/funding" param="coin" label="Coin" choices={FUNDING_COINS} selected={coin.id} keep={{}} />
+      <FundingSentence coinId={coin.id} />
       <div className={grid.stats}>
         <LoadBlock stage="perps" height={STAT_CARD_HEIGHT} load={tickers}>
-          {(perps) => (
-            <StatCard
-              icon="Stack2Bulk"
-              title="Open interest"
-              term="openInterest"
-              tour="funding-oi"
-              note="All tracked perpetual markets"
-              info={INFO.openInterest}
-              badge={{ label: `${new Set(perps.map((perp) => perp.exchangeId)).size} venues`, tone: "neutral" }}
-              metrics={[
-                { value: formatUsd(perps.reduce((sum, perp) => sum + perp.openInterestUsd, 0)), label: "Open" },
-                { value: formatUsd(perps.reduce((sum, perp) => sum + perp.volume24hUsd, 0)), label: "24h volume" },
-              ]}
-            />
-          )}
+          {(perps) => {
+            const venues = new Set(perps.map((perp) => perp.exchangeId)).size;
+            return (
+              <StatCard
+                icon="Stack2Bulk"
+                title="Open interest"
+                term="openInterest"
+                tour="funding-oi"
+                info={INFO.openInterest}
+                value={perps.length ? formatUsd(perps.reduce((sum, perp) => sum + perp.openInterestUsd, 0)) : undefined}
+                unit="open"
+                tag={perps.length ? { label: `${venues} ${venues === 1 ? "venue" : "venues"}`, tone: "neutral" } : undefined}
+                empty="No open bets found"
+                sentence={
+                  perps.length
+                    ? `The value of all open ${coin.label} perp bets. ${formatUsd(perps.reduce((sum, perp) => sum + perp.volume24hUsd, 0))} traded in the last 24 hours.`
+                    : `CoinGecko lists no ${coin.label} perpetual market right now.`
+                }
+              />
+            );
+          }}
         </LoadBlock>
         <LoadBlock stage="intervals" height={STAT_CARD_HEIGHT} load={rows}>
           {({ rows: compared, perps }) => {
@@ -113,9 +137,9 @@ async function Monitor({ searchParams }: Pick<PageProps<"/funding">, "searchPara
                   title={`Funding per ${FUNDING_PERIOD_HOURS}h`}
                   term="funding"
                   tour="funding-rate"
-                  note={`0 of ${perps.length} markets compared`}
                   info={INFO.funding}
-                  metrics={[]}
+                  empty="No rates compared"
+                  sentence={`None of the ${perps.length} markets has a confirmed funding interval, so no rates can be compared.`}
                 />
               );
             }
@@ -127,16 +151,11 @@ async function Monitor({ searchParams }: Pick<PageProps<"/funding">, "searchPara
                 title={`Funding per ${FUNDING_PERIOD_HOURS}h`}
                 term="funding"
                 tour="funding-rate"
-                note={`${compared.length} of ${perps.length} markets compared`}
                 info={INFO.funding}
-                badge={{
-                  label: `${formatPercent((average * HOURS_PER_YEAR) / FUNDING_PERIOD_HOURS, true)} a year`,
-                  tone: average >= 0 ? "good" : "bad",
-                }}
-                metrics={[
-                  { value: `${average >= 0 ? "+" : ""}${average.toFixed(4)}%`, label: "Average" },
-                  { value: `${(Math.max(...rates) - Math.min(...rates)).toFixed(4)}%`, label: "Spread" },
-                ]}
+                value={fundingRate(average)}
+                unit="average"
+                tag={{ label: `${formatPercent((average * HOURS_PER_YEAR) / FUNDING_PERIOD_HOURS, true)} a year`, tone: average >= 0 ? "good" : "bad" }}
+                sentence={`${average >= 0 ? "Longs pay shorts" : "Shorts pay longs"} on average. Rates run from ${fundingRate(Math.min(...rates))} to ${fundingRate(Math.max(...rates))} across ${compared.length} of ${perps.length} markets.`}
               />
             );
           }}
@@ -160,13 +179,22 @@ async function Monitor({ searchParams }: Pick<PageProps<"/funding">, "searchPara
                 title="Perps against spot"
                 term="basis"
                 tour="funding-spot"
-                note="Median perp price"
                 info={INFO.spot}
-                badge={premium === null ? undefined : { label: `${premium >= 0 ? "+" : ""}${premium.toFixed(3)}%`, tone: "neutral" }}
-                metrics={[
-                  { value: spotPrice === null ? "No fresh price" : formatPrice(spotPrice, digits), label: "Spot" },
-                  { value: perpMedian === null ? "None" : formatPrice(perpMedian, digits), label: "Perps" },
-                ]}
+                value={premium === null ? undefined : `${premium >= 0 ? "+" : ""}${premium.toFixed(3)}%`}
+                unit="premium"
+                tag={
+                  premium === null
+                    ? undefined
+                    : { label: Math.abs(premium) < ALMOST_LEVEL_PERCENT ? "Almost level" : premium > 0 ? "Above spot" : "Below spot", tone: "neutral" }
+                }
+                empty={spotPrice === null ? "No fresh price" : "No perp price"}
+                sentence={
+                  spotPrice === null
+                    ? `CoinGecko has no fresh spot price for ${coin.label} right now.`
+                    : perpMedian === null
+                      ? `No compared perp market prices ${coin.label} in the same units as spot.`
+                      : `The middle perp price is ${formatPrice(perpMedian, digits)}, against ${formatPrice(spotPrice, digits)} on spot markets.`
+                }
               />
             );
           }}
@@ -211,7 +239,7 @@ export default function FundingPage({ searchParams }: PageProps<"/funding">) {
       fallback={
         <>
           <PageHeader title="Funding & basis" />
-          <BlockSkeleton height={36} />
+          <BlockSkeleton shape={<FundingSentence coinId={FUNDING_COINS[0].id} />} />
           <StatsSkeleton />
           <BlockSkeleton height={480} />
         </>
