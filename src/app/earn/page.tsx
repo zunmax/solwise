@@ -18,7 +18,7 @@ import { StageProvider, type Stage } from "@/components/loading/Stages";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { LinkSelect } from "@/components/ui/LinkSelect";
 import { formatPercent, formatUsd } from "@/lib/format";
-import { EXPOSURES, RISK_LEVELS, SAFETY_METHOD } from "@/lib/yieldFinder";
+import { EXPOSURES, HOLDING_WORDS, RISK_LEVELS, SAFETY_METHOD } from "@/lib/yieldFinder";
 import { section } from "@/server/apiResponse";
 import { getCoinDetails } from "@/server/coingecko/coinDetails";
 import { getTradingDays } from "@/server/coingecko/history";
@@ -65,8 +65,7 @@ const TOUR: TourStep[] = [
   { target: "earn-platforms", title: "Who runs them", text: "The platforms behind these options, biggest first. A bigger platform has more at stake, but size does not prove it is safe." },
 ];
 
-/** How each choice reads inside the sentence "I hold … and want to see … options". */
-const HOLDING_WORDS: Record<(typeof EXPOSURES)[number]["id"], string> = { dollar: "dollars", sol: "SOL", btc: "BTC", mixed: "a mix of tokens" };
+/** How each risk level reads inside the sentence "I hold … and want to see … options". */
 const RISK_WORDS: Record<(typeof RISK_LEVELS)[number]["id"], string> = { safe: "safe", balanced: "balanced", all: "all" };
 
 /** The finder's two choices as one sentence; each choice is a link that keeps the other. */

@@ -1,0 +1,37 @@
+.balance {
+  display: block;
+  width: 80px;
+  height: 40px;
+  overflow: visible;
+}
+
+.stand {
+  fill: var(--line-strong);
+}
+
+/** Tips about the beam's centre, settling in from level when the row appears. */
+.beam {
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-linecap: round;
+  stroke-width: 2;
+  transform-box: view-box;
+  transform-origin: 40px 22px;
+  transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: settle 700ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.pan {
+  fill: var(--sunken);
+}
+
+.heavy {
+  fill: var(--brand);
+  stroke: var(--brand-strong);
+}
+
+@keyframes settle {
+  from {
+    transform: rotate(0deg);
+  }
+}

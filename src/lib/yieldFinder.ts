@@ -8,6 +8,9 @@ export const EXPOSURES = [
   { id: "mixed", label: "Mixed" },
 ] as const;
 
+/** How each exposure reads inside a sentence that starts "I hold". */
+export const HOLDING_WORDS: Record<(typeof EXPOSURES)[number]["id"], string> = { dollar: "dollars", sol: "SOL", btc: "BTC", mixed: "a mix of tokens" };
+
 type RankedRow = {
   kind: OpportunityKind;
   isolatedMarket?: true;

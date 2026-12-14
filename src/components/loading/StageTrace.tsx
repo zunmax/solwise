@@ -68,14 +68,15 @@ export function StageTrace() {
   const current = stages.find((stage) => !outcomes[stage.id]);
   const total = Math.max(0, ...Object.values(times));
   const state: MarkState = loading ? "run" : failed.length ? "failed" : "done";
+  const count = `${stages.length} ${stages.length === 1 ? "source" : "sources"}`;
   const summary = loading
-    ? `Loading ${stages.length} sources${now === null ? "" : ` · ${seconds(Math.max(0, (now - startedAt) / 1000))}`}`
+    ? `Loading ${count}${now === null ? "" : ` · ${seconds(Math.max(0, (now - startedAt) / 1000))}`}`
     : failed.length
-      ? `${failed.length} of ${stages.length} sources unavailable`
+      ? `${failed.length} of ${count} unavailable`
       : total < ARRIVED_WITH_PAGE_SECONDS
-        ? `Loaded · ${stages.length} sources`
-        : `Loaded in ${seconds(total)} · ${stages.length} sources`;
-  const announcement = loading ? `Loading ${stages.length} sources` : summary;
+        ? `Loaded · ${count}`
+        : `Loaded in ${seconds(total)} · ${count}`;
+  const announcement = loading ? `Loading ${count}` : summary;
 
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>

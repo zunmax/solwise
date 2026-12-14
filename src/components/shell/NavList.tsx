@@ -37,6 +37,7 @@ const SECTIONS: { title: string | null; items: NavItem[] }[] = [
         /** The finder and each option's own page, /earn/{exposure}/{id}. */
         matches: (path) => path === "/earn" || (path.startsWith("/earn/") && path.split("/").length === 4),
       },
+      { label: "Weigh up", icon: "ScaleBulk", href: () => "/earn/weigh", matches: (path) => path === "/earn/weigh" },
       { label: "Grow", icon: "PlantBulk", href: () => "/earn/grow", matches: (path) => path === "/earn/grow" },
     ],
   },

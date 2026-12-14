@@ -1,0 +1,113 @@
+.rows {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+/** The two options' names over their columns, on the header band. */
+.names,
+.row {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr) 80px minmax(0, 1fr);
+  align-items: center;
+  column-gap: 16px;
+  padding: 0 18px;
+}
+
+.names {
+  height: 44px;
+  background: var(--sunken);
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.names b {
+  overflow: hidden;
+  color: var(--text);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.names b:last-child,
+.right {
+  text-align: right;
+}
+
+.row {
+  row-gap: 2px;
+  min-height: 84px;
+  padding-top: 12px;
+  padding-bottom: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.label {
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.value {
+  overflow: hidden;
+  color: var(--body);
+  font-size: 15px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.favoured {
+  color: var(--brand-strong);
+}
+
+/** The option's name, for screen readers and on phones, where the header band is hidden. */
+.side {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.why {
+  grid-column: 2 / -1;
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+@media (max-width: 720px) {
+  .names {
+    display: none;
+  }
+
+  .row {
+    grid-template-columns: minmax(0, 1fr) 64px minmax(0, 1fr);
+    row-gap: 6px;
+    padding: 12px 14px;
+  }
+
+  .label {
+    grid-column: 1 / -1;
+  }
+
+  .why {
+    grid-column: 1 / -1;
+  }
+
+  .side {
+    position: static;
+    display: block;
+    width: auto;
+    height: auto;
+    overflow: hidden;
+    clip-path: none;
+    color: var(--text-muted);
+    font-size: 11.5px;
+    font-weight: 500;
+    text-overflow: ellipsis;
+  }
+}
