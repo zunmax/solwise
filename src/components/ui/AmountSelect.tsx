@@ -5,6 +5,7 @@ import Form from "next/form";
 import Link from "next/link";
 import { Icon } from "@/components/icons/Icon";
 import styles from "./SentenceToken.module.css";
+import { useClothDrop } from "./useClothDrop";
 
 export type AmountPreset = { label: string; href: string; active: boolean };
 
@@ -22,46 +23,54 @@ type Props = {
  * An amount in a planner sentence: preset links for common values and a box for any other, committed with Enter or
  * the button. Every value is a plain navigation, so it stays in the URL and can be shared. */
 export function AmountSelect({ label, display, presets, field }: Props) {
+  const { root, stage, canvas, body, inner, actionsRef, onOpenChange } = useClothDrop();
   return (
-    <Popover.Root>
+    <Popover.Root actionsRef={actionsRef} onOpenChange={onOpenChange}>
       <Popover.Trigger className={styles.token} aria-label={`${label}: ${display}`}>
         {display}
         <Icon name="ChevronDown" size={14} className={styles.chevron} />
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Positioner className={styles.positioner} align="start" sideOffset={6}>
-          <Popover.Popup className={`${styles.popup} ${styles.panel}`}>
-            <Popover.Title className={styles.label}>{label}</Popover.Title>
-            <div className={styles.presets}>
-              {presets.map((preset) => (
-                <Link key={preset.label} href={preset.href} className={styles.preset} aria-current={preset.active ? "true" : undefined}>
-                  {preset.label}
-                </Link>
-              ))}
+          <div ref={root} className={styles.drop}>
+            <div ref={stage} className={styles.cloth} aria-hidden>
+              <canvas ref={canvas} />
             </div>
-            <Form action={field.path} className={styles.form}>
-              {Object.entries(field.keep).map(([name, value]) => (
-                <input key={name} type="hidden" name={name} value={value} />
-              ))}
-              <label className={styles.box}>
-                {field.prefix}
-                <input
-                  className={`${styles.input} tabular`}
-                  type="number"
-                  name={field.name}
-                  defaultValue={field.value}
-                  min={field.min}
-                  max={field.max}
-                  step={field.step}
-                  aria-label={`Other ${label.toLowerCase()}`}
-                />
-                {field.suffix}
-              </label>
-              <button type="submit" className={styles.apply}>
-                Use
-              </button>
-            </Form>
-          </Popover.Popup>
+            <Popover.Popup ref={body} className={styles.popup}>
+              <div ref={inner} className={styles.panel}>
+                <Popover.Title className={styles.label}>{label}</Popover.Title>
+                <div className={styles.presets}>
+                  {presets.map((preset) => (
+                    <Link key={preset.label} href={preset.href} className={styles.preset} aria-current={preset.active ? "true" : undefined}>
+                      {preset.label}
+                    </Link>
+                  ))}
+                </div>
+                <Form action={field.path} className={styles.form}>
+                  {Object.entries(field.keep).map(([name, value]) => (
+                    <input key={name} type="hidden" name={name} value={value} />
+                  ))}
+                  <label className={styles.box}>
+                    {field.prefix}
+                    <input
+                      className={`${styles.input} tabular`}
+                      type="number"
+                      name={field.name}
+                      defaultValue={field.value}
+                      min={field.min}
+                      max={field.max}
+                      step={field.step}
+                      aria-label={`Other ${label.toLowerCase()}`}
+                    />
+                    {field.suffix}
+                  </label>
+                  <button type="submit" className={styles.apply}>
+                    Use
+                  </button>
+                </Form>
+              </div>
+            </Popover.Popup>
+          </div>
         </Popover.Positioner>
       </Popover.Portal>
     </Popover.Root>

@@ -59,35 +59,57 @@
   z-index: 50;
 }
 
+/**
+ * A pop-up drops open as cloth and collapses shut (useClothDrop). The cloth is drawn on a canvas above the popup,
+ * which stays see-through until the cloth lands on it. */
+.drop {
+  position: relative;
+  --fabric-fold-shade: 0.2;
+}
+
+@media (prefers-color-scheme: dark) {
+  .drop {
+    --fabric-fold-shade: 0.62;
+  }
+}
+
+.cloth {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  display: none;
+  pointer-events: none;
+  clip-path: inset(0 -100px -140px -100px);
+}
+
+.cloth canvas {
+  position: absolute;
+  pointer-events: none;
+}
+
+.drop:not([data-visible]) .popup,
+.drop[data-cloth] .popup {
+  opacity: 0;
+}
+
 .popup {
   min-width: max(var(--anchor-width), 180px);
   max-height: var(--available-height);
-  overflow-y: auto;
-  padding: 4px;
+  overflow: hidden;
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
   background: var(--card);
   box-shadow: var(--shadow-overlay);
   font-size: 13px;
   outline: none;
-  transform-origin: var(--transform-origin);
-  transition:
-    opacity 150ms ease,
-    transform 150ms ease;
-}
-
-.popup[data-starting-style],
-.popup[data-ending-style] {
-  opacity: 0;
-  transform: scale(0.97);
 }
 
 /**
- * A menu shows eight and a half 40px rows, plus its 1px border top and bottom, and scrolls past that, so the cut row
- * shows there is more; a short screen makes it shorter still. */
+ * A menu shows eight and a half 40px rows and scrolls past that, so the cut row shows there is more; a short screen,
+ * less the popup's 1px border top and bottom, makes it shorter still. */
 .menu {
-  max-height: min(var(--available-height), calc(2px + 40px * 8.5));
-  padding: 0;
+  max-height: min(calc(var(--available-height) - 2px), calc(40px * 8.5));
 }
 
 /** A row of a menu or of a table select: ruled lines between rows, and the chosen row tinted. */
@@ -102,7 +124,6 @@
   outline: none;
   cursor: default;
   user-select: none;
-  animation: row-in 300ms ease both;
 }
 
 .item {
@@ -127,27 +148,23 @@
   font-weight: 600;
 }
 
-@keyframes row-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-}
-
-/**
- * The table select: a search box, a header band naming the columns, then the rows. Only the rows scroll: eight and a
- * half of them, fewer on a short screen. */
+/** The table select's popup: narrow with no columns, wide with them. */
 .table {
-  display: flex;
-  flex-direction: column;
   width: min(360px, var(--available-width));
   min-width: min(var(--anchor-width), var(--available-width));
-  overflow: hidden;
-  padding: 0;
 }
 
 .wide {
   width: min(620px, var(--available-width));
+}
+
+/**
+ * Its content: a search box, a header band naming the columns, then the rows. Only the rows scroll: eight and a half
+ * of them, fewer on a short screen. */
+.tableContent {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(var(--available-height) - 2px);
 }
 
 .search {

@@ -7,6 +7,7 @@ import { Badge, type Tone } from "@/components/dashboard/Badge";
 import { Icon } from "@/components/icons/Icon";
 import type { LinkOption } from "./LinkSelect";
 import styles from "./SentenceToken.module.css";
+import { useClothDrop } from "./useClothDrop";
 
 /** `figure` is a bold number, `badge` a coloured tag and `quiet` muted text. A `phoneHidden` column is left out on phones. */
 export type SelectColumn = { label: string; look: "figure" | "badge" | "quiet"; sorted?: true; phoneHidden?: true };
@@ -28,10 +29,15 @@ const classes = (...names: (string | false | undefined)[]) => names.filter(Boole
 export function SearchSelect({ label, options, selected, columns = [] }: { label: string; options: SearchOption[]; selected: string; columns?: SelectColumn[] }) {
   const router = useRouter();
   const current = options.find((option) => option.id === selected) ?? options[0];
+  /** Set on each row rather than the popup: the cloth's picture of the popup drops the popup's own inline style. */
   const grid = { "--columns": template(columns), "--phone-columns": template(columns.filter((column) => !column.phoneHidden)) } as CSSProperties;
+  const { root, stage, canvas, body, inner, actionsRef, onOpenChange, land } = useClothDrop();
 
   return (
     <Combobox.Root
+      actionsRef={actionsRef}
+      onOpenChange={onOpenChange}
+      onInputValueChange={land}
       items={options}
       value={current}
       itemToStringLabel={(option: SearchOption) => option.label}
@@ -47,52 +53,59 @@ export function SearchSelect({ label, options, selected, columns = [] }: { label
       </Combobox.Trigger>
       <Combobox.Portal>
         <Combobox.Positioner className={styles.positioner} align="start" sideOffset={6}>
-          <Combobox.Popup className={classes(styles.popup, styles.table, columns.length > 0 && styles.wide)} aria-label={label} style={grid}>
-            <label className={styles.search}>
-              <Icon name="Search" size={16} />
-              <Combobox.Input placeholder={`Search ${options.length} options`} aria-label={`Search ${label.toLowerCase()}`} />
-            </label>
-            {columns.length > 0 && (
-              <div className={classes(styles.head, styles.cells)} aria-hidden>
-                <span>Option</span>
-                {columns.map((column) => (
-                  <span key={column.label} className={classes(column.phoneHidden && styles.phoneHidden, column.sorted && styles.sorted)}>
-                    {column.sorted ? `${column.label} ↓` : column.label}
-                  </span>
-                ))}
-              </div>
-            )}
-            <Combobox.Empty>
-              <div className={styles.noMatch}>
-                <Icon name="Search" size={18} />
-                No option matches
-              </div>
-            </Combobox.Empty>
-            <Combobox.List className={classes(styles.rows, "scroll-list")}>
-              {(option: SearchOption, index: number) => (
-                <Combobox.Item key={option.id} value={option} className={classes(styles.row, styles.cells)} style={{ animationDelay: `${index * 18}ms` }}>
-                  <span className={styles.name}>
-                    {option.name ?? option.label}
-                    {option.detail && <small>{option.detail}</small>}
-                  </span>
-                  {columns.map((column, at) => {
-                    const cell = option.cells?.[at];
-                    return (
-                      <span key={column.label} className={classes(LOOK_CLASSES[column.look], column.phoneHidden && styles.phoneHidden, "tabular")}>
-                        {cell && column.look === "badge" ? (
-                          <Badge tone={cell.tone ?? "neutral"} square>
-                            {cell.text}
-                          </Badge>
-                        ) : (
-                          cell?.text
-                        )}
+          <div ref={root} className={styles.drop}>
+            <div ref={stage} className={styles.cloth} aria-hidden>
+              <canvas ref={canvas} />
+            </div>
+            <Combobox.Popup ref={body} className={classes(styles.popup, styles.table, columns.length > 0 && styles.wide)} aria-label={label}>
+              <div ref={inner} className={styles.tableContent}>
+                <label className={styles.search}>
+                  <Icon name="Search" size={16} />
+                  <Combobox.Input placeholder={`Search ${options.length} options`} aria-label={`Search ${label.toLowerCase()}`} />
+                </label>
+                {columns.length > 0 && (
+                  <div className={classes(styles.head, styles.cells)} style={grid} aria-hidden>
+                    <span>Option</span>
+                    {columns.map((column) => (
+                      <span key={column.label} className={classes(column.phoneHidden && styles.phoneHidden, column.sorted && styles.sorted)}>
+                        {column.sorted ? `${column.label} ↓` : column.label}
                       </span>
-                    );
-                  })}
-                </Combobox.Item>
-              )}
-            </Combobox.List>
-          </Combobox.Popup>
+                    ))}
+                  </div>
+                )}
+                <Combobox.Empty>
+                  <div className={styles.noMatch}>
+                    <Icon name="Search" size={18} />
+                    No option matches
+                  </div>
+                </Combobox.Empty>
+                <Combobox.List className={classes(styles.rows, "scroll-list")}>
+                  {(option: SearchOption) => (
+                    <Combobox.Item key={option.id} value={option} className={classes(styles.row, styles.cells)} style={grid}>
+                      <span className={styles.name}>
+                        {option.name ?? option.label}
+                        {option.detail && <small>{option.detail}</small>}
+                      </span>
+                      {columns.map((column, at) => {
+                        const cell = option.cells?.[at];
+                        return (
+                          <span key={column.label} className={classes(LOOK_CLASSES[column.look], column.phoneHidden && styles.phoneHidden, "tabular")}>
+                            {cell && column.look === "badge" ? (
+                              <Badge tone={cell.tone ?? "neutral"} square>
+                                {cell.text}
+                              </Badge>
+                            ) : (
+                              cell?.text
+                            )}
+                          </span>
+                        );
+                      })}
+                    </Combobox.Item>
+                  )}
+                </Combobox.List>
+              </div>
+            </Combobox.Popup>
+          </div>
         </Combobox.Positioner>
       </Combobox.Portal>
     </Combobox.Root>
