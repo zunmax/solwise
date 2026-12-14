@@ -5,10 +5,10 @@ import { coingecko } from "./client";
 
 /**
  * Daily prices in USD, or in SOL for tokens valued in SOL, oldest first. The last point of `market_chart` is the live
- * price, off the daily grid, so it is dropped. */
+ * price, off the daily grid, so it is dropped. `"max"` returns the coin's whole history. */
 export async function getDailyPrices(
   coinId: string,
-  days: number,
+  days: number | "max",
   currency: "usd" | "sol" = "usd",
 ): Promise<{ time: number; price: number }[]> {
   "use cache";

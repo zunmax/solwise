@@ -29,7 +29,16 @@ const SECTIONS: { title: string | null; items: NavItem[] }[] = [
   },
   {
     title: "Earn",
-    items: [{ label: "Yield finder", icon: "MoneybagBulk", href: () => "/earn", matches: (path) => path.startsWith("/earn") }],
+    items: [
+      {
+        label: "Yield finder",
+        icon: "MoneybagBulk",
+        href: () => "/earn",
+        /** The finder and each option's own page, /earn/{exposure}/{id}. */
+        matches: (path) => path === "/earn" || (path.startsWith("/earn/") && path.split("/").length === 4),
+      },
+      { label: "Grow", icon: "PlantBulk", href: () => "/earn/grow", matches: (path) => path === "/earn/grow" },
+    ],
   },
   {
     title: "Markets",

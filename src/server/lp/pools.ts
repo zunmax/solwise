@@ -180,6 +180,34 @@ export async function findPricePools(mint: string, otherMint: string, limit: num
 
 type Candle = [number, number, number, number, number, number];
 
+/** One pool OHLCV request covers at most six months of daily candles, so longer histories are read in pages. */
+const CANDLE_DAYS_PER_REQUEST = 180;
+
+/**
+ * Up to `days` complete daily closes of `token` priced in the pool's other token, oldest first, read back page by page
+ * until the pool's history runs out. Days without trades repeat the last close. */
+export async function getDailyCloseHistory(poolAddress: string, token: "base" | "quote", days: number): Promise<{ time: number; price: number }[]> {
+  "use cache";
+  cacheLife("history");
+
+  const candles: Candle[] = [];
+  let before = Math.floor(Date.now() / 1000 / DAY_SECONDS) * DAY_SECONDS;
+  while (candles.length < days) {
+    const { data } = await coingecko<{ data: { attributes: { ohlcv_list: Candle[] } } }>(`/onchain/networks/solana/pools/${poolAddress}/ohlcv/day`, {
+      limit: Math.min(CANDLE_DAYS_PER_REQUEST, days - candles.length),
+      currency: "token",
+      token,
+      include_empty_intervals: true,
+      before_timestamp: before,
+    });
+    const page = data.attributes.ohlcv_list.filter(([time]) => time < before);
+    if (!page.length) break;
+    candles.push(...page);
+    before = Math.min(...page.map(([time]) => time));
+  }
+  return candles.sort((a, b) => a[0] - b[0]).map(([time, , , , close]) => ({ time: time * 1000, price: close }));
+}
+
 /**
  * The last `days` complete daily candles, oldest first. Today's candle is still open, so it is left out.
  * `currency: "usd"` gives USD volume; `"token"` gives the price of `token` in the pool's other token. */
