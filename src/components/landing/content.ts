@@ -28,6 +28,16 @@ const minutesOf = (topic: (typeof TOPICS)[number]) => topic.lessons.reduce((sum,
 const typicalMinutes = Math.round(TOPICS.reduce((sum, topic) => sum + minutesOf(topic), 0) / lessonCount);
 
 export const HERO = {
+  /**
+   * The headline's word pairs, "Find a ___. See its ___.", each the thing a section finds and the fact it shows: the
+   * yield finder, LP planner, token check, funding page and loans, in that order. */
+  terms: [
+    { find: "yield", see: "risk" },
+    { find: "pool", see: "loss" },
+    { find: "token", see: "holders" },
+    { find: "perp", see: "cost" },
+    { find: "loan", see: "health" },
+  ],
   sub: "One dashboard that grows with you: learn how lending, pools and staking work, then compare real Solana options by yield, safety, exit and fees. Read-only, built on CoinGecko API data and the Solana chain.",
 };
 

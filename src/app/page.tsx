@@ -8,6 +8,7 @@ import { FeatureBento } from "@/components/landing/FeatureBento";
 import { FlowSection } from "@/components/landing/FlowSection";
 import { DitherField } from "@/components/landing/DitherField";
 import { FlickerBand } from "@/components/landing/FlickerBand";
+import { HeroHeadline } from "@/components/landing/HeroHeadline";
 import styles from "@/components/landing/Landing.module.css";
 import { LandingFooter } from "@/components/landing/LandingFooter";
 import { LandingNav } from "@/components/landing/LandingNav";
@@ -88,16 +89,7 @@ export default function LandingPage() {
         <CursorTrail />
         <section className={styles.hero} id="top">
           <DitherField />
-          <h1>
-            Find a yield. See its risk.{" "}
-            <span className={styles.keepTogether}>
-              Learn{" "}
-              <span id={HERO_OWL_ID} className={styles.inlineOwl} aria-hidden="true">
-                <Owl look={CAST[0]} />
-              </span>
-            </span>{" "}
-            as you go.
-          </h1>
+          <HeroHeadline terms={HERO.terms} owl={<Owl look={CAST[0]} />} owlId={HERO_OWL_ID} />
           <p className={styles.sub}>{HERO.sub}</p>
           <div className={styles.actions}>
             <RoundLink href="/overview">Open Solwise</RoundLink>
