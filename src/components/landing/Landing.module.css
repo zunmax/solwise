@@ -476,8 +476,9 @@
 .hero h1 {
   position: relative;
   z-index: 2;
-  max-width: 14ch;
+  max-width: 16ch;
   font-size: clamp(44px, 6.4vw, 92px);
+  text-wrap: balance;
   letter-spacing: -0.05em;
   line-height: 1;
 }
@@ -956,6 +957,29 @@
 
 .deep .stackInner h3 + p {
   color: var(--on-deep-muted);
+}
+
+/** Where the card's case comes from, so a reader can check it. */
+.cardSource {
+  align-self: flex-start;
+  margin-top: 12px;
+  color: var(--text-muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: underline 1px;
+  text-underline-offset: 3px;
+}
+
+.cardSource:hover {
+  color: var(--brand-strong);
+}
+
+.deep .cardSource {
+  color: var(--on-deep-muted);
+}
+
+.deep .cardSource:hover {
+  color: var(--brand);
 }
 
 /* ───── What it does: the flow and the feature list ───── */

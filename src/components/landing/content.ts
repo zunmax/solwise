@@ -6,7 +6,8 @@ import { impermanentLoss } from "@/lib/impermanentLoss";
 import { TOPICS } from "@/lib/learn/lessons";
 import { COMFORTABLE_HEALTH } from "@/lib/loanHealth";
 import { HISTORY_CHOICES } from "@/server/lp/planner";
-import { FUNDING_PERIOD_HOURS } from "@/lib/fundingCoins";
+import { FUNDING_COINS, FUNDING_PERIOD_HOURS } from "@/lib/fundingCoins";
+import { LP_PAIRS } from "@/lib/lpPairs";
 import { RISK_LEVELS } from "@/lib/yieldFinder";
 import { STABLECOIN_COUNT } from "@/server/coingecko/listings";
 
@@ -17,53 +18,68 @@ const POOL_FALL = 0.32;
 const POOL_RANGE = 0.1;
 const poolLoss = formatPercent(Math.abs(impermanentLoss(1 - POOL_FALL, POOL_RANGE)) * 100);
 
-/** Illustrative figures for the first two problem cards: a yearly rate and the share of it paid in rewards, and a market lent out. */
-const EXAMPLE_RATE = 9;
-const EXAMPLE_REWARDS = 5;
-const EXAMPLE_LENT = 95;
+/**
+ * Kamino's PYUSD lending market on 14 Dec 2026, from DefiLlama's yields API: 8.06% a year, 4.40 points of it in token
+ * rewards, on about $99.5M deposited. */
+const KAMINO_PYUSD = { rate: 8.1, rewards: 4.4 };
 
 const lessonCount = TOPICS.reduce((sum, topic) => sum + topic.lessons.length, 0);
 const minutesOf = (topic: (typeof TOPICS)[number]) => topic.lessons.reduce((sum, lesson) => sum + lesson.minutes, 0);
 const typicalMinutes = Math.round(TOPICS.reduce((sum, topic) => sum + minutesOf(topic), 0) / lessonCount);
 
 export const HERO = {
-  sub: "Solwise ranks lending, staking, pools, vaults and fixed yield on Solana in one list, with a safety score, the money free to withdraw and the fees already taken next to every rate.",
+  sub: "Solwise is a free, read-only risk dashboard for Solana. It lines up lending, staking, pools, vaults and fixed yield with a safety score, how much you can actually get out and the fees it can read, and explains each idea in plain words for people new to DeFi. Built on CoinGecko API data and direct reads of the Solana chain.",
 };
+
+/** A problem card's evidence: the case it states and where to check it. */
+export type ProblemSource = { label: string; href: string };
 
 export const PROBLEM = {
   title: "A big rate tells you half the story.",
-  lead: "Yield pages lead with the number that sells. The facts that decide whether you get your money back sit in other apps, or nowhere at all.",
+  lead: "Yield pages lead with the number that sells. The facts that decide whether you get your money back sit in other apps, or nowhere at all. Each card below is a real case, with its source.",
   items: [
     {
       icon: "AlertTriangleBulk",
-      title: "A rate hides its risk",
-      text: "A high yearly rate can come from rewards that can stop, or from a token that is hard to sell. The rate alone does not tell you which.",
-      stat: `${EXAMPLE_RATE}%`,
-      caption: `with ${EXAMPLE_REWARDS}% of it in rewards that can stop`,
-      figure: { kind: "rewards", total: EXAMPLE_RATE, rewards: EXAMPLE_REWARDS },
+      title: "Part of a rate can stop",
+      text: `On 14 Dec 2026, Kamino's PYUSD lending market paid ${KAMINO_PYUSD.rate}% a year, and ${KAMINO_PYUSD.rewards} points of it were token rewards, which last only as long as the program does. Points programs, as on Jupiter Lend, sit in no rate at all.`,
+      stat: `${KAMINO_PYUSD.rate}%`,
+      caption: `with ${KAMINO_PYUSD.rewards}% of it in rewards that can stop`,
+      figure: { kind: "rewards", total: KAMINO_PYUSD.rate, rewards: KAMINO_PYUSD.rewards },
+      source: { label: "DefiLlama yields, 14 Dec 2026", href: "https://defillama.com/yields?chain=Solana&project=kamino-lend" },
     },
     {
       icon: "WalletBulk",
       title: "Getting out is not a given",
-      text: `When a lending market is ${EXAMPLE_LENT}% lent out, there may not be enough left in it for you to withdraw today.`,
-      stat: `${EXAMPLE_LENT}%`,
-      caption: "lent out: your withdrawal can wait",
-      figure: { kind: "lent", percent: EXAMPLE_LENT },
+      text: "When a lending pool is fully borrowed, savers wait. On 30 Oct 2026, Jupiter Lend's USDC vault held about $413.7M, yet only 8.44 USDC could be withdrawn. Kamino's own docs say it plainly: at 100% use, lenders cannot withdraw.",
+      stat: "$8.44",
+      caption: "free to withdraw from a $413.7M USDC vault",
+      figure: { kind: "lent", percent: 100 },
+      source: { label: "Unchained, 30 Oct 2026", href: "https://unchainedcrypto.com/jupiter-lends-414-million-usdc-vault-still-has-almost-nothing-free-to-withdraw/" },
     },
-    { icon: "LockBulk", title: "Issuers keep powers", text: "Many stablecoin companies can freeze the tokens in any wallet. Most apps never say which ones can.", stat: "Freeze", caption: "a power many issuers keep", figure: { kind: "freeze" } },
+    {
+      icon: "LockBulk",
+      title: "Issuers keep powers",
+      text: "USDC and USDT on Solana keep a freeze authority, and PYUSD has a permanent delegate that can move tokens out of any account. Tether alone has frozen more than $7.2 billion in over 10,100 wallets across its chains. Wallets rarely show who holds these powers.",
+      stat: "Freeze",
+      caption: "a power the largest issuers keep",
+      figure: { kind: "freeze" },
+      source: { label: "Tether, 14 Dec 2026", href: "https://tether.io/news/tether-froze-more-than-3-7-billion-in-illicit-assets-in-2026-from-north-koreas-binance-hack-to-irans-sanctioned-wallets/" },
+    },
     {
       icon: "ArrowsExchangeBulk",
       title: "Pool fees leave out the loss",
-      text: `If SOL falls ${POOL_FALL * 100}%, a SOL / USDC pool with a ±${POOL_RANGE * 100}% range ends up ${poolLoss} behind simply holding the two tokens, before fees, and it stops earning fees.`,
+      text: `On Ethereum, half of Uniswap v3 liquidity providers ended behind simply holding. The same maths applies on Solana: if SOL falls ${POOL_FALL * 100}%, a SOL / USDC position with a ±${POOL_RANGE * 100}% range ends ${poolLoss} behind holding the two tokens, before fees, and stops earning fees.`,
       stat: poolLoss,
       caption: `behind holding after a ${POOL_FALL * 100}% fall`,
       figure: { kind: "pool", poolShare: 1 + impermanentLoss(1 - POOL_FALL, POOL_RANGE) },
+      source: { label: "Loesch et al., 2021", href: "https://arxiv.org/abs/2111.09192" },
     },
-  ] satisfies { icon: IconName; title: string; text: string; stat: string; caption: string; figure: ProblemFigure }[],
+  ] satisfies { icon: IconName; title: string; text: string; stat: string; caption: string; figure: ProblemFigure; source: ProblemSource }[],
 };
 
 /** What each problem card draws beside its figure; numbers are the card's own. */
 export type ProblemFigure =
+  /** `total` and `rewards` are yearly percentages and may have one decimal; the drawing rounds them to whole cells. */
   | { kind: "rewards"; total: number; rewards: number }
   | { kind: "lent"; percent: number }
   | { kind: "freeze" }
@@ -73,28 +89,42 @@ export type ProblemFigure =
 export type Feature = { id: string; name: string; icon: IconName; href: string; line: string; text: string };
 
 export const FEATURES: Feature[] = [
-  { id: "yield", name: "Yield finder", icon: "MoneybagBulk", href: "/earn", line: "Every way to earn on Solana, in one list.", text: "Lending, staking, pools, vaults and fixed yield for your dollars, SOL or BTC, ranked by yield, with safety, exit, fees and size on the same row." },
+  {
+    id: "yield",
+    name: "Yield finder",
+    icon: "MoneybagBulk",
+    href: "/earn",
+    line: "The main ways to earn on Solana, in one list.",
+    text: "Lending on Kamino, Jupiter Lend, Save and Project 0, liquid staking, vaults, DEX pools and fixed yield for your dollars, SOL or BTC, ranked by yield, with safety, exit, fees and size on the same row.",
+  },
   { id: "weigh", name: "Weigh up", icon: "ScaleBulk", href: "/earn/weigh", line: "Two options, point by point.", text: "A small balance beam tips toward the option each point favours. Solwise never adds them up into a winner." },
-  { id: "grow", name: "Grow", icon: "PlantBulk", href: "/earn/grow", line: "What really happened to the money.", text: "What an amount in a staking token or yield-bearing dollar did over every real 1, 3, 6 or 12 months of its history." },
+  { id: "grow", name: "Grow", icon: "PlantBulk", href: "/earn/grow", line: "What really happened to the money.", text: "What an amount in a staking token or yield-bearing dollar did over every real 1, 3, 6 or 12-month stretch of the price history Solwise reads." },
   {
     id: "lp",
     name: "LP planner",
     icon: "ArrowsExchangeBulk",
     href: "/lp",
     line: "Fees against impermanent loss.",
-    text: `Orca, Raydium and Meteora pools for a pair, with fees earned, the loss from price moves and the net result for a deposit made ${HISTORY_CHOICES.slice(0, -1).join(", ")} or ${HISTORY_CHOICES.at(-1)} days ago.`,
+    text: `Orca, Raydium and Meteora pools for ${LP_PAIRS.length} common pairs, with fees earned, the loss from price moves and the net result for a deposit made ${HISTORY_CHOICES.slice(0, -1).join(", ")} or ${HISTORY_CHOICES.at(-1)} days ago.`,
   },
-  { id: "funding", name: "Funding & basis", icon: "CirclePercentageBulk", href: "/funding", line: "What traders pay to bet.", text: `Perp funding on each venue, set to one ${FUNDING_PERIOD_HOURS}-hour period so venues compare fairly, with basis and open interest.` },
+  {
+    id: "funding",
+    name: "Funding & basis",
+    icon: "CirclePercentageBulk",
+    href: "/funding",
+    line: "What traders pay to bet.",
+    text: `Perp funding for ${FUNDING_COINS.length} coins, set to one ${FUNDING_PERIOD_HOURS}-hour period on every venue whose payment interval Solwise can confirm, with basis against spot and open interest.`,
+  },
   { id: "stable", name: "Stablecoins", icon: "CurrencyDollarBulk", href: "/stablecoins", line: "Who can freeze your dollars.", text: `The ${STABLECOIN_COUNT} largest stablecoins with their supply on Solana, and whether each issuer can freeze, take back, pause or mint.` },
   { id: "mood", name: "Market mood", icon: "ChartLineBulk", href: "/mood", line: "How the market feels today.", text: "Fear & Greed, trending coins, Solana gainers and losers, the hottest pools, and what moved since your last visit." },
-  { id: "token", name: "Token check", icon: "ShieldBulk", href: "/token", line: "Paste a mint, get the facts.", text: "Can it be frozen? Can more be made? How much do the top 10 holders own? A safety score with its breakdown." },
+  { id: "token", name: "Token check", icon: "ShieldBulk", href: "/token", line: "Paste a mint, get the facts.", text: "Can it be frozen? Can more be made? How much do the top 10 holders own? A safety score with its breakdown, for any Solana token CoinGecko tracks." },
   { id: "wallet", name: "Holdings", icon: "WalletBulk", href: "/wallet", line: "What a wallet could really sell for.", text: "Exit value per token, the money that earns nothing, and profit and loss per token traded on Solana." },
   { id: "loans", name: "Loans", icon: "BuildingBankBulk", href: "/wallet?section=loans", line: "How far before liquidation.", text: `Kamino and Jupiter Lend loans with their health, how far collateral can fall, and the repayment that brings health back to ${COMFORTABLE_HEALTH}.` },
 ];
 
 export const SOLUTION = {
-  title: "Every source in. Every risk out, next to the rate.",
-  text: "Solwise reads CoinGecko, the lending platforms and the Solana chain, scores what it finds, and explains it in plain words in one place.",
+  title: "Many sources in. The risk out, next to the rate.",
+  text: "Solwise reads the CoinGecko API, including GeckoTerminal's on-chain pools, holders and wallet balances, plus the lending platforms' own rates and the Solana chain itself. It scores what it finds and explains it in plain words, in one place.",
   note: "Hover or tap a source to see where its data goes. Exponent, Jupiter Perps and Hylo feed their own options in the yield finder.",
 };
 
@@ -104,37 +134,40 @@ export const SOLUTION = {
 export type Source = { name: string; what: string; logo: "coingecko" | { coinId: string } | { initials: string }; feeds: string[] };
 
 export const SOURCES: Source[] = [
-  { name: "CoinGecko API", what: "prices, pools, perps, holders", logo: "coingecko", feeds: ["yield", "lp", "funding", "stable", "mood", "token", "wallet", "loans"] },
+  { name: "CoinGecko API", what: "prices, pools, perps, wallets", logo: "coingecko", feeds: ["yield", "lp", "funding", "stable", "mood", "token", "wallet", "loans"] },
   { name: "Kamino", what: "lending, vaults, loans", logo: { coinId: "kamino" }, feeds: ["yield", "loans"] },
   { name: "Jupiter Lend", what: "lending and loans", logo: { coinId: "jupiter-exchange-solana" }, feeds: ["yield", "loans"] },
   { name: "Save", what: "lending rates", logo: { coinId: "save" }, feeds: ["yield"] },
   { name: "Project 0", what: "lending rates", logo: { initials: "P0" }, feeds: ["yield"] },
-  { name: "Solana chain", what: "token powers, pool fees", logo: { coinId: "solana" }, feeds: ["yield", "lp", "stable", "mood", "token"] },
+  { name: "Solana chain", what: "token powers, pool fees", logo: { coinId: "solana" }, feeds: ["yield", "lp", "stable", "token", "wallet"] },
 ];
 
 export const FLOW_OUTPUTS = ["yield", "lp", "funding", "stable", "mood", "token", "wallet", "loans"];
 
 const SAFE = RISK_LEVELS.find((level) => level.id === "safe")!;
 
+/** A rule as it reads mid-sentence: only its first letter lower-cased, so amounts such as "$10M" keep their case. */
+const midSentence = (rule: string) => rule.charAt(0).toLowerCase() + rule.slice(1);
+
 export const STEPS = [
   { title: "Say what you hold", text: "Dollars, SOL, BTC or a mix. Solwise shows only the options that keep that exposure." },
-  { title: "Pick a risk level", text: `Safe needs this: ${SAFE.rule.toLowerCase()}. Balanced and Everything show more.` },
+  { title: "Pick a risk level", text: `Safe needs this: ${midSentence(SAFE.rule)}. Balanced and Everything show more.` },
   { title: "Compare on the same terms", text: "Yield, safety, exit, fees and size sit on one row, highest yield first." },
-  { title: "Open the option", text: "Its safety breakdown, fees, 90-day price and its platform's detail are one click away." },
+  { title: "Open the option", text: "Its safety breakdown, fees and 90-day price are one click away, with its platform's markets where it has them." },
 ];
 
 export const LEVELS = RISK_LEVELS.map((level) => ({ label: level.label, rule: level.rule }));
 
 export const SAFETY = {
   title: "What the safety score looks at",
-  lead: "Each option gets a score from 0 to 100% for the token you end up holding.",
+  lead: "Options get a score from 0 to 100% for the token you end up holding. The score is Solwise's own, worked out from CoinGecko and Solana data, and every part of it is shown.",
   /** The five parts of `scoreSafety` in src/lib/safety.ts, in plain words, with their weights. */
   factors: [
     { label: "How steady its price was", weight: 30 },
     { label: "How easy it is to sell", weight: 25 },
     { label: "How big and how old it is", weight: 20 },
     { label: "How many people hold it", weight: 15 },
-    { label: "Whether its issuer can freeze or take tokens", weight: 10 },
+    { label: "Whether its issuer can freeze, pause or take tokens", weight: 10 },
   ],
   note: "The score is Solwise's own, not a CoinGecko field. It does not cover bugs or hacks in a platform itself.",
 };
@@ -149,13 +182,29 @@ export const LEARN = {
 };
 
 export const FAQ = [
-  { q: "Does Solwise hold or move my money?", a: "No. It only reads public data. It never asks you to connect a wallet or sign anything." },
-  { q: "Where does the data come from?", a: "Mostly the CoinGecko API, plus lending platforms' own rates and reads from the Solana chain. Every page lists its sources beside its title." },
-  { q: "Is the safety score a promise?", a: "No. It looks at the token you end up holding: its price, how easy it is to sell, its size, age and holders, and its issuer's powers. It does not cover bugs or hacks in a platform." },
+  {
+    q: "Who is Solwise for?",
+    a: "Anyone with money on Solana: holders deciding where to earn on dollars, SOL or BTC, liquidity providers sizing a pool position, traders watching funding, borrowers checking how close a loan is to liquidation, and people new to DeFi who want each idea explained before they risk anything.",
+  },
+  {
+    q: "Does Solwise hold or move my money?",
+    a: "No. It only reads public data and never asks you to connect a wallet or sign anything, so there is nothing to approve and nothing a bad signature could drain. Scams and fraud took about $17 billion from crypto users in 2025 (Chainalysis).",
+  },
+  {
+    q: "What does the CoinGecko API do here?",
+    a: "It is the main data source: prices and market data, GeckoTerminal's on-chain pools and their daily history, token details with mint and freeze authority, top holders, wallet balances and profit and loss, perp funding and open interest, trending coins and news. Each data page lists its sources beside its title.",
+  },
+  {
+    q: "How does it use Solana?",
+    a: "Its yields, pools, tokens, wallets and loans are all on Solana, and Solwise also reads the chain itself: mint accounts for freeze, mint, pause and take-back powers, pool accounts for swap fees, stake pools for staking fees, and the Jupiter Perps and Hylo accounts. Paste any Solana address to see its holdings, what they could sell for, and its Kamino and Jupiter Lend loans.",
+  },
+  {
+    q: "Is the safety score a promise?",
+    a: "No. It is Solwise's own score, not a CoinGecko field. It looks at the token you end up holding: its price, how easy it is to sell, its size, age and holders, and its issuer's powers. It does not cover bugs or hacks in a platform itself.",
+  },
   { q: "I'm new to DeFi. Where do I start?", a: `Choose "I'm learning" on your first visit. Tours and learning mode turn on, and the Learn hub has ${lessonCount} short lessons with Sol the owl.` },
-  { q: "Which wallets can I check?", a: "Any Solana address. Paste it in to see its holdings, what they could sell for, and its Kamino and Jupiter Lend loans." },
 ];
 
-export const CTA = { title: "See the risk before you chase the rate.", text: "Nothing to connect. Nothing to sign. Just the facts next to every rate." };
+export const CTA = { title: "See the risk before you chase the rate.", text: "Nothing to connect. Nothing to sign. Just the facts next to the rate." };
 
-export const FOOT_TAGLINE = "Every way to earn on Solana, with its risk beside the rate, explained in plain words. Read only: nothing to connect.";
+export const FOOT_TAGLINE = "The main ways to earn on Solana, with the risk beside the rate, explained in plain words. Read only: nothing to connect.";

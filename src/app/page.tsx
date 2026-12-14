@@ -21,7 +21,7 @@ import { ScrollScrub } from "@/components/landing/ScrollScrub";
 import { FooterReveal } from "@/components/landing/FooterReveal";
 import { SmoothScroll } from "@/components/landing/SmoothScroll";
 
-export const metadata: Metadata = { title: { absolute: "Solwise · Every rate on Solana, with its risk" } };
+export const metadata: Metadata = { title: { absolute: "Solwise · Solana's rates, with their risk" } };
 
 /** The headline's owl, which LandingNav flies up into the navbar. */
 const HERO_OWL_ID = "hero-owl";
@@ -89,7 +89,7 @@ export default function LandingPage() {
         <section className={styles.hero} id="top">
           <DitherField />
           <h1>
-            Every rate, with its risk. One{" "}
+            Solana&apos;s rates, with their risk. One{" "}
             <span id={HERO_OWL_ID} className={styles.inlineOwl} role="img" aria-label="owl">
               <Owl look={CAST[0]} />
             </span>{" "}
@@ -124,6 +124,9 @@ export default function LandingPage() {
                     <p className={styles.caption}>{item.caption}</p>
                     <h3>{item.title}</h3>
                     <p>{item.text}</p>
+                    <a className={styles.cardSource} href={item.source.href} target="_blank" rel="noopener noreferrer">
+                      Source: {item.source.label}
+                    </a>
                   </div>
                 </article>
               </Fragment>
@@ -149,7 +152,7 @@ export default function LandingPage() {
           </div>
         </div>
         <div className={styles.column}>
-          <SectionHead id="tools" label="Inside Solwise" title={`${FEATURES.length} tools, one place.`} lead="Each one opens its own section, with live data and every figure explained in plain words." />
+          <SectionHead id="tools" label="Inside Solwise" title={`${FEATURES.length} tools, one place.`} lead="Each one opens its own section, with fresh data, its sources named and its figures explained in plain words." />
         </div>
         <div className={styles.wideColumn}>
           <FeatureBento features={FEATURES} />

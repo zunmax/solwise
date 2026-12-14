@@ -44,22 +44,25 @@ export function ProblemStat({ stat, figure }: { stat: string; figure: ProblemFig
 
 function FigureDrawing({ figure }: { figure: ProblemFigure }) {
   if (figure.kind === "rewards") {
-    /** One cell per percent of the rate; the last ones are the rewards, which blink out to show they can stop. */
+    /** About one cell per percent of the rate; the last ones are the rewards, which blink out to show they can stop. */
+    const cells = Math.round(figure.total);
+    const rewardCells = Math.round(figure.rewards);
+    const percent = (value: number) => `${Number(value.toFixed(1))}%`;
     return (
       <div className={styles.drawing} aria-hidden="true">
         <div className={styles.rateCells}>
-          {Array.from({ length: figure.total }, (_, index) => (
-            <span key={index} className={index >= figure.total - figure.rewards ? styles.rewardCell : undefined} style={{ "--cell": index } as CSSProperties} />
+          {Array.from({ length: cells }, (_, index) => (
+            <span key={index} className={index >= cells - rewardCells ? styles.rewardCell : undefined} style={{ "--cell": index } as CSSProperties} />
           ))}
         </div>
         <div className={styles.drawingKey}>
           <span>
             <i className={styles.keyBase} />
-            {figure.total - figure.rewards}% base yield
+            {percent(figure.total - figure.rewards)} base yield
           </span>
           <span>
             <i className={styles.keyReward} />
-            {figure.rewards}% in rewards
+            {percent(figure.rewards)} in rewards
           </span>
         </div>
       </div>
