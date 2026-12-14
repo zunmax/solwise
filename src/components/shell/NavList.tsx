@@ -46,6 +46,7 @@ const SECTIONS: { title: string | null; items: NavItem[] }[] = [
     items: [
       { label: "Stablecoins", icon: "CurrencyDollarBulk", href: () => "/stablecoins", matches: (path) => path.startsWith("/stablecoins") },
       { label: "Market mood", icon: "ChartLineBulk", href: () => "/mood", matches: (path) => path.startsWith("/mood") },
+      { label: "Token check", icon: "ShieldBulk", href: () => "/token", matches: (path) => path === "/token" },
     ],
   },
   {

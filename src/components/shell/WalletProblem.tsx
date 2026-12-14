@@ -1,5 +1,5 @@
 import { PageHeader } from "./PageHeader";
-import { WalletEntry } from "./WalletEntry";
+import { AddressEntry } from "./AddressEntry";
 
 type Props = {
   title: string;
@@ -13,7 +13,7 @@ export function WalletProblem({ title, message, section }: Props) {
   return (
     <>
       <PageHeader title={title} />
-      <WalletEntry icon="AlertTriangleBulk" title={message} section={section} />
+      <AddressEntry icon="AlertTriangleBulk" title={message} destination={section ?? "holdings"} />
     </>
   );
 }

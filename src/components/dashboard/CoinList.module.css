@@ -16,8 +16,19 @@
   border-top: 1px solid var(--line);
 }
 
-.row:first-child {
+.list > li:first-child .row {
   border-top: 0;
+}
+
+/** A row that opens the token's own check. */
+.link {
+  border-radius: var(--radius-sm);
+  color: inherit;
+  transition: background-color 150ms ease;
+}
+
+.link:hover {
+  background: var(--hover);
 }
 
 .rank {

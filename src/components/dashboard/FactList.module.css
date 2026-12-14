@@ -1,0 +1,33 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  list-style: none;
+  overflow: hidden;
+}
+
+.fact {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 12px;
+  min-height: 64px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--line);
+}
+
+.fact:first-child {
+  border-top: 0;
+}
+
+.label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.sentence {
+  grid-column: 1 / -1;
+  color: var(--text-muted);
+  font-size: 12.5px;
+}

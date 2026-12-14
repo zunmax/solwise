@@ -58,6 +58,7 @@ const poolRow = (pool: DexPool, note: string): CoinRow => ({
   priceUsd: pool.priceUsd,
   change24h: pool.change24h,
   note,
+  href: `/token?mint=${pool.baseMint}`,
 });
 
 const dayFormat = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
