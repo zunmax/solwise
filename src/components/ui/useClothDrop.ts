@@ -7,6 +7,9 @@ import { ClothDrop } from "@/vendor/fabric-kit/cloth-drop";
 type CloseActions = { unmount: () => void; close: () => void };
 type OpenChangeDetails = { preventUnmountOnClose: () => void };
 
+/** How long to wait for Base UI to place a popup before dropping it anyway, in frames. */
+const PLACE_WAIT_FRAMES = 10;
+
 /**
  * Opens a sentence pop-up as a dropped cloth and closes it with a collapse (Fabric Kit's ClothDrop). Wire `root` to
  * the box inside the Positioner, `stage` and `canvas` to the cloth layer beside the Popup, `body` to the Popup and
@@ -18,42 +21,71 @@ export function useClothDrop() {
   const inner = useRef<HTMLDivElement>(null);
   const actionsRef = useRef<CloseActions | null>(null);
   const drop = useRef<ClothDrop | null>(null);
+  const waiting = useRef(0);
 
-  /** The popup mounts only while open, so the cloth is made, and dropped, as it mounts. Child refs are set by then. */
-  const root = useCallback((element: HTMLDivElement | null) => {
-    if (!element) return;
-    const cloth = new ClothDrop({
-      root: element,
-      body: body.current,
-      inner: inner.current,
-      stage: stage.current,
-      canvas: canvas.current,
-      tuck: 0,
-      onHidden: () => actionsRef.current?.unmount(),
-    });
-    drop.current = cloth;
-    cloth.show();
-    return () => {
-      cloth.destroy();
-      if (drop.current === cloth) drop.current = null;
-    };
+  const stopWaiting = useCallback(() => {
+    cancelAnimationFrame(waiting.current);
+    waiting.current = 0;
   }, []);
+
+  /**
+   * The popup mounts only while open, so the cloth is made as it mounts, with its child refs set by then. It drops once
+   * Base UI has placed the popup, a frame or so later, when the Positioner sets `--anchor-width`: the cloth's picture
+   * takes the popup's size, and before that the popup is still at its unplaced width, narrower than it opens at. */
+  const root = useCallback(
+    (element: HTMLDivElement | null) => {
+      if (!element) return;
+      const cloth = new ClothDrop({
+        root: element,
+        body: body.current,
+        inner: inner.current,
+        stage: stage.current,
+        canvas: canvas.current,
+        tuck: 0,
+        onHidden: () => actionsRef.current?.unmount(),
+      });
+      drop.current = cloth;
+      let frames = 0;
+      const showOncePlaced = () => {
+        const placed = element.parentElement?.style.getPropertyValue("--anchor-width");
+        if (!placed && frames++ < PLACE_WAIT_FRAMES) {
+          waiting.current = requestAnimationFrame(showOncePlaced);
+          return;
+        }
+        waiting.current = 0;
+        cloth.show();
+      };
+      showOncePlaced();
+      return () => {
+        stopWaiting();
+        cloth.destroy();
+        if (drop.current === cloth) drop.current = null;
+      };
+    },
+    [stopWaiting],
+  );
 
   /** Without WebGL, or with reduced motion, ClothDrop closes at once and never reports back, so Base UI closes it as usual. */
-  const onOpenChange = useCallback((open: boolean, details: OpenChangeDetails) => {
-    const cloth = drop.current;
-    if (!cloth) return;
-    if (open) {
-      cloth.show();
-      return;
-    }
-    if (!cloth.gl || cloth.reduce.matches) return;
-    details.preventUnmountOnClose();
-    cloth.hide();
-  }, []);
+  const onOpenChange = useCallback(
+    (open: boolean, details: OpenChangeDetails) => {
+      const cloth = drop.current;
+      if (!cloth || waiting.current) return;
+      if (open) {
+        cloth.show();
+        return;
+      }
+      if (!cloth.gl || cloth.reduce.matches) return;
+      details.preventUnmountOnClose();
+      cloth.hide();
+    },
+    [],
+  );
 
   /** Ends a drop that is waiting or in flight, showing the live popup: for content that changes as it falls, such as typed search. */
-  const land = useCallback(() => drop.current?.snap(true), []);
+  const land = useCallback(() => {
+    stopWaiting();
+    drop.current?.snap(true);
+  }, [stopWaiting]);
 
   return { root, stage, canvas, body, inner, actionsRef, onOpenChange, land };
 }
