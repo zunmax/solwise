@@ -1,26 +1,15 @@
-/** One thin bar: the level and the learning-mode switch, split by a hairline. */
+/** The level as a pill switch, then the learning-mode switch; they wrap onto two lines when the header is narrow. */
 .bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  padding: 4px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  background: var(--sunken);
+  gap: 6px 12px;
 }
 
-.bar > * {
+.role {
   display: flex;
   align-items: center;
   gap: 10px;
-  height: 36px;
-  padding: 0 14px;
-  border-left: 1px solid var(--line);
-  white-space: nowrap;
-}
-
-.bar > :first-child {
-  padding-left: 10px;
-  border-left: 0;
 }
 
 .label {
@@ -30,40 +19,46 @@
 
 .segment {
   display: flex;
-  gap: 2px;
-  padding: 2px;
-  border-radius: var(--radius-md);
-  background: var(--hover);
+  padding: 3px;
+  border-radius: var(--radius-pill);
+  background: var(--sunken);
+  box-shadow: inset 0 0 0 1px var(--line);
 }
 
 .option {
   height: 28px;
-  padding: 0 11px;
+  padding: 0 12px;
   border: 0;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-pill);
   background: transparent;
   color: var(--text-muted);
   font: inherit;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
+  transition:
+    background-color 200ms ease,
+    color 200ms ease;
 }
 
 .optionOn {
   background: var(--card);
-  box-shadow: var(--shadow), inset 0 0 0 1px var(--line);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
   color: var(--text);
 }
 
 .switchRow {
-  border-top: 0;
-  border-right: 0;
-  border-bottom: 0;
-  border-radius: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-pill);
   background: transparent;
-  color: var(--text);
+  color: var(--text-muted);
   font: inherit;
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   transition: background-color 200ms ease;
@@ -107,31 +102,4 @@
 
 .on::after {
   transform: translateX(14px);
-}
-
-/** On a phone the level takes the first row and the switch the second. */
-@media (max-width: 760px) {
-  .bar {
-    flex-wrap: wrap;
-    row-gap: 2px;
-  }
-
-  .bar > * {
-    padding: 0 8px;
-    border-left: 0;
-  }
-
-  .role {
-    flex: 1 1 100%;
-  }
-
-  .switchRow {
-    flex: 1 1 100%;
-    gap: 8px;
-    font-size: 13px;
-  }
-
-  .switchRow .switch {
-    margin-left: auto;
-  }
 }

@@ -1,56 +1,46 @@
-"use client";
-
 import Link from "next/link";
-import { Icon, type IconName } from "@/components/icons/Icon";
-import { useLearnPrefs } from "./learnPrefs";
+import type { CSSProperties } from "react";
+import { Icon } from "@/components/icons/Icon";
+import type { TopicSummary } from "./topicSummary";
 import styles from "./TopicCard.module.css";
 
-/** The ring's length: 2π × its 32px radius. */
-const RING = 2 * Math.PI * 32;
-
 type Props = {
-  href: string;
-  icon: IconName;
-  title: string;
-  blurb: string;
-  minutes: number;
-  /** The topic's lessons as "topic/lesson", the keys this browser saves a finished lesson under. */
-  lessonKeys: string[];
+  topic: TopicSummary;
+  /** The card's place in the grid, which staggers its entrance. */
+  order: number;
+  done: number;
+  /** True for the topic that holds the next lesson. */
+  current: boolean;
+  /** False until this browser's saved lessons are read; the status and bar stay hidden until then. */
+  ready: boolean;
 };
 
-/** A topic on the Learn hub: a ring that fills as its lessons are done, its size, how far this browser got and what it teaches. */
-export function TopicCard({ href, icon, title, blurb, minutes, lessonKeys }: Props) {
-  const prefs = useLearnPrefs();
-  const done = prefs ? lessonKeys.filter((key) => prefs.lessonsDone.includes(key)).length : 0;
-  const all = done === lessonKeys.length;
-  const status = done === 0 ? "Not started" : all ? "All done" : `${done} of ${lessonKeys.length} done`;
+/** A topic on the Learn page: its icon, what it teaches, its size and status, and a bar along its foot that fills as lessons are done. */
+export function TopicCard({ topic, order, done, current, ready }: Props) {
+  const total = topic.lessons.length;
+  const all = done === total;
+  const minutes = topic.lessons.reduce((sum, lesson) => sum + lesson.minutes, 0);
+  const status = done === 0 ? "Not started" : all ? "All done" : `${done} of ${total} done`;
+  const className = [styles.card, all ? styles.full : "", current ? styles.current : ""].filter(Boolean).join(" ");
   return (
-    <Link href={href} className={`${styles.card} ${all ? styles.full : ""}`} data-ready={prefs ? "" : undefined}>
-      <span className={styles.ring}>
-        <svg viewBox="0 0 76 76" aria-hidden="true">
-          <circle className={styles.track} cx="38" cy="38" r="32" />
-          <circle
-            className={styles.fill}
-            cx="38"
-            cy="38"
-            r="32"
-            strokeDasharray={RING}
-            strokeDashoffset={RING * (1 - done / lessonKeys.length)}
-            opacity={done ? 1 : 0}
-          />
-        </svg>
-        <span className={styles.icon}>
-          <Icon name={icon} size={22} />
-        </span>
+    <Link
+      href={topic.href}
+      className={className}
+      style={{ "--order": order, "--done": `${(done / total) * 100}%` } as CSSProperties}
+      data-ready={ready ? "" : undefined}
+    >
+      <span className={styles.icon}>
+        <Icon name={all ? "Check" : topic.icon} size={26} />
       </span>
-      <span className={styles.text}>
-        <span className={styles.title}>{title}</span>
-        <span className={`${styles.meta} tabular`}>
-          {lessonKeys.length} lessons · {minutes} min
+      <span className={styles.title}>{topic.title}</span>
+      <span className={styles.blurb}>{topic.blurb}</span>
+      <span className={`${styles.foot} tabular`}>
+        <span>
+          {total} lessons · {minutes} min
         </span>
-        <span className={`${styles.status} tabular`}>{status}</span>
+        <span className={styles.status}>{status}</span>
       </span>
-      <span className={styles.blurb}>{blurb}</span>
+      <span className={styles.edge} aria-hidden="true" />
     </Link>
   );
 }

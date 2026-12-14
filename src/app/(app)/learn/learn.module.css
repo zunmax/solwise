@@ -7,8 +7,10 @@
   line-height: 1.6;
 }
 
+/** Its right margin keeps it beside the title and pushes the settings to the far side of the header. */
 .total {
   display: inline-flex;
+  margin-right: auto;
   align-items: center;
   gap: 6px;
   height: 26px;
@@ -18,30 +20,6 @@
   color: var(--brand-strong);
   font-size: 12.5px;
   font-weight: 600;
-}
-
-/**
- * The topic grid takes whatever height the sheet has left below the progress row, and its rows share it equally, so
- * the cards grow with the screen and reach the bottom of the sheet instead of leaving it empty. */
-.topics {
-  display: grid;
-  flex: 1;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-auto-rows: 1fr;
-  gap: 12px;
-}
-
-/** Below this width the sheet beside the sidebar is too narrow for four cards in a row. */
-@media (max-width: 1240px) {
-  .topics {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 560px) {
-  .topics {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 
 /* ───── Lesson ───── */

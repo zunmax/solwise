@@ -1,114 +1,119 @@
-/** When the grid makes the card taller than its content, the ring and title stay at the top and the blurb moves to the foot. */
+/** A tall tile: the icon and text at the top, the size and status at the foot, and a progress bar along the bottom edge. */
 .card {
-  display: grid;
-  grid-template-columns: 76px minmax(0, 1fr);
-  align-content: space-between;
-  align-items: center;
-  gap: 14px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
   min-width: 0;
-  padding: 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  background: var(--card);
+  min-height: 206px;
+  padding: 18px 18px 22px;
+  overflow: hidden;
+  border-radius: var(--radius-sheet);
+  background: var(--sunken);
+  box-shadow: inset 0 0 0 1px var(--line);
   color: var(--text);
   transition:
-    background-color 250ms ease,
     box-shadow 250ms ease,
     transform 250ms ease;
+  animation: rise 500ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  animation-delay: calc(var(--order) * 60ms);
 }
 
 .card:hover,
 .card:focus-visible {
-  box-shadow: var(--shadow-overlay);
-  transform: translateY(-2px);
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    var(--shadow-overlay);
+  transform: translateY(-3px);
 }
 
-/** A finished topic sits on the soft brand green. */
-.full {
-  border-color: transparent;
-  background: var(--brand-soft);
-}
-
-.ring {
-  position: relative;
-  width: 76px;
-  height: 76px;
-}
-
-.ring > svg {
-  width: 100%;
-  height: 100%;
-  transform: rotate(-90deg);
-}
-
-.ring circle {
-  fill: none;
-  stroke-width: 8;
-}
-
-.track {
-  stroke: var(--bar);
-}
-
-/** The ring fills from empty when the saved lessons are read, and again whenever a lesson is marked done. */
-.fill {
-  stroke: var(--brand);
-  stroke-linecap: round;
-  transition: stroke-dashoffset 1.2s cubic-bezier(0.3, 1, 0.4, 1);
+/** The topic that holds the next lesson wears a green ring. */
+.current,
+.current:hover,
+.current:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--brand);
 }
 
 .icon {
-  position: absolute;
-  inset: 0;
   display: grid;
+  flex: none;
   place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: var(--brand-soft);
   color: var(--brand-strong);
 }
 
-.text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
+/** A finished topic swaps its icon for a check on solid green. */
+.full .icon {
+  background: var(--brand);
+  color: var(--brand-ink);
 }
 
 .title {
-  font-size: 15px;
+  font-size: 17px;
   font-weight: 700;
   line-height: 1.25;
 }
 
-.meta {
-  margin-top: 4px;
+.blurb {
+  color: var(--text-muted);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 10px;
+  margin-top: auto;
+  padding-top: 4px;
   color: var(--text-muted);
   font-size: 12.5px;
 }
 
 .status {
-  margin-top: 6px;
-  color: var(--text-muted);
-  font-size: 12.5px;
+  color: var(--text);
   font-weight: 600;
   opacity: 0;
   transition: opacity 250ms ease;
-}
-
-.card[data-ready] .status {
-  opacity: 1;
 }
 
 .full .status {
   color: var(--brand-strong);
 }
 
-.blurb {
-  grid-column: 1 / -1;
-  padding-top: 10px;
-  border-top: 1px solid var(--line);
-  color: var(--body);
-  font-size: 13px;
-  line-height: 1.5;
+/** The bar's track, with the done share drawn by its `::after`; it fills from empty once the saved lessons are read. */
+.edge {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 5px;
+  background: var(--bar);
 }
 
-.full .blurb {
-  border-color: color-mix(in srgb, var(--brand) 25%, transparent);
+.edge::after {
+  content: "";
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--brand);
+  transition: width 1.2s cubic-bezier(0.3, 1, 0.4, 1);
+}
+
+.card[data-ready] .status {
+  opacity: 1;
+}
+
+.card[data-ready] .edge::after {
+  width: var(--done);
+}
+
+@media (max-width: 560px) {
+  .card {
+    min-height: 0;
+  }
 }

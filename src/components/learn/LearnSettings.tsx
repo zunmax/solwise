@@ -8,7 +8,7 @@ const SWITCHES: { key: "learningMode"; icon: IconName; label: string; text: stri
   { key: "learningMode", icon: "BulbBulk", label: "Learning mode", text: "Underlined words explain themselves when you point at or tap them." },
 ];
 
-/** How Solwise teaches this visitor, in one thin bar: learner or pro, and each teaching aid on its own. */
+/** How Solwise teaches this visitor: learner or pro, and each teaching aid on its own switch. */
 export function LearnSettings() {
   const prefs = useLearnPrefs();
   return (
