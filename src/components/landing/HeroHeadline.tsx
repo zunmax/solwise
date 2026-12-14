@@ -3,16 +3,19 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import styles from "./Landing.module.css";
 
-type Term = { find: string; see: string };
+type Term = { find: string; see: string; tone: "bad" | "warn" | "good" | "neutral" };
+
+/** Each tone's colour class; what Solwise finds is always in brand green. */
+const TONE = { bad: styles.toneBad, warn: styles.toneWarn, good: styles.toneGood, neutral: styles.toneNeutral, brand: styles.toneBrand };
 
 /** How long each word pair stays before the next rolls in. */
 const TERM_MS = 2800;
 
 /**
- * One rotating word. Its letters roll up through a clipped line one after another: the old word's out at the top, the
- * new word's in from below. The slot eases to the width of the current word, measured again when fonts load or the
- * screen resizes, so its line stays centred. `delay` holds the whole word back, so a second word turns a beat later. */
-function Swap({ words, index, delay = 0 }: { words: string[]; index: number; delay?: number }) {
+ * One rotating word: the old word blurs away as the new one comes into focus in its place. The slot eases to the width
+ * of the current word, measured again when fonts load or the screen resizes, so its line stays centred. `delay` holds
+ * the whole change back, so a second word turns a beat later. */
+function Swap({ words, tones, index, delay = 0 }: { words: string[]; tones: string[]; index: number; delay?: number }) {
   const slot = useRef<HTMLSpanElement>(null);
   const current = useRef(index);
   const previous = (index - 1 + words.length) % words.length;
@@ -34,12 +37,8 @@ function Swap({ words, index, delay = 0 }: { words: string[]; index: number; del
   return (
     <span ref={slot} className={styles.swap} style={{ "--delay": `${delay}ms` } as CSSProperties}>
       {words.map((word, at) => (
-        <span key={word} className={at === index ? styles.swapIn : at === previous ? styles.swapOut : undefined}>
-          {[...word].map((char, place) => (
-            <span key={place} style={{ "--char": place } as CSSProperties}>
-              {char}
-            </span>
-          ))}
+        <span key={word} className={`${tones[at]} ${at === index ? styles.swapIn : at === previous ? styles.swapOut : ""}`}>
+          {word}
         </span>
       ))}
     </span>
@@ -66,11 +65,11 @@ export function HeroHeadline({ terms, owl, owlId }: { terms: Term[]; owl: ReactN
     <h1 className={styles.headline}>
       <span className={styles.srOnly}>{spoken}</span>
       <span className={styles.headlineLine} aria-hidden="true">
-        <span className={styles.keepTogether}>
-          Find a <Swap words={finds.map((word) => `${word}.`)} index={index} />
+        <span className={`${styles.keepTogether} ${styles.headlinePhrase}`}>
+          Find a <Swap words={finds.map((word) => `${word}.`)} tones={finds.map(() => TONE.brand)} index={index} />
         </span>{" "}
-        <span className={styles.keepTogether}>
-          See its <Swap words={terms.map((term) => `${term.see}.`)} index={index} delay={120} />
+        <span className={`${styles.keepTogether} ${styles.headlinePhrase}`}>
+          See its <Swap words={terms.map((term) => `${term.see}.`)} tones={terms.map((term) => TONE[term.tone])} index={index} delay={120} />
         </span>
       </span>
       <span className={styles.headlineLine} aria-hidden="true">
