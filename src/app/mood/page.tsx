@@ -8,6 +8,7 @@ import { NewsList, SectorList } from "@/components/dashboard/MarketLists";
 import grid from "@/components/dashboard/PageGrid.module.css";
 import type { Info } from "@/components/dashboard/InfoButton";
 import { Panel } from "@/components/dashboard/Panel";
+import { SinceLastVisit } from "@/components/dashboard/SinceLastVisit";
 import { changeTag, StatCard } from "@/components/dashboard/StatCard";
 import { PageTour, type TourStep } from "@/components/learn/PageTour";
 import { BAR_CHART_HEIGHT, BAR_CHART_PHONE_HEIGHT, COIN_LIST_HEIGHT, NEWS_LIST_HEIGHT, RANKED_BARS_HEIGHT, SECTOR_LIST_HEIGHT } from "@/components/loading/blockHeights";
@@ -18,7 +19,9 @@ import { StageTrace } from "@/components/loading/StageTrace";
 import { StageProvider, type Stage } from "@/components/loading/Stages";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { formatAmount, formatPercent, formatUsd } from "@/lib/format";
+import { orNull } from "@/server/apiResponse";
 import { getNewDexPools, getTrendingDexPools, type DexPool } from "@/server/coingecko/dexPools";
+import { getFreshPrices } from "@/server/coingecko/prices";
 import { getSolTreasuries } from "@/server/coingecko/treasuries";
 import {
   getFearGreedHistory,
@@ -42,6 +45,9 @@ const STAGES: Stage[] = [
   { id: "dex", label: "DEX pools", source: "CoinGecko onchain pools" },
   { id: "treasuries", label: "Company treasuries", source: "CoinGecko public treasuries" },
 ];
+
+/** Two lines of the since-your-last-visit line and its padding; the line never takes more. */
+const SINCE_LAST_VISIT_HEIGHT = 68;
 
 /** How long ago a pool opened, in hours under two days and in days after. */
 function poolAge(ageHours: number): string {
@@ -109,6 +115,7 @@ export default function MoodPage() {
   const movers = getSolanaGainersLosers();
   const sectors = getSectors();
   const news = getSolanaNews();
+  const solUsd = getFreshPrices(["solana"]).then((prices) => prices.solana?.usd ?? null);
   const hotPools = getTrendingDexPools();
   const newPools = getNewDexPools();
   const treasuries = getSolTreasuries();
@@ -119,6 +126,9 @@ export default function MoodPage() {
         <StageTrace />
       </PageHeader>
       <PageTour id="mood" steps={TOUR} />
+      <LoadBlock waitsFor="global" height={SINCE_LAST_VISIT_HEIGHT} load={Promise.all([market, orNull(solUsd)])}>
+        {([global, sol]) => <SinceLastVisit marketCapUsd={global.marketCapUsd} solUsd={sol} fearGreed={global.fearGreed?.value ?? null} />}
+      </LoadBlock>
       <Suspense fallback={<StatsSkeleton stage="global" />}>
         <StagePanel stage="global" load={market}>
           {(global) => (
