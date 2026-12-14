@@ -7,7 +7,6 @@ import grid from "@/components/dashboard/PageGrid.module.css";
 import type { Info } from "@/components/dashboard/InfoButton";
 import { Panel } from "@/components/dashboard/Panel";
 import { StatCard } from "@/components/dashboard/StatCard";
-import { PageTour, type TourStep } from "@/components/learn/PageTour";
 import { LoadBlock } from "@/components/loading/LoadBlock";
 import { BlockSkeleton, StatsSkeleton } from "@/components/loading/Skeletons";
 import { StagePanel } from "@/components/loading/StagePanel";
@@ -56,13 +55,6 @@ const INFO = {
   },
 } satisfies Record<string, Info>;
 
-const TOUR: TourStep[] = [
-  { target: "loans-health", title: "How safe the loans are", text: "Health compares what is locked with what is owed. Below 1 a loan can be liquidated; 1.5 and up is healthy." },
-  { target: "loans-collateral", title: "What is locked", text: "The value of everything this wallet has locked so it could borrow." },
-  { target: "loans-debt", title: "What is owed", text: "What this wallet has borrowed, counted the way each lender counts it." },
-  { target: "loans-kamino", title: "Each loan, one by one", text: "Every open loan with its health, the price that would liquidate it, and a slider to try a fall yourself." },
-];
-
 /** The loader's height and the list's minimum, so "No open loans" keeps it; loan cards grow the list to fit them all. */
 const LOAN_LIST_HEIGHT = 240;
 
@@ -96,7 +88,6 @@ async function LoansSection({ params }: Pick<PageProps<"/wallet/[address]/loans"
       <PageHeader title="Loans">
         <StageTrace />
       </PageHeader>
-      <PageTour id="loans" steps={TOUR} />
       <Suspense fallback={<StatsSkeleton />}>
         <StagePanel load={both}>
           {(sections) => {
@@ -110,7 +101,6 @@ async function LoansSection({ params }: Pick<PageProps<"/wallet/[address]/loans"
                   icon="Activity"
                   title="Loan health"
                   term="health"
-                  tour="loans-health"
                   info={INFO.health}
                   value={lowest === null ? undefined : lowest.toFixed(2)}
                   unit="lowest"
@@ -126,7 +116,6 @@ async function LoansSection({ params }: Pick<PageProps<"/wallet/[address]/loans"
                   icon="CurrencyDollarBulk"
                   title="Collateral"
                   term="collateral"
-                  tour="loans-collateral"
                   info={INFO.collateral}
                   value={formatUsd(collateral)}
                   unit="deposited"
@@ -136,7 +125,6 @@ async function LoansSection({ params }: Pick<PageProps<"/wallet/[address]/loans"
                   icon="ReceiptDollarBulk"
                   title="Debt"
                   term="debt"
-                  tour="loans-debt"
                   info={INFO.debt}
                   value={formatUsd(debt)}
                   unit="borrowed"
@@ -148,7 +136,7 @@ async function LoansSection({ params }: Pick<PageProps<"/wallet/[address]/loans"
           }}
         </StagePanel>
       </Suspense>
-      <Panel icon="BuildingBankBulk" title="Kamino" info={INFO.kamino} tour="loans-kamino">
+      <Panel icon="BuildingBankBulk" title="Kamino" info={INFO.kamino}>
         <LoadBlock stage="kamino" height={LOAN_LIST_HEIGHT} fit="grow" load={kamino.then(withCushions)}>
           {(list) => <LoanList {...list} protocol="Kamino" />}
         </LoadBlock>

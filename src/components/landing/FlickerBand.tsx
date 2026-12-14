@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { runWhileVisible } from "@/components/ui/animationLoop";
 import { Dither } from "@/vendor/fabric-kit/dither";
-import { runWhileVisible } from "./animationLoop";
 import styles from "./Landing.module.css";
 
 const SQUARE = 4;

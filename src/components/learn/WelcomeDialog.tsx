@@ -10,18 +10,18 @@ const CHOICES: { role: Role; icon: IconName; title: string; text: string }[] = [
     role: "learner",
     icon: "BookBulk",
     title: "I'm learning",
-    text: "Each page gives you a short guided tour, and words like yield or funding explain themselves when you point at them.",
+    text: "Words like yield or funding explain themselves when you point at them, and every lesson waits in Learn.",
   },
   {
     role: "pro",
     icon: "CrownBulk",
     title: "I know DeFi",
-    text: "No tours and no underlined words, just the numbers. Every lesson is still in Learn when you want it.",
+    text: "No underlined words, just the numbers. Every lesson is still in Learn when you want it.",
   },
 ];
 
 /**
- * Asked once, on the first visit: the answer sets whether tours and learning mode start on. It can be changed in Learn.
+ * Asked once, on the first visit: the answer sets whether learning mode starts on. It can be changed in Learn.
  * It only traps focus: a full modal hides the page from screen readers while panels are still streaming in, and the
  * panels that arrive then no longer match the server's HTML. The backdrop still blocks clicks on the page. */
 export function WelcomeDialog() {

@@ -10,7 +10,6 @@ import type { Info } from "@/components/dashboard/InfoButton";
 import { Panel } from "@/components/dashboard/Panel";
 import { SinceLastVisit } from "@/components/dashboard/SinceLastVisit";
 import { changeTag, StatCard } from "@/components/dashboard/StatCard";
-import { PageTour, type TourStep } from "@/components/learn/PageTour";
 import { BAR_CHART_HEIGHT, BAR_CHART_PHONE_HEIGHT, COIN_LIST_HEIGHT, NEWS_LIST_HEIGHT, RANKED_BARS_HEIGHT, SECTOR_LIST_HEIGHT } from "@/components/loading/blockHeights";
 import { LoadBlock } from "@/components/loading/LoadBlock";
 import { StatsSkeleton } from "@/components/loading/Skeletons";
@@ -100,15 +99,6 @@ const INFO = {
   },
 } satisfies Record<string, Info>;
 
-const TOUR: TourStep[] = [
-  { target: "mood-cap", title: "The whole market", text: "The value of every coin added together, and how it moved in the last day." },
-  { target: "mood-fear", title: "The market's mood", text: "Fear & Greed runs from 0 to 100. Up to 30 means people are very scared; above 70 means they are very greedy." },
-  { target: "mood-history", title: "Mood over a month", text: "Each bar is one day. A long run of low readings means the market has been under pressure." },
-  { target: "mood-trending", title: "What people look up", text: "The coins searched most on CoinGecko in the last day. Popular does not mean safe." },
-  { target: "mood-news", title: "Solana news", text: "The latest headlines about Solana. Each one opens the publisher's own article." },
-  { target: "mood-pools", title: "Busy trading pools", text: "The Solana pools people trade and look at most today. Busy does not mean safe." },
-];
-
 export default function MoodPage() {
   const market = getGlobalMarket();
   const fearHistory = getFearGreedHistory();
@@ -126,7 +116,6 @@ export default function MoodPage() {
       <PageHeader title="Market mood">
         <StageTrace />
       </PageHeader>
-      <PageTour id="mood" steps={TOUR} />
       <LoadBlock waitsFor="global" height={SINCE_LAST_VISIT_HEIGHT} phoneHeight={SINCE_LAST_VISIT_PHONE_HEIGHT} load={Promise.all([market, orNull(solUsd)])}>
         {([global, sol]) => <SinceLastVisit marketCapUsd={global.marketCapUsd} solUsd={sol} fearGreed={global.fearGreed?.value ?? null} />}
       </LoadBlock>
@@ -138,7 +127,6 @@ export default function MoodPage() {
                 icon="CurrencyDollarBulk"
                 title="Crypto market cap"
                 term="marketCap"
-                tour="mood-cap"
                 info={INFO.marketCap}
                 value={formatUsd(global.marketCapUsd)}
                 tag={changeTag(global.change24h)}
@@ -148,7 +136,6 @@ export default function MoodPage() {
                 icon="Activity"
                 title="Fear & Greed"
                 term="fearGreed"
-                tour="mood-fear"
                 info={INFO.fearGreed}
                 value={global.fearGreed ? String(global.fearGreed.value) : undefined}
                 unit="of 100"
@@ -168,7 +155,7 @@ export default function MoodPage() {
           )}
         </StagePanel>
       </Suspense>
-      <Panel icon="ChartCapsule" title="Fear & Greed, last 30 days" info={INFO.fearGreedHistory} tour="mood-history">
+      <Panel icon="ChartCapsule" title="Fear & Greed, last 30 days" info={INFO.fearGreedHistory}>
         <LoadBlock stage="fear" height={BAR_CHART_HEIGHT} phoneHeight={BAR_CHART_PHONE_HEIGHT} load={fearHistory}>
           {(points) =>
             points.length ? (
@@ -190,12 +177,12 @@ export default function MoodPage() {
         </LoadBlock>
       </Panel>
       <div className={grid.split}>
-        <Panel icon="FlameBulk" title="Trending on CoinGecko" info={INFO.trending} tour="mood-trending">
+        <Panel icon="FlameBulk" title="Trending on CoinGecko" info={INFO.trending}>
           <LoadBlock stage="trending" height={COIN_LIST_HEIGHT} load={trending}>
             {(coins) => <CoinList coins={coins.map((coin) => ({ ...coin, note: coin.rank ? `Rank ${coin.rank} · ${coin.name}` : coin.name }))} />}
           </LoadBlock>
         </Panel>
-        <Panel icon="NewsBulk" title="Solana news" info={INFO.news} tour="mood-news">
+        <Panel icon="NewsBulk" title="Solana news" info={INFO.news}>
           {/** Stretches to the trending list beside it on wide screens, so both panels share one height. */}
           <LoadBlock stage="news" height={NEWS_LIST_HEIGHT} fit="fill" load={news}>
             {(items) => <NewsList items={items} />}
@@ -215,7 +202,7 @@ export default function MoodPage() {
         </Panel>
       </div>
       <div className={grid.pair}>
-        <Panel icon="FlameBulk" title="Hot on Solana DEXs" info={INFO.hotPools} tour="mood-pools">
+        <Panel icon="FlameBulk" title="Hot on Solana DEXs" info={INFO.hotPools}>
           <LoadBlock stage="dex" height={COIN_LIST_HEIGHT} load={hotPools}>
             {(pools) => <CoinList coins={pools.map((pool) => poolRow(pool, `${pool.dex} · ${formatUsd(pool.volume24hUsd)} traded in 24h`))} />}
           </LoadBlock>

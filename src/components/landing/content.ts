@@ -189,7 +189,7 @@ export const LEARN = {
   topics: TOPICS.map((topic) => ({ id: topic.id, title: topic.title, blurb: topic.blurb, lessons: topic.lessons.length, minutes: minutesOf(topic) })),
   /** What Sol says in turn: the first lesson's comic, line by line. */
   lines: TOPICS[0].lessons[0].panels.map((panel) => panel.say),
-  first: "On your first visit, choose learner or pro. Learners get guided tours and words that explain themselves.",
+  first: "On your first visit, choose learner or pro. Learners get learning mode, where words like yield or funding explain themselves.",
 };
 
 const [SAFE_LEVEL, BALANCED_LEVEL, ALL_LEVEL] = RISK_LEVELS;
@@ -235,7 +235,7 @@ export const FAQ = [
     q: "Is this financial advice?",
     a: "No. Solwise shows data, its own scores and its own estimates from past data, so you can see the risk before you decide. The decision, and the money, stay yours.",
   },
-  { q: "I'm new to DeFi. Where do I start?", a: `Choose "I'm learning" on your first visit. Tours and learning mode turn on, and the Learn hub has ${lessonCount} short lessons with Sol the owl.` },
+  { q: "I'm new to DeFi. Where do I start?", a: `Choose "I'm learning" on your first visit. Learning mode turns on, so words like yield or funding explain themselves, and the Learn hub has ${lessonCount} short lessons with Sol the owl.` },
 ];
 
 export const CTA = { title: "See the risk before you chase the rate.", text: "Nothing to connect. Nothing to sign. Just the facts next to the rate." };

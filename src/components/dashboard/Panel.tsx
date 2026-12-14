@@ -14,14 +14,12 @@ type Props = {
   info?: Info;
   /** Learning mode explains the title with this term. */
   term?: TermId;
-  /** Names the panel as a step of the page's guided tour. */
-  tour?: string;
   children: ReactNode;
 };
 
-export function Panel({ id, icon, title, actions, info, term, tour, children }: Props) {
+export function Panel({ id, icon, title, actions, info, term, children }: Props) {
   return (
-    <section id={id} className={styles.panel} data-tour={tour}>
+    <section id={id} className={styles.panel}>
       <header className={styles.head}>
         <span className={styles.icon}>
           <Icon name={icon} size={18} />

@@ -30,6 +30,14 @@
   color: var(--brand-strong);
 }
 
+/** The tag in the top-right corner. When the row is short it shrinks, ending with an ellipsis, well before the title does. */
+.corner {
+  display: flex;
+  flex: 0 100 auto;
+  min-width: 0;
+  margin-left: auto;
+}
+
 .title {
   min-width: 0;
   overflow: hidden;
@@ -42,7 +50,7 @@
   white-space: nowrap;
 }
 
-/** One line: the unit and the tag shrink with an ellipsis before the number ever wraps. */
+/** One line: the unit shrinks with an ellipsis before the number ever wraps. */
 .figure {
   display: flex;
   align-items: baseline;
@@ -65,20 +73,14 @@
   font-size: 22px;
 }
 
-/** The unit gives way before the tag when the line is short. */
 .unit {
-  flex: 0 10 auto;
+  flex: 0 1 auto;
   min-width: 0;
   overflow: hidden;
   color: var(--text-muted);
   font-size: 13px;
   font-weight: 600;
   text-overflow: ellipsis;
-}
-
-.figure > :last-child:not(.value, .unit) {
-  flex: 0 1 auto;
-  align-self: center;
 }
 
 .empty {

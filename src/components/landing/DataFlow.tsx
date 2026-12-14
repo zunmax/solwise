@@ -3,16 +3,20 @@
 import Image from "next/image";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Icon, type IconName } from "@/components/icons/Icon";
+import { runWhileVisible } from "@/components/ui/animationLoop";
 import type { Source } from "./content";
-import { runWhileVisible } from "./animationLoop";
 import styles from "./Landing.module.css";
 
 type FlowOutput = { id: string; name: string; line: string; icon: IconName };
 type Point = { x: number; y: number };
+type Rect = { left: number; right: number; top: number; bottom: number; x: number; y: number };
 type Route = { path: SVGPathElement; length: number; source?: number; output?: string; packet?: SVGRectElement; lit?: boolean };
 
-/** Below this width the diagram runs top to bottom: sources, then Sol, then the sections. */
-const STACKED_WIDTH = 760;
+/**
+ * Stacked, a route runs this far outside its node's column, plus a step per row further from the bus; the outermost,
+ * 3 + 3 × 2 = 9px out, stays inside the panel's 12px phone padding. */
+const GUTTER = 3;
+const GUTTER_STEP = 2;
 const CORNER = 14;
 const PACKET = 6;
 /** While nobody points at a source, the diagram lights each one in turn for this long. */
@@ -77,14 +81,34 @@ export function DataFlow({ sources, outputs, logos, core }: { sources: Source[];
       const sourceNodes = [...box.querySelectorAll("[data-source]")].map(rect);
       const outputNodes = [...box.querySelectorAll<HTMLElement>("[data-output]")];
       const outputRects = outputNodes.map(rect);
-      const stacked = box.clientWidth < STACKED_WIDTH;
+      /** The CSS stacks the diagram by its own width; reading where the hub ended up keeps the routes in step with it. */
+      const stacked = hub.top > Math.max(...sourceNodes.map((node) => node.bottom));
       let inPaths: Point[][];
       let outPaths: Point[][];
       if (stacked) {
         const busIn = (Math.max(...sourceNodes.map((node) => node.bottom)) + hub.top) / 2;
         const busOut = (hub.bottom + Math.min(...outputRects.map((node) => node.top))) / 2;
-        inPaths = sourceNodes.map((node) => [{ x: node.x, y: node.bottom }, { x: node.x, y: busIn }, { x: hub.x, y: busIn }, { x: hub.x, y: hub.top }]);
-        outPaths = outputRects.map((node) => [{ x: hub.x, y: hub.bottom }, { x: hub.x, y: busOut }, { x: node.x, y: busOut }, { x: node.x, y: node.top }]);
+        /**
+         * Each node is joined at its outer side and its route runs down the gutter beside its column, never behind the
+         * nodes below it. Rows further from the bus run further out, so no route crosses another's join.
+         */
+        const gutter = (node: Rect, far: number) => (node.x < hub.x ? node.left - GUTTER - far * GUTTER_STEP : node.right + GUTTER + far * GUTTER_STEP);
+        const edge = (node: Rect) => (node.x < hub.x ? node.left : node.right);
+        const rowOf = (nodes: Rect[]) => {
+          const tops = [...new Set(nodes.map((node) => Math.round(node.top)))].sort((a, b) => a - b);
+          return (node: Rect) => tops.indexOf(Math.round(node.top));
+        };
+        const sourceRow = rowOf(sourceNodes);
+        const lastSourceRow = Math.max(...sourceNodes.map(sourceRow));
+        const outputRow = rowOf(outputRects);
+        inPaths = sourceNodes.map((node) => {
+          const x = gutter(node, lastSourceRow - sourceRow(node));
+          return [{ x: edge(node), y: node.y }, { x, y: node.y }, { x, y: busIn }, { x: hub.x, y: busIn }, { x: hub.x, y: hub.top }];
+        });
+        outPaths = outputRects.map((node) => {
+          const x = gutter(node, outputRow(node));
+          return [{ x: hub.x, y: hub.bottom }, { x: hub.x, y: busOut }, { x, y: busOut }, { x, y: node.y }, { x: edge(node), y: node.y }];
+        });
       } else {
         const trunkIn = (Math.max(...sourceNodes.map((node) => node.right)) + hub.left) / 2;
         const trunkOut = (hub.right + Math.min(...outputRects.map((node) => node.left))) / 2;

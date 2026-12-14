@@ -8,7 +8,6 @@ import type { Info } from "@/components/dashboard/InfoButton";
 import { Panel } from "@/components/dashboard/Panel";
 import { PlannerSentence } from "@/components/dashboard/PlannerSentence";
 import { StatCard } from "@/components/dashboard/StatCard";
-import { PageTour, type TourStep } from "@/components/learn/PageTour";
 import { RANKED_BARS_HEIGHT, STAT_CARD_HEIGHT, tableHeight } from "@/components/loading/blockHeights";
 import { LoadBlock } from "@/components/loading/LoadBlock";
 import { BlockSkeleton, SentenceSkeleton, StatsSkeleton } from "@/components/loading/Skeletons";
@@ -65,14 +64,6 @@ const INFO = {
   },
 } satisfies Record<string, Info>;
 
-const TOUR: TourStep[] = [
-  { target: "funding-coin", title: "Pick a coin", text: "Choose which coin's perps to look at. Perps are bets on a price going up or down without owning the coin." },
-  { target: "funding-oi", title: "How much is being bet", text: "Open interest is the value of all perp bets still open. More open interest means more money is betting on this coin." },
-  { target: "funding-rate", title: "Who is paying whom", text: "Positive funding means longs pay shorts, so most traders bet on a rise. Negative means shorts pay longs." },
-  { target: "funding-spot", title: "Perps against the real price", text: "Whether perps trade above or below the coin's real price right now. Above usually means traders are eager to be long." },
-  { target: "funding-table", title: "Every market side by side", text: "Each venue's funding, turned into the same 8-hour period so you can compare them. The bar grows right when longs pay." },
-];
-
 /** A funding rate per period, signed, to four decimals. */
 const fundingRate = (rate: number) => `${rate > 0 ? "+" : ""}${rate.toFixed(4)}%`;
 
@@ -80,7 +71,7 @@ const fundingRate = (rate: number) => `${rate > 0 ? "+" : ""}${rate.toFixed(4)}%
 function FundingSentence({ coinId }: { coinId: string }) {
   const coin = FUNDING_COINS.find((entry) => entry.id === coinId) ?? FUNDING_COINS[0];
   return (
-    <PlannerSentence tour="funding-coin">
+    <PlannerSentence>
       Show me how traders are betting on{" "}
       <LinkSelect label="Coin" selected={coin.id} options={FUNDING_COINS.map((entry) => ({ id: entry.id, label: entry.label, href: `/funding?coin=${entry.id}` }))} />{" "}
       with perps.
@@ -102,7 +93,6 @@ async function Monitor({ searchParams }: Pick<PageProps<"/funding">, "searchPara
       <PageHeader title="Funding & basis">
         <StageTrace />
       </PageHeader>
-      <PageTour id="funding" steps={TOUR} />
       <FundingSentence coinId={coin.id} />
       <div className={grid.stats}>
         <LoadBlock stage="perps" height={STAT_CARD_HEIGHT} load={tickers}>
@@ -113,7 +103,6 @@ async function Monitor({ searchParams }: Pick<PageProps<"/funding">, "searchPara
                 icon="Stack2Bulk"
                 title="Open interest"
                 term="openInterest"
-                tour="funding-oi"
                 info={INFO.openInterest}
                 value={perps.length ? formatUsd(perps.reduce((sum, perp) => sum + perp.openInterestUsd, 0)) : undefined}
                 unit="open"
@@ -136,7 +125,6 @@ async function Monitor({ searchParams }: Pick<PageProps<"/funding">, "searchPara
                   icon="CirclePercentageBulk"
                   title={`Funding per ${FUNDING_PERIOD_HOURS}h`}
                   term="funding"
-                  tour="funding-rate"
                   info={INFO.funding}
                   empty="No rates compared"
                   sentence={`None of the ${perps.length} markets has a confirmed funding interval, so no rates can be compared.`}
@@ -150,7 +138,6 @@ async function Monitor({ searchParams }: Pick<PageProps<"/funding">, "searchPara
                 icon="CirclePercentageBulk"
                 title={`Funding per ${FUNDING_PERIOD_HOURS}h`}
                 term="funding"
-                tour="funding-rate"
                 info={INFO.funding}
                 value={fundingRate(average)}
                 tag={{ label: `${formatPercent((average * HOURS_PER_YEAR) / FUNDING_PERIOD_HOURS, true)} a year`, tone: average >= 0 ? "good" : "bad" }}
@@ -177,7 +164,6 @@ async function Monitor({ searchParams }: Pick<PageProps<"/funding">, "searchPara
                 icon="CurrencyDollarBulk"
                 title="Perps against spot"
                 term="basis"
-                tour="funding-spot"
                 info={INFO.spot}
                 value={premium === null ? undefined : `${premium >= 0 ? "+" : ""}${premium.toFixed(3)}%`}
                 tag={
@@ -198,7 +184,7 @@ async function Monitor({ searchParams }: Pick<PageProps<"/funding">, "searchPara
           }}
         </LoadBlock>
       </div>
-      <Panel icon="CirclePercentageBulk" title={`${coin.label} funding by venue`} info={INFO.table} tour="funding-table">
+      <Panel icon="CirclePercentageBulk" title={`${coin.label} funding by venue`} info={INFO.table}>
         <LoadBlock waitsFor="intervals" height={tableHeight(8.5)} load={rows}>
           {({ rows: compared }) =>
             compared.length ? (

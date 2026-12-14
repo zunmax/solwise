@@ -30,9 +30,7 @@ async function TopicPath({ params }: Pick<PageProps<"/learn/[topic]">, "params">
   return (
     <>
       <PageHeader title={topic.title} />
-      <div className={styles.intro}>
-        <p>{topic.blurb}</p>
-      </div>
+      <p className={styles.intro}>{topic.blurb}</p>
       <LessonPath
         icon={TOPIC_ICON[topic.id]}
         lessons={topic.lessons.map((lesson) => ({

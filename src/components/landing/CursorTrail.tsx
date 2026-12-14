@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { tokenRgb } from "@/components/ui/animationLoop";
 import { Dither } from "@/vendor/fabric-kit/dither";
-import { tokenRgb } from "./animationLoop";
 import { PointerField } from "./pointerField";
 import styles from "./Landing.module.css";
 

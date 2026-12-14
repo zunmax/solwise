@@ -7,7 +7,6 @@ import grid from "@/components/dashboard/PageGrid.module.css";
 import { Panel } from "@/components/dashboard/Panel";
 import { PlannerSentence } from "@/components/dashboard/PlannerSentence";
 import { changeTag, StatCard } from "@/components/dashboard/StatCard";
-import { PageTour, type TourStep } from "@/components/learn/PageTour";
 import { LINE_CHART_HEIGHT, LINE_CHART_PHONE_HEIGHT, STAT_CARD_HEIGHT } from "@/components/loading/blockHeights";
 import { LoadBlock } from "@/components/loading/LoadBlock";
 import { SentenceSkeleton, StatsSkeleton } from "@/components/loading/Skeletons";
@@ -51,13 +50,6 @@ const INFO = {
   chart: { about: "Each point is one stretch: the day it started, and what your amount was worth when it ended.", method: METHOD },
 } satisfies Record<string, Info>;
 
-const TOUR: TourStep[] = [
-  { target: "grow-controls", title: "Set up your what-if", text: "Tap the underlined words to choose an amount, a staking token or yield-bearing dollar, and how long you would hold it." },
-  { target: "grow-latest", title: "If you had started then", text: "What your amount would be worth today if you had bought exactly that long ago." },
-  { target: "grow-worst", title: "The worst it went", text: "Out of every real stretch of that length in the past, the one that ended lowest. Past results do not promise future ones." },
-  { target: "grow-chart", title: "Every stretch at once", text: "Each point is one stretch, by the day it started. A flat, rising line means the yield came in steadily." },
-];
-
 /** The options load with the page, so its loader sizes the sentence with a typical option name instead. */
 const SHAPE_OPTION: GrowthOption = { id: "", name: "Jito Staked SOL", coinId: "", mint: "", unit: "SOL" };
 
@@ -74,7 +66,7 @@ function GrowSentence({ options, option, amount, hold }: { options: GrowthOption
   const href = (change: Partial<typeof settings>) => `/earn/grow?${new URLSearchParams({ ...settings, ...change })}`;
   const limits = AMOUNTS[option.unit];
   return (
-    <PlannerSentence tour="grow-controls">
+    <PlannerSentence>
       If I put{" "}
       <AmountSelect
         label="Amount"
@@ -132,7 +124,6 @@ async function Grow({ searchParams }: Pick<PageProps<"/earn/grow">, "searchParam
       <PageHeader title="Grow">
         <StageTrace />
       </PageHeader>
-      <PageTour id="grow" steps={TOUR} />
       <GrowSentence options={options} option={option} amount={amount} hold={hold} />
       <div className={grid.stats}>
         <LoadBlock stage="history" height={STAT_CARD_HEIGHT} load={outcomes}>
@@ -140,7 +131,6 @@ async function Grow({ searchParams }: Pick<PageProps<"/earn/grow">, "searchParam
             <StatCard
               icon="Clock"
               title={`Started ${hold.label} ago`}
-              tour="grow-latest"
               info={INFO.latest}
               value={found ? money(found.latest) : undefined}
               tag={found ? changeTag(found.latest.growth * 100) : undefined}
@@ -158,7 +148,6 @@ async function Grow({ searchParams }: Pick<PageProps<"/earn/grow">, "searchParam
             <StatCard
               icon="TrendingDownBulk"
               title="Worst stretch"
-              tour="grow-worst"
               info={INFO.worst}
               value={found ? money(found.lowest) : undefined}
               tag={found ? changeTag(found.lowest.growth * 100) : undefined}
@@ -181,7 +170,7 @@ async function Grow({ searchParams }: Pick<PageProps<"/earn/grow">, "searchParam
           )}
         </LoadBlock>
       </div>
-      <Panel icon="ChartLineBulk" title={`Every ${hold.stretch} stretch`} info={INFO.chart} tour="grow-chart">
+      <Panel icon="ChartLineBulk" title={`Every ${hold.stretch} stretch`} info={INFO.chart}>
         <LoadBlock waitsFor="history" height={LINE_CHART_HEIGHT} phoneHeight={LINE_CHART_PHONE_HEIGHT} load={outcomes}>
           {(found) => {
             if (!found || found.stretches.length < 2) return <EmptyState icon="ChartLineBulk">{tooShort}</EmptyState>;

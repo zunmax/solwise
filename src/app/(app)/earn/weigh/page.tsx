@@ -7,7 +7,6 @@ import { Panel } from "@/components/dashboard/Panel";
 import { PlannerSentence } from "@/components/dashboard/PlannerSentence";
 import { StatCard } from "@/components/dashboard/StatCard";
 import { WeighRows } from "@/components/dashboard/WeighRows";
-import { PageTour, type TourStep } from "@/components/learn/PageTour";
 import { SentenceSkeleton, StatsSkeleton } from "@/components/loading/Skeletons";
 import { StageMarker } from "@/components/loading/StagePanel";
 import { StageTrace } from "@/components/loading/StageTrace";
@@ -40,12 +39,6 @@ const INFO = {
   },
 } satisfies Record<string, Info>;
 
-const TOUR: TourStep[] = [
-  { target: "weigh-controls", title: "Pick two options", text: "Tap the underlined words to choose what you hold and the two ways to earn you want to compare." },
-  { target: "weigh-tradeoff", title: "The trade-off", text: "What you gain and give up by choosing the first option instead of the second." },
-  { target: "weigh-points", title: "Point by point", text: "Each row tips toward the option it favours. Decide which points matter most to you." },
-];
-
 const pick = <T extends { id: string }>(choices: readonly T[], value: string | string[] | undefined, fallback: T) =>
   choices.find((choice) => choice.id === value) ?? fallback;
 
@@ -75,7 +68,7 @@ function menuOption(row: ScoredOpportunity, href: string): SearchOption {
 function WeighSentence({ exposureId, rows, left, right }: { exposureId: string; rows: ScoredOpportunity[]; left: ScoredOpportunity; right: ScoredOpportunity }) {
   const href = (a: string, b: string) => `/earn/weigh?${new URLSearchParams({ exposure: exposureId, a, b })}`;
   return (
-    <PlannerSentence tour="weigh-controls">
+    <PlannerSentence>
       I hold{" "}
       <LinkSelect
         label="I hold"
@@ -122,13 +115,12 @@ function tradeoffSentence(left: ScoredOpportunity, right: ScoredOpportunity): st
   return `Choosing ${leftName} over ${rightName} ${yieldPart}, and ${safetyPart}.`;
 }
 
-function OptionCard({ row, other, tour }: { row: ScoredOpportunity; other: ScoredOpportunity; tour?: string }) {
+function OptionCard({ row, other }: { row: ScoredOpportunity; other: ScoredOpportunity }) {
   const yearly = headlineYield(row);
   return (
     <StatCard
       icon="MoneybagBulk"
       title={optionName(row, other)}
-      tour={tour}
       info={INFO.option}
       value={yearly === null ? undefined : formatPercent(yearly)}
       unit="a year"
@@ -160,7 +152,6 @@ async function Weigh({ searchParams }: Pick<PageProps<"/earn/weigh">, "searchPar
       <PageHeader title="Weigh up">
         <StageTrace />
       </PageHeader>
-      <PageTour id="weigh" steps={TOUR} />
       <Suspense fallback={null}>
         <StageMarker stage="options" load={Promise.resolve()} />
       </Suspense>
@@ -171,7 +162,6 @@ async function Weigh({ searchParams }: Pick<PageProps<"/earn/weigh">, "searchPar
         <StatCard
           icon="ScaleBulk"
           title="The trade-off"
-          tour="weigh-tradeoff"
           info={INFO.tradeoff}
           value={yieldGap === null ? undefined : formatPercent(yieldGap, true)}
           unit="a year"
@@ -179,7 +169,7 @@ async function Weigh({ searchParams }: Pick<PageProps<"/earn/weigh">, "searchPar
           sentence={tradeoffSentence(left, right)}
         />
       </div>
-      <Panel icon="ScaleBulk" title="Point by point" info={INFO.points} tour="weigh-points">
+      <Panel icon="ScaleBulk" title="Point by point" info={INFO.points}>
         <WeighRows leftName={optionName(left, right)} rightName={optionName(right, left)} points={weighPoints(left, right)} />
       </Panel>
     </StageProvider>

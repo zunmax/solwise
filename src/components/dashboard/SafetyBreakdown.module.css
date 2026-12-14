@@ -1,68 +1,91 @@
 .list {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .part {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 14px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+
+/** The score square: a dithered fill rises inside it to the part's score, with the number on top. */
+.square {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--sunken);
+}
+
+.fill {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+/** A hard outline in the square's own colour keeps the number readable over the lit dither cells. */
+.number {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--text);
+  font-size: 20px;
+  font-weight: 800;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 4px var(--sunken);
+}
+
+.leftOut {
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 700;
+  -webkit-text-stroke: 0;
+}
+
+.body {
+  min-width: 0;
 }
 
 .head {
   display: flex;
-  align-items: baseline;
-  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
 }
 
 .label {
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .weight {
-  color: var(--text-faint);
-  font-size: 12.5px;
-}
-
-.score {
-  margin-left: auto;
-  font-weight: 600;
-}
-
-/** Loopo's hatch track: a pale striped track with a gradient fill and a hairline inside edge. */
-.track {
-  height: 8px;
-  overflow: hidden;
+  padding: 2px 8px;
   border-radius: var(--radius-pill);
-  background: repeating-linear-gradient(135deg, var(--line-strong) 0 1.3px, var(--hover) 1.3px 5px);
-}
-
-.fill {
-  display: block;
-  height: 100%;
-  border-radius: var(--radius-pill);
-  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12);
-}
-
-.good {
-  background: linear-gradient(90deg, color-mix(in srgb, var(--good-fill), #ffffff 13%), var(--good-fill));
-}
-
-.warn {
-  background: linear-gradient(90deg, color-mix(in srgb, var(--warn-fill), #ffffff 13%), var(--warn-fill));
-}
-
-.bad {
-  background: linear-gradient(90deg, color-mix(in srgb, var(--bad-fill), #ffffff 13%), var(--bad-fill));
+  background: var(--hover);
+  color: var(--text-muted);
+  font-size: 11.5px;
+  font-weight: 700;
 }
 
 .sentence {
-  margin: 0;
+  margin: 4px 0 0;
   color: var(--text-muted);
-  font-size: 13.5px;
+  font-size: 13px;
   line-height: 1.5;
+}
+
+.sentence strong {
+  color: var(--body);
 }

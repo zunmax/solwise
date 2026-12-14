@@ -1,38 +1,44 @@
-.card {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) auto;
+/** One thin bar: the level and the learning-mode switch, split by a hairline. */
+.bar {
+  display: flex;
   align-items: center;
-  gap: 12px 20px;
-  min-height: 84px;
-  padding: 14px 18px;
+  padding: 4px;
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   background: var(--sunken);
 }
 
-.role {
+.bar > * {
   display: flex;
   align-items: center;
   gap: 10px;
+  height: 36px;
+  padding: 0 14px;
+  border-left: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.bar > :first-child {
+  padding-left: 10px;
+  border-left: 0;
 }
 
 .label {
   color: var(--text-muted);
   font-size: 13px;
-  font-weight: 600;
 }
 
 .segment {
   display: flex;
-  gap: 3px;
-  padding: 3px;
+  gap: 2px;
+  padding: 2px;
   border-radius: var(--radius-md);
   background: var(--hover);
 }
 
 .option {
-  height: 30px;
-  padding: 0 14px;
+  height: 28px;
+  padding: 0 11px;
   border: 0;
   border-radius: var(--radius-sm);
   background: transparent;
@@ -50,18 +56,17 @@
 }
 
 .switchRow {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-  padding: 8px 10px;
-  border: 0;
-  border-radius: var(--radius-md);
+  border-top: 0;
+  border-right: 0;
+  border-bottom: 0;
+  border-radius: 0;
   background: transparent;
   color: var(--text);
   font: inherit;
-  text-align: left;
+  font-size: 13.5px;
+  font-weight: 600;
   cursor: pointer;
+  transition: background-color 200ms ease;
 }
 
 .switchRow:hover {
@@ -71,24 +76,6 @@
 .icon {
   flex: none;
   color: var(--brand-strong);
-}
-
-.text {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.switchLabel {
-  font-size: 13.5px;
-  font-weight: 600;
-}
-
-.hint {
-  color: var(--text-muted);
-  font-size: 12px;
-  line-height: 1.4;
 }
 
 .switch {
@@ -122,39 +109,29 @@
   transform: translateX(14px);
 }
 
-.reset {
-  height: 34px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  box-shadow: inset 0 0 0 1px var(--line-strong);
-  color: var(--text);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.reset:disabled {
-  color: var(--text-faint);
-  cursor: default;
-}
-
-/** The same 1240px as the hub's bento: four columns beside the sidebar need more room than that. */
-@media (max-width: 1240px) {
-  .card {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-}
-
-@media (max-width: 640px) {
-  .card {
-    grid-template-columns: minmax(0, 1fr);
+/** On a phone the level takes the first row and the switch the second. */
+@media (max-width: 760px) {
+  .bar {
+    flex-wrap: wrap;
+    row-gap: 2px;
   }
 
-  .reset {
-    justify-self: start;
+  .bar > * {
+    padding: 0 8px;
+    border-left: 0;
+  }
+
+  .role {
+    flex: 1 1 100%;
+  }
+
+  .switchRow {
+    flex: 1 1 100%;
+    gap: 8px;
+    font-size: 13px;
+  }
+
+  .switchRow .switch {
+    margin-left: auto;
   }
 }

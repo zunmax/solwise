@@ -1,0 +1,114 @@
+/** When the grid makes the card taller than its content, the ring and title stay at the top and the blurb moves to the foot. */
+.card {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  align-content: space-between;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  color: var(--text);
+  transition:
+    background-color 250ms ease,
+    box-shadow 250ms ease,
+    transform 250ms ease;
+}
+
+.card:hover,
+.card:focus-visible {
+  box-shadow: var(--shadow-overlay);
+  transform: translateY(-2px);
+}
+
+/** A finished topic sits on the soft brand green. */
+.full {
+  border-color: transparent;
+  background: var(--brand-soft);
+}
+
+.ring {
+  position: relative;
+  width: 76px;
+  height: 76px;
+}
+
+.ring > svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.ring circle {
+  fill: none;
+  stroke-width: 8;
+}
+
+.track {
+  stroke: var(--bar);
+}
+
+/** The ring fills from empty when the saved lessons are read, and again whenever a lesson is marked done. */
+.fill {
+  stroke: var(--brand);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 1.2s cubic-bezier(0.3, 1, 0.4, 1);
+}
+
+.icon {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--brand-strong);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.title {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.meta {
+  margin-top: 4px;
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+.status {
+  margin-top: 6px;
+  color: var(--text-muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  opacity: 0;
+  transition: opacity 250ms ease;
+}
+
+.card[data-ready] .status {
+  opacity: 1;
+}
+
+.full .status {
+  color: var(--brand-strong);
+}
+
+.blurb {
+  grid-column: 1 / -1;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  color: var(--body);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.full .blurb {
+  border-color: color-mix(in srgb, var(--brand) 25%, transparent);
+}

@@ -12,7 +12,6 @@ import { PowersMatrix } from "@/components/dashboard/IssuerPowers";
 import grid from "@/components/dashboard/PageGrid.module.css";
 import { Panel } from "@/components/dashboard/Panel";
 import { StatCard } from "@/components/dashboard/StatCard";
-import { PageTour, type TourStep } from "@/components/learn/PageTour";
 import { Term } from "@/components/learn/Term";
 import { RANKED_BARS_HEIGHT, STAT_CARD_HEIGHT, tableHeight } from "@/components/loading/blockHeights";
 import { LoadBlock } from "@/components/loading/LoadBlock";
@@ -67,13 +66,6 @@ const INFO = {
     method: POWERS_METHOD,
   },
 } satisfies Record<string, Info>;
-
-const TOUR: TourStep[] = [
-  { target: "stable-supply", title: "Dollars on the chain", text: "Stablecoins are tokens built to stay at one dollar. This is how much of them exists, and how much sits on Solana." },
-  { target: "stable-freeze", title: "Who can freeze your tokens", text: "Most stablecoins are run by a company. This counts how many of those companies can freeze the tokens in your wallet." },
-  { target: "stable-table", title: "The largest stablecoins", text: "Each coin's price, how much of it is on Solana, and its Solana address to copy. A dollar coin far from $1 has lost its peg." },
-  { target: "stable-powers", title: "Every issuer's powers", text: "What each company can do to tokens you hold: freeze them, take them back, pause transfers or mint more. Read straight from Solana." },
-];
 
 type PriceTableProps = {
   stablecoins: Stablecoin[];
@@ -159,7 +151,6 @@ export default function StablecoinsPage() {
       <PageHeader title="Stablecoins">
         <StageTrace />
       </PageHeader>
-      <PageTour id="stablecoins" steps={TOUR} />
       <Suspense fallback={null}>
         <StageMarker stage="list" load={stablecoins} />
       </Suspense>
@@ -172,7 +163,6 @@ export default function StablecoinsPage() {
               <StatCard
                 icon="CurrencyDollarBulk"
                 title="Stablecoin supply"
-                tour="stable-supply"
                 info={INFO.supply}
                 value={list.length ? formatUsd(total) : undefined}
                 unit="all chains"
@@ -197,7 +187,6 @@ export default function StablecoinsPage() {
                 icon="LockBulk"
                 title="Freeze power"
                 term="freeze"
-                tour="stable-freeze"
                 info={INFO.freeze}
                 value={total ? `${countPowers(byCoin, "canFreeze", "yes")} of ${total}` : undefined}
                 unit="can freeze"
@@ -236,7 +225,7 @@ export default function StablecoinsPage() {
           }}
         </LoadBlock>
       </div>
-      <Panel icon="CurrencyDollarBulk" title="Largest stablecoins" info={INFO.table} tour="stable-table">
+      <Panel icon="CurrencyDollarBulk" title="Largest stablecoins" info={INFO.table}>
         <LoadBlock stage="prices" height={tableHeight(8.5)} load={Promise.all([stablecoins, prices, supplyRead])}>
           {([list, priceById, onSolana]) =>
             list.length ? (
@@ -272,7 +261,7 @@ export default function StablecoinsPage() {
           }}
         </LoadBlock>
       </Panel>
-      <Panel icon="LayoutGridBulk" title="Issuer powers on Solana" info={INFO.powers} tour="stable-powers">
+      <Panel icon="LayoutGridBulk" title="Issuer powers on Solana" info={INFO.powers}>
         <LoadBlock stage="powers" height={tableHeight(8.5, 60)} load={listWithPowers}>
           {([list, byCoin]) => (
             <PowersMatrix

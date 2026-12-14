@@ -41,7 +41,7 @@ Solwise is a Solana trading and risk dashboard built on the Coingecko API. It ra
 | `src/components/loading` | `StageProvider`, `LoadBlock`, `StagePanel`, the owl loader and the block heights that make each section stream in panel by panel. |
 | `src/components/dashboard` | Stat cards, panels, tables, lists, issuer-power matrix, loan cards, planner controls. |
 | `src/components/charts` | Loopo's bar chart, line chart and ranked list, all plain SVG and CSS. |
-| `src/components/learn` | The first-visit question, guided tours, learning-mode terms, the Learn pages' path, steps and settings, and the saved learning preferences. |
+| `src/components/learn` | The first-visit question, learning-mode terms, the Learn pages' path, steps and settings, and the saved learning preferences. |
 | `src/lib/learn` | Lesson and term content in plain words: 7 topics, their lessons, and the terms learning mode explains. |
 | `src/server/coingecko` | CoinGecko client, prices, price history, exchange depth, coin lists, coin details with TVL and notices, onchain tokens with exit liquidity, market mood data. |
 | `src/server/earn` | The yield finder: one adapter per source into a shared `Opportunity`, CoinGecko safety inputs per token, and the scored list. |
@@ -78,7 +78,7 @@ Cache times are in `next.config.ts`.
 | `/wallet?section=` | The address form; `section=loans` leads to Loans instead of Holdings. |
 | `/wallet/{address}` Holdings | Wallet value, token risks, idle money (stablecoins, SOL and BTC that earn nothing, each with the yield finder's best Safe option of the same exposure and what it would pay a year), holdings chart and table, exit value per token, and profit and loss per token traded on Solana (average buy price, bought, sold, made on sales and on what is still held), with the wallet's totals first. |
 | `/wallet/{address}/loans` Loans | Kamino and Jupiter Lend loans with health, collateral, debt and the repayment to reach health 1.5. Each loan shows its cushion: how far the collateral can fall against the debt before liquidation (1 − 1/health). When one token decides the loan, a single volatile collateral against dollar debt or dollar collateral against a single volatile debt, it shows that token's trigger price and whether the loan would have held through the token's worst 1-, 7- and 30-day moves of the last year. A slider tries any fall or rise. |
-| `/learn` Learn | The Learn hub: one tile per topic with its progress, and the settings for learner or pro, tours and learning mode. |
+| `/learn` Learn | The Learn hub: a thin bar of settings (learner or pro, learning mode), four progress cards (lessons done, minutes learned, topics finished, the next lesson), and one card per topic whose ring fills as its lessons are done. Progress is read from this browser only. |
 | `/learn/{topic}` | The topic's lessons as a winding path; done lessons show a tick and the next one pulses. No lesson is locked. |
 | `/learn/{topic}/{lesson}` | One lesson in four parts: a comic strip, a hands-on playground, a quick quiz, and a practice problem with a hint ladder. Then its words, a link to the section that uses it, and the next lesson. |
 
@@ -86,8 +86,7 @@ The app never fills in or remembers a wallet address. From any other section, Ho
 
 ### Learning
 
-- **First visit:** a dialog asks whether the visitor is learning or knows DeFi. A learner starts with tours and learning mode on, a pro with both off. The answer and every later change are kept in this browser only, under the storage key `solwise:learn` (`src/components/learn/learnPrefs.ts`), and can be changed on `/learn`.
-- **Guided tours:** each section page lists its steps in a `TOUR` constant beside `INFO` and renders `<PageTour id steps>` inside its `StageProvider`. A step points at an element with a matching `data-tour` attribute; `Panel`, `StatCard` and `PlannerSentence` take a `tour` prop for this. The tour starts only after every load on the page has settled, leaves out steps whose element is missing or off screen, and draws a marching-ants outline. "Skip this page" and finishing mark the page seen; "Skip all tours" turns tours off. The sidebar replays the current page's tour.
+- **First visit:** a dialog asks whether the visitor is learning or knows DeFi. A learner starts with learning mode on, a pro with it off. The answer and every later change are kept in this browser only, under the storage key `solwise:learn` (`src/components/learn/learnPrefs.ts`), and can be changed on `/learn`. Fields the app no longer uses in a saved value are dropped when it is read.
 - **Learning mode:** `<Term id>` wraps a word in a table header or card title. With learning mode on it is underlined and opens a short card on hover, focus or tap, with an example and a link to its lesson; with it off it is plain text. `Panel` and `StatCard` take a `term` prop. A `Term` renders a button, so it never goes inside a link or another button.
 - **Lessons:** each lesson in `src/lib/learn/topics/` (one file per topic, shapes in `src/lib/learn/types.ts`) is plain data in four parts:
   - `panels`: the comic strip, one short line from Sol the owl per panel with a `Picture` spec drawn by `LessonPicture`;
@@ -99,14 +98,10 @@ The app never fills in or remembers a wallet address. From any other section, Ho
 ```mermaid
 flowchart TD
   V[First visit] --> Q{Learning or pro?}
-  Q -- Learning --> L[Tours on, learning mode on]
-  Q -- Pro --> P[Tours off, learning mode off]
+  Q -- Learning --> L[Learning mode on]
+  Q -- Pro --> P[Learning mode off]
   L --> S[Open a section]
   P --> S
-  S --> W{All loads settled and tour not seen?}
-  W -- yes, tours on --> T[PageTour: outline and step card]
-  T -- Done or Skip this page --> Seen[Page marked seen]
-  T -- Skip all tours --> Off[Tours off]
   S --> M{Learning mode on?}
   M -- yes --> U[Terms underlined, card on hover or tap]
   U --> LS["/learn lesson"]
@@ -160,8 +155,9 @@ The look follows the open-source Loopo dashboard design system by Ingot UI (MIT)
   - Every loop pauses off screen and shows one still frame with reduced motion (`runWhileVisible` in `animationLoop.ts`); without the script or with reduced motion, every block shows in its final state. Their licences are in `THIRD_PARTY_LICENSES.md`.
 - **Dropdowns and popovers** use Base UI (`@base-ui/react`), the library Loopo's menus are built on.
 - **Planner sentences:** the LP planner, Funding & basis and the yield finder state their settings as one plain sentence on a mint ground (`PlannerSentence`), such as "If I put $10,000 into SOL / USDC pools with a ±10% price range…". Each underlined word is a choice: `LinkSelect` opens a menu of links; `SearchSelect`, for lists too long to scan such as Weigh up's options, opens a search box over table rows with columns beside each name; and `AmountSelect` opens preset links plus a box for any other amount, sent with Enter or Use. Every choice is a plain navigation, so the settings stay in the URL and can be shared. All three drop open as cloth and collapse shut (`useClothDrop`, which runs Fabric Kit's `ClothDrop` from `src/vendor/fabric-kit/`, copied unchanged): on opening it draws a picture of the pop-up, which takes up to about a quarter of a second, drops that picture on a WebGL canvas, then shows the live pop-up in its place. With reduced motion, or without WebGL, pop-ups open and close at once. The page's loader holds a hidden copy of the sentence at its default choices, so it is the same size.
-- **Stat cards** (`StatCard`) sit on a mint row of hard-edged dots. Each shows its title, one main figure with a few words and an optional coloured tag, and a sentence of three lines at most saying what the figure means, with any other numbers worth knowing. Figures longer than 10 characters, such as a low–high range, print smaller to stay on one line. Three cards sit in a row from 1280px wide; between 1081px and 1279px two sit side by side with the third across both, and below that they stack.
-- **Shared controls** live in `src/components/ui/`: `LinkSelect`, `SearchSelect`, `AmountSelect`, `useClothDrop` and the button styles. Charts are in `src/components/charts/`.
+- **Stat cards** (`StatCard`) sit on a mint row of hard-edged dots. Each shows its title with an optional coloured tag in the top-right corner, one main figure with a few words, and a sentence of three lines at most saying what the figure means, with any other numbers worth knowing. Figures longer than 10 characters, such as a low–high range, print smaller to stay on one line. Three cards sit in a row from 1280px wide; between 1081px and 1279px two sit side by side with the third across both, and below that they stack.
+- **Safety breakdown** (`SafetyBreakdown`): one row per part of the score, with a square that fills from the bottom to the part's score in ordered-dither cells (`ScoreFill`, once, as it scrolls into view), the part's weight, and the figure behind it in plain words.
+- **Shared controls** live in `src/components/ui/`: `LinkSelect`, `SearchSelect`, `AmountSelect`, `useClothDrop`, the button styles, `DitherGround` (the moving dot field behind Token check's address form) and `animationLoop.ts`. Charts are in `src/components/charts/`.
 
 ## Routes
 

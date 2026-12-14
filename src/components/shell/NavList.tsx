@@ -85,7 +85,6 @@ export function NavList({ activePath, activeSection, wallet }: Props) {
                 href={item.href(wallet)}
                 className={active ? `${styles.link} ${styles.active}` : styles.link}
                 aria-current={active ? "page" : undefined}
-                data-tour={`nav-${item.label.toLowerCase()}`}
               >
                 <Icon name={item.icon} size={16} className={styles.icon} />
                 {item.label}

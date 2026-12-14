@@ -10,7 +10,6 @@ import type { Info } from "@/components/dashboard/InfoButton";
 import grid from "@/components/dashboard/PageGrid.module.css";
 import { Panel } from "@/components/dashboard/Panel";
 import { FEAR_GREED_ABOUT, SENTIMENT, sentimentOf } from "@/components/dashboard/sentiment";
-import { PageTour, type TourStep } from "@/components/learn/PageTour";
 import { BAR_CHART_HEIGHT, BAR_CHART_PHONE_HEIGHT, COIN_LIST_HEIGHT } from "@/components/loading/blockHeights";
 import { LoadBlock } from "@/components/loading/LoadBlock";
 import { StageMarker } from "@/components/loading/StagePanel";
@@ -54,14 +53,6 @@ const INFO = {
   fearGreed: { about: `${FEAR_GREED_ABOUT} Each bar is one day; the latest day is usually yesterday.` },
   trending: { about: "The coins people searched for most on CoinGecko in the last 24 hours. Trending is attention, not a price signal." },
 } satisfies Record<string, Info>;
-
-const TOUR: TourStep[] = [
-  { target: "overview-market", title: "The market in one line", text: "The total value of all crypto and how it moved today, the market's mood, and how much of it sits in Bitcoin." },
-  { target: "overview-goals", title: "Five questions, five cards", text: "Each card answers one thing people ask, in plain words, with today's number. Its button opens the section with the full detail." },
-  { target: "overview-fear", title: "How scared or greedy people are", text: "Each bar is one day's mood, from 0 (scared) to 100 (greedy). Low readings usually come after prices fall." },
-  { target: "overview-trending", title: "What people look up", text: "The coins searched most on CoinGecko in the last day. Popular does not mean safe." },
-  { target: "nav-learn", title: "Learn at your own pace", text: "Short lessons explain every part of Solwise with comic stories, hands-on playgrounds and quizzes. Come back any time." },
-];
 
 const BALANCED = RISK_LEVELS.find((level) => level.id === "balanced")!;
 const LP_PAIR = LP_PAIRS[0];
@@ -172,10 +163,9 @@ export default function OverviewPage() {
       <PageHeader title="Overview">
         <StageTrace />
       </PageHeader>
-      <PageTour id="overview" steps={TOUR} />
       <LoadBlock stage="market" height={30} phoneHeight={106} load={market}>
         {(global) => (
-          <div className={styles.strip} data-tour="overview-market">
+          <div className={styles.strip}>
             <span className={styles.pill}>
               Crypto market <b className="tabular">{formatUsd(global.marketCapUsd)}</b>
               <DeltaChip value={global.change24h} />
@@ -199,7 +189,7 @@ export default function OverviewPage() {
         <StageMarker stage="perps" load={tickers} />
         <StageMarker stage="stablecoins" load={stablecoins} />
       </Suspense>
-      <div className={styles.goals} data-tour="overview-goals">
+      <div className={styles.goals}>
         <YieldGoal exposure="dollar" load={dollarRows} />
         <YieldGoal exposure="sol" load={solRows} />
         <LoadBlock stage="pools" shape={<GoalCard {...POOL_CARD} />} load={lpRows}>
@@ -257,7 +247,7 @@ export default function OverviewPage() {
         </LoadBlock>
       </div>
       <div className={grid.split}>
-        <Panel icon="ChartCapsule" title="Fear & Greed, last 30 days" info={INFO.fearGreed} term="fearGreed" tour="overview-fear">
+        <Panel icon="ChartCapsule" title="Fear & Greed, last 30 days" info={INFO.fearGreed} term="fearGreed">
           <LoadBlock
             stage="fear"
             lead={<p className={styles.plain}>This index shows the market&apos;s mood, from 0 when everyone is scared to 100 when everyone is greedy.</p>}
@@ -286,7 +276,7 @@ export default function OverviewPage() {
             }
           </LoadBlock>
         </Panel>
-        <Panel icon="FlameBulk" title="Trending on CoinGecko" info={INFO.trending} tour="overview-trending">
+        <Panel icon="FlameBulk" title="Trending on CoinGecko" info={INFO.trending}>
           <LoadBlock
             stage="trending"
             lead={<p className={styles.plain}>The coins people looked up most in the last day. Popular does not mean safe.</p>}

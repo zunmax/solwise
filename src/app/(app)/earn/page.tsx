@@ -8,7 +8,6 @@ import { Panel } from "@/components/dashboard/Panel";
 import { PlannerSentence } from "@/components/dashboard/PlannerSentence";
 import { PlatformTable } from "@/components/dashboard/PlatformTable";
 import { StatCard } from "@/components/dashboard/StatCard";
-import { PageTour, type TourStep } from "@/components/learn/PageTour";
 import { STAT_CARD_HEIGHT, tableHeight } from "@/components/loading/blockHeights";
 import { LoadBlock } from "@/components/loading/LoadBlock";
 import { BlockSkeleton, SentenceSkeleton, StatsSkeleton } from "@/components/loading/Skeletons";
@@ -57,14 +56,6 @@ const INFO = {
   },
 } satisfies Record<string, Info>;
 
-const TOUR: TourStep[] = [
-  { target: "earn-controls", title: "Choose what you hold and your risk", text: "Tap the underlined words to say what you hold, dollars, SOL, BTC or a mix, and which options to see. Safe shows only those that pass Solwise's strictest rule." },
-  { target: "earn-highest", title: "The highest yield", text: "The best rate shown with a safety score, no warning and at least $1M in it. A higher rate usually means more risk." },
-  { target: "earn-safest", title: "The safest option", text: "The option with the best safety score. A good place to start if you are new." },
-  { target: "earn-table", title: "Every way to earn", text: "All options, highest yield first, with their safety, how much can leave at once, fees and size. Open a row for its full details." },
-  { target: "earn-platforms", title: "Who runs them", text: "The platforms behind these options, biggest first. A bigger platform has more at stake, but size does not prove it is safe." },
-];
-
 /** How each risk level reads inside the sentence "I hold … and want to see … options". */
 const RISK_WORDS: Record<(typeof RISK_LEVELS)[number]["id"], string> = { safe: "safe", balanced: "balanced", all: "all" };
 
@@ -72,7 +63,7 @@ const RISK_WORDS: Record<(typeof RISK_LEVELS)[number]["id"], string> = { safe: "
 function EarnSentence({ exposureId, riskId }: { exposureId: string; riskId: string }) {
   const href = (exposure: string, risk: string) => `/earn?${new URLSearchParams({ exposure, risk })}`;
   return (
-    <PlannerSentence tour="earn-controls">
+    <PlannerSentence>
       I hold{" "}
       <LinkSelect label="I hold" selected={exposureId} options={EXPOSURES.map((entry) => ({ id: entry.id, label: HOLDING_WORDS[entry.id], href: href(entry.id, riskId) }))} />{" "}
       and want to see{" "}
@@ -118,7 +109,6 @@ async function Finder({ searchParams }: Pick<PageProps<"/earn">, "searchParams">
       <PageHeader title="Yield finder">
         <StageTrace />
       </PageHeader>
-      <PageTour id="earn" steps={TOUR} />
       <EarnSentence exposureId={exposure.id} riskId={risk.id} />
       <Suspense fallback={null}>
         <StageMarker stage="rates" load={sourced} />
@@ -132,7 +122,6 @@ async function Finder({ searchParams }: Pick<PageProps<"/earn">, "searchParams">
                 icon="CrownBulk"
                 title="Highest yield"
                 term="yield"
-                tour="earn-highest"
                 info={INFO.best}
                 value={best ? formatPercent(rankingYield(best)!) : undefined}
                 unit="a year"
@@ -156,7 +145,6 @@ async function Finder({ searchParams }: Pick<PageProps<"/earn">, "searchParams">
                 icon="ShieldBulk"
                 title="Safest"
                 term="safety"
-                tour="earn-safest"
                 info={INFO.safest}
                 value={top ? `${top.safety.score}%` : undefined}
                 unit="safety"
@@ -189,7 +177,7 @@ async function Finder({ searchParams }: Pick<PageProps<"/earn">, "searchParams">
           }}
         </LoadBlock>
       </div>
-      <Panel icon="ListBulk" title={`${exposure.label} options by yield`} info={INFO.table} tour="earn-table">
+      <Panel icon="ListBulk" title={`${exposure.label} options by yield`} info={INFO.table}>
         <LoadBlock stage="options" height={tableHeight(8.5)} load={tableData}>
           {({ rows, platformFacts }) =>
             rows.length ? (
@@ -200,7 +188,7 @@ async function Finder({ searchParams }: Pick<PageProps<"/earn">, "searchParams">
           }
         </LoadBlock>
       </Panel>
-      <Panel icon="BuildingStoreBulk" title="Platforms by TVL" info={INFO.platforms} term="tvl" tour="earn-platforms">
+      <Panel icon="BuildingStoreBulk" title="Platforms by TVL" info={INFO.platforms} term="tvl">
         <LoadBlock stage="platforms" height={tableHeight(8.5)} load={platforms}>
           {(coins) => (
             <PlatformTable

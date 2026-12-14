@@ -9,7 +9,6 @@ import type { Info } from "@/components/dashboard/InfoButton";
 import { Panel } from "@/components/dashboard/Panel";
 import { PnlTable } from "@/components/dashboard/PnlTable";
 import { changeTag, StatCard } from "@/components/dashboard/StatCard";
-import { PageTour, type TourStep } from "@/components/learn/PageTour";
 import { RANKED_BARS_HEIGHT, STAT_CARD_HEIGHT, tableHeight } from "@/components/loading/blockHeights";
 import { LoadBlock } from "@/components/loading/LoadBlock";
 import { BlockSkeleton, StatsSkeleton } from "@/components/loading/Skeletons";
@@ -72,15 +71,6 @@ const INFO = {
   },
 } satisfies Record<string, Info>;
 
-const TOUR: TourStep[] = [
-  { target: "wallet-value", title: "What the wallet is worth", text: "The value of every token in this wallet now, and how it changed in 24 hours. Fake lookalike tokens are left out." },
-  { target: "wallet-risks", title: "Tokens to watch", text: "Tokens whose issuer can freeze them in this wallet, and lookalikes that copy a famous coin's name." },
-  { target: "wallet-exit", title: "What could really be sold", text: "How much of the wallet could be sold before prices fall 2%. A token can be worth a lot on paper and still be hard to sell." },
-  { target: "wallet-idle", title: "Money doing nothing", text: "Stablecoins, SOL and BTC that earn nothing as they sit, each with the best Safe way to earn on it." },
-  { target: "wallet-tokens", title: "Every token", text: "Each token's amount, price, value and what its issuer can do. Copy any address to check it yourself." },
-  { target: "wallet-pnl", title: "Wins and losses", text: "What this wallet made or lost on each token it traded, on what it sold and on what it still holds." },
-];
-
 /** Value-weighted change of the holdings that have both a value and a 24h change. */
 function walletChange24h(holdings: Holding[]): number | null {
   let now = 0;
@@ -107,7 +97,6 @@ async function HoldingsSection({ params }: Pick<PageProps<"/wallet/[address]">, 
       <PageHeader title="Holdings">
         <StageTrace />
       </PageHeader>
-      <PageTour id="holdings" steps={TOUR} />
       <div className={grid.stats}>
         <LoadBlock stage="balances" height={STAT_CARD_HEIGHT} load={Promise.all([holdings, holdingsCapped(address)])}>
           {([items, capped]) => {
@@ -117,7 +106,6 @@ async function HoldingsSection({ params }: Pick<PageProps<"/wallet/[address]">, 
               <StatCard
                 icon="WalletBulk"
                 title="Wallet value"
-                tour="wallet-value"
                 info={INFO.value}
                 value={formatUsd(totalValueUsd(items))}
                 tag={change === null ? undefined : changeTag(change)}
@@ -134,7 +122,6 @@ async function HoldingsSection({ params }: Pick<PageProps<"/wallet/[address]">, 
               <StatCard
                 icon="AlertTriangleBulk"
                 title="Token risks"
-                tour="wallet-risks"
                 info={INFO.risks}
                 value={String(canFreeze)}
                 unit="can be frozen"
@@ -156,7 +143,6 @@ async function HoldingsSection({ params }: Pick<PageProps<"/wallet/[address]">, 
                 icon="ArrowsExchangeBulk"
                 title="Exit value"
                 term="exitValue"
-                tour="wallet-exit"
                 info={INFO.exit}
                 value={formatUsd(sellableTotal)}
                 unit="sellable"
@@ -167,7 +153,7 @@ async function HoldingsSection({ params }: Pick<PageProps<"/wallet/[address]">, 
           }}
         </LoadBlock>
       </div>
-      <Panel icon="MoneybagBulk" title="Idle money" info={INFO.idle} term="idle" tour="wallet-idle">
+      <Panel icon="MoneybagBulk" title="Idle money" info={INFO.idle} term="idle">
         <LoadBlock stage="idle" height={tableHeight(3.5)} load={idle}>
           {(suggestions) =>
             suggestions.length ? (
@@ -203,7 +189,7 @@ async function HoldingsSection({ params }: Pick<PageProps<"/wallet/[address]">, 
           }}
         </LoadBlock>
       </Panel>
-      <Panel icon="CurrencyDollarBulk" title="Tokens" info={INFO.tokens} tour="wallet-tokens">
+      <Panel icon="CurrencyDollarBulk" title="Tokens" info={INFO.tokens}>
         <LoadBlock stage="balances" height={tableHeight(8.5)} load={holdings}>
           {(items) =>
             items.length ? <HoldingsTable holdings={items} /> : <EmptyState icon="CurrencyDollarBulk">No tokens in this wallet</EmptyState>
@@ -215,7 +201,7 @@ async function HoldingsSection({ params }: Pick<PageProps<"/wallet/[address]">, 
           {([items, byMint]) => <ExitTable holdings={items} sellable={byMint} />}
         </LoadBlock>
       </Panel>
-      <Panel icon="ReceiptDollarBulk" title="Profit and loss" info={INFO.pnl} tour="wallet-pnl">
+      <Panel icon="ReceiptDollarBulk" title="Profit and loss" info={INFO.pnl}>
         <LoadBlock stage="pnl" height={tableHeight(8.5)} load={getWalletPnl(address)}>
           {(pnl) => <PnlTable pnl={pnl} />}
         </LoadBlock>

@@ -18,7 +18,7 @@ type Props = {
   value?: string;
   /** A few words after the figure, such as "a year" or "in 6 pools". */
   unit?: string;
-  /** A short coloured figure beside the main one, such as a change or a safety score. */
+  /** A short coloured figure for the main one, such as a change or a safety score, shown in the card's top-right corner. */
   tag?: StatTag;
   /** What the figure means in plain words, with the other numbers worth knowing. Four lines at most, about 110 characters. */
   sentence: string;
@@ -27,8 +27,6 @@ type Props = {
   info?: Info;
   /** Learning mode explains the title with this term. */
   term?: TermId;
-  /** Names the card as a step of the page's guided tour. */
-  tour?: string;
 };
 
 /** A percent change as a tag: green when it rose, red when it fell, grey when it prints as 0.00%. */
@@ -38,13 +36,20 @@ export function changeTag(value: number): StatTag {
 }
 
 /** A KPI card: the title, one main figure with an optional tag, and a sentence saying what it means. */
-export function StatCard({ icon, title, value, unit, tag, sentence, empty = "No data yet", info, term, tour }: Props) {
+export function StatCard({ icon, title, value, unit, tag, sentence, empty = "No data yet", info, term }: Props) {
   return (
-    <section className={styles.card} data-tour={tour}>
+    <section className={styles.card}>
       <div className={styles.head}>
         <Icon name={icon} size={16} className={styles.icon} />
         <h2 className={styles.title}>{term ? <Term id={term}>{title}</Term> : title}</h2>
         {info && <InfoButton title={title} info={info} icon={icon} />}
+        {tag && value !== undefined && (
+          <span className={styles.corner}>
+            <Badge tone={tag.tone} square>
+              {tag.label}
+            </Badge>
+          </span>
+        )}
       </div>
       {value === undefined ? (
         <p className={styles.empty}>{empty}</p>
@@ -52,11 +57,6 @@ export function StatCard({ icon, title, value, unit, tag, sentence, empty = "No 
         <p className={styles.figure}>
           <span className={`${styles.value} ${value.length > LONG_VALUE ? styles.long : ""} tabular`}>{value}</span>
           {unit && <span className={styles.unit}>{unit}</span>}
-          {tag && (
-            <Badge tone={tag.tone} square>
-              {tag.label}
-            </Badge>
-          )}
         </p>
       )}
       <p className={styles.sentence} title={sentence}>

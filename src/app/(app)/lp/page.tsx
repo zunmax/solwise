@@ -9,7 +9,6 @@ import type { Info } from "@/components/dashboard/InfoButton";
 import { Panel } from "@/components/dashboard/Panel";
 import { PlannerSentence } from "@/components/dashboard/PlannerSentence";
 import { StatCard } from "@/components/dashboard/StatCard";
-import { PageTour, type TourStep } from "@/components/learn/PageTour";
 import { LINE_CHART_HEIGHT, LINE_CHART_PHONE_HEIGHT, RANKED_BARS_HEIGHT, STAT_CARD_HEIGHT, tableHeight } from "@/components/loading/blockHeights";
 import { LoadBlock } from "@/components/loading/LoadBlock";
 import { BlockSkeleton, SentenceSkeleton, StatsSkeleton } from "@/components/loading/Skeletons";
@@ -55,14 +54,6 @@ const INFO = {
   },
 } satisfies Record<string, Info>;
 
-const TOUR: TourStep[] = [
-  { target: "lp-controls", title: "Set up your pool", text: "Tap the underlined words to pick a pair of tokens, how much you would put in, and how wide a price range to use. Everything below updates to match." },
-  { target: "lp-fees", title: "What each pool charges", text: "Every swap pays the pool a small fee. That fee is where your earnings come from." },
-  { target: "lp-price", title: "How far the prices moved", text: "When the two tokens move apart, you end up with less than if you had just held them. That is impermanent loss." },
-  { target: "lp-table", title: "The result for each pool", text: "Fees earned minus impermanent loss gives the Net column. Positive means the pool beat simply holding both tokens." },
-  { target: "lp-chart", title: "Pools side by side", text: "The fees each pool would have paid on your deposit, as a chart, so you can compare them at a glance." },
-];
-
 /** A price move this large or larger shows as a warning, since it brings real impermanent loss. */
 const BIG_MOVE_PERCENT = 5;
 const DEPOSIT_PRESETS = [1_000, 10_000, 100_000];
@@ -74,7 +65,7 @@ function LpSentence({ pairId, depositUsd, rangePercent, days }: { pairId: string
   const href = (change: Partial<typeof settings>) => `/lp?${new URLSearchParams({ ...settings, ...change })}`;
   const pair = LP_PAIRS.find((entry) => entry.id === pairId) ?? LP_PAIRS[0];
   return (
-    <PlannerSentence tour="lp-controls">
+    <PlannerSentence>
       If I put{" "}
       <AmountSelect
         label="Deposit"
@@ -124,7 +115,6 @@ async function Planner({ searchParams }: Pick<PageProps<"/lp">, "searchParams">)
       <PageHeader title="LP planner">
         <StageTrace />
       </PageHeader>
-      <PageTour id="lp" steps={TOUR} />
       <LpSentence pairId={pair.id} depositUsd={depositUsd} rangePercent={rangePercent} days={days} />
       <div className={grid.stats}>
         <LoadBlock stage="pools" height={STAT_CARD_HEIGHT} load={pairPools}>
@@ -155,7 +145,6 @@ async function Planner({ searchParams }: Pick<PageProps<"/lp">, "searchParams">)
                 icon="ReceiptDollarBulk"
                 title="Fee tiers"
                 term="swapFee"
-                tour="lp-fees"
                 info={INFO.fees}
                 value={rates.length ? (lowest === highest ? formatPercent(lowest) : `${formatPercent(lowest)}–${formatPercent(highest)}`) : undefined}
                 tag={rates.length ? { label: `${rates.length} of ${pools.length} read`, tone: missing ? "neutral" : "good" } : undefined}
@@ -176,7 +165,6 @@ async function Planner({ searchParams }: Pick<PageProps<"/lp">, "searchParams">)
                 <StatCard
                   icon="ChartLineBulk"
                   title="Price move"
-                  tour="lp-price"
                   info={INFO.price}
                   empty="No price history yet"
                   sentence={`CoinGecko has too few days of ${baseSymbol} in ${quoteSymbol} to show a move.`}
@@ -192,7 +180,6 @@ async function Planner({ searchParams }: Pick<PageProps<"/lp">, "searchParams">)
               <StatCard
                 icon="ChartLineBulk"
                 title="Price move"
-                tour="lp-price"
                 info={INFO.price}
                 value={formatRatio(now, "")}
                 unit={`${quoteSymbol} now`}
@@ -203,7 +190,7 @@ async function Planner({ searchParams }: Pick<PageProps<"/lp">, "searchParams">)
           }}
         </LoadBlock>
       </div>
-      <Panel icon="ArrowsExchangeBulk" title={`${pair.label} pools`} info={INFO.table} tour="lp-table">
+      <Panel icon="ArrowsExchangeBulk" title={`${pair.label} pools`} info={INFO.table}>
         <LoadBlock waitsFor="history" height={tableHeight(6.5)} load={rows}>
           {(planned) =>
             planned.length ? <LpTable rows={planned} /> : <EmptyState icon="ArrowsExchangeBulk">No pools with $50k or more in reserves</EmptyState>
@@ -211,7 +198,7 @@ async function Planner({ searchParams }: Pick<PageProps<"/lp">, "searchParams">)
         </LoadBlock>
       </Panel>
       <div className={grid.pair}>
-        <Panel icon="ListBulk" title="Fees earned by pool" info={INFO.feesChart} term="feesEarned" tour="lp-chart">
+        <Panel icon="ListBulk" title="Fees earned by pool" info={INFO.feesChart} term="feesEarned">
           {/** Stretches to the price chart beside it on wide screens, so both panels share one height. */}
           <LoadBlock waitsFor="history" height={RANKED_BARS_HEIGHT} fit="fill" load={rows}>
             {(planned) => {

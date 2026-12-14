@@ -12,7 +12,6 @@ import { Panel } from "@/components/dashboard/Panel";
 import { SafetyBreakdown } from "@/components/dashboard/SafetyBreakdown";
 import { StatCard } from "@/components/dashboard/StatCard";
 import { WeighRows } from "@/components/dashboard/WeighRows";
-import { PageTour, type TourStep } from "@/components/learn/PageTour";
 import { LINE_CHART_HEIGHT, LINE_CHART_PHONE_HEIGHT, RANKED_BARS_HEIGHT, STAT_CARD_HEIGHT } from "@/components/loading/blockHeights";
 import { LoadBlock } from "@/components/loading/LoadBlock";
 import { BlockSkeleton } from "@/components/loading/Skeletons";
@@ -85,13 +84,6 @@ const INFO = {
   },
 } satisfies Record<string, Info>;
 
-const TOUR: TourStep[] = [
-  { target: "token-search", title: "Check any token", text: "Paste a Solana token's address. Solwise never fills one in for you." },
-  { target: "token-safety", title: "Solwise's safety score", text: "The same score the yield finder gives: price steadiness, how easy it is to sell, size, holders and issuer powers." },
-  { target: "token-facts", title: "The plain facts", text: "Can it be frozen, can more be made, can it be sold? Red answers are reasons to be careful." },
-  { target: "token-weigh", title: "Weigh two tokens", text: "Paste a second token to set them side by side. Each beam tips toward the token that point favours." },
-];
-
 const powerFact = (label: string, answer: TokenPowers[keyof TokenPowers] | undefined, yes: string, no: string, yesTone: Fact["tone"]): Fact =>
   answer === "yes"
     ? { label, value: "Yes", tone: yesTone, sentence: yes }
@@ -141,7 +133,7 @@ const gtTone =(score: number) => (score >= 70 ? "good" : score >= 40 ? "warn" : 
 
 function SearchBox() {
   return (
-    <div className={styles.search} data-tour="token-search">
+    <div className={styles.search}>
       <AddressSearch destination="token" />
     </div>
   );
@@ -158,6 +150,7 @@ async function TokenCheck({ searchParams }: Pick<PageProps<"/token">, "searchPar
           title="Check a Solana token"
           destination="token"
           text="Paste a Solana token's address and I will show whether it can be frozen, whether more can be made, who holds it and how safe it scores."
+          look="dither"
         />
       </>
     );
@@ -166,7 +159,7 @@ async function TokenCheck({ searchParams }: Pick<PageProps<"/token">, "searchPar
     return (
       <>
         <PageHeader title="Token check" />
-        <AddressEntry icon="AlertTriangleBulk" title="This is not a Solana address" destination="token" />
+        <AddressEntry icon="AlertTriangleBulk" title="This is not a Solana address" destination="token" look="dither" tone="warn" />
       </>
     );
   }
@@ -176,7 +169,7 @@ async function TokenCheck({ searchParams }: Pick<PageProps<"/token">, "searchPar
     return (
       <>
         <PageHeader title="Token check" />
-        <AddressEntry icon="AlertTriangleBulk" title="CoinGecko does not track this token" destination="token" />
+        <AddressEntry icon="AlertTriangleBulk" title="CoinGecko does not track this token" destination="token" look="dither" tone="warn" />
       </>
     );
   }
@@ -212,7 +205,6 @@ async function TokenCheck({ searchParams }: Pick<PageProps<"/token">, "searchPar
         Token check
         <CopyAddress address={mint} label={`${symbol} mint`} showAddress />
       </p>
-      <PageTour id="token" steps={TOUR} />
       <SearchBox />
       <div className={grid.stats}>
         <LoadBlock stage="safety" height={STAT_CARD_HEIGHT} load={safety}>
@@ -220,7 +212,6 @@ async function TokenCheck({ searchParams }: Pick<PageProps<"/token">, "searchPar
             <StatCard
               icon="ShieldBulk"
               title="Solwise safety"
-              tour="token-safety"
               info={INFO.safety}
               value={score.score === null ? undefined : `${score.score}%`}
               tag={{ label: score.band.label, tone: score.band.tone }}
@@ -258,7 +249,7 @@ async function TokenCheck({ searchParams }: Pick<PageProps<"/token">, "searchPar
         />
       </div>
       <div className={grid.pair}>
-        <Panel icon="ShieldBulk" title="The plain facts" info={INFO.facts} tour="token-facts">
+        <Panel icon="ShieldBulk" title="The plain facts" info={INFO.facts}>
           <LoadBlock waitsFor="safety" height={FACTS_HEIGHT} fit="grow" load={inputs}>
             {(found) => <FactList facts={tokenFacts(info, found.powers)} />}
           </LoadBlock>
@@ -309,7 +300,7 @@ async function TokenCheck({ searchParams }: Pick<PageProps<"/token">, "searchPar
           </LoadBlock>
         </Panel>
       </div>
-      <Panel icon="ScaleBulk" title="Weigh it against another token" info={INFO.weigh} tour="token-weigh">
+      <Panel icon="ScaleBulk" title="Weigh it against another token" info={INFO.weigh}>
         <AddressSearch destination="weigh-token" base={mint} />
         {other && !comparison && <EmptyState icon="AlertTriangleBulk">That is not a Solana address</EmptyState>}
         {comparison && (
