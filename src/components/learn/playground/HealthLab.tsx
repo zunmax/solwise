@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { formatPercent, formatUsd } from "@/lib/format";
-import { AT_RISK_HEALTH, COMFORTABLE_HEALTH, healthFactor, healthStatus, repaymentForHealth, type HealthStatus } from "@/lib/loanHealth";
+import { STATUS_TONE } from "@/components/dashboard/loanStatus";
+import { AT_RISK_HEALTH, COMFORTABLE_HEALTH, healthFactor, healthStatus, repaymentForHealth } from "@/lib/loanHealth";
 import type { Tone } from "@/lib/learn/types";
 import { Compare, Lab, Meter, Readout, Slider } from "./parts";
 
@@ -10,7 +11,6 @@ type Mode = "borrow" | "drop" | "liquidation" | "repay";
 
 const COLLATERAL = 10_000;
 const LIMIT = 0.75;
-const STATUS_TONE: Record<HealthStatus, Tone> = { Liquidation: "bad", "At risk": "bad", Watch: "warn", Healthy: "good" };
 
 /** The meter runs from health 0.5 to 2; its zones are the loan-health labels. */
 const METER_LOW = 0.5;

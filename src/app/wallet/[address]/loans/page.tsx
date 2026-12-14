@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { EmptyState } from "@/components/dashboard/EmptyState";
-import { LoanCard, STATUS_TONE } from "@/components/dashboard/LoanCard";
+import { LoanCard } from "@/components/dashboard/LoanCard";
+import { STATUS_TONE } from "@/components/dashboard/loanStatus";
 import grid from "@/components/dashboard/PageGrid.module.css";
 import type { Info } from "@/components/dashboard/InfoButton";
 import { Panel } from "@/components/dashboard/Panel";
@@ -16,7 +17,8 @@ import { PageHeader } from "@/components/shell/PageHeader";
 import { WalletProblem } from "@/components/shell/WalletProblem";
 import { formatPercent, formatUsd } from "@/lib/format";
 import { COMFORTABLE_HEALTH, healthStatus } from "@/lib/loanHealth";
-import { section } from "@/server/apiResponse";
+import { orNull, section } from "@/server/apiResponse";
+import { getLoanCushions, type LoanCushion } from "@/server/loans/cushion";
 import { getJupiterLoans } from "@/server/loans/jupiterLend";
 import { getKaminoLoans } from "@/server/loans/kamino";
 import type { Loan } from "@/server/loans/types";
@@ -31,6 +33,8 @@ const STAGES: Stage[] = [
 ];
 const HEALTH_METHOD =
   "Health is collateral times its liquidation limit, divided by debt, at the lender's own prices. Below 1 the loan can be liquidated. Healthy (1.5 and up), Watch and At risk (under 1.1) are Solwise's labels.";
+const CUSHION_METHOD =
+  "The cushion is how far the collateral can fall against the debt before health reaches 1: a loan at health 2 can lose half. When one token decides the loan, such as SOL against USDC, the trigger price is today's price divided by health. The worst falls are from CoinGecko's daily prices over the last year, so a fall within a day can have gone deeper.";
 
 const INFO = {
   health: {
@@ -43,12 +47,12 @@ const INFO = {
     method: "Kamino weights some borrowed tokens by a borrow factor, so its debt can be higher than the borrowed tokens' market value.",
   },
   kamino: {
-    about: "Each open Kamino loan with its health, collateral, debt and what to repay to bring health back to 1.5.",
-    method: HEALTH_METHOD,
+    about: "Each open Kamino loan with its health, how far it can fall before liquidation, and what to repay to bring health back to 1.5.",
+    method: `${HEALTH_METHOD} ${CUSHION_METHOD}`,
   },
   jupiter: {
-    about: "Each open Jupiter Lend loan with its health, collateral, debt and what to repay to bring health back to 1.5.",
-    method: `${HEALTH_METHOD} Most vaults price collateral in the borrowed token, so that token losing its peg does not change the health shown.`,
+    about: "Each open Jupiter Lend loan with its health, how far it can fall before liquidation, and what to repay to bring health back to 1.5.",
+    method: `${HEALTH_METHOD} Most vaults price collateral in the borrowed token, so that token losing its peg does not change the health shown. ${CUSHION_METHOD}`,
   },
 } satisfies Record<string, Info>;
 
@@ -56,18 +60,23 @@ const TOUR: TourStep[] = [
   { target: "loans-health", title: "How safe the loans are", text: "Health compares what is locked with what is owed. Below 1 a loan can be liquidated; 1.5 and up is healthy." },
   { target: "loans-collateral", title: "What is locked", text: "The value of everything this wallet has locked so it could borrow." },
   { target: "loans-debt", title: "What is owed", text: "What this wallet has borrowed, counted the way each lender counts it." },
-  { target: "loans-kamino", title: "Each loan, one by one", text: "Every open loan with its health and how much to repay to bring it back to a safe 1.5." },
+  { target: "loans-kamino", title: "Each loan, one by one", text: "Every open loan with its health, the price that would liquidate it, and a slider to try a fall yourself." },
 ];
 
 /** The loader's height and the list's minimum, so "No open loans" keeps it; loan cards grow the list to fit them all. */
 const LOAN_LIST_HEIGHT = 240;
 
-function LoanList({ loans, protocol }: { loans: Loan[]; protocol: string }) {
+type LoansWithCushions = { loans: Loan[]; cushions: Record<string, LoanCushion> | null };
+
+/** The cushions only add to each card, so a failure to read their prices leaves the loans shown without them. */
+const withCushions = async (loans: Loan[]): Promise<LoansWithCushions> => ({ loans, cushions: loans.length ? await orNull(getLoanCushions(loans)) : {} });
+
+function LoanList({ loans, cushions, protocol }: LoansWithCushions & { protocol: string }) {
   if (!loans.length) return <EmptyState icon="BuildingBankBulk">No open loans on {protocol}</EmptyState>;
   return (
     <div className={styles.loans}>
       {loans.map((loan) => (
-        <LoanCard key={loan.id} loan={loan} />
+        <LoanCard key={loan.id} loan={loan} cushion={cushions?.[loan.id] ?? null} />
       ))}
     </div>
   );
@@ -140,13 +149,13 @@ async function LoansSection({ params }: Pick<PageProps<"/wallet/[address]/loans"
         </StagePanel>
       </Suspense>
       <Panel icon="BuildingBankBulk" title="Kamino" info={INFO.kamino} tour="loans-kamino">
-        <LoadBlock stage="kamino" height={LOAN_LIST_HEIGHT} fit="grow" load={kamino}>
-          {(loans) => <LoanList loans={loans} protocol="Kamino" />}
+        <LoadBlock stage="kamino" height={LOAN_LIST_HEIGHT} fit="grow" load={kamino.then(withCushions)}>
+          {(list) => <LoanList {...list} protocol="Kamino" />}
         </LoadBlock>
       </Panel>
       <Panel icon="BuildingBankBulk" title="Jupiter Lend" info={INFO.jupiter}>
-        <LoadBlock stage="jupiter" height={LOAN_LIST_HEIGHT} fit="grow" load={jupiter}>
-          {(loans) => <LoanList loans={loans} protocol="Jupiter Lend" />}
+        <LoadBlock stage="jupiter" height={LOAN_LIST_HEIGHT} fit="grow" load={jupiter.then(withCushions)}>
+          {(list) => <LoanList {...list} protocol="Jupiter Lend" />}
         </LoadBlock>
       </Panel>
     </StageProvider>

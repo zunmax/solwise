@@ -1,17 +1,57 @@
-import { formatPercent, formatUsd } from "@/lib/format";
-import { COMFORTABLE_HEALTH, healthStatus, repaymentForHealth, type HealthStatus } from "@/lib/loanHealth";
+import { fallBeforeLiquidation, riseBeforeLiquidation } from "@/lib/cushion";
+import { formatPercent, formatPrice, formatUsd } from "@/lib/format";
+import { COMFORTABLE_HEALTH, healthStatus, repaymentForHealth } from "@/lib/loanHealth";
+import type { LoanCushion } from "@/server/loans/cushion";
 import type { Loan } from "@/server/loans/types";
-import { Badge, type Tone } from "./Badge";
+import { Badge } from "./Badge";
 import { CopyAddress } from "./CopyAddress";
+import { CushionSlider } from "./CushionSlider";
+import { STATUS_TONE } from "./loanStatus";
 import styles from "./LoanCard.module.css";
 
-export const STATUS_TONE: Record<HealthStatus, Tone> = { Liquidation: "bad", "At risk": "bad", Watch: "warn", Healthy: "good" };
 /** The meter runs from 0 to this health; liquidation at 1 sits a third of the way along. */
 const METER_MAX = 3;
 
 const symbols = (assets: Loan["collateral"]) => assets.map((asset) => asset.symbol).join(", ");
+const dayWord = (days: number) => (days === 1 ? "1 day" : `${days} days`);
 
-export function LoanCard({ loan }: { loan: Loan }) {
+/**
+ * How far the loan is from liquidation: the fall it can take, the trigger price when one token decides it, and whether
+ * that token's worst moves of the last year would have reached it. `cushion` is null when its prices could not be read. */
+function Cushion({ loan, cushion }: { loan: Loan; cushion: LoanCushion | null }) {
+  const trigger = cushion?.trigger ?? null;
+  const rises = trigger?.direction === "rises";
+  const room = rises ? riseBeforeLiquidation(loan.health) : fallBeforeLiquidation(loan.health);
+  return (
+    <section className={styles.cushion} aria-label="Cushion before liquidation">
+      <p className={styles.cushionLine}>
+        {!Number.isFinite(room)
+          ? "With no debt, this loan cannot be liquidated."
+          : room === 0
+            ? "This loan is already at or below liquidation."
+            : trigger
+              ? `Liquidation if ${trigger.symbol} ${trigger.direction === "falls" ? "falls below" : "rises above"} ${formatPrice(rises ? trigger.priceUsd * loan.health : trigger.priceUsd / loan.health)}, ${formatPercent(room * 100)} ${rises ? "above" : "below"} today's ${formatPrice(trigger.priceUsd)}.`
+              : `The collateral can lose ${formatPercent(room * 100)} of its value against the debt before liquidation.`}
+      </p>
+      {trigger && cushion?.replay && Number.isFinite(room) && room > 0 && (
+        <ul className={styles.replay} aria-label={`${trigger.symbol}'s worst ${rises ? "rises" : "falls"} in the last year`}>
+          {cushion.replay.map(({ days, worst }) => (
+            <li key={days} className={worst === null ? styles.unknown : worst < room ? styles.held : styles.broke}>
+              <span>Worst {dayWord(days)}</span>
+              <b className="tabular">{worst === null ? "Not known" : `${rises ? "+" : "−"}${formatPercent(worst * 100)}`}</b>
+              <small>{worst === null ? "Too little history" : worst < room ? "Would have held" : "Would have been liquidated"}</small>
+            </li>
+          ))}
+        </ul>
+      )}
+      {Number.isFinite(room) && room > 0 && (
+        <CushionSlider health={loan.health} direction={rises ? "rises" : "falls"} subject={trigger ? trigger.symbol : "the collateral"} />
+      )}
+    </section>
+  );
+}
+
+export function LoanCard({ loan, cushion }: { loan: Loan; cushion: LoanCushion | null }) {
   const status = healthStatus(loan.health);
   const repay = repaymentForHealth(loan, COMFORTABLE_HEALTH);
   const debtSymbols = symbols(loan.debt);
@@ -63,6 +103,7 @@ export function LoanCard({ loan }: { loan: Loan }) {
           </div>
         )}
       </dl>
+      <Cushion loan={loan} cushion={cushion} />
       {!loan.debtHasPriceFeed && (
         <p className={styles.caveat}>
           {loan.protocol} prices the collateral straight in {debtSymbols}, so a change in {debtSymbols}&apos;s own price does not change this health.

@@ -73,7 +73,7 @@ Cache times are in `next.config.ts`.
 | `/mood` Market mood | Market cap, Fear & Greed history, trending coins, Solana gainers and losers, sectors, Solana news. |
 | `/wallet?section=` | The address form; `section=loans` leads to Loans instead of Holdings. |
 | `/wallet/{address}` Holdings | Wallet value, token risks, idle money (stablecoins, SOL and BTC that earn nothing, each with the yield finder's best Safe option of the same exposure and what it would pay a year), holdings chart and table, exit value per token. |
-| `/wallet/{address}/loans` Loans | Kamino and Jupiter Lend loans with health, collateral, debt and the repayment to reach health 1.5. |
+| `/wallet/{address}/loans` Loans | Kamino and Jupiter Lend loans with health, collateral, debt and the repayment to reach health 1.5. Each loan shows its cushion: how far the collateral can fall against the debt before liquidation (1 − 1/health). When one token decides the loan, a single volatile collateral against dollar debt or dollar collateral against a single volatile debt, it shows that token's trigger price and whether the loan would have held through the token's worst 1-, 7- and 30-day moves of the last year. A slider tries any fall or rise. |
 | `/learn` Learn | The Learn hub: one tile per topic with its progress, and the settings for learner or pro, tours and learning mode. |
 | `/learn/{topic}` | The topic's lessons as a winding path; done lessons show a tick and the next one pulses. No lesson is locked. |
 | `/learn/{topic}/{lesson}` | One lesson in four parts: a comic strip, a hands-on playground, a quick quiz, and a practice problem with a hint ladder. Then its words, a link to the section that uses it, and the next lesson. |

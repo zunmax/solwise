@@ -1,0 +1,30 @@
+.whatIf {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background: var(--mint);
+}
+
+.question,
+.answer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  color: var(--body);
+  font-size: 13px;
+}
+
+.question b,
+.answer b {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.range {
+  width: 100%;
+  accent-color: var(--brand);
+  cursor: pointer;
+}
