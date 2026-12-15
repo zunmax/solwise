@@ -12,14 +12,14 @@ type Props = {
   destination: AddressDestination;
 };
 
-/** Under a page's header: the address the page shows, with a copy button, then a box to open another address. */
+/** Under a page's header, in one band: the address the page shows, with a copy button, and a box to open another address. */
 export function AddressBar({ label, address, copyLabel, destination }: Props) {
   return (
-    <>
+    <div className={styles.bar}>
       <AddressLine label={label} address={address} copyLabel={copyLabel} />
       <div className={styles.search}>
         <AddressSearch destination={destination} />
       </div>
-    </>
+    </div>
   );
 }

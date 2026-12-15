@@ -61,9 +61,18 @@
   font-weight: 500;
 }
 
+/** Stacked, the field keeps its fixed height: `flex: 1` would let it shrink to its text in a column. */
 @media (max-width: 520px) {
   .form {
     flex-direction: column;
     align-items: stretch;
+  }
+
+  .field {
+    flex: none;
+  }
+
+  .input::placeholder {
+    font-size: 14px;
   }
 }

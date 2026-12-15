@@ -1,6 +1,32 @@
-/** The form to open another address, on the same mint ground as the planner sentences. */
-.search {
+/** The open address on the left and the form to open another on the right, on the same mint ground as the planner
+sentences; on a narrow screen the form drops under the address and takes the full width. */
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
   padding: 14px 16px;
   border-radius: 16px;
   background: var(--mint);
+}
+
+/** The address line sits inside the band here, so it drops the pull towards the page title it has on its own. */
+.bar > p {
+  margin: 0;
+}
+
+.search {
+  flex: 0 1 560px;
+  min-width: 0;
+}
+
+@media (max-width: 600px) {
+  .bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .search {
+    flex: none;
+  }
 }

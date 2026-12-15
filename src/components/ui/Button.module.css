@@ -1,4 +1,4 @@
-/** A pill with a soft vertical gradient, a hairline inside edge and a light top highlight. */
+/** A button with the input fields' corners, a soft vertical gradient, a hairline inside edge and a light top highlight. */
 .accent {
   display: inline-flex;
   flex: none;
@@ -8,7 +8,7 @@
   height: 36px;
   padding: 0 16px;
   border: 0;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   background: var(--brand-grad);
   box-shadow:
     var(--shadow-button),
