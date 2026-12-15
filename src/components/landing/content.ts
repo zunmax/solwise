@@ -3,8 +3,9 @@ import "server-only";
 import type { IconName } from "@/components/icons/Icon";
 import { formatPercent } from "@/lib/format";
 import { impermanentLoss } from "@/lib/impermanentLoss";
-import { TOPICS } from "@/lib/learn/lessons";
+import { LEARN_MINUTES, LESSON_COUNT, TOPICS } from "@/lib/learn/lessons";
 import { COMFORTABLE_HEALTH } from "@/lib/loanHealth";
+import { SAFETY_WEIGHTS } from "@/lib/safety";
 import { HISTORY_CHOICES } from "@/server/lp/planner";
 import { FUNDING_COINS, FUNDING_PERIOD_HOURS } from "@/lib/fundingCoins";
 import { LP_PAIRS } from "@/lib/lpPairs";
@@ -23,9 +24,8 @@ const KAMINO_PYUSD = { rate: 7.7, rewards: 4.4 };
 /** How many of the first lesson's opening lines Sol says in turn on the landing page. */
 const LANDING_LINES = 3;
 
-const lessonCount = TOPICS.reduce((sum, topic) => sum + topic.lessons.length, 0);
 const minutesOf = (topic: (typeof TOPICS)[number]) => topic.lessons.reduce((sum, lesson) => sum + lesson.minutes, 0);
-const typicalMinutes = Math.round(TOPICS.reduce((sum, topic) => sum + minutesOf(topic), 0) / lessonCount);
+const typicalMinutes = Math.round(LEARN_MINUTES / LESSON_COUNT);
 
 export const HERO = {
   /** The headline's word pairs, "Find a ___. See its ___.", each the thing a section finds and the fact it shows: the
@@ -172,18 +172,18 @@ export const SAFETY = {
   lead: "Options get a score from 0 to 100% for the token you end up holding. The score is Solwise's own, worked out from CoinGecko and Solana data, and every part of it is shown.",
   /** The five parts of `scoreSafety` in src/lib/safety.ts, in plain words, with their weights. */
   factors: [
-    { label: "How steady its price was", weight: 30 },
-    { label: "How easy it is to sell", weight: 25 },
-    { label: "How big and how old it is", weight: 20 },
-    { label: "How many people hold it", weight: 15 },
-    { label: "Whether its issuer can freeze, pause or take tokens", weight: 10 },
+    { label: "How steady its price was", weight: SAFETY_WEIGHTS.stability },
+    { label: "How easy it is to sell", weight: SAFETY_WEIGHTS.exit },
+    { label: "How big and how old it is", weight: SAFETY_WEIGHTS.size },
+    { label: "How many people hold it", weight: SAFETY_WEIGHTS.holders },
+    { label: "Whether its issuer can freeze, pause or take tokens", weight: SAFETY_WEIGHTS.controls },
   ],
   note: "The score is Solwise's own, not a CoinGecko field. It does not cover bugs or hacks in a platform itself.",
 };
 
 export const LEARN = {
   title: "New to DeFi? Sol the owl explains it.",
-  text: `${TOPICS.length} topics and ${lessonCount} short lessons, about ${typicalMinutes} minutes each: a comic strip, a hands-on playground, a quick quiz and a practice problem with hints.`,
+  text: `${TOPICS.length} topics and ${LESSON_COUNT} short lessons, about ${typicalMinutes} minutes each: a comic strip, a hands-on playground, a quick quiz and a practice problem with hints.`,
   topics: TOPICS.map((topic) => ({ id: topic.id, title: topic.title, blurb: topic.blurb, lessons: topic.lessons.length, minutes: minutesOf(topic) })),
   /** What Sol says in turn: the opening of the first lesson's comic, which makes sense without the worked example after it. */
   lines: TOPICS[0].lessons[0].panels.slice(0, LANDING_LINES).map((panel) => panel.say),
@@ -231,7 +231,7 @@ export const FAQ = [
     q: "Is this financial advice?",
     a: "No. Solwise shows data, its own scores and its own estimates from past data, so you can see the risk before you decide. The decision, and the money, stay yours.",
   },
-  { q: "I'm new to DeFi. Where do I start?", a: `Choose "I'm learning" on your first visit. Learning mode turns on, so words like yield or funding explain themselves, and the Learn hub has ${lessonCount} short lessons with Sol the owl.` },
+  { q: "I'm new to DeFi. Where do I start?", a: `Choose "I'm learning" on your first visit. Learning mode turns on, so words like yield or funding explain themselves, and the Learn hub has ${LESSON_COUNT} short lessons with Sol the owl.` },
 ];
 
 export const CTA = { title: "See the risk before you chase the rate.", text: "Nothing to connect. Nothing to sign. Just the facts next to the rate." };

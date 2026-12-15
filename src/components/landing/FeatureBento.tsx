@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { Icon } from "@/components/icons/Icon";
+import { SAFETY_WEIGHTS } from "@/lib/safety";
 import type { Feature } from "./content";
 import styles from "./Landing.module.css";
 
@@ -22,8 +23,8 @@ const LAYOUT: { id: string; span: number; position: number; drawing?: Drawing }[
   { id: "loans", span: 2, position: 2 },
 ];
 
-/** The safety score's five parts and their weights, from src/lib/safety.ts, as the token tile's ring. */
-const SAFETY_WEIGHTS = [30, 25, 20, 15, 10];
+/** The safety score's five weights, as the token tile's ring. */
+const RING_WEIGHTS = Object.values(SAFETY_WEIGHTS);
 
 export function FeatureBento({ features }: { features: Feature[] }) {
   const byId = Object.fromEntries(features.map((feature) => [feature.id, feature]));
@@ -81,10 +82,10 @@ function TileDrawing({ drawing }: { drawing: Drawing }) {
   if (drawing === "token") {
     const circumference = 2 * Math.PI * 34;
     const gap = 4;
-    const arcs = SAFETY_WEIGHTS.map((weight, index) => ({
+    const arcs = RING_WEIGHTS.map((weight, index) => ({
       weight,
       length: (weight / 100) * circumference - gap,
-      start: (SAFETY_WEIGHTS.slice(0, index).reduce((sum, before) => sum + before, 0) / 100) * circumference,
+      start: (RING_WEIGHTS.slice(0, index).reduce((sum, before) => sum + before, 0) / 100) * circumference,
     }));
     return (
       <span className={`${styles.drawingBox} ${styles.ring}`} aria-hidden="true">

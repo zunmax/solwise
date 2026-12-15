@@ -5,7 +5,6 @@ import { Missing } from "@/components/dashboard/Missing";
 import { formatDate, formatPercent, formatUsd } from "@/lib/format";
 import type { FixedYieldMarket, UnderlyingCheck } from "@/server/fixedYield/exponent";
 
-
 /** One row per fixed-yield market, highest fixed APY first, with CoinGecko's check on the underlying token. */
 export function FixedYieldTable({ markets, checks }: { markets: FixedYieldMarket[]; checks: Record<string, UnderlyingCheck> }) {
   return (

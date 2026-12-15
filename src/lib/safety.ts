@@ -41,6 +41,11 @@ export type Safety = {
   cap: string | null;
 };
 
+/** The published weight of each part, in percent of the score. */
+export const SAFETY_WEIGHTS = { stability: 30, exit: 25, size: 20, holders: 15, controls: 10 } as const;
+/** The lowest score of each band: Strong, Fair and Weak; below Weak is Poor. */
+export const BAND_FLOORS = { strong: 75, fair: 55, weak: 35 } as const;
+
 /** A score built from fewer parts than this would rest on one or two numbers, so the position shows "Not scored". */
 const MIN_PARTS = 3;
 /** A depeg or an incident caps the score here, so good holder numbers cannot average away a broken token. */
@@ -52,7 +57,7 @@ const step = (value: number, levels: [number, number][], otherwise: number) =>
   levels.find(([threshold]) => value >= threshold)?.[1] ?? otherwise;
 
 function stabilityPart(gap: SafetyInputs["priceGap"]): SafetyPart {
-  const base = { key: "stability", label: "Price stability", weight: 30 } as const;
+  const base = { key: "stability", label: "Price stability", weight: SAFETY_WEIGHTS.stability } as const;
   if (gap === "market") return { ...base, score: null, value: "Moves with the market", sentence: "Its price follows the market, so a fall is exposure rather than a failure; this part is left out." };
   if (gap === null) return { ...base, score: null, value: "No price history", sentence: "CoinGecko has no daily price for it, so this part is left out." };
   const score = gap <= 0.5 ? 100 : gap <= 2 ? 70 : gap <= 5 ? 40 : 0;
@@ -60,7 +65,7 @@ function stabilityPart(gap: SafetyInputs["priceGap"]): SafetyPart {
 }
 
 function exitPart(liquidity: number | null, share: number | null): SafetyPart {
-  const base = { key: "exit", label: "Exit liquidity", weight: 25 } as const;
+  const base = { key: "exit", label: "Exit liquidity", weight: SAFETY_WEIGHTS.exit } as const;
   if (liquidity === null) return { ...base, score: null, value: "No pools", sentence: "CoinGecko lists no pool to sell it into." };
   const thin = share !== null && share < 0.05;
   const score = Math.min(step(liquidity, [[1_000_000, 100], [250_000, 70], [50_000, 40]], 10), thin ? 20 : 100);
@@ -73,7 +78,7 @@ function exitPart(liquidity: number | null, share: number | null): SafetyPart {
 }
 
 function sizePart(marketCap: number | null, ageDays: number | null): SafetyPart {
-  const base = { key: "size", label: "Size and track record", weight: 20 } as const;
+  const base = { key: "size", label: "Size and track record", weight: SAFETY_WEIGHTS.size } as const;
   if (marketCap === null && ageDays === null) return { ...base, score: null, value: "Unknown", sentence: "CoinGecko has no size or history for it." };
   const sizeScore = marketCap === null ? null : step(marketCap, [[500e6, 100], [100e6, 75], [10e6, 50], [1e6, 25]], 0);
   const ageScore = ageDays === null ? null : step(ageDays, [[730, 100], [365, 70], [182, 40]], 10);
@@ -89,7 +94,7 @@ function sizePart(marketCap: number | null, ageDays: number | null): SafetyPart 
 }
 
 function holdersPart(holders: number | null): SafetyPart {
-  const base = { key: "holders", label: "Holders", weight: 15 } as const;
+  const base = { key: "holders", label: "Holders", weight: SAFETY_WEIGHTS.holders } as const;
   if (holders === null) return { ...base, score: null, value: "Unknown", sentence: "CoinGecko has no holder count for it." };
   const score = step(holders, [[50_000, 100], [5_000, 70], [1_000, 40]], 10);
   return { ...base, score, value: `${formatAmount(holders)} wallets`, sentence: score >= 70 ? "Ownership is spread across many wallets." : "Few wallets hold it." };
@@ -98,7 +103,7 @@ function holdersPart(holders: number | null): SafetyPart {
 /** Taking tokens back from any wallet is the strongest power, then freezing a holder or pausing every transfer. Powers
 the chain did not confirm count halfway, the same as freezing, so a failed read never raises a score. */
 function controlsPart(powers: TokenPowers | null, notice: string | null): SafetyPart {
-  const base = { key: "controls", label: "Controls and warnings", weight: 10 } as const;
+  const base = { key: "controls", label: "Controls and warnings", weight: SAFETY_WEIGHTS.controls } as const;
   const held = powers ? [powers.canTakeBack, powers.canFreeze, powers.canPause] : [];
   const known = held.length > 0 && !held.includes("unknown");
   const powerScore = !known ? 50 : powers!.canTakeBack === "yes" ? 20 : powers!.canFreeze === "yes" || powers!.canPause === "yes" ? 50 : 100;
@@ -126,9 +131,9 @@ function controlsPart(powers: TokenPowers | null, notice: string | null): Safety
 }
 
 function bandOf(score: number): Safety["band"] {
-  if (score >= 75) return { label: "Strong", tone: "good" };
-  if (score >= 55) return { label: "Fair", tone: "brand" };
-  if (score >= 35) return { label: "Weak", tone: "warn" };
+  if (score >= BAND_FLOORS.strong) return { label: "Strong", tone: "good" };
+  if (score >= BAND_FLOORS.fair) return { label: "Fair", tone: "brand" };
+  if (score >= BAND_FLOORS.weak) return { label: "Weak", tone: "warn" };
   return { label: "Poor", tone: "bad" };
 }
 

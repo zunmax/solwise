@@ -22,6 +22,8 @@ import { ScrollScrub } from "@/components/landing/ScrollScrub";
 import { SkyGround } from "@/components/landing/SkyGround";
 import { FooterReveal } from "@/components/landing/FooterReveal";
 import { SmoothScroll } from "@/components/landing/SmoothScroll";
+import { BAND_FLOORS } from "@/lib/safety";
+import { SAFE_SCORE } from "@/lib/yieldFinder";
 
 export const metadata: Metadata = { title: { absolute: "Solwise · Find a yield, see its risk, learn as you go" } };
 
@@ -38,12 +40,12 @@ const SECTIONS: { href: `#${string}`; label: string }[] = [
   { href: "#faq", label: "FAQ" },
 ];
 
-/** The safety bands of src/lib/safety.ts: Poor below 35, Weak to 55, Fair to 75, Strong from 75. */
+/** The safety bands of src/lib/safety.ts: Poor, Weak, Fair and Strong. */
 const BANDS = [
-  { from: 0, to: 35, color: "var(--bad-fill)" },
-  { from: 35, to: 55, color: "var(--warn-fill)" },
-  { from: 55, to: 75, color: "var(--brand)" },
-  { from: 75, to: 100, color: "var(--good-fill)" },
+  { from: 0, to: BAND_FLOORS.weak, color: "var(--bad-fill)" },
+  { from: BAND_FLOORS.weak, to: BAND_FLOORS.fair, color: "var(--warn-fill)" },
+  { from: BAND_FLOORS.fair, to: BAND_FLOORS.strong, color: "var(--brand)" },
+  { from: BAND_FLOORS.strong, to: 100, color: "var(--good-fill)" },
 ];
 
 /** A point on the gauge's half circle, centre (200, 200): 0% at the far left, 100% at the far right. */
@@ -170,7 +172,7 @@ export default function LandingPage() {
 
           <SectionHead id="safety" label="The safety score" title={SAFETY.title} lead={SAFETY.lead} />
           <div className={styles.gauge} data-reveal>
-            <svg viewBox="0 0 400 252" role="img" aria-label="Safety gauge: Safe starts at a score of 75%">
+            <svg viewBox="0 0 400 252" role="img" aria-label={`Safety gauge: Safe starts at a score of ${SAFE_SCORE}%`}>
               {BANDS.map((band) => (
                 <path key={band.from} className={styles.arc} stroke={band.color} d={`M${gaugePoint(band.from + 0.5, 170)} A170 170 0 0 1 ${gaugePoint(band.to - 0.5, 170)}`} />
               ))}
@@ -179,7 +181,7 @@ export default function LandingPage() {
                 <circle cx="200" cy="200" r="14" />
               </g>
               <text x="200" y="246" textAnchor="middle">
-                Safe starts at 75%
+                Safe starts at {SAFE_SCORE}%
               </text>
             </svg>
           </div>

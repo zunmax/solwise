@@ -29,7 +29,6 @@ const PROGRAMS = {
   meteoraDammV2: "cpamdpZCGKUy5JxQXB4dcpGPiikHawvSWAd6mEn1sGG",
 } as const;
 
-
 /** Pools whose fee is read from a separate config account, with the offset of that account's address in the pool. */
 const CONFIG_OFFSET: Record<string, number> = { [PROGRAMS.raydiumClmm]: 9, [PROGRAMS.raydiumCpmm]: 8 };
 

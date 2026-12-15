@@ -16,7 +16,7 @@ import { AddressBar } from "@/components/shell/AddressBar";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { WalletProblem } from "@/components/shell/WalletProblem";
 import { formatPercent, formatUsd } from "@/lib/format";
-import { COMFORTABLE_HEALTH, healthStatus } from "@/lib/loanHealth";
+import { AT_RISK_HEALTH, COMFORTABLE_HEALTH, healthStatus } from "@/lib/loanHealth";
 import { orNull, section } from "@/server/dataFailure";
 import { getLoanCushions, type LoanCushion } from "@/server/loans/cushion";
 import { getJupiterLoans } from "@/server/loans/jupiterLend";
@@ -31,8 +31,7 @@ const STAGES: Stage[] = [
   { id: "kamino", label: "Kamino", source: "Kamino portfolio API" },
   { id: "jupiter", label: "Jupiter Lend", source: "Jupiter Lend API" },
 ];
-const HEALTH_METHOD =
-  "Health is collateral times its liquidation limit, divided by debt, at the lender's own prices. Below 1 the loan can be liquidated. Healthy (1.5 and up), Watch and At risk (under 1.1) are Solwise's labels.";
+const HEALTH_METHOD = `Health is collateral times its liquidation limit, divided by debt, at the lender's own prices. Below 1 the loan can be liquidated. Healthy (${COMFORTABLE_HEALTH} and up), Watch and At risk (under ${AT_RISK_HEALTH}) are Solwise's labels.`;
 const CUSHION_METHOD =
   "The cushion is how far the collateral can fall against the debt before health reaches 1: a loan at health 2 can lose half. When one token decides the loan, such as SOL against USDC, the trigger price is today's price divided by health. The worst falls are from CoinGecko's daily prices over the last year, so a fall within a day can have gone deeper.";
 

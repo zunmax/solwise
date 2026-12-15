@@ -60,8 +60,8 @@ type TradeRow = {
   };
 };
 
-/** Swaps of the token worth at least `minUsd` over the last 7 days, newest first. CoinGecko returns at most 300 and
-leaves out trades it marks as anomalous. */
+/** Swaps of the token worth at least `minUsd` over the last 7 days, newest first: one page of up to 300, so for a busy
+token they can cover less than 7 days. CoinGecko leaves out trades it marks as anomalous. */
 export async function getLargeTrades(mint: string, minUsd: number): Promise<LargeTrade[]> {
   "use cache";
   cacheLife("market");

@@ -20,7 +20,7 @@ import { StageTrace } from "@/components/loading/StageTrace";
 import { StageProvider, type Stage } from "@/components/loading/Stages";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { formatPercent, formatPrice, formatUsd } from "@/lib/format";
-import { getStablecoins, type Stablecoin } from "@/server/coingecko/listings";
+import { getStablecoins, STABLECOIN_COUNT, type Stablecoin } from "@/server/coingecko/listings";
 import { getFreshPrices } from "@/server/coingecko/prices";
 import { orNull } from "@/server/dataFailure";
 import { countPowers, getSolanaPowersByCoin, getSolanaSupplyByCoin } from "@/server/stablecoins";
@@ -42,7 +42,7 @@ const SOLANA_SUPPLY_METHOD = "The supply of each coin's Solana mint times its on
 
 const INFO = {
   supply: {
-    about: "The total value of the 30 largest stablecoins on every chain, how much of it is on Solana, and the biggest coin's share.",
+    about: `The total value of the ${STABLECOIN_COUNT} largest stablecoins on every chain, how much of it is on Solana, and the biggest coin's share.`,
     method: SOLANA_SUPPLY_METHOD,
   },
   freeze: {
@@ -54,7 +54,7 @@ const INFO = {
     method: POWERS_METHOD,
   },
   table: {
-    about: "The 30 largest stablecoins with their price, 24-hour change, how much is on Solana and how many chains each is on.",
+    about: `The ${STABLECOIN_COUNT} largest stablecoins with their price, 24-hour change, how much is on Solana and how many chains each is on.`,
     method: "Prices older than 15 minutes are hidden. Not every stablecoin aims for $1: EURC follows the euro.",
   },
   onSolana: {

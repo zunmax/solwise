@@ -20,7 +20,7 @@ type RankedRow = {
   exit: Exit;
 };
 
-const SAFE_SCORE = 75;
+export const SAFE_SCORE = 75;
 const BALANCED_SCORE = 55;
 const SAFE_SIZE_USD = 10_000_000;
 /** Smaller options are too thin to put real money into without moving their rate or price. */

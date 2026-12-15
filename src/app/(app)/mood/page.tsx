@@ -67,7 +67,6 @@ const poolRow = (pool: DexPool, note: string): CoinRow => ({
   href: `/token?mint=${pool.baseMint}`,
 });
 
-
 const MIN_VOLUME_METHOD = "Only coins that traded at least $50k in 24 hours are listed, so tiny illiquid coins do not crowd the list.";
 const MIN_SECTOR_METHOD = "Sectors worth less than $100M are left out, because tiny sectors swing by thousands of percent.";
 
@@ -174,12 +173,12 @@ export default function MoodPage() {
         </Panel>
       </div>
       <div className={grid.pair}>
-        <Panel icon="TrendingUpBulk"title="Solana gainers, 24h" info={INFO.gainers}>
+        <Panel icon="TrendingUpBulk" title="Solana gainers, 24h" info={INFO.gainers}>
           <LoadBlock stage="movers" height={COIN_LIST_HEIGHT} load={movers}>
             {({ gainers }) => <CoinList coins={gainers} />}
           </LoadBlock>
         </Panel>
-        <Panel icon="TrendingDownBulk"title="Solana losers, 24h" info={INFO.losers}>
+        <Panel icon="TrendingDownBulk" title="Solana losers, 24h" info={INFO.losers}>
           <LoadBlock stage="movers" height={COIN_LIST_HEIGHT} load={movers}>
             {({ losers }) => <CoinList coins={losers} />}
           </LoadBlock>
@@ -226,12 +225,12 @@ export default function MoodPage() {
         </LoadBlock>
       </Panel>
       <div className={grid.pair}>
-        <Panel icon="LayoutGridBulk" title="Sectors rising"info={INFO.sectorsUp}>
+        <Panel icon="LayoutGridBulk" title="Sectors rising" info={INFO.sectorsUp}>
           <LoadBlock stage="sectors" height={SECTOR_LIST_HEIGHT} load={sectors}>
             {({ up }) => <SectorList sectors={up} empty="No sector worth $100M or more rose in the last 24 hours" />}
           </LoadBlock>
         </Panel>
-        <Panel icon="LayoutGridBulk" title="Sectors falling"info={INFO.sectorsDown}>
+        <Panel icon="LayoutGridBulk" title="Sectors falling" info={INFO.sectorsDown}>
           <LoadBlock stage="sectors" height={SECTOR_LIST_HEIGHT} load={sectors}>
             {({ down }) => <SectorList sectors={down} empty="No sector worth $100M or more fell in the last 24 hours" />}
           </LoadBlock>

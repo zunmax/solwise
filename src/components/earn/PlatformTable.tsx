@@ -8,7 +8,6 @@ import type { CoinDetails } from "@/server/coingecko/coinDetails";
 
 type PlatformRow = { name: string; note?: string; token: CoinDetails | null };
 
-
 /** How large each platform is and how its token is valued, from CoinGecko. */
 export function PlatformTable({ rows }: { rows: PlatformRow[] }) {
   return (
