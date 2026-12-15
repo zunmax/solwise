@@ -62,7 +62,7 @@ A rate on its own hides each of these. Every row is something I found in live da
 
 | Data | Endpoint |
 |---|---|
-| Wallet balances | `/onchain/wallets/{address}/balances` |
+| Wallet balances, and how many tokens a large wallet holds in all | `/onchain/wallets/{address}/balances` (`total_holdings`) |
 | Wallet profit and loss | `/onchain/wallets/{address}/pnl?networks=solana&per_page=300` |
 | Prices | `/simple/price` |
 | Price range and sell depth across venues | `/coins/{id}/tickers?depth=true` |
@@ -87,11 +87,11 @@ A rate on its own hides each of these. Every row is something I found in live da
 | Yield-bearing dollar yield, price stability | `/coins/{id}/market_chart?interval=daily` over 90 days, in USD or SOL |
 | Grow's price histories | Liquid staking tokens: `/onchain/networks/solana/pools/{pool}/ohlcv/day?currency=token&before_timestamp=` from the token's busiest SOL pool, read back 180 days per request for two years. Yield-bearing dollars: `/coins/{id}/market_chart?days=max&interval=daily` in USD. CoinGecko's daily price in SOL is not used, because it jumps by up to 25% in a day for staking tokens. |
 | How long a token has traded | `/coins/{id}/market_chart?days=max` (its first point) |
-| Symbol, price, market cap and fully diluted value of Solana tokens | `/onchain/networks/solana/tokens/multi/{mints}` |
+| Symbol, price, market cap and fully diluted value of Solana tokens; Holdings' token logos, kept 6 hours | `/onchain/networks/solana/tokens/multi/{mints}` |
 | Exit liquidity: the other side of a token's five busiest pools | `/onchain/networks/solana/tokens/{mint}/pools`, then `/onchain/networks/solana/pools/multi/{pools}?include_composition=true` |
 | What a wallet's holdings could be sold for | `/coins/{id}/tickers?depth=true` for listed coins; for other tokens, the pool reserves (`total_reserve_in_usd`) that `/onchain/wallets/{address}/balances` returns with each balance |
 | Size on Solana of staking tokens, yield-bearing dollars and stablecoins | `/onchain/networks/solana/tokens/multi/{mints}` (`normalized_total_supply` × `price_usd`; it matches the RPC's `getTokenSupply`, while `market_cap_usd` counts every chain) |
-| Holder count; Token check's GeckoTerminal score, holder shares, honeypot check, launchpad and launch wallet | `/onchain/networks/solana/tokens/{mint}/info` |
+| Holder count; Token check's logo, GeckoTerminal score, holder shares, honeypot check, launchpad and launch wallet | `/onchain/networks/solana/tokens/{mint}/info` |
 | Token check's largest holders and holder history | `/onchain/networks/solana/tokens/{mint}/top_holders?holders=10`, `/onchain/networks/solana/tokens/{mint}/holders_chart?days=30` (both beta) |
 | Token check's 30-day price | `/onchain/networks/solana/tokens/{mint}/ohlcv/day?currency=usd&limit=31` |
 | Token check's large trades | `/onchain/networks/solana/tokens/{mint}/trades?trading_period=7d&trade_volume_in_usd_greater_than=` (at most 300; without the size floor they cover only minutes of a busy token) |
