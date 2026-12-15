@@ -32,7 +32,10 @@ export function formatAmount(value: number): string {
   return value > 0 && value < 0.0001 ? smallAmount.format(value) : amountFormat.format(value);
 }
 
-const percentDigits = (value: number) => (Math.abs(value) < 10 ? 2 : 1);
+/** An amount moved in a trade or transfer: whole tokens from one thousand up, where decimals add nothing. */
+export const formatTokenAmount = (value: number) => formatAmount(value >= 1000 ? Math.round(value) : value);
+
+const percentDigits =(value: number) => (Math.abs(value) < 10 ? 2 : 1);
 
 /** `value` is already a percent, such as 2.5 for 2.5%. Values that round to zero print as 0.00%, never -0.00%. */
 export function formatPercent(value: number, withSign = false): string {
@@ -65,6 +68,18 @@ const dateFormat = new Intl.DateTimeFormat("en-US", { day: "numeric", month: "sh
 
 /** A calendar date in UTC, such as Mar 15, 2027. `time` is in milliseconds. */
 export const formatDate = (time: number) => dateFormat.format(time);
+
+const dateTimeFormat = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  hour: "numeric",
+  minute: "2-digit",
+  timeZone: "UTC",
+  timeZoneName: "short",
+});
+
+/** A moment in UTC, such as Dec 15, 9:22 AM UTC, so the server and browser renders match. `time` is in milliseconds. */
+export const formatDateTime = (time: number) => dateTimeFormat.format(time);
 
 export function shortAddress(address: string): string {
   return `${address.slice(0, 4)}…${address.slice(-4)}`;

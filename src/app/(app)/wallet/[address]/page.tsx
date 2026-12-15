@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { RankedBars } from "@/components/charts/RankedBars";
+import { ActivityList, type ActivityRow } from "@/components/dashboard/ActivityList";
 import { EmptyState } from "@/components/dashboard/EmptyState";
 import { ExitTable, HoldingsTable } from "@/components/dashboard/HoldingsTable";
 import { IdleTable } from "@/components/dashboard/IdleTable";
@@ -9,14 +10,16 @@ import type { Info } from "@/components/dashboard/InfoButton";
 import { Panel } from "@/components/dashboard/Panel";
 import { PnlTable } from "@/components/dashboard/PnlTable";
 import { changeTag, StatCard } from "@/components/dashboard/StatCard";
-import { RANKED_BARS_HEIGHT, STAT_CARD_HEIGHT, tableHeight } from "@/components/loading/blockHeights";
+import { ACTIVITY_LIST_HEIGHT, RANKED_BARS_HEIGHT, STAT_CARD_HEIGHT, tableHeight } from "@/components/loading/blockHeights";
 import { LoadBlock } from "@/components/loading/LoadBlock";
 import { BlockSkeleton, StatsSkeleton } from "@/components/loading/Skeletons";
 import { StageTrace } from "@/components/loading/StageTrace";
 import { StageProvider, type Stage } from "@/components/loading/Stages";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { WalletProblem } from "@/components/shell/WalletProblem";
-import { formatAmount, formatPercent, formatPrice, formatUsd } from "@/lib/format";
+import { formatAmount, formatDateTime, formatPercent, formatPrice, formatTokenAmount, formatUsd, shortAddress } from "@/lib/format";
+import { orNull } from "@/server/dataFailure";
+import { ACTIVITY_DAYS, getWalletActivity, type WalletSwap, type WalletTransfer } from "@/server/coingecko/walletActivity";
 import { getWalletPnl } from "@/server/coingecko/walletPnl";
 import { getIdleSuggestions } from "@/server/earn/idle";
 import { getHoldings, getSellableByMint, holdingsCapped, MAX_HOLDINGS, totalValueUsd, type Holding } from "@/server/holdings";
@@ -29,6 +32,7 @@ const STAGES: Stage[] = [
   { id: "idle", label: "Idle money", source: "Solwise yield finder" },
   { id: "exit", label: "Exit depth", source: "CoinGecko tickers" },
   { id: "pnl", label: "Profit and loss", source: "CoinGecko wallet profit and loss" },
+  { id: "activity", label: "Recent activity", source: "CoinGecko wallet swaps and transfers" },
 ];
 const CHART_HOLDINGS = 12;
 
@@ -69,7 +73,29 @@ const INFO = {
     method:
       "CoinGecko works this out from the wallet's swaps over all time. Tokens that arrived by transfer, airdrop or staking have no buy price, so their gains can look larger than they were.",
   },
+  swaps: {
+    about: `Every swap this wallet made on a Solana DEX in the last ${ACTIVITY_DAYS} days, newest first, with what it was worth then.`,
+    method: "From CoinGecko's onchain data. The latest 100 are shown.",
+  },
+  transfers: {
+    about: `Tokens this wallet sent or received in the last ${ACTIVITY_DAYS} days, newest first, valued at today's price.`,
+    method: "From CoinGecko's onchain data. The latest 100 are read; transfers worth under $1 are left out, and so is each token movement inside a swap listed beside it.",
+  },
 } satisfies Record<string, Info>;
+
+const swapRow = (swap: WalletSwap): ActivityRow => ({
+  id: swap.id,
+  title: `Swapped ${formatTokenAmount(swap.sold.amount)} ${swap.sold.symbol} for ${formatTokenAmount(swap.bought.amount)} ${swap.bought.symbol}`,
+  meta: formatDateTime(swap.time),
+  badge: swap.valueUsd === null ? undefined : { label: formatUsd(swap.valueUsd), tone: "neutral" },
+});
+
+const transferRow = (transfer: WalletTransfer): ActivityRow => ({
+  id: transfer.id,
+  title: `${transfer.direction === "in" ? "Received" : "Sent"} ${formatTokenAmount(transfer.moved.amount)} ${transfer.moved.symbol}`,
+  meta: `${formatDateTime(transfer.time)} · ${transfer.direction === "in" ? "from" : "to"} ${shortAddress(transfer.counterparty)}`,
+  badge: transfer.valueUsd === null ? undefined : { label: formatUsd(transfer.valueUsd), tone: transfer.direction === "in" ? "good" : "neutral" },
+});
 
 /** Value-weighted change of the holdings that have both a value and a 24h change. */
 function walletChange24h(holdings: Holding[]): number | null {
@@ -91,6 +117,7 @@ async function HoldingsSection({ params }: Pick<PageProps<"/wallet/[address]">, 
   const sellable = getSellableByMint(address);
   const withSellable = Promise.all([holdings, sellable]);
   const idle = holdings.then(getIdleSuggestions);
+  const activity = orNull(getWalletActivity(address));
 
   return (
     <StageProvider key={address} stages={STAGES}>
@@ -207,6 +234,34 @@ async function HoldingsSection({ params }: Pick<PageProps<"/wallet/[address]">, 
           {(pnl) => <PnlTable pnl={pnl} />}
         </LoadBlock>
       </Panel>
+      <div className={grid.pair}>
+        <Panel icon="ArrowsExchangeBulk" title={`Swaps, last ${ACTIVITY_DAYS} days`} info={INFO.swaps}>
+          <LoadBlock stage="activity" height={ACTIVITY_LIST_HEIGHT} load={activity}>
+            {(found) =>
+              !found ? (
+                <EmptyState icon="AlertTriangleBulk">Its swaps are unavailable right now</EmptyState>
+              ) : found.swaps.length ? (
+                <ActivityList rows={found.swaps.map(swapRow)} />
+              ) : (
+                <EmptyState icon="ArrowsExchangeBulk">No swaps in the last {ACTIVITY_DAYS} days</EmptyState>
+              )
+            }
+          </LoadBlock>
+        </Panel>
+        <Panel icon="WalletBulk" title={`Transfers, last ${ACTIVITY_DAYS} days`} info={INFO.transfers}>
+          <LoadBlock waitsFor="activity" height={ACTIVITY_LIST_HEIGHT} load={activity}>
+            {(found) =>
+              !found ? (
+                <EmptyState icon="AlertTriangleBulk">Its transfers are unavailable right now</EmptyState>
+              ) : found.transfers.length ? (
+                <ActivityList rows={found.transfers.map(transferRow)} />
+              ) : (
+                <EmptyState icon="WalletBulk">No transfers of $1 or more in the last {ACTIVITY_DAYS} days</EmptyState>
+              )
+            }
+          </LoadBlock>
+        </Panel>
+      </div>
     </StageProvider>
   );
 }

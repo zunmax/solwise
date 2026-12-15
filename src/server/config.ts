@@ -9,6 +9,9 @@ function required(name: "COINGECKO_API_KEY" | "SOLANA_RPC_URL"): string {
 export const coingeckoApiKey = () => required("COINGECKO_API_KEY");
 export const solanaRpcUrl = () => required("SOLANA_RPC_URL");
 
+/** Wrapped SOL, the mint CoinGecko's onchain data prices SOL under. */
+export const SOL_MINT = "So11111111111111111111111111111111111111112";
+
 /**
  * Public JSON-RPC endpoints of Ethereum-style chains, keyed by CoinGecko asset platform id. Each answered eth_chainId
  * and batched calls when added (12 Dec 2026). Tron is reached through its Ethereum-compatible endpoint. zkSync Era is

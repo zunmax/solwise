@@ -4,6 +4,7 @@ import { isReliable, isSteady, type FittedYield } from "@/lib/annualYield";
 import { formatDate, formatPercent } from "@/lib/format";
 import { expectedYearlyLoss } from "@/lib/impermanentLoss";
 import { LENDING_ASSETS } from "@/lib/lendingAssets";
+import { SOL_MINT } from "@/server/config";
 import { orNull } from "@/server/dataFailure";
 import { getSolanaMints } from "@/server/coingecko/listings";
 import { getOnchainTokens } from "@/server/coingecko/onchainTokens";
@@ -27,7 +28,6 @@ const MIN_LISTED_APY = 0.005;
 const DOLLAR_QUOTES = new Set(["USD", "USDC"]);
 /** A fee below this many percent shows as 0.00%. */
 const MIN_SHOWN_FEE = 0.005;
-const SOL_MINT = "So11111111111111111111111111111111111111112";
 /** Daily closes behind a pool's expected loss to price moves. */
 const LOSS_WINDOW_DAYS = 30;
 /** A staking token trading this many percent below its stake pool's value is treated like a depeg. */

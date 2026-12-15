@@ -1,8 +1,8 @@
-import { formatAmount, formatDate, formatUsd, shortAddress } from "@/lib/format";
+import { formatDate, formatDateTime, formatTokenAmount, formatUsd, shortAddress } from "@/lib/format";
 import type { CoinEvent } from "@/server/coingecko/insights";
 import type { NewsItem, Sector } from "@/server/coingecko/market";
 import type { LargeTrade } from "@/server/coingecko/tokenActivity";
-import { Badge } from "./Badge";
+import { ActivityList } from "./ActivityList";
 import { DeltaChip } from "./DeltaChip";
 import { EmptyState } from "./EmptyState";
 import styles from "./MarketLists.module.css";
@@ -24,15 +24,6 @@ export function SectorList({ sectors, empty }: { sectors: Sector[]; empty: strin
   );
 }
 
-const postedFormat = new Intl.DateTimeFormat("en-US", {
-  month: "short",
-  day: "numeric",
-  hour: "numeric",
-  minute: "2-digit",
-  timeZone: "UTC",
-  timeZoneName: "short",
-});
-
 /** Each headline links to its publisher, which owns the article. */
 export function NewsList({ items }: { items: NewsItem[] }) {
   if (!items.length) return <EmptyState icon="NewsBulk">No news yet</EmptyState>;
@@ -45,7 +36,7 @@ export function NewsList({ items }: { items: NewsItem[] }) {
               {item.title}
             </span>
             <span className={styles.meta}>
-              {item.source} · {postedFormat.format(new Date(item.postedAt))}
+              {item.source} · {formatDateTime(Date.parse(item.postedAt))}
             </span>
           </a>
         </li>
@@ -87,21 +78,14 @@ export function TradeList({ trades, symbol, floorUsd }: TradeListProps) {
         <span>Swaps of {floor} or more</span>
         <span>Value</span>
       </div>
-      <ol className={`${styles.list} ${styles.trades} scroll-list`} tabIndex={0}>
-        {trades.map((trade) => (
-          <li key={trade.id} className={styles.row}>
-            <span className={styles.main}>
-              <span className={`${styles.title} tabular`}>
-                {trade.side === "buy" ? "Bought" : "Sold"} {formatAmount(trade.amount >= 1000 ? Math.round(trade.amount) : trade.amount)} {symbol}
-              </span>
-              <span className={styles.meta}>
-                {postedFormat.format(new Date(trade.time))} · {shortAddress(trade.wallet)}
-              </span>
-            </span>
-            <Badge tone={trade.side === "buy" ? "good" : "bad"}>{formatUsd(trade.valueUsd)}</Badge>
-          </li>
-        ))}
-      </ol>
+      <ActivityList
+        rows={trades.map((trade) => ({
+          id: trade.id,
+          title: `${trade.side === "buy" ? "Bought" : "Sold"} ${formatTokenAmount(trade.amount)} ${symbol}`,
+          meta: `${formatDateTime(trade.time)} · ${shortAddress(trade.wallet)}`,
+          badge: { label: formatUsd(trade.valueUsd), tone: trade.side === "buy" ? "good" : "bad" },
+        }))}
+      />
     </figure>
   );
 }

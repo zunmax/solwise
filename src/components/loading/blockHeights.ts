@@ -27,8 +27,11 @@ export const COIN_LIST_HEIGHT = 510;
 /** MarketLists.module.css: five and a half 88px news rows. */
 export const NEWS_LIST_HEIGHT = 484;
 
-/** MarketLists.module.css: a 14px heading line and an 8px gap over five and a half 64px trade rows. */
-export const TRADE_LIST_HEIGHT = 374;
+/** ActivityList.module.css: five and a half 64px rows. */
+export const ACTIVITY_LIST_HEIGHT = 352;
+
+/** MarketLists.module.css: a 14px heading line and an 8px gap over an activity list. */
+export const TRADE_LIST_HEIGHT = 14 + 8 + ACTIVITY_LIST_HEIGHT;
 
 /** SwapFlow.module.css: two 100px windows inside the list's 1px border. */
 export const SWAP_FLOW_HEIGHT = 202;

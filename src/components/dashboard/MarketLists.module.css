@@ -36,17 +36,6 @@
   text-transform: uppercase;
 }
 
-/** A trade row is a fixed 64px, a one-line trade over its time and wallet, so five rows and half of the sixth show. */
-.trades {
-  max-height: calc(64px * 5.5);
-}
-
-.trades .row {
-  flex: none;
-  height: 64px;
-  padding: 0 6px;
-}
-
 .row {
   display: flex;
   align-items: center;
