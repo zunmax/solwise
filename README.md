@@ -10,7 +10,7 @@ Solwise is a Solana trading and risk dashboard built on the Coingecko API. It ra
 
 | Yield finder | LP planner |
 |---|---|
-| ![Yield finder: dollar options ranked by 7-day yield, with safety, exit, fees and size](docs/screenshots/yield-finder.jpg) | ![LP planner: SOL/USDC pools with fees earned against impermanent loss](docs/screenshots/lp-planner.jpg) |
+| ![Yield finder: dollar options ranked by yield, with safety, exit, fees and size](docs/screenshots/yield-finder.jpg) | ![LP planner: SOL/USDC pools with fees earned against impermanent loss](docs/screenshots/lp-planner.jpg) |
 | **Funding & basis** | **Stablecoins** |
 | ![Funding and basis: SOL funding by venue, normalised to 8 hours](docs/screenshots/funding.jpg) | ![Stablecoins: supply on all chains and on Solana, with issuer powers](docs/screenshots/stablecoins.jpg) |
 
