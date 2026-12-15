@@ -50,7 +50,7 @@ export function AddressSearch({ destination, base = "" }: { destination: Address
           spellCheck={false}
         />
       </span>
-      <button className={`${button.accent} ${button.large}`} type="submit">
+      <button className={`${button.accent} ${button.large} ${styles.go}`} type="submit">
         {form.button}
       </button>
     </form>

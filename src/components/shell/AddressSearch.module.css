@@ -1,8 +1,20 @@
+/** The field and its button share one border, with the button attached to the field's right end. */
 .form {
   display: flex;
-  align-items: center;
-  gap: 8px;
+  align-items: stretch;
   width: min(100%, 560px);
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.form:focus-within {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 14%, transparent);
 }
 
 .field {
@@ -13,17 +25,16 @@
   min-width: 0;
   height: 44px;
   padding: 0 12px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-sm);
-  background: var(--card);
-  transition:
-    border-color 150ms ease,
-    box-shadow 150ms ease;
 }
 
-.field:focus-within {
-  border-color: var(--brand);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 14%, transparent);
+/** Square where it meets the field, with a hairline between them; it does not shrink when pressed, as it is part of the field. */
+.form .go {
+  border-radius: 0;
+  box-shadow: inset 1px 0 0 color-mix(in srgb, var(--brand) 75%, #000000 25%);
+}
+
+.form .go:active {
+  transform: none;
 }
 
 .icon {
@@ -51,7 +62,7 @@
   }
 }
 
-/** The field around the input draws the focus ring, so the input's own outline would double it. */
+/** The form around the input draws the focus ring, so the input's own outline would double it. */
 .input:focus-visible {
   outline: none;
 }
@@ -61,15 +72,19 @@
   font-weight: 500;
 }
 
-/** Stacked, the field keeps its fixed height: `flex: 1` would let it shrink to its text in a column. */
+/** Stacked, the button sits under the field across its width, and the field keeps its fixed height: `flex: 1` would let
+it shrink to its text in a column. */
 @media (max-width: 520px) {
   .form {
     flex-direction: column;
-    align-items: stretch;
   }
 
   .field {
     flex: none;
+  }
+
+  .form .go {
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--brand) 75%, #000000 25%);
   }
 
   .input::placeholder {
