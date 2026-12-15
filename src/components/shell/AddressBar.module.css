@@ -28,11 +28,35 @@ form drops under the address and takes the full width. */
 .who {
   display: flex;
   flex: none;
-  flex-direction: column;
-  justify-content: center;
-  gap: 2px;
+  align-items: center;
+  gap: 12px;
   padding: 12px 20px;
   border-right: 1px solid var(--line);
+}
+
+/** Some token logos are not square; cropping keeps them round instead of stretched. */
+.logo {
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+/** Stands in for a token with no CoinGecko logo. */
+.mark {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.names {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .label {

@@ -129,7 +129,7 @@ async function TokenCheck({ searchParams }: Pick<PageProps<"/token">, "searchPar
       <PageHeader title={`${name} (${symbol})`}>
         <StageTrace />
       </PageHeader>
-      <AddressBar label="Token check" address={mint} copyLabel={`${symbol} mint`} destination="token" />
+      <AddressBar label="Token check" address={mint} copyLabel={`${symbol} mint`} destination="token" logo={{ imageUrl: info?.imageUrl ?? null, symbol }} />
       <div className={grid.stats}>
         <LoadBlock stage="safety" height={STAT_CARD_HEIGHT} load={safety}>
           {(score) => (

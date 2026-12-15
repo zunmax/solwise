@@ -2,7 +2,7 @@ import "server-only";
 
 import { cacheLife } from "next/cache";
 import { HOUR_MS } from "@/lib/units";
-import { coingecko, numberOrNull } from "./client";
+import { coingecko, coinGeckoLogo, numberOrNull } from "./client";
 
 /** A Solana DEX pool as the trending and new-pool lists show it, priced by its base token. */
 export type DexPool = {
@@ -36,9 +36,6 @@ type PoolsResponse = {
   }[];
   included?: { id: string; attributes: { address?: string; symbol?: string; name?: string; image_url?: string | null } }[];
 };
-
-/** Only logos on CoinGecko's own image host are allowed by the app's image settings; others show a plain mark. */
-const coinGeckoLogo = (url: string | null | undefined) => (url && url.startsWith("https://coin-images.coingecko.com/coins/images/") ? url : null);
 
 function toPools({ data, included = [] }: PoolsResponse): DexPool[] {
   const byId = new Map(included.map((entry) => [entry.id, entry.attributes]));

@@ -3,7 +3,7 @@ import "server-only";
 import { cacheLife } from "next/cache";
 import { chunk } from "@/lib/chunk";
 import { UpstreamError } from "@/server/http";
-import { coingecko, numberOrNull } from "./client";
+import { coingecko, coinGeckoLogo, numberOrNull } from "./client";
 
 /** CoinGecko accepts 50 addresses per `tokens/multi` request on the Analyst plan, which Solwise needs. */
 const MINTS_PER_REQUEST = 50;
@@ -76,6 +76,7 @@ type TokenInfoResponse = {
     attributes: {
       name: string;
       symbol: string;
+      image: { small: string | null } | null;
       coingecko_coin_id: string | null;
       gt_score: number | null;
       gt_verified: boolean | null;
@@ -93,6 +94,8 @@ the next 20 and everyone else, in percent, counting every wallet kind (exchanges
 export type TokenInfo = {
   name: string;
   symbol: string;
+  /** The token's logo; null when it has none on CoinGecko's image host. Unchecked unless the token is GT Verified. */
+  imageUrl: string | null;
   coinId: string | null;
   gtScore: number | null;
   verified: boolean;
@@ -115,6 +118,7 @@ export async function getTokenInfo(mint: string): Promise<TokenInfo | null> {
     return {
       name: attributes.name,
       symbol: attributes.symbol,
+      imageUrl: coinGeckoLogo(attributes.image?.small),
       coinId: attributes.coingecko_coin_id,
       gtScore: attributes.gt_score,
       verified: attributes.gt_verified === true,
