@@ -138,7 +138,8 @@ async function HoldingsSection({ params }: Pick<PageProps<"/wallet/[address]">, 
             const change = walletChange24h(items);
             const tokensUsd = totalValueUsd(items);
             const tokenCount = items.filter((holding) => !holding.isLookalike).length;
-            const tokens = `${tokenCount}${capped ? "+" : ""} ${tokenCount === 1 && !capped ? "token" : "tokens"}`;
+            const unpriced = items.filter((holding) => !holding.isLookalike && holding.valueUsd === null).length;
+            const tokens = `${tokenCount}${capped ? "+" : ""} ${tokenCount === 1 && !capped ? "token" : "tokens"}${unpriced ? ` (${unpriced} with no price, counted as $0)` : ""}`;
             /** Dust left in an emptied account is worth less than a cent, which would print as $0.00. */
             const lentUsd = Math.round(lent.valueUsd * 100) / 100;
             const lenders = lentUsd

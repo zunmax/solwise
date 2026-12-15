@@ -2,6 +2,7 @@ import "server-only";
 
 import { LENDING_ASSETS } from "@/lib/lendingAssets";
 import { getSolanaMints } from "@/server/coingecko/listings";
+import { settled } from "@/server/dataFailure";
 import { getAssetVaults } from "@/server/lending/kaminoVaults";
 import type { Exposure, Fee, Opportunity, SourceResult } from "../types";
 
@@ -15,9 +16,13 @@ function vaultFees(performance: number, management: number): Fee[] {
 
 export async function vaultSource(exposure: Exposure): Promise<SourceResult> {
   const assets = LENDING_ASSETS.filter((asset) => asset.exposure === exposure);
-  const [mints, vaults] = await Promise.all([getSolanaMints(assets.map((asset) => asset.coinId)), Promise.all(assets.map(getAssetVaults))]);
-  const rows = assets.flatMap((asset, index) =>
-    vaults[index].map(
+  const [mints, vaults] = await Promise.all([
+    getSolanaMints(assets.map((asset) => asset.coinId)),
+    Promise.all(assets.map((asset) => settled(getAssetVaults(asset)))),
+  ]);
+  const rows = assets.flatMap((asset, index) => {
+    const read = vaults[index];
+    return (read.status === "ok" ? read.value : []).map(
       (vault): Opportunity => ({
         id: `vault-${vault.address}`,
         kind: "vault",
@@ -38,7 +43,7 @@ export async function vaultSource(exposure: Exposure): Promise<SourceResult> {
         marketExposed: false,
         address: vault.address,
       }),
-    ),
-  );
-  return { rows };
+    );
+  });
+  return { rows, unavailable: assets.filter((_, index) => vaults[index].status === "unavailable").map((asset) => `Kamino vaults for ${asset.label}`) };
 }

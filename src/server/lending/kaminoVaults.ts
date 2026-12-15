@@ -62,12 +62,14 @@ async function getVaultMetrics(addresses: string[]): Promise<VaultMetrics[]> {
 
 const percent = (fraction: string) => Number(fraction) * 100;
 
-/** Live curated vaults that take this token, at least as large as the lending markets shown, best current APY first. */
+/** Live curated vaults that take this token, at least as large as the lending markets shown, best current APY first.
+Vaults cannot be sized without the token's mint and a fresh price, so either missing is a failed read, not "no vaults". */
 export async function getAssetVaults(asset: LendingAsset): Promise<CuratedVault[]> {
   const [mints, prices, vaults] = await Promise.all([getSolanaMints([asset.coinId]), getFreshPrices([asset.coinId]), getLiveVaults()]);
   const mint = mints[asset.coinId];
   const priceUsd = prices[asset.coinId]?.usd;
-  if (!mint || priceUsd === undefined) return [];
+  if (!mint) throw new Error(`No Solana mint listed for ${asset.label}`);
+  if (priceUsd === undefined) throw new Error(`No fresh price for ${asset.label}`);
   const forAsset = vaults.filter((vault) => vault.state.tokenMint === mint);
   const metrics = new Map((await getVaultMetrics(forAsset.map((vault) => vault.address))).map((entry) => [entry.kvault, entry]));
   return forAsset

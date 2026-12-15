@@ -86,8 +86,10 @@ export async function scoreOpportunities({ rows: chosen, incidents, unavailable 
       }
       const cappedUnscored = underlying.find((entry) => entry.safety.score === null && entry.safety.cap);
       if (cappedUnscored) return { ...row, safety: notScored(`${cappedUnscored.label}: ${cappedUnscored.safety.cap}`), scoredBy: null };
-      const weakest = underlying.filter((entry) => entry.safety.score !== null).sort((a, b) => a.safety.score! - b.safety.score!)[0];
-      return weakest ? { ...row, safety: weakest.safety, scoredBy: weakest.label } : { ...row, safety: notScored(null), scoredBy: null };
+      /** One unscored token means the weakest is unknown, so the row is not scored rather than taking another token's score. */
+      if (!underlying.length || underlying.some((entry) => entry.safety.score === null)) return { ...row, safety: notScored(null), scoredBy: null };
+      const weakest = underlying.toSorted((a, b) => a.safety.score! - b.safety.score!)[0];
+      return { ...row, safety: weakest.safety, scoredBy: weakest.label };
     })
     .sort((a, b) => (rankingYield(b) ?? -Infinity) - (rankingYield(a) ?? -Infinity));
   return { rows, unavailable };

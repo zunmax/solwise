@@ -1,12 +1,15 @@
 import "server-only";
 
+import type { PricePoint } from "@/lib/annualYield";
 import type { SafetyInputs } from "@/lib/safety";
 import { worstGapBelowTrend } from "@/lib/priceStability";
+import { DAY_MS } from "@/lib/units";
 import { orNull, settled } from "@/server/dataFailure";
 import { getCoinDetails } from "@/server/coingecko/coinDetails";
 import { getDailyPrices, getTradingDays } from "@/server/coingecko/history";
 import { getDollarStablecoinIds } from "@/server/coingecko/listings";
 import { getOnchainTokens, getTokenHolders, type OnchainToken } from "@/server/coingecko/onchainTokens";
+import { getFreshPrices } from "@/server/coingecko/prices";
 import { getPoolSides, getTokenPoolAddresses, type PoolSides } from "@/server/lp/pools";
 import { getLiquidStakingTokens } from "@/server/staking/liquidStaking";
 import { getYieldDollars } from "@/server/staking/yieldDollars";
@@ -54,7 +57,7 @@ async function getMarketInputs(unique: string[]) {
   const tokens = await getOnchainTokens(unique);
   const valuationOf = await getValuations(tokens);
   const coinIds = [...new Set(unique.flatMap((mint) => tokens[mint]?.coinId ?? []))];
-  const [details, tradingDays, histories] = await Promise.all([
+  const [details, tradingDays, histories, fresh] = await Promise.all([
     Promise.all(coinIds.map((coinId) => settled(getCoinDetails([coinId])))),
     Promise.all(coinIds.map((coinId) => settled(getTradingDays(coinId)))),
     Promise.all(
@@ -64,8 +67,17 @@ async function getMarketInputs(unique: string[]) {
         return coinId && valuation !== "market" ? settled(getDailyPrices(coinId, STABILITY_WINDOW_DAYS, valuation)) : null;
       }),
     ),
+    orNull(getFreshPrices(coinIds.filter((coinId) => unique.some((mint) => tokens[mint]?.coinId === coinId && valuationOf(mint) === "usd")))),
   ]);
-  return { tokens, valuationOf, coinIds, details, tradingDays, histories };
+  return { tokens, valuationOf, coinIds, details, tradingDays, histories, fresh };
+}
+
+/** A dollar token's daily history plus today's fresh price, so a depeg that starts today counts before CoinGecko adds
+the day's point. Staking tokens are checked live against their stake pool instead (sources/staking.ts). */
+function withLatestPrice(history: PricePoint[], coinId: string, valuation: Valuation, fresh: Record<string, { usd: number }> | null): PricePoint[] {
+  const usd = fresh?.[coinId]?.usd;
+  const last = history.at(-1);
+  return valuation !== "usd" || usd === undefined || !last ? history : [...history, { time: last.time + DAY_MS, price: usd }];
 }
 
 /** The busiest pools of each token, how much sits on each side, the tokens on their other side, and whose list failed. */
@@ -81,7 +93,7 @@ CoinGecko does not track gets nulls for its market figures. Market data and exit
 since neither needs the other. */
 export async function getSafetyInputs(mints: string[]): Promise<Record<string, SafetyInputs>> {
   const unique = [...new Set(mints)];
-  const [{ tokens, valuationOf, coinIds, details, tradingDays, histories }, { sides, poolTokens, poolListFailed }, holders, powers] =
+  const [{ tokens, valuationOf, coinIds, details, tradingDays, histories, fresh }, { sides, poolTokens, poolListFailed }, holders, powers] =
     await Promise.all([
       getMarketInputs(unique),
       getExitInputs(unique),
@@ -109,10 +121,16 @@ export async function getSafetyInputs(mints: string[]): Promise<Record<string, S
       const marketCapUsd = token?.marketCapUsd ?? detail?.marketCapUsd ?? null;
       const history = histories[index];
       const holderCount = holders[index];
+      const valuation = valuationOf(mint);
       return [
         mint,
         {
-          priceGap: valuationOf(mint) === "market" ? "market" : history?.status === "ok" ? worstGapBelowTrend(history.value) : null,
+          priceGap:
+            valuation === "market"
+              ? "market"
+              : history?.status === "ok" && coinId
+                ? worstGapBelowTrend(withLatestPrice(history.value, coinId, valuation, fresh))
+                : null,
           ...exitFor(mint, sides, marketCapUsd, poolTokens),
           marketCapUsd,
           ageDays: coinId ? (daysById[coinId] ?? null) : null,

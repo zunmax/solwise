@@ -139,7 +139,9 @@ async function readCodeChain(chain: string, contract: string): Promise<string[]>
     const next: string[] = [];
     queue.forEach((_, index) => {
       const [code, implementationCall, ...slots] = replies.slice(index * perAddress, (index + 1) * perAddress);
-      if (code && code !== "0x") codes.push(code.toLowerCase());
+      /** `eth_getCode` answers "0x" for an address without code, so no result at all is an RPC error, not "no contract". */
+      if (code === null) throw new Error(`${chain} RPC returned no code for ${queue[index]}`);
+      if (code !== "0x") codes.push(code.toLowerCase());
       if (code?.toLowerCase().startsWith(MINIMAL_PROXY_PREFIX)) next.push("0x" + code.slice(22, 62).toLowerCase());
       for (const word of [implementationCall, ...slots]) {
         const found = addressFromWord(word);
