@@ -27,9 +27,9 @@ export type PerpTicker = {
   basisPercent: number | null;
   /** Price of one contract in its quote currency. Some contracts cover 1,000 tokens. */
   perpPrice: number | null;
-  /** USD as CoinGecko reports it. Several venues come out at about half their own figure. */
-  openInterestUsd: number;
-  volume24hUsd: number;
+  /** USD as CoinGecko reports it, null where it reports none. Several venues come out at about half their own figure. */
+  openInterestUsd: number | null;
+  volume24hUsd: number | null;
 };
 
 /** CoinGecko's `basis` is (index − last) / last, so its sign is the reverse of the usual premium. The perp price and the
@@ -81,7 +81,7 @@ export async function getPerpTickers(coinId: string): Promise<PerpTicker[]> {
       symbol: row.symbol,
       fundingRate: row.funding_rate!,
       ...readBasis(row.index, row.basis),
-      openInterestUsd: row.open_interest ?? 0,
-      volume24hUsd: row.volume_24h ?? 0,
+      openInterestUsd: row.open_interest ?? null,
+      volume24hUsd: row.volume_24h ?? null,
     }));
 }

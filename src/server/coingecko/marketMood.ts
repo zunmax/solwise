@@ -18,8 +18,9 @@ type GlobalMarket = {
   /** Percent over the last 24 hours. */
   change24h: number;
   volumeUsd: number;
-  btcDominance: number;
-  ethDominance: number;
+  /** Percent of the whole market's value; null when CoinGecko leaves the coin out of `market_cap_percentage`. */
+  btcDominance: number | null;
+  ethDominance: number | null;
   fearGreed: { value: number; sentiment: Sentiment } | null;
 };
 
@@ -47,8 +48,8 @@ export async function getGlobalMarket(): Promise<GlobalMarket> {
     marketCapUsd: data.total_market_cap.usd,
     change24h: data.market_cap_change_percentage_24h_usd,
     volumeUsd: data.total_volume.usd,
-    btcDominance: data.market_cap_percentage.btc ?? 0,
-    ethDominance: data.market_cap_percentage.eth ?? 0,
+    btcDominance: data.market_cap_percentage.btc ?? null,
+    ethDominance: data.market_cap_percentage.eth ?? null,
     fearGreed: data.fear_and_greed_index ?? null,
   };
 }

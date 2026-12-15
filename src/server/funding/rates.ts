@@ -15,8 +15,8 @@ export type FundingRow = {
   /** Yearly rate in percent if funding stayed where it is. */
   apr: number;
   basisPercent: number | null;
-  openInterestUsd: number;
-  volume24hUsd: number;
+  openInterestUsd: number | null;
+  volume24hUsd: number | null;
 };
 
 /** Every market whose funding interval is confirmed, with its rate on one shared period and over a year; largest open interest first. */
@@ -41,13 +41,13 @@ export function fundingRows(tickers: PerpTicker[], intervals: Record<string, num
         },
       ];
     })
-    .sort((a, b) => b.openInterestUsd - a.openInterestUsd);
+    .sort((a, b) => (b.openInterestUsd ?? -1) - (a.openInterestUsd ?? -1));
 }
 
-/** The average rate per shared period across one or more markets, weighted by each market's open interest. When no
-market reports any, each counts the same, so the average is never a false zero. */
+/** The average rate per shared period across one or more markets, weighted by each market's open interest; a market
+reporting none adds no weight. When no market reports any, each counts the same, so the average is never a false zero. */
 export function weightedFundingRate(rows: FundingRow[]): number {
-  const weight = rows.reduce((sum, row) => sum + row.openInterestUsd, 0);
-  if (weight) return rows.reduce((sum, row) => sum + row.ratePerPeriod * row.openInterestUsd, 0) / weight;
+  const weight = rows.reduce((sum, row) => sum + (row.openInterestUsd ?? 0), 0);
+  if (weight) return rows.reduce((sum, row) => sum + row.ratePerPeriod * (row.openInterestUsd ?? 0), 0) / weight;
   return rows.reduce((sum, row) => sum + row.ratePerPeriod, 0) / rows.length;
 }

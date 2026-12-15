@@ -55,8 +55,8 @@ export function FundingTable({ rows, periodHours }: { rows: FundingRow[]; period
                 </div>
               </td>
               <td>{row.basisPercent === null ? <span className={table.muted}>None</span> : formatRate(row.basisPercent)}</td>
-              <td>{formatUsd(row.openInterestUsd)}</td>
-              <td>{formatUsd(row.volume24hUsd)}</td>
+              <td>{row.openInterestUsd === null ? <span className={table.muted}>Not reported</span> : formatUsd(row.openInterestUsd)}</td>
+              <td>{row.volume24hUsd === null ? <span className={table.muted}>Not reported</span> : formatUsd(row.volume24hUsd)}</td>
             </tr>
           ))}
         </tbody>

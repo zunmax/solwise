@@ -15,7 +15,7 @@ export type DexPool = {
   imageUrl: string | null;
   priceUsd: number | null;
   change24h: number | null;
-  volume24hUsd: number;
+  volume24hUsd: number | null;
   reserveUsd: number | null;
   /** Hours since the pool opened, as of when the list was read; the list is cached for minutes, not hours. */
   ageHours: number;
@@ -55,7 +55,7 @@ function toPools({ data, included = [] }: PoolsResponse): DexPool[] {
       imageUrl: coinGeckoLogo(base?.image_url),
       priceUsd: numberOrNull(attributes.base_token_price_usd),
       change24h: numberOrNull(attributes.price_change_percentage.h24),
-      volume24hUsd: numberOrNull(attributes.volume_usd.h24) ?? 0,
+      volume24hUsd: numberOrNull(attributes.volume_usd.h24),
       reserveUsd: numberOrNull(attributes.reserve_in_usd),
       ageHours: (now - Date.parse(attributes.pool_created_at)) / HOUR_MS,
     };

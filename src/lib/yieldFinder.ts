@@ -73,4 +73,4 @@ export const SAFE_LEVEL = RISK_LEVELS[0];
 export const rankingYield = (row: { apy: number | null; apy7d: number | null }) => row.apy7d ?? row.apy;
 
 export const SAFETY_METHOD =
-  "Solwise's own score for the token you end up holding. It looks at how steady its price was, how easy it is to sell, its size and age, how many people hold it, and whether its issuer can freeze or take tokens. It does not cover bugs or hacks in the platform itself.";
+  "Solwise's own score for the token you end up holding. It looks at how steady its price was, how easy it is to sell, its size and age, how many people hold it, and whether its issuer can freeze, pause or take tokens. A CoinGecko warning notice lowers it, a depeg or pause caps it at 20%, and a token whose data could not be read is not scored. It does not cover bugs or hacks in the platform itself.";

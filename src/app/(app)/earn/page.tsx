@@ -47,7 +47,7 @@ const INFO = {
   count: {
     about: "How many options match, and how much money sits in them on Solana.",
     method:
-      "Safe needs a safety score of 75% or more, at least $10M in it, and money free to leave. Balanced needs 55% or more, or no score and no warning, and at least $1M. Everything shows all, warnings included.",
+      "Safe needs a safety score of 75% or more, at least $10M in it, and money free to leave: $1M or more free to withdraw or to sell into, and not nearly all lent out. It also leaves out curated vaults, fixed-yield tokens, isolated markets and positions exposed to price moves. Balanced needs 55% or more, or no score and no warning, and at least $1M. Everything shows all, warnings included.",
   },
   table: {
     about: "Every way to earn with this kind of token on Solana, highest yield first. Open an option to see its safety and details.",

@@ -146,9 +146,10 @@ export default function MoodPage() {
                 icon="CirclePercentageBulk"
                 title="Dominance"
                 info={INFO.dominance}
-                value={formatPercent(global.btcDominance)}
+                value={global.btcDominance === null ? undefined : formatPercent(global.btcDominance)}
                 unit="Bitcoin"
-                sentence={`Bitcoin's share of the whole crypto market's value. Ether's share is ${formatPercent(global.ethDominance)}.`}
+                empty="Not reported"
+                sentence={`Bitcoin's share of the whole crypto market's value.${global.ethDominance === null ? "" : ` Ether's share is ${formatPercent(global.ethDominance)}.`}`}
               />
             </div>
           )}
@@ -187,7 +188,7 @@ export default function MoodPage() {
       <div className={grid.pair}>
         <Panel icon="FlameBulk" title="Hot on Solana DEXs" info={INFO.hotPools}>
           <LoadBlock stage="dex" height={COIN_LIST_HEIGHT} load={hotPools}>
-            {(pools) => <CoinList coins={pools.map((pool) => poolRow(pool, `${pool.dex} · ${formatUsd(pool.volume24hUsd)} traded in 24h`))} />}
+            {(pools) => <CoinList coins={pools.map((pool) => poolRow(pool, pool.volume24hUsd === null ? pool.dex : `${pool.dex} · ${formatUsd(pool.volume24hUsd)} traded in 24h`))} />}
           </LoadBlock>
         </Panel>
         <Panel icon="Clock" title="New Solana pools" info={INFO.newPools}>

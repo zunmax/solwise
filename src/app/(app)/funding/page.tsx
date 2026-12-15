@@ -62,7 +62,7 @@ const INFO = {
     about:
       "Each market side by side. The bar grows right when longs pay and left when shorts pay. Basis is how far the perp trades from its index price.",
     method:
-      "Payment times come from Binance, Bybit, OKX, Gate, Bitget and WhiteBIT; Hyperliquid and dYdX pay every hour. Other venues are left out, because their rates cannot be compared.",
+      "Payment times come from Binance, Bybit, OKX, Gate, Bitget and WhiteBIT; Hyperliquid, dYdX, Phoenix and Pacifica pay every hour. Other venues are left out, because their rates cannot be compared.",
   },
   openInterestChart: {
     about: "Where this coin's open perp positions sit, summed per venue.",
@@ -151,19 +151,24 @@ async function Monitor({ searchParams }: Pick<PageProps<"/funding">, "searchPara
         <LoadBlock stage="perps" height={STAT_CARD_HEIGHT} load={tickers}>
           {(perps) => {
             const venues = new Set(perps.map((perp) => perp.exchangeId)).size;
+            const openInterest = perps.flatMap((perp) => (perp.openInterestUsd === null ? [] : [perp.openInterestUsd]));
+            const volume = perps.flatMap((perp) => (perp.volume24hUsd === null ? [] : [perp.volume24hUsd]));
+            const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
             return (
               <StatCard
                 icon="Stack2Bulk"
                 title="Open interest"
                 term="openInterest"
                 info={INFO.openInterest}
-                value={perps.length ? formatUsd(perps.reduce((sum, perp) => sum + perp.openInterestUsd, 0)) : undefined}
+                value={openInterest.length ? formatUsd(sum(openInterest)) : undefined}
                 unit="open"
                 tag={perps.length ? { label: `${venues} ${venues === 1 ? "venue" : "venues"}`, tone: "neutral" } : undefined}
-                empty="No open bets found"
+                empty={perps.length ? "Not reported" : "No open bets found"}
                 sentence={
                   perps.length
-                    ? `The value of all open ${coin.label} perp bets. ${formatUsd(perps.reduce((sum, perp) => sum + perp.volume24hUsd, 0))} traded in the last 24 hours.`
+                    ? `The value of all open ${coin.label} perp bets${openInterest.length < perps.length ? " on the markets that report it" : ""}.${
+                        volume.length ? ` ${formatUsd(sum(volume))} traded in the last 24 hours.` : ""
+                      }`
                     : `CoinGecko lists no ${coin.label} perpetual market right now.`
                 }
               />
@@ -253,7 +258,9 @@ async function Monitor({ searchParams }: Pick<PageProps<"/funding">, "searchPara
           <LoadBlock waitsFor="perps" height={RANKED_BARS_HEIGHT} fit="fill" load={tickers}>
             {(perps) => {
               const byVenue = new Map<string, number>();
-              for (const perp of perps) byVenue.set(perp.venue, (byVenue.get(perp.venue) ?? 0) + perp.openInterestUsd);
+              for (const perp of perps) {
+                if (perp.openInterestUsd !== null) byVenue.set(perp.venue, (byVenue.get(perp.venue) ?? 0) + perp.openInterestUsd);
+              }
               const venues = [...byVenue.entries()].sort((a, b) => b[1] - a[1]).slice(0, VENUES_CHARTED);
               if (!venues.length) return <EmptyState icon="ListBulk">No open interest reported</EmptyState>;
               return (

@@ -177,9 +177,11 @@ export default function OverviewPage() {
                 <Badge tone={SENTIMENT[global.fearGreed.sentiment].tone}>{SENTIMENT[global.fearGreed.sentiment].label}</Badge>
               </span>
             )}
-            <span className={styles.pill}>
-              Bitcoin&apos;s share <b className="tabular">{formatPercent(global.btcDominance)}</b>
-            </span>
+            {global.btcDominance !== null && (
+              <span className={styles.pill}>
+                Bitcoin&apos;s share <b className="tabular">{formatPercent(global.btcDominance)}</b>
+              </span>
+            )}
           </div>
         )}
       </LoadBlock>
@@ -240,7 +242,13 @@ export default function OverviewPage() {
                 <GoalFigure
                   value={total ? `${countPowers(byCoin, "canFreeze", "yes")} of ${total}` : "None"}
                   unit={total ? "can" : undefined}
-                  note={total ? "Large stablecoins on Solana whose issuer can freeze them, read from the chain." : "No stablecoin on Solana could be read."}
+                  note={
+                    total
+                      ? `Large stablecoins on Solana whose issuer can freeze them, read from the chain.${
+                          countPowers(byCoin, "canFreeze", "unknown") ? ` ${countPowers(byCoin, "canFreeze", "unknown")} could not be checked.` : ""
+                        }`
+                      : "No stablecoin on Solana could be read."
+                  }
                 />
               </GoalCard>
             );
