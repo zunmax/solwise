@@ -1,4 +1,4 @@
-/** Ingot Icons from the Loopo design system by Ingot UI (MIT), redrawn from Tabler Icons (MIT); notices are in
+/** Icons from the Loopo design system by Ingot UI (MIT) and from Tabler Icons (MIT); notices are in
 THIRD_PARTY_LICENSES.md. Each entry is the icon's inner SVG markup, drawn on a 24px grid. */
 const ICONS = {
   Activity: "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 12h4l3 8l4 -16l3 8h4\" /></g>",

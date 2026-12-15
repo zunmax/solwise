@@ -143,7 +143,7 @@ Pages call the server modules in `src/server` directly; there is no JSON API. Th
 
 The look follows the open-source Loopo dashboard design system by Ingot UI (MIT): the sidebar on a grey page, every page in one white sheet, Loopo's bar, line and ranked-list charts, and its dropdowns. The accent is CoinGecko's brand green `#4BCC00` and the font is Plus Jakarta Sans. Colors, radii and dark-mode values are CSS variables in `src/app/globals.css`.
 
-- **Icons** are Ingot Icons, the Tabler-derived set Loopo ships, copied into `src/components/icons/Icon.tsx`. The arrow, book, bulb, clock, play, plant, scale, sun, moon and desktop icons come straight from Tabler Icons in the same style.
+- **Icons** are the Tabler-derived icons Loopo ships, copied into `src/components/icons/Icon.tsx`. The arrow, book, bulb, clock, menu, play, plant, scale, sun, moon and desktop icons come straight from Tabler Icons in the same style; the translucent fills of the book, bulb, plant and scale icons were drawn for Solwise. Nothing comes from Ingot UI's separately licensed icon library.
 - **Landing motion:**
   - Opening: every load of the landing page starts behind a green card (`Opening`, CSS only, so it plays before any script): "solwise", then the Yield finder, LP planner and Funding & basis with their icons, then Sol, each fading in and out about half a second apart; at 2.5s the card slides up off the screen. `SmoothScroll` holds scrolling until the slide-up has ended, so the page is at its top when the card lifts. With reduced motion the card is not shown.
   - Sky: the hero sits on a rounded panel inset from the window (`SkyGround`), layered in CSS: a pale green base, cloud puffs round the edges, four blurred corner glows in green, mint and blue, a green glow along the floor, a clear patch behind the headline and a fine SVG-noise grain. Dark mode swaps in night shades.
@@ -367,3 +367,7 @@ flowchart LR
 - **Panels must not swallow cancelled renders.** `rethrowUnlessDataFailure` lets Next.js errors and aborted cache fills through, so an aborted prerender is never saved as "unavailable".
 - **The request limit is counted per server instance**, so several instances each allow the full 60 checks a minute. A visitor is told apart by the last address in `x-forwarded-for`, the one the nearest proxy added, because earlier ones can be written by the visitor. That assumes exactly one trusted proxy in front of the app; behind two, every visitor would share the inner proxy's address and its limit.
 - **Saved choices live in `localStorage`** (theme, learning preferences, the last visit), read and written through `src/lib/storage.ts`. Where the visitor blocks site data, reading gives nothing and writing is skipped, so the pages still work and the choice is simply not kept.
+
+## License
+
+Solwise is released under the MIT License; see `LICENSE`. It includes work from Loopo by Ingot UI, Tabler Icons and Fabric Kit, all under MIT, whose notices are kept in `THIRD_PARTY_LICENSES.md` with notes on the fonts, the CoinGecko marks and the npm packages. Market data comes from the CoinGecko API under CoinGecko's terms and is credited wherever it is shown.
