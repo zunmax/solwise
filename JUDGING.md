@@ -48,7 +48,7 @@ Solwise is entered in the Trading & Financial Markets track of "Long Tail", by C
 | Criterion | Solwise |
 | --- | --- |
 | Usefulness | Beginners learn DeFi in plain words, yield hunters compare every Solana platform on one list, LPs compare pools for one pair, and traders check funding and any token. |
-| CoinGecko data at work | See the endpoint table below: each figure names the endpoint behind it, and [what I found in live data](#-what-i-found-in-live-data) shows the checks CoinGecko data made possible. |
+| CoinGecko data at work | The [endpoint table](#-every-coingecko-endpoint) names the endpoint behind each figure, and [what I found in live data](#-what-i-found-in-live-data) shows the checks CoinGecko data made possible. |
 | Execution: a judge can run it from the README | Open [trysolwise.xyz](https://trysolwise.xyz), or one clone, `pnpm install`, a `.env` with two values and `pnpm dev`. See the [walkthrough](#-five-minute-walkthrough). |
 | Solana integration | Issuer powers, pool fees, stake pool rates, Hylo's state and JLP fees are read from Solana accounts, and any wallet can be read by address. |
 | Design and demo | Light and dark themes, phone layouts, panels that load one by one with a loader the same size as the content, an info button on every card explaining its numbers, and a 2 minute 41 second [demo video](https://youtu.be/OWMqQJM5ZZA). |
@@ -58,14 +58,14 @@ Solwise is entered in the Trading & Financial Markets track of "Long Tail", by C
 
 ## ⏰ Five-minute walkthrough
 
-Open the live app at [trysolwise.xyz](https://trysolwise.xyz), or set up as in the README's [Run it locally](README.md#run-it-locally): Node.js 22.19 or newer, pnpm 10, a CoinGecko key on the Analyst plan or higher (the hackathon's complimentary key works) and a Solana mainnet RPC URL. Then open http://localhost:3000, choose **Open Solwise**, answer the first-visit question, and try these:
+Open the live app at [trysolwise.xyz](https://trysolwise.xyz). To run it yourself instead, set up as in the README's [Run it locally](README.md#run-it-locally) (Node.js 22.19 or newer, pnpm 10, a CoinGecko key on the Analyst plan or higher, which the hackathon's complimentary key covers, and a Solana mainnet RPC URL) and open http://localhost:3000. Then choose **Open Solwise**, answer the first-visit question, and try these:
 
 1. **Overview** (`/overview`): five goal cards with today's figures, such as the safest way to earn on dollars and how many stablecoins on Solana can be frozen.
 2. **Yield finder** (`/earn?exposure=dollar`): change the risk level in the sentence at the top, open a row for its safety breakdown, then **Weigh up** two options side by side.
 3. **LP planner** (`/lp`): pick a pair, a deposit and a price range, and compare each pool's fees with its impermanent loss.
 4. **Token check** (`/token?mint=JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN`, Jupiter's JUP): whether it can be frozen, who holds it, its large trades and its safety score. Paste a second mint in the last panel to weigh the two.
 5. **Funding & basis** (`/funding`): SOL funding across venues on one 8-hour period, and whether bets are opening or closing.
-6. **Holdings and Loans** (`/wallet`): paste any Solana wallet address for its value, idle money, token risks and profit and loss, then **Loans** for its Kamino and Jupiter Lend loans with their health and cushion.
+6. **Holdings and Loans** (`/wallet`): paste any Solana wallet address for its value, idle money, token risks and profit and loss. Then open **Loans** and paste an address there for its Kamino and Jupiter Lend loans with their health and cushion; each page starts empty, so a wallet never carries over.
 7. **Learn** (`/learn`): open a topic, then a lesson such as "What a yield is" with its coin jar playground.
 
 The theme and learning mode are switched at the bottom of the sidebar. Every page title has a line that lists each load and the sources behind it.
@@ -143,11 +143,11 @@ Every card and panel has an info button that explains what it shows and how its 
 
 ## 🔗 What Solwise reads on Solana
 
-- Holdings and loans are read for a Solana wallet.
-- Freeze, mint, pause and permanent delegate (take back) authorities are read from each token's mint account, including Token-2022 extensions. They feed the stablecoin issuer matrix, the wallet's freezable count and the controls part of the yield finder's safety score.
+- Freeze, mint, pause and permanent delegate (take back) authorities are read from each token's mint account, including Token-2022 extensions. They feed Token check, the stablecoin issuer matrix, a wallet's freezable count and the controls part of the safety score.
 - LP fee rates and protocol cuts are read from each pool account (Orca Whirlpool and legacy, Raydium CLMM, CPMM and AMM v4, Meteora DLMM, DAMM v1 and v2), with Raydium's fee config read from a second account. They set the fee APR of every pool in the LP planner and the yield finder.
 - Hylo's state is decoded from its program accounts in three rounds of `getMultipleAccounts` (`src/server/hylo/state.ts`): the exchange, token mints, pool config and collateral registry; then each collateral pair, its mint and leveraged token, and the LST headers; then the collateral vaults, the LST stake pools and the Earn Pool's hyUSD account. This gives collateral ratios, leveraged-token backing and the protocol pause that caps every Hylo-minted token's score.
 - Lending, vault, fixed-yield and JLP figures come from the Solana programs' own public APIs (Kamino, Jupiter Lend, Save, Project 0, Exponent, Jupiter Perps), and every position is matched to its Solana mint.
+- Any Solana wallet is read by its address: its balances through CoinGecko, each token's issuer powers from the chain as above, and its loans through Kamino's and Jupiter Lend's APIs.
 
 <img src="assets/divider.svg" width="100%" alt="">
 
@@ -194,6 +194,10 @@ flowchart LR
 | `src/server/loans` | Kamino and Jupiter Lend loans in one shared shape. |
 | `src/server/tokenPowers` | Who can freeze, take back, pause or mint a token, read from the chain. |
 | `src/server/holdings.ts`, `src/server/stablecoins.ts` | Combine the sources above. |
+| `src/server/http.ts`, `solanaRpc.ts`, `config.ts`, `dataFailure.ts`, `requestLimit.ts` | Shared server plumbing: JSON reads with deadlines and retries, batched Solana RPC reads, the two environment values and the EVM endpoints, turning a failed read into "unavailable", and the per-visitor request limit. |
+| `src/components/ui` | Shared controls and effects: the planner sentences' menus (`LinkSelect`, `SearchSelect`, `AmountSelect`), the button styles, the cloth-drop hook, the dither bars and background, and the animation loop. |
+| `src/components/icons` | `Icon.tsx`: every icon the app uses, from Loopo and Tabler Icons. |
+| `src/vendor/fabric-kit` | Fabric Kit's cloth-drop and dither scripts, copied unchanged (MIT). |
 | `src/lib` | Calculations and constants shared by the server and the browser: formatting, chart scales, impermanent loss, the LP plan, yield fitting, price stability, the safety score, the yield finder's choices, pairs, coins and lending assets on offer. |
 
 Cache times are in `next.config.ts`.
@@ -213,13 +217,13 @@ How each section works, how its numbers are worked out, and the design rules eve
 | `/lp?pair=&deposit=&range=&days=` LP planner | Orca, Raydium and Meteora pools for a pair, each with its onchain fee, past fees earned, impermanent loss and net result for a deposit made 30, 90 or 180 days ago. Fees share each day's volume by the pool's reserve today with the deposit added, so a deposit never earns more than the pool paid. Impermanent loss in dollars is the loss fraction times what holding the starting tokens would be worth after the move (`impermanentLossUsd`), the same figure the Learn playground shows. |
 | `/funding?coin=` Funding & basis | Perp funding per venue on one 8-hour period and per year, basis against index, open interest by venue, perps against spot, and whether bets are opening or closing: open interest's 1- and 24-hour change beside the price's 24-hour move, read as new longs, new shorts, shorts closing, longs closing or holding steady (under 1% either way). |
 | `/earn?exposure=&risk=` Yield finder | Every way to earn on Solana with one exposure (dollar, SOL, BTC, mixed) at a risk level (`safe`, `balanced`, `all` for Everything), highest yield first: lending markets, Kamino curated vaults, liquid staking, yield-bearing dollars, DEX pools, Exponent fixed yield, JLP and Hylo's Earn Pool. Each row has its yield with its basis and rewards, safety score, exit, fees, size and its platform's TVL. Platforms are listed by CoinGecko TVL, then the latest 30 events across them (CoinGecko's notes on each platform token, such as an exploit or a paused market). |
-| `/earn/{exposure}/{id}` Option | One option's yield, exit, safety breakdown, fees, 90-day price, its platform's detail (every market for a lent token, a vault's history, a PT market, the JLP basket, or Hylo's collateral pools, leveraged tokens and LST rates) and its platform's events. Hylo, Exponent and Project 0 have no token on CoinGecko, so they have no events. |
+| `/earn/{exposure}/{id}` Option | One option's yield, exit, safety breakdown, fees, 90-day price, its platform's detail (every market for a lent token, a vault's history, a PT market, the JLP basket, or Hylo's collateral pools, leveraged tokens and LST rates) and its platform's events. An option whose platform has no token on CoinGecko linked to it (Hylo, Exponent, Project 0, and the liquid staking and yield-bearing dollar rows) shows no events and says why. |
 | `/earn/weigh?exposure=&a=&b=` Weigh up | Two yield options with the same exposure side by side: each one's yield and safety band, the trade-off of choosing the first over the second, and a point-by-point list (yield, safety score, getting out, money in it, share paid in rewards, warnings) where a small balance beam tips toward the option each point favours. The points are not added up into a winner. Opens on SOL, comparing the highest yield with the safest option. |
 | `/earn/grow?option=&amount=&hold=` Grow | What an amount in a liquid staking token or a yield-bearing dollar did over every real stretch of 1, 3, 6 or 12 months in its price history: the latest stretch, which ends today, the worst and the best, and every stretch on one chart by its start day. Lending, vaults and pools have no price history of their own, so they are not listed. |
 | `/token?mint=` Token check | Any Solana token by its mint address (the app never fills one in): Solwise's safety score and its breakdown, plain facts (can it be frozen, can more be made, can it be taken back, can it be sold, are its details verified, launchpad progress, the launch wallet's share), holders with the top 10's share, price with GeckoTerminal's score, the daily price over 30 days, large trades over 7 days (swaps of at least 1% of a day's volume, kept between $10,000 and $1,000,000), the all-time high and low with the share of the full supply trading today, buys against sells over 6 and 24 hours, the 10 largest holders, the holder count over 30 days and CoinGecko's recent events on the token. Pasting a second token (`&vs=`) weighs the two point by point, with the same balance beams as Weigh up and no overall winner. Pool rows on Market mood open here. |
 | `/stablecoins` | Supply across all chains and on Solana (Solana mint supply × onchain price, from `tokens/multi` `normalized_total_supply`), prices, chains and issuer powers on Solana for the 30 largest stablecoins. |
 | `/stablecoins/{id}` | 30-day price, price range across venues, sell depth, issuer powers per chain. |
-| `/mood` Market mood | A line on what moved since this browser's last visit (the market's value, SOL's price and Fear & Greed; reloads within an hour count as the same visit, and it is stored only in the browser under `solwise:visits`), market cap, Fear & Greed history, trending coins, Solana gainers and losers, the Solana DEX pools trending today and the newest ones (opened in the last 48 hours), public companies holding SOL, sectors, Solana news. |
+| `/mood` Market mood | A line on what moved since this browser's last visit (the market's value, SOL's price and Fear & Greed; reloads within an hour count as the same visit, and it is stored only in the browser under `solwise:visits`), market cap, Fear & Greed history, trending coins, Solana gainers and losers, the Solana DEX pools trending today and the newest ones, public companies holding SOL, sectors, Solana news. |
 | `/wallet?section=` | The address form; `section=loans` leads to Loans instead of Holdings. |
 | `/wallet/{address}` Holdings | Wallet value, token risks, idle money (stablecoins, SOL and BTC that earn nothing, each with the yield finder's best Safe option of the same exposure and what it would pay a year), holdings chart and table, exit value per token, profit and loss per token traded on Solana (average buy price, bought, sold, made on sales and on what is still held), with the wallet's totals first, and the wallet's swaps and transfers over the last 30 days. Wallet value is its tokens plus what it has with Kamino (lending accounts and Earn vaults, from `api.kamino.finance/portfolio/{address}`) and Jupiter Lend's borrow vaults, deposits less debt. A Kamino vault whose share token CoinGecko already prices is counted once, as a token. Pool positions on DEXs and NFTs are not counted. |
 | `/wallet/{address}/loans` Loans | Kamino and Jupiter Lend loans with health, collateral, debt and the repayment to reach health 1.5. Each loan shows its cushion: how far the collateral can fall against the debt before liquidation (1 − 1/health). When one token decides the loan, a single volatile collateral against dollar debt or dollar collateral against a single volatile debt, it shows that token's trigger price and whether the loan would have held through the token's worst 1-, 7- and 30-day moves of the last year. A slider tries any fall or rise. |
@@ -227,7 +231,7 @@ How each section works, how its numbers are worked out, and the design rules eve
 | `/learn/{topic}` | A Back link to Learn, the next lesson to read on a moving field of dither dots, then every lesson as a row with a dithered bar that is full once it is done. No lesson is locked. |
 | `/learn/{topic}/{lesson}` | A Back link to the topic, then one lesson as a stack of full-width tiles: the idea to keep, a comic strip that scrolls inside its box, a hands-on playground (its controls in a row, the result below), a quick quiz, a practice problem with a hint ladder, and the lesson's words. The meta line links to the section that uses the idea. Its foot has Back to the topic on the left and the next lesson on the right. Reaching the foot saves the lesson as done; there is no button for it. |
 
-The app never fills in or remembers a wallet address. From any other section, Holdings and Loans open the empty address form. While a wallet is open, they switch between that wallet's Holdings and Loans, and a box under the title (`AddressBar`, as on Token check) shows the open address with a copy button and opens another one.
+The app never fills in or remembers a wallet address. Holdings and Loans in the sidebar always open the empty address form, so a wallet opened on one never carries over to the other. On an open wallet or token, a card under the title (`AddressBar`) shows the address with a copy button, the token's logo on Token check, and a box to open another one.
 
 #### Learning
 
@@ -411,7 +415,7 @@ flowchart LR
   P --> H["Collateral ratio, zone, drops, leverage, backing per xASSET"]
 ```
 
-- Addresses are derived from Hylo's program ids and seeds, and the collateral pools come from the router's registry, so a new pool appears without a code change. Field offsets come from the Anchor IDLs in Hylo's SDK (v2.0.5); numbers are `UFixValue64`, digits × 10^exponent.
+- Addresses are derived from Hylo's program ids and seeds, and the collateral pools come from the router's registry, so a new pool appears without a code change. Field offsets come from Hylo's published Anchor IDL (the `hylo-idl` crate, IDL v2.0.5); numbers are `UFixValue64`, digits × 10^exponent.
 - Hylo appears in the yield finder as its Earn Pool, whose detail page shows the collateral pools, leveraged tokens and LST rates. Its pause becomes an incident on hyUSD, the Earn Pool share and the xASSETs, which caps any option holding or redeeming into them. hyloSOL is not included: its own stake pool backs it, not Hylo's exchange.
 - Collateral is priced with CoinGecko, not Pyth, so ratios read a little higher than Hylo's own, which uses Pyth's price minus its confidence band.
 - No Earn Pool APY or borrow rate is shown: Hylo's own figures assume 182 epochs a year while Solana now runs about 340, and harvesting stops while the protocol is paused.

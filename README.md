@@ -30,10 +30,10 @@ Solwise reads the CoinGecko API and Solana together and turns them into one dash
 | Who | What they get |
 | --- | --- |
 | **Beginners** | A Learn hub of 28 lessons in 7 topics, each a comic strip with Sol the owl, a hands-on playground, a quiz and a practice problem. Learning mode underlines terms across the app and explains each on hover or tap. |
-| **Yield hunters** | The **Yield finder** compares lending on Kamino, Jupiter Lend, Save and Project 0, Kamino curated vaults, liquid staking, yield-bearing dollars, DEX pools, Exponent fixed yield, JLP and Hylo on one list, ranked by yield with each one's safety and exit. **Weigh up** sets two side by side, and **Grow** replays what one paid over real stretches of its history. |
+| **Yield hunters** | The **Yield finder** compares lending on Kamino, Jupiter Lend, Save and Project 0, Kamino curated vaults, liquid staking, yield-bearing dollars, DEX pools, Exponent fixed yield, JLP and Hylo on one list, ranked by yield with each one's safety and exit. **Weigh up** sets two side by side, and **Grow** replays what a liquid staking token or yield-bearing dollar paid over real stretches of its history. |
 | **Liquidity providers** | The **LP planner** compares Orca, Raydium and Meteora pools for one pair: fees earned against impermanent loss for a deposit made 30, 90 or 180 days ago. |
-| **Traders** | **Funding & basis** compares perp funding across centralised and Solana venues; **Token check** shows whether any Solana token can be frozen, who holds it and its large trades; **Market mood** and **Stablecoins** cover the wider market. |
-| **Wallet holders** | **Holdings** reads any wallet's value, token risks, idle money and profit and loss; **Loans** shows each Kamino and Jupiter Lend loan's health and how far it can fall before liquidation. |
+| **Traders** | **Funding & basis** compares perp funding across centralised and Solana venues; **Token check** shows whether any Solana token CoinGecko tracks can be frozen, who holds it and its large trades; **Market mood** and **Stablecoins** cover the wider market. |
+| **Wallet holders** | **Holdings** reads any wallet's value, token risks, idle money and profit and loss; **Loans** shows each Kamino and Jupiter Lend loan's health and how far its collateral can fall before liquidation. |
 
 No account or wallet connection is needed: a wallet is read from a pasted address, and the CoinGecko key stays on the server. Safety scores and estimates are Solwise's own, computed from CoinGecko and Solana data.
 
@@ -70,7 +70,7 @@ pnpm dev                # then open http://localhost:3000
 | `COINGECKO_API_KEY` | CoinGecko Pro key, Analyst plan or higher. Read on the server only and sent only to `pro-api.coingecko.com`. |
 | `SOLANA_RPC_URL` | A Solana mainnet RPC endpoint, such as `https://api.mainnet-beta.solana.com`; a provider's endpoint answers faster. |
 
-`pnpm typecheck` and `pnpm lint` check the code and report no errors when it passes. For production, run `pnpm build` with both values set, then `pnpm start`. Allow requests of at least 25 seconds, because one page of a large wallet's balances can take CoinGecko about 12. Host the server outside the US: Binance and Bybit refuse US traffic, so their funding intervals would go unread. On Vercel, `vercel.json` runs it in Frankfurt.
+`pnpm typecheck` and `pnpm lint` check the code and report no errors when it is clean. For production, run `pnpm build` with both values set, then `pnpm start`. Allow requests of at least 25 seconds, because one page of a large wallet's balances can take CoinGecko about 12 seconds. Host the server outside the US: Binance and Bybit refuse US traffic, so their funding intervals would go unread. On Vercel, `vercel.json` runs it in Frankfurt.
 
 <img src="assets/divider.svg" width="100%" alt="">
 
@@ -96,7 +96,7 @@ CoinGecko data is credited with its official symbol and "Powered by Coingecko AP
 - **Token powers:** freeze, mint, pause and take-back authorities are read from each token's mint account, including Token-2022 extensions. They feed Token check, the stablecoin matrix, a wallet's token risks and the safety score.
 - **Pool fees:** fee rates and protocol cuts are read from each Orca, Raydium and Meteora pool account, and set every pool's fee APR.
 - **Staking and protocols:** stake pools give what each liquid staking token redeems for and its fees; Hylo's program accounts give its collateral ratios and pause; the Jupiter Perps pool account gives JLP's fees.
-- **Wallets:** Holdings and Loans read any Solana wallet by its address.
+- **Wallets:** any Solana wallet is read by its address. Holdings checks each token it holds against its mint account, and Loans covers its Kamino and Jupiter Lend positions.
 
 <img src="assets/divider.svg" width="100%" alt="">
 

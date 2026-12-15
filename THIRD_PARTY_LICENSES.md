@@ -4,7 +4,7 @@ Solwise includes work from the projects below, and their licences require these 
 
 - **Loopo by Ingot UI (MIT):** the dashboard look, the chart finishes and most icons in `src/components/icons/Icon.tsx`. Only Loopo is used, which Ingot UI publishes under MIT at https://github.com/jubayer910/Loopo; nothing is taken from Ingot UI's separately licensed component or icon library.
 - **Tabler Icons (MIT):** the other icons in `Icon.tsx`, and the shapes Loopo's icons are redrawn from. The translucent fills of the book, bulb, plant and scale icons were drawn for Solwise.
-- **Fabric Kit (MIT):** `src/vendor/fabric-kit/`, copied unchanged.
+- **Fabric Kit (MIT):** `src/vendor/fabric-kit/`, the cloth drop and dither effects, copied unchanged.
 
 ## Loopo by Ingot UI (MIT)
 
@@ -39,7 +39,7 @@ The last line of Loopo's notice points to the THIRD_PARTY_LICENSES.md in Loopo's
 
 ## Fabric Kit (MIT)
 
-`src/vendor/fabric-kit/` (the cloth drop motion of the sentence pop-ups) is copied unchanged from Fabric Kit, https://github.com/inkspireadi/fabric-kit.
+`src/vendor/fabric-kit/` is copied unchanged from Fabric Kit, https://github.com/inkspireadi/fabric-kit: `cloth-drop.js` gives the sentence pop-ups their cloth drop motion, and `dither.js` gives the ordered-dither dots of the score fills, the address forms' background, the landing page's cursor trail and its flickering band.
 
 ```
 MIT License
