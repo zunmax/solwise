@@ -34,9 +34,9 @@ Solwise is entered in the Trading & Financial Markets track of "Long Tail", by C
 | Uses Solana | Mint accounts, pool accounts, stake pools, Hylo's program accounts and the Jupiter Perps pool are read over RPC, and any Solana wallet is read by its address. See [Solana reads](#-what-solwise-reads-on-solana). |
 | Never commit API keys | `.env` is ignored by Git, and no key is in the repository or any commit in its history. The key is read on the server only and never reaches the browser. |
 
-**Not considered for prizes, and why Solwise is not one of them**
+**Cases the track rules out, none of which apply to Solwise**
 
-| Rule | Solwise |
+| Case the track rules out | Why it does not apply |
 | --- | --- |
 | Slides, mock-ups or a concept video without a working build | A working build, live at [trysolwise.xyz](https://trysolwise.xyz). |
 | Mentioning CoinGecko without using the API meaningfully | CoinGecko data drives every page; the safety score, yields, pool plans and wallet views are worked out from it. |
