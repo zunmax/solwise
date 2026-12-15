@@ -46,8 +46,7 @@ export function CopyAddress({ address, label = "address", showAddress = false }:
     >
       {showAddress && <span className="tabular">{shortAddress(address)}</span>}
       <Icon name={result === "copied" ? "Check" : result === "failed" ? "X" : "Copy"} size={13} />
-      {/* Screen readers hear the outcome; nothing extra is shown on screen. */}
-      <span className={styles.announcement} aria-live="polite">
+      <span className="sr-only" aria-live="polite">
         {result === "copied" ? `${label} copied` : result === "failed" ? `Could not copy the ${label}` : ""}
       </span>
     </button>

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Icon, type IconName } from "@/components/icons/Icon";
-import { CAST, Owl } from "@/components/landing/Owl";
+import { Owl, OWL_BODY } from "@/components/landing/Owl";
 import { useLearnPrefs } from "./learnPrefs";
 import { nextLesson, type TopicSummary } from "./topicSummary";
 import styles from "./LearnProgress.module.css";
@@ -54,7 +54,7 @@ export function LearnProgress({ topics }: { topics: TopicSummary[] }) {
           )}
         </div>
         <span className={styles.owl}>
-          <Owl look={CAST[0]} />
+          <Owl body={OWL_BODY.sol} />
         </span>
       </div>
       <dl className={styles.stats}>

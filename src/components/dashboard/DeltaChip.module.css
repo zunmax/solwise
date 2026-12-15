@@ -29,13 +29,3 @@
   background: var(--neutral-soft);
   color: var(--text-muted);
 }
-
-/** Read by screen readers only, since the triangle alone carries the direction on screen. */
-.hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}

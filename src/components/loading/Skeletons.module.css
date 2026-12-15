@@ -54,20 +54,7 @@
   color: var(--text);
 }
 
-/** The pupils glance left and right and the eyes blink now and then. */
-.pupil {
-  fill: var(--brand);
-  animation: look 2.8s ease-in-out infinite;
-}
-
-.eyes {
-  transform-origin: 50% 45%;
-  animation: blink 3.4s ease-in-out infinite;
-}
-
-/**
- * A green band runs along the words. It is drawn with a gradient function in hard-edged stops, a moving band and not a
- * colour fade, and clipped to the text. */
+/** A green band runs along the words: hard-edged stops of a gradient function, moving, and clipped to the text. */
 .say {
   overflow: hidden;
   max-width: 100%;
@@ -84,40 +71,6 @@
 
 .inline .say {
   font-size: 12.5px;
-}
-
-@keyframes look {
-  0%,
-  12% {
-    transform: translateX(0);
-  }
-
-  22%,
-  42% {
-    transform: translateX(-5px);
-  }
-
-  54%,
-  74% {
-    transform: translateX(5px);
-  }
-
-  86%,
-  100% {
-    transform: translateX(0);
-  }
-}
-
-@keyframes blink {
-  0%,
-  90%,
-  100% {
-    transform: scaleY(1);
-  }
-
-  94% {
-    transform: scaleY(0.08);
-  }
 }
 
 @keyframes shine {

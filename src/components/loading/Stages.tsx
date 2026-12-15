@@ -5,7 +5,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 
 /** One data load on a page. `source` names its provider, then what is read, such as "CoinGecko markets". */
 export type Stage = { id: string; label: string; source: string };
-export type Outcome = "done" | "failed";
+type Outcome ="done" | "failed";
 
 type StageState = {
   stages: Stage[];

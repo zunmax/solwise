@@ -6,7 +6,7 @@ import { Badge, type Tone } from "./Badge";
 import { InfoButton, type Info } from "./InfoButton";
 import styles from "./StatCard.module.css";
 
-export type StatTag = { label: string; tone: Tone };
+type StatTag ={ label: string; tone: Tone };
 
 /** Figures longer than this, such as a low–high range, print smaller so they fit the narrowest card on one line. */
 const LONG_VALUE = 10;

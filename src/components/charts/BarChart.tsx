@@ -3,7 +3,7 @@
 import { useState, type CSSProperties } from "react";
 import styles from "./BarChart.module.css";
 
-export type Bar = { id: string; label: string; value: number; tooltip: { title: string; lines: string[] } };
+type Bar = { id: string; label: string; value: number; tooltip: { title: string; lines: string[] } };
 
 /** Bars taller than this share of the chart get their tooltip beside them instead of above. */
 const TALL_BAR_PERCENT = 55;
@@ -23,24 +23,23 @@ function tooltipPosition(index: number, count: number, heightPercent: number): {
   return { className, style: { left: `${center * 100}%`, bottom: `calc(${heightPercent}% + 12px)` } };
 }
 
-/**
- * Loopo's bars: the focused bar carries the full gradient finish and the rest a hatched tint. Ticks start at zero; the
- * last tick is the top of the chart. A time series passes `labelEvery` to label every nth bar, counted back from the
- * latest, which is also the bar focused at rest. Other charts focus their largest bar. */
 type Props = {
   bars: Bar[];
   ticks: { value: number; label: string }[];
   description: string;
-  labelEvery?: number;
+  /** Labels every nth bar, counted back from the latest. */
+  labelEvery: number;
   /** Grows to fill its panel's height, for a chart sitting beside a taller panel. */
   fill?: boolean;
 };
 
+/**
+ * A time series of bars, oldest first: the focused bar carries the full gradient finish and the rest a hatched tint. The
+ * latest bar is focused at rest. Ticks start at zero, and the last tick is the top of the chart. */
 export function BarChart({ bars, ticks, description, labelEvery, fill = false }: Props) {
   const top = ticks[ticks.length - 1].value;
-  const largest = bars.reduce((best, bar, index) => (bar.value > bars[best].value ? index : best), 0);
-  const resting = labelEvery ? bars.length - 1 : largest;
-  const [active, setActive] = useState(resting);
+  const latest = bars.length - 1;
+  const [active, setActive] = useState(latest);
   const activeBar = bars[active];
   const activeHeight = (activeBar.value / top) * 100;
   const tooltipPlace = tooltipPosition(active, bars.length, activeHeight);
@@ -54,7 +53,7 @@ export function BarChart({ bars, ticks, description, labelEvery, fill = false }:
           </span>
         ))}
       </div>
-      <div className={styles.plot} onMouseLeave={() => setActive(resting)}>
+      <div className={styles.plot} onMouseLeave={() => setActive(latest)}>
         {ticks.map((tick, index) => (
           <span key={tick.value} className={index === 0 ? `${styles.grid} ${styles.base}` : styles.grid} style={{ bottom: `${(tick.value / top) * 100}%` }} />
         ))}
@@ -85,13 +84,10 @@ export function BarChart({ bars, ticks, description, labelEvery, fill = false }:
           ))}
         </div>
       </div>
-      <div className={labelEvery ? `${styles.labels} ${styles.sparse}` : styles.labels} aria-hidden="true">
+      <div className={styles.labels} aria-hidden="true">
         {bars.map((bar, index) => (
-          <span
-            key={bar.id}
-            className={[labelEvery && (bars.length - 1 - index) % labelEvery ? styles.unlabeled : "", index === active ? styles.labelActive : ""].join(" ")}
-          >
-            <span className={styles.labelText}>{bar.label}</span>
+          <span key={bar.id} className={[(latest - index) % labelEvery ? styles.unlabeled : "", index === active ? styles.labelActive : ""].join(" ")}>
+            {bar.label}
           </span>
         ))}
       </div>

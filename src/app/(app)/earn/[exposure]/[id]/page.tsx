@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { LineChart } from "@/components/charts/LineChart";
-import { CopyAddress } from "@/components/dashboard/CopyAddress";
 import { CuratedVaultTable } from "@/components/dashboard/CuratedVaultTable";
 import { EmptyState } from "@/components/dashboard/EmptyState";
 import { FixedYieldTable } from "@/components/dashboard/FixedYieldTable";
@@ -24,6 +23,7 @@ import { BlockSkeleton, StatsSkeleton } from "@/components/loading/Skeletons";
 import { StagePanel } from "@/components/loading/StagePanel";
 import { StageTrace } from "@/components/loading/StageTrace";
 import { StageProvider, type Stage } from "@/components/loading/Stages";
+import { AddressLine } from "@/components/shell/AddressLine";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { niceTicks } from "@/lib/chartScale";
 import { formatPercent, formatPrice, formatRatio, formatUsd } from "@/lib/format";
@@ -205,10 +205,7 @@ async function OptionDetail({ params }: Pick<PageProps<"/earn/[exposure]/[id]">,
       <PageHeader title={loaded.name}>
         <StageTrace />
       </PageHeader>
-      <p className={styles.subtitle}>
-        {loaded.platform}
-        <CopyAddress address={loaded.address} label={`${loaded.name} address`} showAddress />
-      </p>
+      <AddressLine label={loaded.platform} address={loaded.address} copyLabel={`${loaded.name} address`} />
       <Suspense fallback={null}>
         <StagePanel stage="option" load={paused}>
           {(isPaused) =>

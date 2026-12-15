@@ -3,8 +3,8 @@ import type { FixedYieldMarket, UnderlyingCheck } from "@/server/fixedYield/expo
 import { Change } from "./Change";
 import { CopyAddress } from "./CopyAddress";
 import table from "./DataTable.module.css";
+import { Missing } from "./Missing";
 
-const Missing = () => <span className={table.muted}>Unknown</span>;
 
 /** One row per fixed-yield market, highest fixed APY first, with CoinGecko's check on the underlying token. */
 export function FixedYieldTable({ markets, checks }: { markets: FixedYieldMarket[]; checks: Record<string, UnderlyingCheck> }) {
@@ -39,9 +39,9 @@ export function FixedYieldTable({ markets, checks }: { markets: FixedYieldMarket
                 <td>
                   <strong>{formatPercent(market.fixedApy)}</strong>
                 </td>
-                <td>{market.underlyingApy === null ? <Missing /> : formatPercent(market.underlyingApy)}</td>
-                <td>{market.underlyingApy === null ? <Missing /> : <Change value={market.fixedApy - market.underlyingApy} />}</td>
-                <td>{check?.realizedApy == null ? <Missing /> : formatPercent(check.realizedApy)}</td>
+                <td>{market.underlyingApy === null ? <Missing>Unknown</Missing> : formatPercent(market.underlyingApy)}</td>
+                <td>{market.underlyingApy === null ? <Missing>Unknown</Missing> : <Change value={market.fixedApy - market.underlyingApy} />}</td>
+                <td>{check?.realizedApy == null ? <Missing>Unknown</Missing> : formatPercent(check.realizedApy)}</td>
                 <td>
                   <Change value={check?.change24h ?? null} />
                 </td>

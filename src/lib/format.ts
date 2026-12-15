@@ -69,6 +69,11 @@ const dateFormat = new Intl.DateTimeFormat("en-US", { day: "numeric", month: "sh
 /** A calendar date in UTC, such as Mar 15, 2027. `time` is in milliseconds. */
 export const formatDate = (time: number) => dateFormat.format(time);
 
+const dayFormat = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+
+/** A day in UTC without its year, such as Mar 15, for chart labels. `time` is in milliseconds. */
+export const formatDay = (time: number) => dayFormat.format(time);
+
 const dateTimeFormat = new Intl.DateTimeFormat("en-US", {
   month: "short",
   day: "numeric",

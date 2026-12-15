@@ -4,10 +4,10 @@ import { formatUsd } from "@/lib/format";
 import type { CoinDetails } from "@/server/coingecko/coinDetails";
 import { Change } from "./Change";
 import table from "./DataTable.module.css";
+import { Missing } from "./Missing";
 
-export type PlatformRow = { name: string; note?: string; token: CoinDetails | null };
+type PlatformRow ={ name: string; note?: string; token: CoinDetails | null };
 
-const Missing = () => <span className={table.muted}>None</span>;
 
 /** How large each platform is and how its token is valued, from CoinGecko. */
 export function PlatformTable({ rows }: { rows: PlatformRow[] }) {
@@ -47,9 +47,9 @@ export function PlatformTable({ rows }: { rows: PlatformRow[] }) {
                   </span>
                 </span>
               </td>
-              <td>{token?.tvlUsd ? formatUsd(token.tvlUsd) : <Missing />}</td>
-              <td>{token?.marketCapUsd ? formatUsd(token.marketCapUsd) : <Missing />}</td>
-              <td>{token?.marketCapToTvl ? token.marketCapToTvl.toFixed(2) : <Missing />}</td>
+              <td>{token?.tvlUsd ? formatUsd(token.tvlUsd) : <Missing>None</Missing>}</td>
+              <td>{token?.marketCapUsd ? formatUsd(token.marketCapUsd) : <Missing>None</Missing>}</td>
+              <td>{token?.marketCapToTvl ? token.marketCapToTvl.toFixed(2) : <Missing>None</Missing>}</td>
               <td>
                 <Change value={token?.change24h ?? null} />
               </td>

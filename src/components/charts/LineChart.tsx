@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState, type KeyboardEvent, type PointerEvent } from "react";
-import { formatPrice, formatRatio } from "@/lib/format";
+import { formatDateTime, formatDay, formatPrice, formatRatio } from "@/lib/format";
 import styles from "./LineChart.module.css";
 
 type Point = { time: number; value: number };
@@ -10,16 +10,6 @@ type Props = { points: Point[]; ticks: { value: number; label: string }[]; descr
 
 const VIEW_WIDTH = 1000;
 const VIEW_HEIGHT = 300;
-/** UTC keeps the server render and the browser render identical. */
-const dateFormat = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
-const timeFormat = new Intl.DateTimeFormat("en-US", {
-  month: "short",
-  day: "numeric",
-  hour: "numeric",
-  minute: "2-digit",
-  timeZone: "UTC",
-  timeZoneName: "short",
-});
 
 /**
  * Loopo's line with a highlight band, drawn in a stretched SVG; the marker, band and labels are HTML placed by
@@ -114,7 +104,7 @@ export function LineChart({ points, ticks, description, unit }: Props) {
         <span className={styles.marker} style={{ left: `${left}%`, bottom: `${height}%` }} />
         {hovering ? (
           <div className={`${styles.tooltip} ${align}`} style={{ left: `${left}%` }} role="status">
-            <span className={styles.tipTitle}>{timeFormat.format(activePoint.time)}</span>
+            <span className={styles.tipTitle}>{formatDateTime(activePoint.time)}</span>
             <span className={styles.tipRow}>
               <span className={styles.swatch} aria-hidden="true" />
               <strong className="tabular">{formatValue(activePoint.value)}</strong>
@@ -122,13 +112,13 @@ export function LineChart({ points, ticks, description, unit }: Props) {
           </div>
         ) : (
           <span className={`${styles.pill} ${align} tabular`} style={{ left: `${left}%`, bottom: `calc(${height}% + 14px)` }} role="status">
-            {formatValue(activePoint.value)} · {dateFormat.format(activePoint.time)}
+            {formatValue(activePoint.value)} · {formatDay(activePoint.time)}
           </span>
         )}
       </div>
       <div className={styles.labels} aria-hidden="true">
         {dateLabels.map((point) => (
-          <span key={point.time}>{dateFormat.format(point.time)}</span>
+          <span key={point.time}>{formatDay(point.time)}</span>
         ))}
       </div>
     </figure>

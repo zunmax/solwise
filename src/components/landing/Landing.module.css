@@ -960,15 +960,6 @@
   line-height: 1;
 }
 
-.srOnly {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 /** Each digit is a strip of 0 to 9 seen through a one-digit window; the strip's offset picks the digit. */
 .odometer {
   display: inline-flex;

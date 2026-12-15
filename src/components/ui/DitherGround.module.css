@@ -1,0 +1,8 @@
+/** Covers its positioned parent; the dots are hard pixels, so the canvas is never smoothed when the browser scales it. */
+.ground {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}

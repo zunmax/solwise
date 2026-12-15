@@ -18,6 +18,7 @@ import { StageProvider, type Stage } from "@/components/loading/Stages";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { LinkSelect } from "@/components/ui/LinkSelect";
 import { formatPercent, formatUsd } from "@/lib/format";
+import { pickById } from "@/lib/searchParams";
 import { EXPOSURES, HOLDING_WORDS, RISK_LEVELS, SAFETY_METHOD } from "@/lib/yieldFinder";
 import { section } from "@/server/dataFailure";
 import { getCoinDetails } from "@/server/coingecko/coinDetails";
@@ -80,13 +81,10 @@ function EarnSentence({ exposureId, riskId }: { exposureId: string; riskId: stri
   );
 }
 
-const pick = <T extends { id: string }>(choices: readonly T[], value: string | string[] | undefined, fallback: T) =>
-  choices.find((choice) => choice.id === value) ?? fallback;
-
 async function Finder({ searchParams }: Pick<PageProps<"/earn">, "searchParams">) {
   const query = await searchParams;
-  const exposure = pick(EXPOSURES, query.exposure, EXPOSURES[0]);
-  const risk = pick(RISK_LEVELS, query.risk, RISK_LEVELS[1]);
+  const exposure = pickById(EXPOSURES, query.exposure, EXPOSURES[0]);
+  const risk = pickById(RISK_LEVELS, query.risk, RISK_LEVELS[1]);
   const sourced = loadOpportunities(exposure.id);
   const options = sourced
     .then(scoreOpportunities)

@@ -18,6 +18,7 @@ import { LinkSelect } from "@/components/ui/LinkSelect";
 import { SearchSelect } from "@/components/ui/SearchSelect";
 import { niceTicks } from "@/lib/chartScale";
 import { formatAmount, formatDate, formatPercent, formatUsd } from "@/lib/format";
+import { pickById, readNumber } from "@/lib/searchParams";
 import { stretchOutcomes, yearlyRate, type Stretch } from "@/lib/stretches";
 import { getGrowthHistory, getGrowthOptions, type GrowthOption } from "@/server/earn/growth";
 
@@ -52,11 +53,6 @@ const INFO = {
 
 /** The options load with the page, so its loader sizes the sentence with a typical option name instead. */
 const SHAPE_OPTION: GrowthOption = { id: "", name: "Jito Staked SOL", coinId: "", mint: "", unit: "SOL" };
-
-function readNumber(value: string | string[] | undefined, fallback: number, min: number, max: number): number {
-  const number = Number(value);
-  return typeof value === "string" && Number.isFinite(number) && number >= min && number <= max ? number : fallback;
-}
 
 const formatIn = (unit: GrowthOption["unit"], amount: number) => (unit === "SOL" ? `${formatAmount(amount)} SOL` : formatUsd(amount));
 
@@ -110,8 +106,8 @@ async function Grow({ searchParams }: Pick<PageProps<"/earn/grow">, "searchParam
       </>
     );
   }
-  const option = options.find((entry) => entry.id === query.option) ?? options[0];
-  const hold = HOLDS.find((entry) => entry.id === query.hold) ?? DEFAULT_HOLD;
+  const option = pickById(options, query.option, options[0]);
+  const hold = pickById(HOLDS, query.hold, DEFAULT_HOLD);
   const limits = AMOUNTS[option.unit];
   const amount = readNumber(query.amount, limits.fallback, limits.min, limits.max);
   const money = (stretch: Stretch) => formatIn(option.unit, amount * (1 + stretch.growth));

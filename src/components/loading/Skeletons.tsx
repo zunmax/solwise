@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import grid from "@/components/dashboard/PageGrid.module.css";
+import { OwlMark } from "@/components/shell/OwlMark";
 import { STAT_CARD_HEIGHT } from "./blockHeights";
 import { blockSize, type BlockSize } from "./blockSize";
 import { useStages } from "./Stages";
@@ -35,16 +36,9 @@ export type LoaderSize = (BlockSize & { lead?: ReactNode }) | { shape: ReactNode
 function Owl({ size, text }: { size: number; text: string }) {
   return (
     <>
-      <svg className={styles.owl} width={size} height={size} viewBox="0 0 88 88">
-        <path d="M18 22 L24 10 L32 20 Z M70 22 L64 10 L56 20 Z" fill="currentColor" />
-        <g className={styles.eyes}>
-          <circle cx="30" cy="40" r="15" fill="none" stroke="currentColor" strokeWidth="6" />
-          <circle cx="58" cy="40" r="15" fill="none" stroke="currentColor" strokeWidth="6" />
-          <circle className={styles.pupil} cx="30" cy="40" r="6" />
-          <circle className={styles.pupil} cx="58" cy="40" r="6" />
-        </g>
-        <path d="M37 62 L44 70 L56 56" fill="none" stroke="currentColor" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
+      <span className={styles.owl}>
+        <OwlMark size={size} searching />
+      </span>
       <span className={styles.say}>{text}</span>
     </>
   );

@@ -3,8 +3,7 @@ import { Change } from "./Change";
 import { CopyAddress } from "./CopyAddress";
 import table from "./DataTable.module.css";
 import type { HyloPoolRow } from "./HyloPoolTable";
-
-const Missing = ({ children }: { children: string }) => <span className={table.muted}>{children}</span>;
+import { Missing } from "./Missing";
 
 /** One row per leveraged token: its leverage, the collateral behind each token, and what the market pays for it. */
 export function HyloLeverageTable({ rows }: { rows: HyloPoolRow[] }) {

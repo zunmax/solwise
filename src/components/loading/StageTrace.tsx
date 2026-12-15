@@ -91,7 +91,7 @@ export function StageTrace() {
 
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
-      <Popover.Trigger className={`${styles.line} ${styles[state]}`}>
+      <Popover.Trigger className={state === "done" ? styles.line : `${styles.line} ${styles[state]}`}>
         <StatusMark state={state} />
         <span className={`${styles.summary} tabular`}>
           {summary}
@@ -99,14 +99,14 @@ export function StageTrace() {
         </span>
         <Icon name="ChevronDown" size={14} className={styles.chevron} />
       </Popover.Trigger>
-      {/* Screen readers hear the start and the outcome, not every tick of the timer. */}
-      <span className={styles.hidden} role="status">
+      {/** Screen readers hear the start and the outcome, not every tick of the timer. */}
+      <span className="sr-only" role="status">
         {summary}
       </span>
       <Popover.Portal>
         <Popover.Positioner className={styles.positioner} side="bottom" align="end" sideOffset={6}>
           <Popover.Popup className={styles.popup}>
-            <Popover.Title className={styles.hidden}>Data loads</Popover.Title>
+            <Popover.Title className="sr-only">Data loads</Popover.Title>
             <ul className={styles.list}>
               {stages.map((stage) => {
                 const outcome = outcomes[stage.id];

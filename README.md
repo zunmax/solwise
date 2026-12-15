@@ -35,7 +35,7 @@ Solwise is a Solana trading and risk dashboard built on the Coingecko API. It ra
 |---|---|
 | `src/app` | The root layout (fonts and global styles only), the landing page at `/` and the 404 page for unknown addresses. |
 | `src/app/(app)` | One folder per section, and the layout that puts each one in the app shell (sidebar, white sheet, first-visit question). The group's name is not part of any URL. |
-| `src/components/landing` | The landing page's parts: the owl cast, the opening card, the hero's sky, the data-flow diagram, the navbar, the flip cards, the flickering band, and its words in `content.ts`, whose figures are read from the app's own code. |
+| `src/components/landing` | The landing page's parts: the owl, the opening card, the hero's sky, the data-flow diagram, the navbar, the flip cards, the flickering band, and its words in `content.ts`, whose figures are read from the app's own code. |
 | `src/components/shell` | Sidebar (a drawer on narrow screens), page header, wallet address search. |
 | `src/components/loading` | `StageProvider`, `LoadBlock`, `StagePanel`, the owl loader and the block heights that make each section stream in panel by panel. |
 | `src/components/dashboard` | Stat cards, panels, tables, lists, issuer-power matrix, loan cards, planner controls. |

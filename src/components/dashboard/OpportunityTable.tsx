@@ -137,7 +137,7 @@ function SafetyCell({ row }: { row: ScoredOpportunity }) {
 }
 
 /** What CoinGecko says about a platform: its total value locked, and how long its own token has traded. */
-export type PlatformFacts = { tvlUsd: number | null; tokenAgeDays: number | null };
+type PlatformFacts ={ tvlUsd: number | null; tokenAgeDays: number | null };
 
 type Props = {
   rows: ScoredOpportunity[];

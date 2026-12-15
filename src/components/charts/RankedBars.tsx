@@ -1,6 +1,6 @@
 import styles from "./RankedBars.module.css";
 
-export type RankedRow = { id: string; label: string; detail?: string; value: number; display: string };
+type RankedRow ={ id: string; label: string; detail?: string; value: number; display: string };
 
 type Props = {
   /** Read by screen readers in place of the bars. */

@@ -1,4 +1,5 @@
 .owl {
+  display: block;
   flex: none;
 }
 
@@ -12,6 +13,20 @@
 /** The pupils glance right, back, then left, so the owl looks around while the eyes blink on their own beat. */
 .pupils {
   animation: glance 9s ease-in-out infinite;
+}
+
+/** While searching, the pupils look left and right faster and the whole eyes blink, from their centre line. */
+.searching .eyes {
+  transform-origin: 50% 45%;
+  animation: blinkEyes 3.4s ease-in-out infinite;
+}
+
+.searching .pupils {
+  animation: look 2.8s ease-in-out infinite;
+}
+
+.searching .pupil {
+  animation: none;
 }
 
 @keyframes blink {
@@ -46,5 +61,39 @@
   78%,
   92% {
     transform: translateX(-4px);
+  }
+}
+
+@keyframes blinkEyes {
+  0%,
+  90%,
+  100% {
+    transform: scaleY(1);
+  }
+
+  94% {
+    transform: scaleY(0.08);
+  }
+}
+
+@keyframes look {
+  0%,
+  12% {
+    transform: translateX(0);
+  }
+
+  22%,
+  42% {
+    transform: translateX(-5px);
+  }
+
+  54%,
+  74% {
+    transform: translateX(5px);
+  }
+
+  86%,
+  100% {
+    transform: translateX(0);
   }
 }

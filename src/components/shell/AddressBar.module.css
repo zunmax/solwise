@@ -1,12 +1,3 @@
-.subtitle {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: -8px 0 0;
-  color: var(--text-muted);
-  font-size: 14px;
-}
-
 /** The form to open another address, on the same mint ground as the planner sentences. */
 .search {
   padding: 14px 16px;

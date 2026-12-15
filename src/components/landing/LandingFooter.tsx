@@ -2,10 +2,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { Icon } from "@/components/icons/Icon";
 import { OwlMark } from "@/components/shell/OwlMark";
+import { COINGECKO_ATTRIBUTION_URL } from "@/lib/attribution";
 import type { Feature } from "./content";
 import styles from "./Landing.module.css";
-
-const COINGECKO_URL = "https://www.coingecko.com/en/api?utm_source=solwise&utm_medium=referral";
 
 /** The footer's link columns, in the sidebar's groups, by feature id. */
 const COLUMNS: { title: string; ids: string[]; extra?: { href: string; label: string }[] }[] = [
@@ -29,7 +28,7 @@ export function LandingFooter({ features, tagline }: { features: Feature[]; tagl
             solwise
           </Link>
           <p>{tagline}</p>
-          <a className={styles.gecko} href={COINGECKO_URL} target="_blank" rel="noopener noreferrer">
+          <a className={styles.gecko} href={COINGECKO_ATTRIBUTION_URL} target="_blank" rel="noopener noreferrer">
             <span className={styles.geckoTile}>
               <Image src="/brand/coingecko-symbol.svg" alt="" width={24} height={24} unoptimized />
             </span>

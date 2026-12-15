@@ -48,7 +48,7 @@ export function ScrambleWord({ word }: { word: string }) {
 
   return (
     <span className={`${styles.big} ${styles.scramble}`}>
-      <span className={styles.srOnly}>{word}</span>
+      <span className="sr-only">{word}</span>
       <span className={styles.scrambleGhost} aria-hidden="true">
         {word}
       </span>

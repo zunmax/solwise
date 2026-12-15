@@ -16,7 +16,7 @@ type Props = {
 export function AddressEntry({ icon, title, text, destination, tone = "brand" }: Props) {
   return (
     <section className={styles.ground}>
-      <DitherGround className={styles.dots} />
+      <DitherGround />
       <div className={styles.card}>
         <span className={`${styles.badge} ${tone === "warn" ? styles.warn : ""}`}>
           <Icon name={icon} size={24} />

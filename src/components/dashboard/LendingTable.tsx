@@ -3,8 +3,7 @@ import { formatPercent, formatUsd } from "@/lib/format";
 import type { AssetRates } from "@/server/lending/rates";
 import { Badge } from "./Badge";
 import table from "./DataTable.module.css";
-
-const Missing = ({ children }: { children: string }) => <span className={table.muted}>{children}</span>;
+import { Missing } from "./Missing";
 
 const percentOrMissing = (value: number | null, missing: string) =>
   value === null ? <Missing>{missing}</Missing> : formatPercent(value);

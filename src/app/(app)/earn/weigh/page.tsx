@@ -15,6 +15,7 @@ import { PageHeader } from "@/components/shell/PageHeader";
 import { LinkSelect } from "@/components/ui/LinkSelect";
 import { SearchSelect, type SearchOption, type SelectColumn } from "@/components/ui/SearchSelect";
 import { formatPercent, formatUsd } from "@/lib/format";
+import { pickById } from "@/lib/searchParams";
 import { headlineYield, optionName, weighPoints } from "@/lib/weigh";
 import { EXPOSURES, HOLDING_WORDS, SAFETY_METHOD } from "@/lib/yieldFinder";
 import { getOpportunities, highestYield, safestOption, type ScoredOpportunity } from "@/server/earn/opportunities";
@@ -38,9 +39,6 @@ const INFO = {
       "Getting out compares how much can leave at once: a pool can be left any time; \"free now\" is what a lending market has not lent out; \"to sell\" is how much selling the token's pools can absorb. Amounts within 10% of each other count as level.",
   },
 } satisfies Record<string, Info>;
-
-const pick = <T extends { id: string }>(choices: readonly T[], value: string | string[] | undefined, fallback: T) =>
-  choices.find((choice) => choice.id === value) ?? fallback;
 
 /** Rows come highest yield first, by the same figure the yield column shows. */
 const OPTION_COLUMNS: SelectColumn[] = [
@@ -133,7 +131,7 @@ function OptionCard({ row, other }: { row: ScoredOpportunity; other: ScoredOppor
 
 async function Weigh({ searchParams }: Pick<PageProps<"/earn/weigh">, "searchParams">) {
   const query = await searchParams;
-  const exposure = pick(EXPOSURES, query.exposure, DEFAULT_EXPOSURE);
+  const exposure = pickById(EXPOSURES, query.exposure, DEFAULT_EXPOSURE);
   const { rows } = await getOpportunities(exposure.id);
   if (rows.length < 2) {
     return (

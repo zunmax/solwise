@@ -1,4 +1,4 @@
-import { CopyAddress } from "@/components/dashboard/CopyAddress";
+import { AddressLine } from "./AddressLine";
 import { AddressSearch, type AddressDestination } from "./AddressSearch";
 import styles from "./AddressBar.module.css";
 
@@ -16,10 +16,7 @@ type Props = {
 export function AddressBar({ label, address, copyLabel, destination }: Props) {
   return (
     <>
-      <p className={styles.subtitle}>
-        {label}
-        <CopyAddress address={address} label={copyLabel} showAddress />
-      </p>
+      <AddressLine label={label} address={address} copyLabel={copyLabel} />
       <div className={styles.search}>
         <AddressSearch destination={destination} />
       </div>

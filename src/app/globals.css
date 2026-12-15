@@ -227,12 +227,14 @@ input {
   font-variant-numeric: tabular-nums;
 }
 
-/** Streamed content rises into place once its data arrives. */
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
+/** Read by screen readers, not shown. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /** One short run, not an endless near-instant loop, which would flicker; loading text still counts the seconds. */

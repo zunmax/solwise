@@ -1,15 +1,14 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { BarChart } from "@/components/charts/BarChart";
 import { Badge } from "@/components/dashboard/Badge";
 import { CoinList } from "@/components/dashboard/CoinList";
 import { DeltaChip } from "@/components/dashboard/DeltaChip";
-import { EmptyState } from "@/components/dashboard/EmptyState";
 import { GoalCard, GoalFigure } from "@/components/dashboard/GoalCard";
 import type { Info } from "@/components/dashboard/InfoButton";
 import grid from "@/components/dashboard/PageGrid.module.css";
 import { Panel } from "@/components/dashboard/Panel";
-import { FEAR_GREED_ABOUT, SENTIMENT, sentimentOf } from "@/components/dashboard/sentiment";
+import { FearGreedChart } from "@/components/dashboard/FearGreedChart";
+import { FEAR_GREED_ABOUT, SENTIMENT } from "@/components/dashboard/sentiment";
 import { BAR_CHART_HEIGHT, BAR_CHART_PHONE_HEIGHT, COIN_LIST_HEIGHT } from "@/components/loading/blockHeights";
 import { LoadBlock } from "@/components/loading/LoadBlock";
 import { StageMarker } from "@/components/loading/StagePanel";
@@ -84,7 +83,6 @@ const FREEZE_CARD = {
   href: "/stablecoins",
   action: "Check issuers",
 } as const;
-const dayFormat = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 
 /** The yield finder's default view: options at the Balanced level, highest yield first. */
 const balancedRows = (result: FinderResult) => result.rows.filter((row) => BALANCED.includes(row));
@@ -256,24 +254,7 @@ export default function OverviewPage() {
             fit="fill"
             load={fearHistory}
           >
-            {(points) =>
-              points.length ? (
-                <BarChart
-                  description="Daily CoinGecko Fear and Greed index over the last 30 days"
-                  labelEvery={5}
-                  fill
-                  ticks={[0, 25, 50, 75, 100].map((value) => ({ value, label: String(value) }))}
-                  bars={points.map((point) => ({
-                    id: String(point.time),
-                    label: dayFormat.format(point.time),
-                    value: point.value,
-                    tooltip: { title: String(point.value), lines: [SENTIMENT[sentimentOf(point.value)].label] },
-                  }))}
-                />
-              ) : (
-                <EmptyState icon="ChartCapsule">No Fear &amp; Greed history yet</EmptyState>
-              )
-            }
+            {(points) => <FearGreedChart points={points} fill />}
           </LoadBlock>
         </Panel>
         <Panel icon="FlameBulk" title="Trending on CoinGecko" info={INFO.trending}>

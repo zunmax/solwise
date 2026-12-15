@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { onThemeChange } from "@/components/shell/theme";
-import { tokenRgb } from "@/components/ui/animationLoop";
+import { tokenPixel } from "@/components/ui/animationLoop";
 import { Dither } from "@/vendor/fabric-kit/dither";
 import { PointerField } from "./pointerField";
 import styles from "./Landing.module.css";
@@ -11,8 +11,6 @@ import styles from "./Landing.module.css";
 const PITCH = 8;
 /** The trail spreads 7 cells, about 56px, round the pointer's path. */
 const TRAIL_REACH = 7;
-
-const pack = ([r, g, b]: [number, number, number]) => (255 << 24) | (b << 16) | (g << 8) | r;
 
 /**
  * The rest of the page's dither: empty until the mouse moves, then a trail of brand-green dots behind the pointer that
@@ -30,7 +28,7 @@ export function CursorTrail() {
     let frame = 0;
     let color = 0;
     const recolor = () => {
-      color = pack(tokenRgb(element, "--brand"));
+      color = tokenPixel(element, "--brand");
     };
 
     const size = () => {

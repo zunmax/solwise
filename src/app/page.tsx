@@ -13,7 +13,7 @@ import { LandingFooter } from "@/components/landing/LandingFooter";
 import { LandingNav } from "@/components/landing/LandingNav";
 import { LearnCards } from "@/components/landing/LearnCards";
 import { Opening } from "@/components/landing/Opening";
-import { CAST, Owl } from "@/components/landing/Owl";
+import { Owl, OWL_BODY } from "@/components/landing/Owl";
 import { ProblemStat } from "@/components/landing/ProblemFigures";
 import { ProblemStack } from "@/components/landing/ProblemStack";
 import { OwlGaze } from "@/components/landing/OwlGaze";
@@ -74,13 +74,13 @@ function SectionHead({ id, label, title, lead }: { id: string; label: string; ti
 }
 
 export default function LandingPage() {
-  const sol = <Owl look={CAST[0]} />;
+  const sol = <Owl body={OWL_BODY.sol} />;
   const featureById = Object.fromEntries(FEATURES.map((feature) => [feature.id, feature]));
 
   return (
     <div className={styles.page}>
       {/** The cream round owl: the hero's green one would vanish into the green opening card. */}
-      <Opening owl={<Owl look={CAST[6]} />} />
+      <Opening owl={<Owl body={OWL_BODY.cream} />} />
       <SmoothScroll />
       <OwlGaze />
       <Reveal />
@@ -92,7 +92,7 @@ export default function LandingPage() {
         <CursorTrail />
         <section className={styles.hero} id="top">
           <SkyGround />
-          <HeroHeadline terms={HERO.terms} owl={<Owl look={CAST[0]} />} owlId={HERO_OWL_ID} />
+          <HeroHeadline terms={HERO.terms} owl={<Owl body={OWL_BODY.sol} />} owlId={HERO_OWL_ID} />
           <p className={styles.sub}>{HERO.sub}</p>
           <div className={styles.actions}>
             <RoundLink href="/overview">Open Solwise</RoundLink>

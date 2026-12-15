@@ -4,10 +4,9 @@ import type { HyloPool } from "@/server/hylo/state";
 import { Badge } from "./Badge";
 import { CopyAddress } from "./CopyAddress";
 import table from "./DataTable.module.css";
+import { Missing } from "./Missing";
 
 export type HyloPoolRow = { pool: HyloPool; health: PoolHealth | null };
-
-const Missing = ({ children }: { children: string }) => <span className={table.muted}>{children}</span>;
 
 /** One row per collateral pool: how well its hyUSD is backed and how far the collateral can fall. */
 export function HyloPoolTable({ rows }: { rows: HyloPoolRow[] }) {

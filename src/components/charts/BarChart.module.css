@@ -177,34 +177,25 @@
   gap: 6px;
 }
 
+/** Labelled bars sit between unlabelled ones, so their text may spill into the neighbours' space. Flex centres text wider
+than its slot, which text-align does not; the latest bar's label ends at the plot's right edge instead. */
 .labels > span {
+  display: flex;
   flex: 1 1 0;
+  justify-content: center;
   min-width: 0;
-  overflow: hidden;
   color: var(--axis);
   font-size: 11px;
-  text-align: center;
-  text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.labels > span:last-child {
+  justify-content: flex-end;
 }
 
 .labels > .labelActive {
   color: var(--text);
   font-weight: 500;
-}
-
-/**
- * Labelled bars sit between unlabelled ones, so their text may spill into the neighbours' space. Flex centres text
- * wider than its slot, which text-align does not; the latest bar's label ends at the plot's right edge instead. */
-.sparse > span {
-  display: flex;
-  justify-content: center;
-  overflow: visible;
-  text-overflow: clip;
-}
-
-.sparse > span:last-child {
-  justify-content: flex-end;
 }
 
 .unlabeled {
@@ -230,23 +221,6 @@
   .bars,
   .labels {
     gap: 3px;
-  }
-
-  /** Every other label is hidden, so each shown one gets the width of two slots, centred under its own bar. */
-  .labels:not(.sparse) > span:nth-child(even) {
-    visibility: hidden;
-  }
-
-  .labels > span {
-    overflow: visible;
-  }
-
-  .labels:not(.sparse) .labelText {
-    display: block;
-    width: calc(200% + 3px);
-    margin-left: calc(-50% - 1.5px);
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
 }
 

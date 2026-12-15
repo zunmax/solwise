@@ -46,7 +46,7 @@ export const HERO = {
 };
 
 /** A problem card's evidence: the case it states and where to check it. */
-export type ProblemSource = { label: string; href: string };
+type ProblemSource ={ label: string; href: string };
 
 export const PROBLEM = {
   title: "A big rate tells you half the story.",

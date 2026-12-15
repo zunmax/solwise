@@ -19,6 +19,14 @@
   animation-delay: calc(var(--order) * 60ms);
 }
 
+/** The cards rise into place one after another when the hub opens. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
 .card:hover,
 .card:focus-visible {
   box-shadow:

@@ -1,14 +1,10 @@
 "use client";
 
-import { Icon, type IconName } from "@/components/icons/Icon";
-import { chooseRole, updatePrefs, useLearnPrefs, type LearnPrefs } from "./learnPrefs";
+import { LearningModeSwitch } from "./LearningModeSwitch";
+import { chooseRole, useLearnPrefs } from "./learnPrefs";
 import styles from "./LearnSettings.module.css";
 
-const SWITCHES: { key: "learningMode"; icon: IconName; label: string; text: string }[] = [
-  { key: "learningMode", icon: "BulbBulk", label: "Learning mode", text: "Underlined words explain themselves when you point at or tap them." },
-];
-
-/** How Solwise teaches this visitor: learner or pro, and each teaching aid on its own switch. */
+/** How Solwise teaches this visitor: learner or pro, and learning mode. */
 export function LearnSettings() {
   const prefs = useLearnPrefs();
   return (
@@ -29,20 +25,7 @@ export function LearnSettings() {
           ))}
         </div>
       </div>
-      {SWITCHES.map((item) => (
-        <Switch key={item.key} item={item} prefs={prefs} />
-      ))}
+      <LearningModeSwitch look="bar" />
     </section>
-  );
-}
-
-function Switch({ item, prefs }: { item: (typeof SWITCHES)[number]; prefs: LearnPrefs | null }) {
-  const on = Boolean(prefs?.[item.key]);
-  return (
-    <button type="button" role="switch" aria-checked={on} className={styles.switchRow} title={item.text} onClick={() => updatePrefs({ [item.key]: !on })}>
-      <Icon name={item.icon} size={16} className={styles.icon} />
-      <span className={styles.switchLabel}>{item.label}</span>
-      <span className={on ? `${styles.switch} ${styles.on}` : styles.switch} />
-    </button>
   );
 }

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { BarChart } from "@/components/charts/BarChart";
 import { RankedBars } from "@/components/charts/RankedBars";
 import { CoinList, type CoinRow } from "@/components/dashboard/CoinList";
 import { EmptyState } from "@/components/dashboard/EmptyState";
@@ -30,7 +29,8 @@ import {
   getSolanaNews,
   getTrendingCoins,
 } from "@/server/coingecko/market";
-import { FEAR_GREED_ABOUT, SENTIMENT, sentimentOf } from "@/components/dashboard/sentiment";
+import { FearGreedChart } from "@/components/dashboard/FearGreedChart";
+import { FEAR_GREED_ABOUT, SENTIMENT } from "@/components/dashboard/sentiment";
 
 export const metadata: Metadata = { title: "Market mood" };
 
@@ -67,7 +67,6 @@ const poolRow = (pool: DexPool, note: string): CoinRow => ({
   href: `/token?mint=${pool.baseMint}`,
 });
 
-const dayFormat = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 
 const MIN_VOLUME_METHOD = "Only coins that traded at least $50k in 24 hours are listed, so tiny illiquid coins do not crowd the list.";
 const MIN_SECTOR_METHOD = "Sectors worth less than $100M are left out, because tiny sectors swing by thousands of percent.";
@@ -157,23 +156,7 @@ export default function MoodPage() {
       </Suspense>
       <Panel icon="ChartCapsule" title="Fear & Greed, last 30 days" info={INFO.fearGreedHistory}>
         <LoadBlock stage="fear" height={BAR_CHART_HEIGHT} phoneHeight={BAR_CHART_PHONE_HEIGHT} load={fearHistory}>
-          {(points) =>
-            points.length ? (
-              <BarChart
-                description="Daily CoinGecko Fear and Greed index over the last 30 days"
-                labelEvery={5}
-                ticks={[0, 25, 50, 75, 100].map((value) => ({ value, label: String(value) }))}
-                bars={points.map((point) => ({
-                  id: String(point.time),
-                  label: dayFormat.format(point.time),
-                  value: point.value,
-                  tooltip: { title: String(point.value), lines: [SENTIMENT[sentimentOf(point.value)].label] },
-                }))}
-              />
-            ) : (
-              <EmptyState icon="ChartCapsule">No Fear &amp; Greed history yet</EmptyState>
-            )
-          }
+          {(points) => <FearGreedChart points={points} />}
         </LoadBlock>
       </Panel>
       <div className={grid.split}>

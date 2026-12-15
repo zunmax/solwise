@@ -5,13 +5,12 @@ import Link from "next/link";
 import { Suspense, useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
 import { Icon } from "@/components/icons/Icon";
 import { LearnControls } from "@/components/learn/LearnControls";
+import { COINGECKO_ATTRIBUTION_URL } from "@/lib/attribution";
 import { ActiveNav } from "./ActiveNav";
 import { NavList } from "./NavList";
 import { OwlMark } from "./OwlMark";
 import { ThemeControl } from "./ThemeControl";
 import styles from "./Sidebar.module.css";
-
-const COINGECKO_URL = "https://www.coingecko.com/en/api?utm_source=solwise&utm_medium=referral";
 
 /** Fixed to the left edge on wide screens; a drawer opened from the top bar on narrow ones. */
 export function Sidebar() {
@@ -57,7 +56,7 @@ export function Sidebar() {
       <header className={styles.topbar}>
         {brand}
         {/* The sidebar is hidden on narrow screens, so the top bar carries the attribution there. */}
-        <a className={styles.topCredit} href={COINGECKO_URL} target="_blank" rel="noopener noreferrer">
+        <a className={styles.topCredit} href={COINGECKO_ATTRIBUTION_URL} target="_blank" rel="noopener noreferrer">
           <Image src="/brand/coingecko-symbol.svg" alt="" width={20} height={20} unoptimized />
           <span className={styles.topCreditText}>
             <span>Powered by</span>
@@ -91,7 +90,7 @@ export function Sidebar() {
           <ThemeControl />
           <LearnControls />
           {/* CoinGecko's attribution guide asks for its official logo, linked, with one of its texts such as "Powered by Coingecko API". */}
-          <a className={styles.attribution} href={COINGECKO_URL} target="_blank" rel="noopener noreferrer">
+          <a className={styles.attribution} href={COINGECKO_ATTRIBUTION_URL} target="_blank" rel="noopener noreferrer">
             <span className={styles.geckoTile}>
               <Image src="/brand/coingecko-symbol.svg" alt="" width={22} height={22} unoptimized />
             </span>

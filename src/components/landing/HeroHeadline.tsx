@@ -62,8 +62,8 @@ export function HeroHeadline({ terms, owl, owlId }: { terms: Term[]; owl: ReactN
   const spoken = `Find a ${finds.slice(0, -1).join(", ")} or ${finds.at(-1)}. See its risk. Learn as you go.`;
 
   return (
-    <h1 className={styles.headline}>
-      <span className={styles.srOnly}>{spoken}</span>
+    <h1>
+      <span className="sr-only">{spoken}</span>
       <span className={styles.headlineLine} aria-hidden="true">
         <span className={`${styles.keepTogether} ${styles.headlinePhrase}`}>
           Find a <Swap words={finds.map((word) => `${word}.`)} tones={finds.map(() => TONE.brand)} index={index} />

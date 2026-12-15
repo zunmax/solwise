@@ -19,6 +19,7 @@ import { LinkSelect } from "@/components/ui/LinkSelect";
 import { FUNDING_COINS, FUNDING_PERIOD_HOURS, HOURS_PER_YEAR } from "@/lib/fundingCoins";
 import { formatPercent, formatPrice, formatSignedPercent, formatUsd, priceDigits } from "@/lib/format";
 import { median } from "@/lib/median";
+import { pickById } from "@/lib/searchParams";
 import { orNull } from "@/server/dataFailure";
 import { getFreshPrices } from "@/server/coingecko/prices";
 import { getFundingIntervals } from "@/server/funding/intervals";
@@ -120,7 +121,7 @@ const fundingRate = (rate: number) => formatSignedPercent(rate, 4);
 
 /** The coin choice as one sentence; each coin is a link. */
 function FundingSentence({ coinId }: { coinId: string }) {
-  const coin = FUNDING_COINS.find((entry) => entry.id === coinId) ?? FUNDING_COINS[0];
+  const coin = pickById(FUNDING_COINS, coinId, FUNDING_COINS[0]);
   return (
     <PlannerSentence>
       Show me how traders are betting on{" "}
@@ -132,7 +133,7 @@ function FundingSentence({ coinId }: { coinId: string }) {
 
 async function Monitor({ searchParams }: Pick<PageProps<"/funding">, "searchParams">) {
   const query = await searchParams;
-  const coin = FUNDING_COINS.find((entry) => entry.id === query.coin) ?? FUNDING_COINS[0];
+  const coin = pickById(FUNDING_COINS, query.coin, FUNDING_COINS[0]);
 
   const tickers = getPerpTickers(coin.id);
   const intervals = tickers.then(getFundingIntervals);

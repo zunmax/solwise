@@ -8,7 +8,7 @@ import { DitherGround } from "@/components/ui/DitherGround";
 import { useLearnPrefs } from "./learnPrefs";
 import styles from "./TopicLessons.module.css";
 
-export type TopicLesson = { key: string; href: string; title: string; minutes: number; summary: string; section: string };
+type TopicLesson ={ key: string; href: string; title: string; minutes: number; summary: string; section: string };
 
 /**
  * A topic's lessons: the next one to read on a moving field of dither dots, then every lesson as a row with a dithered
@@ -23,7 +23,7 @@ export function TopicLessons({ lessons }: { lessons: TopicLesson[] }) {
   return (
     <div className={styles.topic} data-ready={prefs ? "" : undefined}>
       <section className={styles.ground}>
-        <DitherGround className={styles.dots} />
+        <DitherGround />
         <div className={styles.card}>
           {next ? (
             <>

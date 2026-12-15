@@ -3,18 +3,17 @@
 import { useEffect, useRef } from "react";
 import { onThemeChange } from "@/components/shell/theme";
 import { Dither } from "@/vendor/fabric-kit/dither";
-import { runWhileVisible, tokenRgb } from "./animationLoop";
+import { runWhileVisible, tokenPixel } from "./animationLoop";
+import styles from "./DitherGround.module.css";
 
 /** One dot every 4 CSS px, each dot 3px square, so a 1px gap keeps them apart. */
 const PITCH = 4;
 const DOT = 3;
 
-const pack = ([r, g, b]: [number, number, number]) => (255 << 24) | (b << 16) | (g << 8) | r;
-
 /**
  * A slow field of ordered-dither dots in `--mint-dot`: two crossing waves, thresholded by the 4 × 4 Bayer pattern, so
- * patches thicken and thin as they drift. It fills its positioned parent; `className` places it there. */
-export function DitherGround({ className }: { className: string }) {
+ * patches thicken and thin as they drift. It fills its positioned parent. */
+export function DitherGround() {
   const canvas = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -25,7 +24,7 @@ export function DitherGround({ className }: { className: string }) {
     let rows = 0;
     let dot = 0;
     const recolor = () => {
-      dot = pack(tokenRgb(element, "--mint-dot"));
+      dot = tokenPixel(element, "--mint-dot");
     };
     const size = () => {
       cols = Math.ceil(element.clientWidth / PITCH);
@@ -75,5 +74,5 @@ export function DitherGround({ className }: { className: string }) {
     };
   }, []);
 
-  return <canvas ref={canvas} className={className} aria-hidden="true" />;
+  return <canvas ref={canvas} className={styles.ground} aria-hidden="true" />;
 }

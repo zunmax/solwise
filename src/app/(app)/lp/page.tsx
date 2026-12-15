@@ -20,6 +20,7 @@ import { LinkSelect } from "@/components/ui/LinkSelect";
 import { niceTicks } from "@/lib/chartScale";
 import { changeDirection, formatPercent, formatRatio, formatUsd } from "@/lib/format";
 import { DEFAULT_DEPOSIT_USD, DEFAULT_RANGE_PERCENT, LP_PAIRS } from "@/lib/lpPairs";
+import { pickById, readNumber } from "@/lib/searchParams";
 import { DEFAULT_HISTORY_DAYS, getPairHistory, getPairPools, HISTORY_CHOICES, planPools, type HistoryDays } from "@/server/lp/planner";
 import { POOLS_COMPARED } from "@/server/lp/pools";
 import { getPoolFees } from "@/server/lp/poolFees";
@@ -90,15 +91,9 @@ function LpSentence({ pairId, depositUsd, rangePercent, days }: { pairId: string
   );
 }
 
-/** Reads a number from the URL, falling back to `fallback` when it is missing or outside [min, max]. */
-function readNumber(value: string | string[] | undefined, fallback: number, min: number, max: number): number {
-  const number = Number(value);
-  return typeof value === "string" && Number.isFinite(number) && number >= min && number <= max ? number : fallback;
-}
-
 async function Planner({ searchParams }: Pick<PageProps<"/lp">, "searchParams">) {
   const query = await searchParams;
-  const pair = LP_PAIRS.find((entry) => entry.id === query.pair) ?? LP_PAIRS[0];
+  const pair = pickById(LP_PAIRS, query.pair, LP_PAIRS[0]);
   const depositUsd = readNumber(query.deposit, DEFAULT_DEPOSIT_USD, 100, 10_000_000);
   const rangePercent = readNumber(query.range, DEFAULT_RANGE_PERCENT, 1, 90);
   const days = HISTORY_CHOICES.find((choice) => String(choice) === query.days) ?? DEFAULT_HISTORY_DAYS;

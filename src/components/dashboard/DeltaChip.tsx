@@ -13,7 +13,8 @@ export function DeltaChip({ value }: { value: number }) {
           <path d="M4 1.2 L7.2 6.4 H0.8 Z" fill="currentColor" />
         </svg>
       )}
-      <span className={styles.hidden}>{DIRECTION_WORD[direction]} </span>
+      {/** The triangle alone carries the direction on screen, so screen readers get it as a word. */}
+      <span className="sr-only">{DIRECTION_WORD[direction]} </span>
       {formatPercent(Math.abs(value))}
     </span>
   );
