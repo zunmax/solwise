@@ -15,11 +15,19 @@ export class UpstreamError extends Error {
   }
 }
 
-const isRetryable = (status: UpstreamError["status"]) =>
-  typeof status === "string" || status === 429 || status >= 500;
+/** `retryRateLimited: false` is for services whose 429 lasts until a per-minute quota resets, so a quick retry fails too. */
+type ReadOptions = { retryRateLimited?: boolean };
+
+const isRetryable = (status: UpstreamError["status"], retryRateLimited: boolean) =>
+  typeof status === "string" || status >= 500 || (status === 429 && retryRateLimited);
 
 /** Sends a read-only request and parses JSON. Every call is retried, so never use it for a request that changes state. */
-export async function readJson<T>(service: string, url: string | URL, init?: RequestInit): Promise<T> {
+export async function readJson<T>(
+  service: string,
+  url: string | URL,
+  init?: RequestInit,
+  { retryRateLimited = true }: ReadOptions = {},
+): Promise<T> {
   let failure = new UpstreamError(service, "network");
   for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
     if (attempt > 0) await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS * 2 ** (attempt - 1)));
@@ -31,7 +39,7 @@ export async function readJson<T>(service: string, url: string | URL, init?: Req
       const timedOut = error instanceof DOMException && error.name === "TimeoutError";
       failure = new UpstreamError(service, timedOut ? "timeout" : "network");
     }
-    if (!isRetryable(failure.status)) break;
+    if (!isRetryable(failure.status, retryRateLimited)) break;
   }
   throw failure;
 }

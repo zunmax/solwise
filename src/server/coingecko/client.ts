@@ -5,9 +5,11 @@ import { readJson } from "@/server/http";
 
 const BASE_URL = "https://pro-api.coingecko.com/api/v3";
 
-/** CoinGecko ignores unknown query parameters without an error, so a misspelled filter returns unfiltered results. */
+/**
+ * CoinGecko ignores unknown query parameters without an error, so a misspelled filter returns unfiltered results. Its
+ * 429 means the plan's per-minute call limit is used up until the minute resets, so a 429 is not retried. */
 export function coingecko<T>(path: string, query: Record<string, string | number | boolean> = {}): Promise<T> {
   const url = new URL(BASE_URL + path);
   for (const [name, value] of Object.entries(query)) url.searchParams.set(name, String(value));
-  return readJson<T>("CoinGecko", url, { headers: { "x-cg-pro-api-key": coingeckoApiKey() } });
+  return readJson<T>("CoinGecko", url, { headers: { "x-cg-pro-api-key": coingeckoApiKey() } }, { retryRateLimited: false });
 }
