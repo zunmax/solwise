@@ -1,4 +1,4 @@
-import { impermanentLoss, isInRange, type RangeWidth } from "./impermanentLoss";
+import { impermanentLossUsd, isInRange, type RangeWidth } from "./impermanentLoss";
 
 export type PlanPool = {
   address: string;
@@ -32,15 +32,15 @@ export function planPosition(pool: PlanPool, closes: number[], depositUsd: numbe
   const entry = closes[0];
   const ratios = closes.map((close) => close / entry);
   const daysInRange = range === null ? null : ratios.filter((ratio) => isInRange(ratio, range)).length;
-  const impermanentLossUsd = depositUsd * impermanentLoss(ratios[ratios.length - 1], range);
+  const lossUsd = impermanentLossUsd(depositUsd, ratios[ratios.length - 1], range);
 
   if (pool.feeRate === null || pool.lpShare === null || pool.reserveUsd <= 0) {
-    return { avgDailyVolumeUsd, poolFeeYield: null, daysInRange, feesUsd: null, impermanentLossUsd, netUsd: null };
+    return { avgDailyVolumeUsd, poolFeeYield: null, daysInRange, feesUsd: null, impermanentLossUsd: lossUsd, netUsd: null };
   }
   const poolFeeYield = (avgDailyVolumeUsd * pool.feeRate * pool.lpShare * days) / pool.reserveUsd;
   const activeShare = daysInRange === null ? 1 : daysInRange / ratios.length;
   /** The deposit joins the pool, so it takes deposit ÷ (reserve + deposit) of the fees, never more than the pool paid. */
   const poolShare = depositUsd / (pool.reserveUsd + depositUsd);
   const feesUsd = pool.reserveUsd * poolFeeYield * poolShare * activeShare;
-  return { avgDailyVolumeUsd, poolFeeYield, daysInRange, feesUsd, impermanentLossUsd, netUsd: feesUsd + impermanentLossUsd };
+  return { avgDailyVolumeUsd, poolFeeYield, daysInRange, feesUsd, impermanentLossUsd: lossUsd, netUsd: feesUsd + lossUsd };
 }

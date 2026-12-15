@@ -27,6 +27,16 @@ export function impermanentLoss(priceRatio: number, range: RangeWidth): number {
   return (end.base * priceRatio + end.quote) / held - 1;
 }
 
+/**
+ * The same loss in dollars for a position worth `depositUsd` at entry. The fraction is taken of what holding the starting
+ * tokens would be worth after the move, not of the deposit, so a rise in price gives a larger loss than the deposit alone. */
+export function impermanentLossUsd(depositUsd: number, priceRatio: number, range: RangeWidth): number {
+  const { low, high } = bounds(range);
+  const start = amountsAt(1, low, high);
+  const heldUsd = (depositUsd * (start.base * priceRatio + start.quote)) / (start.base + start.quote);
+  return heldUsd * impermanentLoss(priceRatio, range);
+}
+
 const DAYS_PER_YEAR = 365;
 /** Fewer daily closes than this give too rough a variance to quote. */
 const MIN_CLOSES = 14;
