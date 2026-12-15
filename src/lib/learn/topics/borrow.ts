@@ -698,7 +698,7 @@ export const BORROW: Topic = {
           picture: { kind: "symbol", icon: "AlertTriangleBulk", label: "Same coin", tone: "warn" },
         },
         {
-          say: `On Solwise's Loans page, a loan below ${COMFORTABLE_HEALTH} shows a row, Repay to reach ${COMFORTABLE_HEALTH}, with a dollar amount. It is the same sum: debt minus counted collateral ÷ ${COMFORTABLE_HEALTH}.`,
+          say: `On Solwise's Loans page, a loan below ${COMFORTABLE_HEALTH} shows a row, Repay to reach ${COMFORTABLE_HEALTH}, with a dollar amount. It is the same sum, debt minus counted collateral ÷ ${COMFORTABLE_HEALTH}, in real dollars of the token you owe.`,
           picture: { kind: "symbol", icon: "ReceiptDollarBulk", label: `Repay to ${COMFORTABLE_HEALTH}`, tone: "brand" },
         },
         {

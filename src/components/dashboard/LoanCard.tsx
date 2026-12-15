@@ -1,6 +1,6 @@
 import { fallBeforeLiquidation, riseBeforeLiquidation } from "@/lib/cushion";
 import { formatPercent, formatPrice, formatUsd } from "@/lib/format";
-import { COMFORTABLE_HEALTH, healthStatus, repaymentForHealth } from "@/lib/loanHealth";
+import { COMFORTABLE_HEALTH, healthStatus, marketRepaymentForHealth } from "@/lib/loanHealth";
 import type { LoanCushion } from "@/server/loans/cushion";
 import type { Loan } from "@/server/loans/types";
 import { Badge } from "./Badge";
@@ -55,7 +55,11 @@ function Cushion({ loan, cushion }: { loan: Loan; cushion: LoanCushion | null })
 
 export function LoanCard({ loan, cushion }: { loan: Loan; cushion: LoanCushion | null }) {
   const status = healthStatus(loan.health);
-  const repay = repaymentForHealth(loan, COMFORTABLE_HEALTH);
+  const repay = marketRepaymentForHealth(
+    loan,
+    loan.debt.map((asset) => asset.valueUsd),
+    COMFORTABLE_HEALTH,
+  );
   const debtSymbols = symbols(loan.debt);
 
   return (
@@ -107,7 +111,7 @@ export function LoanCard({ loan, cushion }: { loan: Loan; cushion: LoanCushion |
             </dd>
           </div>
         )}
-        {repay > 0 && (
+        {repay !== null && repay > 0 && (
           <div>
             <dt>Repay to reach {COMFORTABLE_HEALTH}</dt>
             <dd className="tabular">{formatUsd(repay)}</dd>
