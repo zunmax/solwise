@@ -472,14 +472,6 @@
 
 /* Lists inside results */
 
-.parts {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  width: min(380px, 100%);
-  text-align: left;
-}
-
 .flags {
   display: flex;
   flex-direction: column;

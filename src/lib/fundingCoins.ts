@@ -10,8 +10,6 @@ export const FUNDING_COINS = [
   { id: "ethereum", label: "ETH" },
 ] as const;
 
-export type FundingCoin = (typeof FUNDING_COINS)[number];
-
 /** Funding rates are compared over this period. */
 export const FUNDING_PERIOD_HOURS = 8;
 export const HOURS_PER_YEAR = 8760;
