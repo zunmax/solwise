@@ -190,7 +190,7 @@ export const TRADE: Topic = {
         nearMiss: [{ value: 1900, message: "That's what a long would be worth. The short gains the $100 instead." }],
       },
       section: { label: "Funding & basis", href: "/funding" },
-      terms: ["perp", "funding"],
+      terms: ["perp", "margin", "leverage", "funding"],
     },
     {
       id: "funding",

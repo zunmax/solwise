@@ -165,7 +165,7 @@ export const WALLET: Topic = {
         solution: "Never share it. Checking a wallet needs only the public address; the phrase gives away full control.",
       },
       section: { label: "Holdings", href: "/wallet" },
-      terms: ["freeze"],
+      terms: ["freeze", "lookalike", "exitValue", "idle"],
     },
     {
       id: "lookalikes",
@@ -317,7 +317,7 @@ export const WALLET: Topic = {
         solution: "A lookalike: it copies a famous symbol without being listed. Leave it alone.",
       },
       section: { label: "Holdings", href: "/wallet" },
-      terms: ["exitValue"],
+      terms: ["lookalike"],
     },
     {
       id: "exit-value",

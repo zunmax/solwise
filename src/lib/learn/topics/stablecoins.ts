@@ -176,7 +176,7 @@ export const STABLECOINS: Topic = {
         nearMiss: [{ value: 675, message: "That would be true if you still held SOL. You swapped to USDC." }],
       },
       section: { label: "Stablecoins", href: "/stablecoins" },
-      terms: ["marketCap", "freeze"],
+      terms: ["stablecoin", "peg", "mint", "freeze"],
     },
     {
       id: "depeg",
@@ -350,7 +350,7 @@ export const STABLECOINS: Topic = {
         nearMiss: [{ value: 100, message: "$100 is how much you lose. The question asks what they're worth." }],
       },
       section: { label: "Stablecoins", href: "/stablecoins" },
-      terms: ["exitValue"],
+      terms: ["peg", "stablecoin", "exitValue"],
     },
     {
       id: "issuer-powers",

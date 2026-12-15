@@ -451,7 +451,7 @@ export const MARKET: Topic = {
         solution: "No. $2k is under the $50k minimum, so it's left out, however big the jump.",
       },
       section: { label: "Market mood", href: "/mood" },
-      terms: ["marketCap"],
+      terms: ["volume", "marketCap"],
     },
   ],
 };

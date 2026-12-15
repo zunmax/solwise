@@ -198,6 +198,48 @@ export const TERMS = {
     example: "$1,000 of idle USDC could earn about $40 a year in an option paying 4%.",
     lesson: "wallet/idle-money",
   },
+  lookalike: {
+    label: "Lookalike",
+    short: "A token CoinGecko does not list that uses the symbol of one of the 250 largest coins. Its stated value is left out.",
+    example: "A fake USDC can show $1 from a tiny pool its maker set up.",
+    lesson: "wallet/lookalikes",
+  },
+  stablecoin: {
+    label: "Stablecoin",
+    short: "A token built to keep a steady price, usually $1, backed by reserves or by other crypto.",
+    example: "USDC aims to stay worth $1, and its issuer pays $1 for each token handed back.",
+    lesson: "stablecoins/stablecoins",
+  },
+  peg: {
+    label: "Peg",
+    short: "The price a stablecoin aims to hold. Moving well away from it is called a depeg.",
+    example: "A dollar stablecoin at $0.95 has slipped off its $1 peg.",
+    lesson: "stablecoins/depeg",
+  },
+  volume: {
+    label: "Volume",
+    short: "The dollar value of a coin traded over a period, such as 24 hours.",
+    example: "$2M of 24-hour volume means $2M worth changed hands in a day.",
+    lesson: "market/trending",
+  },
+  margin: {
+    label: "Margin",
+    short: "The deposit behind a perp bet. With isolated margin, it is the most that bet can lose.",
+    example: "$100 of margin behind a $1,000 bet.",
+    lesson: "trade/perps",
+  },
+  leverage: {
+    label: "Leverage",
+    short: "How many times bigger a bet is than the margin behind it. It multiplies gains, losses and fees.",
+    example: "$1,000 on $100 of margin is 10×: a 5% move is half your margin.",
+    lesson: "trade/perps",
+  },
+  stakingToken: {
+    label: "Liquid staking token",
+    short: "A token you get for staking SOL. It keeps earning staking rewards and can still be sold or lent.",
+    example: "JitoSOL is worth a little more SOL over time as rewards come in.",
+    lesson: "earn/staking",
+  },
 } satisfies Record<string, Term>;
 
 export type TermId = keyof typeof TERMS;

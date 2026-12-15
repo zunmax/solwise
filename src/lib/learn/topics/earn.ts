@@ -731,7 +731,7 @@ export const EARN: Topic = {
         nearMiss: [{ value: 1.4, message: "1.4 SOL is the extra. Add it to the 20 SOL you staked." }],
       },
       section: { label: "Yield finder, SOL", href: "/earn?exposure=sol" },
-      terms: ["yield", "safety"],
+      terms: ["stakingToken", "yield", "safety"],
     },
     {
       id: "exit",
