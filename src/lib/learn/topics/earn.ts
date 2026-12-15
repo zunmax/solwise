@@ -441,6 +441,10 @@ export const EARN: Topic = {
           picture: { kind: "symbol", icon: "Clock", label: "No waiting", tone: "good" },
         },
         {
+          say: "A token you hold, such as a staking token, is exited by selling it into trading pools. It counts as free to exit only when at least $1M waits in those pools to buy it.",
+          picture: { kind: "pair", left: { icon: "MoneybagBulk", label: "Your token" }, link: "sell into", right: { icon: "ArrowsExchangeBulk", label: "$1M+ waiting", tone: "good" } },
+        },
+        {
           say: "Safe also skips kinds whose main risk the score can't see: curated vaults, where a manager picks markets; fixed-yield tokens, set-rate tokens that can sell low before their end date; isolated markets, whose borrowers lock up riskier coins; and anything marked Price moves not scored.",
           picture: { kind: "symbol", icon: "X", label: "Never Safe", tone: "bad" },
         },

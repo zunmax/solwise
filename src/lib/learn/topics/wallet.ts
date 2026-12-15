@@ -615,7 +615,7 @@ export const WALLET: Topic = {
           picture: { kind: "grid", count: 5, caption: "5 in 100 free" },
         },
         {
-          say: "The Safe rule screens some of this: options 95% or more lent out, or with withdrawals waiting, are left out. But Safe isn't risk-free; it can't foresee a hack or a price fall.",
+          say: "The Safe rule screens some of this: options 95% or more lent out, with withdrawals waiting, or with under $1M of buyers to sell into are left out. But Safe isn't risk-free; it can't foresee a hack or a price fall.",
           picture: { kind: "symbol", icon: "ShieldBulk", label: "Safe, not risk-free", tone: "warn" },
         },
         {

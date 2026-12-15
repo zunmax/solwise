@@ -27,7 +27,7 @@ const SAFE_SIZE_USD = 10_000_000;
 const BALANCED_SIZE_USD = 1_000_000;
 /** Above this share lent out, withdrawals can wait for borrowers to repay. */
 const TIGHT_UTILIZATION = 95;
-/** Safe needs at least this much able to leave a lending market at once. */
+/** Safe needs at least this much able to leave at once: free in a lending market, or waiting in pools to buy a held token. */
 const SAFE_AVAILABLE_USD = 1_000_000;
 
 /** A lending market nearly fully lent out, or a vault with withdrawals waiting. Utilization is judged as shown, to one decimal. */
@@ -55,6 +55,7 @@ export const RISK_LEVELS = [
       !row.marketExposed &&
       !isTightExit(row.exit) &&
       !(row.exit.kind === "withdraw" && row.exit.availableUsd !== null && row.exit.availableUsd < SAFE_AVAILABLE_USD) &&
+      !(row.exit.kind === "sell" && (row.exit.liquidityUsd ?? 0) < SAFE_AVAILABLE_USD) &&
       (row.sizeUsd ?? 0) >= SAFE_SIZE_USD,
   },
   {
