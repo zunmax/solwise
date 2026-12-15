@@ -1,7 +1,3 @@
-.retry {
-  margin-top: 4px;
-}
-
 /** The page that replaces the whole app when its own layout fails: one panel, centred, with room around it. */
 .page {
   display: grid;

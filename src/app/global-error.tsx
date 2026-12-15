@@ -18,11 +18,15 @@ export default function GlobalError({ retry }: { error: unknown; retry: () => vo
       <body>
         <main className={styles.page}>
           <Panel icon="AlertTriangleBulk" title="Solwise could not load this page">
-            <EmptyState icon="AlertTriangleBulk">
+            <EmptyState
+              icon="AlertTriangleBulk"
+              action={
+                <button type="button" className={button.accent} onClick={() => retry()}>
+                  Try again
+                </button>
+              }
+            >
               Something went wrong while opening the page.
-              <button type="button" className={`${button.accent} ${styles.retry}`} onClick={() => retry()}>
-                Try again
-              </button>
             </EmptyState>
           </Panel>
         </main>
