@@ -9,7 +9,7 @@
   <img src="assets/banner-light.svg" width="100%" alt="Sol the owl and the Solwise name over lines that cycle from 'Find a yield. See its risk.' through pools, tokens, perps and loans, then 'Learn as you go.', on a band of flickering green and grey squares, with the caption 'Solana DeFi in plain words · Data from CoinGecko API'.">
 </picture>
 
-🌐 **Live app: [trysolwise.xyz](https://trysolwise.xyz)**
+🌐 **Live app: [trysolwise.xyz](https://trysolwise.xyz)** · 🎬 **Demo video: [2:41 on YouTube](https://youtu.be/OWMqQJM5ZZA)**
 
 Entry for CoinGecko × Superteam "Long Tail" · Trading & Financial Markets track
 
