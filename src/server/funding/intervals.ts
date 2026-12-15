@@ -1,7 +1,8 @@
 import "server-only";
 
 import { cacheLife } from "next/cache";
-import { logFailure, rethrowUnlessDataFailure } from "@/server/dataFailure";
+import { HOUR_MS } from "@/lib/units";
+import { orNull } from "@/server/dataFailure";
 import { readJson } from "@/server/http";
 import type { PerpTicker } from "./perps";
 
@@ -11,7 +12,6 @@ const BINANCE_DEFAULT_HOURS = 8;
  * These venues settle funding every hour for every market. Phoenix and Pacifica, both on Solana, pay one eighth of an
  * 8-hour rate each hour, per their docs, and CoinGecko reports that hourly figure. */
 const HOURLY_VENUES = new Set(["hyperliquid", "dydx_chain", "phoenix", "pacifica"]);
-const HOUR_MS = 3_600_000;
 
 async function getBinanceIntervals(): Promise<Record<string, number>> {
   "use cache";
@@ -88,16 +88,6 @@ const PER_SYMBOL_VENUES: Record<string, { accepts: (symbol: string) => boolean; 
   bitget_futures: { accepts: (symbol) => symbol.endsWith("USDT_UMCBL"), read: getBitgetInterval },
 };
 
-/** A venue that blocks or fails leaves only its own tickers without an interval. */
-async function orWhenUnavailable<T>(load: Promise<T>, unavailable: T): Promise<T> {
-  try {
-    return await load;
-  } catch (error) {
-    rethrowUnlessDataFailure(error);
-    logFailure(error);
-    return unavailable;
-  }
-}
 
 /**
  * Funding interval in hours for each ticker, keyed by `exchangeId:symbol`. CoinGecko gives no interval and venues set it
@@ -106,12 +96,12 @@ export async function getFundingIntervals(tickers: PerpTicker[]): Promise<Record
   const needs = (exchangeId: string) => tickers.some((ticker) => ticker.exchangeId === exchangeId);
   const keyOf = (ticker: PerpTicker) => `${ticker.exchangeId}:${ticker.symbol}`;
   const perSymbol = tickers.filter((ticker) => PER_SYMBOL_VENUES[ticker.exchangeId]?.accepts(ticker.symbol));
-  const none: Record<string, number> = {};
+  /** A venue that blocks or fails leaves only its own tickers without an interval. */
   const [binance, bybit, whitebit, perSymbolHours] = await Promise.all([
-    needs("binance_futures") ? orWhenUnavailable<Record<string, number> | null>(getBinanceIntervals(), null) : null,
-    needs("bybit") ? orWhenUnavailable(getBybitIntervals(), none) : none,
-    needs("whitebit_futures") ? orWhenUnavailable(getWhitebitIntervals(), none) : none,
-    Promise.all(perSymbol.map((ticker) => orWhenUnavailable(PER_SYMBOL_VENUES[ticker.exchangeId].read(ticker.symbol), null))),
+    needs("binance_futures") ? orNull(getBinanceIntervals()) : null,
+    needs("bybit") ? orNull(getBybitIntervals()) : null,
+    needs("whitebit_futures") ? orNull(getWhitebitIntervals()) : null,
+    Promise.all(perSymbol.map((ticker) => orNull(PER_SYMBOL_VENUES[ticker.exchangeId].read(ticker.symbol)))),
   ]);
   const perSymbolByKey = Object.fromEntries(perSymbol.map((ticker, index) => [keyOf(ticker), perSymbolHours[index]]));
 
@@ -124,8 +114,8 @@ export async function getFundingIntervals(tickers: PerpTicker[]): Promise<Record
      * Coin-margined Binance symbols such as SOLUSD_PERP are not in fundingInfo, so their interval is unknown. The 8-hour
      * default holds only for a symbol missing from a list that loaded: without the list, 4-hour symbols would read as 8. */
     else if (ticker.exchangeId === "binance_futures" && !ticker.symbol.includes("_")) hours = binance ? (binance[ticker.symbol] ?? BINANCE_DEFAULT_HOURS) : null;
-    else if (ticker.exchangeId === "bybit") hours = bybit[ticker.symbol];
-    else if (ticker.exchangeId === "whitebit_futures") hours = whitebit[ticker.symbol];
+    else if (ticker.exchangeId === "bybit") hours = bybit?.[ticker.symbol];
+    else if (ticker.exchangeId === "whitebit_futures") hours = whitebit?.[ticker.symbol];
     if (hours && hours > 0) intervals[key] = hours;
   }
   return intervals;

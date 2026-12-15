@@ -1,4 +1,4 @@
-import type { PricePoint } from "./stretches";
+import type { PricePoint } from "./annualYield";
 
 /**
  * How far the collateral's value can fall against the debt before health reaches 1, the line below which the loan can

@@ -12,8 +12,8 @@ export const HISTORY_CHOICES = [30, 90, 180] as const;
 export type HistoryDays = (typeof HISTORY_CHOICES)[number];
 export const DEFAULT_HISTORY_DAYS: HistoryDays = 30;
 
-export type PairPools ={ baseMint: string; quoteMint: string; pools: Pool[] };
-export type PairHistory = {
+type PairPools = { baseMint: string; pools: Pool[] };
+type PairHistory = {
   /** Daily closes of the pair's base token priced in its quote token, oldest first. */
   prices: { time: number; price: number }[];
   dailyVolumesUsd: Record<string, number[]>;
@@ -24,7 +24,7 @@ export async function getPairPools(pair: LpPair): Promise<PairPools> {
   const baseMint = mints[pair.base];
   const quoteMint = mints[pair.quote];
   if (!baseMint || !quoteMint) throw new Error(`No Solana mint listed for ${pair.label}`);
-  return { baseMint, quoteMint, pools: await findPairPools(baseMint, quoteMint) };
+  return { baseMint, pools: await findPairPools(baseMint, quoteMint) };
 }
 
 /** The price path comes from the busiest pool; every pool of the pair follows nearly the same path. */
@@ -48,7 +48,6 @@ export function planPools(pools: Pool[], fees: Record<string, PoolFee>, history:
     const fee = fees[pool.address] ?? null;
     const outcome = planPosition(
       {
-        address: pool.address,
         shape: fee?.shape ?? null,
         feeRate: fee?.feeRate ?? null,
         lpShare: fee?.lpShare ?? null,

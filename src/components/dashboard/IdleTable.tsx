@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Term } from "@/components/learn/Term";
 import { formatAmount, formatPercent, formatUsd } from "@/lib/format";
 import type { IdleSuggestion } from "@/server/earn/idle";
-import { rankingYield } from "@/server/earn/opportunities";
+import { rankingYield } from "@/lib/yieldFinder";
 import table from "./DataTable.module.css";
 
 /** One row per idle holding, largest first, with the best Safe option of the same exposure. Rows arrive sorted. */

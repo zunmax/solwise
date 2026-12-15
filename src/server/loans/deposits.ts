@@ -6,7 +6,7 @@ import { getKaminoDeposits } from "./kamino";
 import { LENDERS, type Lender } from "./types";
 
 /** What a wallet has with the lenders, deposits less debt, in dollars; `unread` names lenders that could not be read. */
-export type LenderDeposits = { valueUsd: number; unread: Lender[] };
+type LenderDeposits = { valueUsd: number; unread: Lender[] };
 
 /**
  * Money a wallet has put into Kamino (lending accounts and Earn vaults) and Jupiter Lend's borrow vaults, less what it

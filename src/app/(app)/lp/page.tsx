@@ -65,7 +65,7 @@ const RANGE_PRESETS = [5, 10, 20, 50];
 function LpSentence({ pairId, depositUsd, rangePercent, days }: { pairId: string; depositUsd: number; rangePercent: number; days: HistoryDays }) {
   const settings = { pair: pairId, deposit: String(depositUsd), range: String(rangePercent), days: String(days) };
   const href = (change: Partial<typeof settings>) => `/lp?${new URLSearchParams({ ...settings, ...change })}`;
-  const pair = LP_PAIRS.find((entry) => entry.id === pairId) ?? LP_PAIRS[0];
+  const pair = pickById(LP_PAIRS, pairId, LP_PAIRS[0]);
   return (
     <PlannerSentence>
       If I put{" "}

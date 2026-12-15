@@ -7,17 +7,17 @@ import { getTokenFamilies } from "@/server/earn/families";
 import type { Loan, LoanAsset } from "./types";
 
 /** The past falls a loan is checked against, in days. */
-export const REPLAY_DAYS = [1, 7, 30];
+const REPLAY_DAYS = [1, 7, 30];
 const REPLAY_HISTORY_DAYS = 365;
 
 /**
  * The one token whose price decides a loan, when there is one: a single volatile collateral against dollar debt
  * liquidates when that token falls; dollar collateral against a single volatile debt, when the debt token rises.
  * Loans that mix tokens, or set one volatile token against another, have no single trigger price. */
-export type Trigger = { symbol: string; coinId: string; direction: "falls" | "rises"; priceUsd: number };
+type Trigger = { symbol: string; coinId: string; direction: "falls" | "rises"; priceUsd: number };
 
 /** The token's worst fall or rise within each of `REPLAY_DAYS` over the last year. Null where its history is too short. */
-export type Replay = { days: number; worst: number | null }[];
+type Replay = { days: number; worst: number | null }[];
 
 export type LoanCushion = { trigger: Trigger | null; replay: Replay | null };
 

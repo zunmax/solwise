@@ -1,5 +1,5 @@
 import type { Sentiment } from "@/server/coingecko/market";
-import type { Tone } from "./Badge";
+import type { Tone } from "@/lib/tone";
 
 export const SENTIMENT: Record<Sentiment, { label: string; tone: Tone }> = {
   extreme_fear: { label: "Extreme fear", tone: "bad" },

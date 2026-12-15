@@ -1,7 +1,7 @@
 import "server-only";
 
 import { cacheLife } from "next/cache";
-import { coingecko } from "@/server/coingecko/client";
+import { coingecko, numberOrNull } from "@/server/coingecko/client";
 import { getVenueQuotes } from "@/server/coingecko/exchangeDepth";
 import { getWellKnownSymbols } from "@/server/coingecko/listings";
 import { getFreshPrices } from "@/server/coingecko/prices";
@@ -78,12 +78,10 @@ export function totalValueUsd(holdings: Holding[]): number {
   return holdings.reduce((total, holding) => total + (holding.isLookalike ? 0 : (holding.valueUsd ?? 0)), 0);
 }
 
-const toNumber = (value: string | null) => (value === null ? null : Number(value));
-
 async function getSellDepth(balance: Balance): Promise<number> {
   const quotes = balance.coingecko_coin_id ? await getVenueQuotes(balance.coingecko_coin_id) : [];
   if (quotes.length) return quotes.reduce((total, quote) => total + quote.sellDepthUsd, 0);
-  return (toNumber(balance.total_reserve_in_usd) ?? 0) * POOL_SHARE_FOR_2_PERCENT;
+  return (numberOrNull(balance.total_reserve_in_usd) ?? 0) * POOL_SHARE_FOR_2_PERCENT;
 }
 
 type ValuedBalance = Pick<Holding, "amount" | "priceUsd" | "valueUsd" | "change24h"> & { balance: Balance };
@@ -96,14 +94,14 @@ async function getValuedBalances(wallet: string): Promise<ValuedBalance[]> {
     .map((balance) => {
       /** The onchain price comes from the largest pool, which can be a fake one, so the coin price wins when it is fresh. */
       const coinPrice = balance.coingecko_coin_id ? prices[balance.coingecko_coin_id] : undefined;
-      const priceUsd = coinPrice?.usd ?? toNumber(balance.price_usd);
+      const priceUsd = coinPrice?.usd ?? numberOrNull(balance.price_usd);
       const amount = Number(balance.balance);
       return {
         balance,
         amount,
         priceUsd,
         valueUsd: priceUsd === null ? null : priceUsd * amount,
-        change24h: coinPrice ? coinPrice.change24h : toNumber(balance.h24_price_change_percentage),
+        change24h: coinPrice ? coinPrice.change24h : numberOrNull(balance.h24_price_change_percentage),
       };
     })
     .sort((a, b) => (b.valueUsd ?? 0) - (a.valueUsd ?? 0));

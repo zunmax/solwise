@@ -8,7 +8,6 @@ const MAX_VOLUME_TO_DEPTH = 100;
 
 type Ticker = {
   target: string;
-  market: { name: string };
   converted_last: { usd?: number };
   converted_volume: { usd?: number };
   cost_to_move_down_usd: number | null;
@@ -17,7 +16,7 @@ type Ticker = {
   is_stale: boolean;
 };
 
-export type VenueQuote = { venue: string; priceUsd: number; sellDepthUsd: number; quotedIn: string };
+type VenueQuote = { priceUsd: number; sellDepthUsd: number; quotedIn: string };
 
 /** A book with far more volume than depth is treated as printed volume and left out. */
 function isUsable(ticker: Ticker): boolean {
@@ -42,7 +41,6 @@ export async function getVenueQuotes(coinId: string): Promise<VenueQuote[]> {
     order: "volume_desc",
   });
   return tickers.filter(isUsable).map((ticker) => ({
-    venue: ticker.market.name,
     priceUsd: ticker.converted_last.usd!,
     sellDepthUsd: ticker.cost_to_move_down_usd!,
     quotedIn: ticker.target,

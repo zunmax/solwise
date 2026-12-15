@@ -5,7 +5,7 @@ import { coingecko } from "@/server/coingecko/client";
 import { getVenueQuotes } from "@/server/coingecko/exchangeDepth";
 import { getStablecoins, type Stablecoin } from "@/server/coingecko/listings";
 import { getOnchainTokens } from "@/server/coingecko/onchainTokens";
-import { logFailure, rethrowUnlessDataFailure } from "@/server/dataFailure";
+import { orNull } from "@/server/dataFailure";
 import { getEvmPowers } from "@/server/tokenPowers/evm";
 import { getSolanaPowers } from "@/server/tokenPowers/solana";
 import { UNKNOWN_POWERS, type TokenPowers, type Unread } from "@/server/tokenPowers/types";
@@ -14,10 +14,10 @@ const DOLLAR_QUOTES = new Set(["USD", "USDT", "USDC"]);
 const HISTORY_DAYS = 30;
 
 /** `sellDepthUsd` is null when no exchange market passed the checks, so nothing could be measured. */
-export type VenueSummary = { venues: { count: number; lowUsd: number; highUsd: number } | null; sellDepthUsd: number | null };
-export type PricePoint = { time: number; priceUsd: number };
+type VenueSummary = { venues: { count: number; lowUsd: number; highUsd: number } | null; sellDepthUsd: number | null };
+type UsdPricePoint = { time: number; priceUsd: number };
 /** `powers` names why it was not read on chains Solwise cannot read or addresses without a contract. */
-export type ChainPowers = { chain: string; address: string; powers: TokenPowers | Unread };
+type ChainPowers = { chain: string; address: string; powers: TokenPowers | Unread };
 
 /** How many coins answer `answer` for one issuer power, such as how many issuers can freeze tokens. */
 export function countPowers(powers: Record<string, TokenPowers>, power: keyof TokenPowers, answer: "yes" | "unknown") {
@@ -43,7 +43,7 @@ export async function findStablecoin(coinId: string): Promise<Stablecoin | null>
   return (await getStablecoins()).find((coin) => coin.id === coinId) ?? null;
 }
 
-export async function getStablecoinHistory(coinId: string): Promise<PricePoint[]> {
+export async function getStablecoinHistory(coinId: string): Promise<UsdPricePoint[]> {
   "use cache";
   cacheLife("history");
 
@@ -66,15 +66,8 @@ export async function getVenueSummary(coinId: string): Promise<VenueSummary> {
 }
 
 /** A chain whose endpoint fails shows every power as unknown; the other chains still load. */
-async function readChainPowers(chain: string, address: string): Promise<TokenPowers | Unread> {
-  try {
-    return await getEvmPowers(chain, address);
-  } catch (error) {
-    rethrowUnlessDataFailure(error);
-    logFailure(error);
-    return UNKNOWN_POWERS;
-  }
-}
+const readChainPowers = async (chain: string, address: string): Promise<TokenPowers | Unread> =>
+  (await orNull(getEvmPowers(chain, address))) ?? UNKNOWN_POWERS;
 
 export async function getPowersByChain(coin: Stablecoin): Promise<ChainPowers[]> {
   const solanaPowers = await getSolanaPowersByCoin([coin]);

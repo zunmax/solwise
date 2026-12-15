@@ -5,10 +5,10 @@ import { formatDate, formatPercent } from "@/lib/format";
 import { expectedYearlyLoss } from "@/lib/impermanentLoss";
 import { LENDING_ASSETS } from "@/lib/lendingAssets";
 import { SOL_MINT } from "@/server/config";
-import { orNull } from "@/server/dataFailure";
+import { orNull, settled } from "@/server/dataFailure";
 import { getSolanaMints } from "@/server/coingecko/listings";
 import { getOnchainTokens } from "@/server/coingecko/onchainTokens";
-import { getFixedYieldMarkets, type FixedYieldMarket } from "@/server/fixedYield/exponent";
+import { DOLLAR_QUOTES, getFixedYieldMarkets, type FixedYieldMarket } from "@/server/fixedYield/exponent";
 import { getHyloState } from "@/server/hylo/state";
 import { getAssetVaults } from "@/server/lending/kaminoVaults";
 import { getAssetRates } from "@/server/lending/rates";
@@ -25,7 +25,6 @@ import type { Exposure, Fee, Opportunity } from "./types";
 const JLP_COIN_ID = "jupiter-perpetuals-liquidity-provider-token";
 /** A yield below this rounds to 0.00%, so the market is not worth listing as a way to earn. Staking a lent token earns counts. */
 const MIN_LISTED_APY = 0.005;
-const DOLLAR_QUOTES = new Set(["USD", "USDC"]);
 /** A fee below this many percent shows as 0.00%. */
 const MIN_SHOWN_FEE = 0.005;
 /** Daily closes behind a pool's expected loss to price moves. */
@@ -56,12 +55,19 @@ async function getLentStakingYields(exposure: Exposure): Promise<Record<string, 
   return Object.fromEntries(Object.entries(yields).flatMap(([mint, measured]) => (isReliable(measured) ? [[mint, measured.apy]] : [])));
 }
 
+/** Each asset settles on its own, so one asset that cannot be read is named as unavailable and the others still list. */
 export async function lendingSource(exposure: Exposure): Promise<SourceResult> {
   const assets = LENDING_ASSETS.filter((asset) => asset.exposure === exposure);
-  const [results, stakingYields] = await Promise.all([Promise.all(assets.map(getAssetRates)), getLentStakingYields(exposure)]);
+  const [results, stakingYields] = await Promise.all([
+    Promise.all(assets.map((asset) => settled(getAssetRates(asset)))),
+    getLentStakingYields(exposure),
+  ]);
   const rows = assets.flatMap((asset, index) => {
-    const staking = stakingYields[results[index].mint] ?? 0;
-    return results[index].reserves
+    const result = results[index];
+    if (result.status !== "ok") return [];
+    const { mint, reserves } = result.value;
+    const staking = stakingYields[mint] ?? 0;
+    return reserves
       .filter((reserve) => reserve.supplyApy !== null && reserve.supplyApy + staking >= MIN_LISTED_APY)
       .map(
         (reserve): Opportunity => ({
@@ -79,7 +85,7 @@ export async function lendingSource(exposure: Exposure): Promise<SourceResult> {
           sizeUsd: reserve.suppliedUsd,
           exit: { kind: "withdraw", availableUsd: reserve.availableUsd, utilization: reserve.utilization, queuedUsd: null },
           heldMint: null,
-          underlyingMints: [results[index].mint],
+          underlyingMints: [mint],
           underlyingLabels: [asset.label],
           isolatedMarket: reserve.primaryMarket ? undefined : true,
           marketExposed: false,
@@ -87,7 +93,11 @@ export async function lendingSource(exposure: Exposure): Promise<SourceResult> {
         }),
       );
   });
-  return { rows, unavailable: [...new Set(results.flatMap((result) => result.unavailable))] };
+  const unavailable = assets.flatMap((asset, index) => {
+    const result = results[index];
+    return result.status === "ok" ? result.value.unavailable : [`Lending ${asset.label}`];
+  });
+  return { rows, unavailable: [...new Set(unavailable)] };
 }
 
 /** Kamino publishes both curator fees for every vault, so a vault with neither charges none: an empty list, not null. */

@@ -3,23 +3,23 @@ import "server-only";
 import { cacheLife } from "next/cache";
 import { fitAnnualYield, isReliable } from "@/lib/annualYield";
 import { getDailyPrices } from "@/server/coingecko/history";
+import { DAY_MS } from "@/lib/units";
 import { getOnchainTokens } from "@/server/coingecko/onchainTokens";
 import { getFreshPrices } from "@/server/coingecko/prices";
 import { readJson } from "@/server/http";
 
 const API_URL = "https://api.exponent.finance/markets";
-const DAY_MS = 86_400_000;
 /** A market this close to maturity has almost no fixed yield left to lock in. */
 const MIN_DAYS_LEFT = 7;
 const MIN_LIQUIDITY_USD = 50_000;
 /** Exponent reports nonsense underlying APYs for some tokens (hyloSOL: 487,598,906%); above this the figure is dropped. */
 const MAX_PLAUSIBLE_APY = 100;
-/** Quote assets that are dollars, so the underlying's dollar price shows its yield. */
-const DOLLAR_QUOTES = new Set(["USD", "USDC"]);
+/** Quote assets that are dollars: the underlying's dollar price shows its yield, and liquidity is sized at $1 a unit. */
+export const DOLLAR_QUOTES = new Set(["USD", "USDC"]);
 const REALIZED_WINDOW_DAYS = 90;
 const MIN_REALIZED_DAYS = 60;
 
-type Asset = { mint: string; ticker: string; decimals: number };
+type Asset = { mint: string; ticker: string };
 /** APYs are fractions. `liquidity` is in the quote asset's smallest unit, with `decimals` places. */
 type Market = {
   vaultAddress: string;

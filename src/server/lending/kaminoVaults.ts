@@ -3,12 +3,12 @@ import "server-only";
 import { cacheLife } from "next/cache";
 import type { LendingAsset } from "@/lib/lendingAssets";
 import { getSolanaMints } from "@/server/coingecko/listings";
+import { BPS_PER_PERCENT } from "@/lib/units";
 import { getFreshPrices } from "@/server/coingecko/prices";
 import { readJson } from "@/server/http";
 import { MIN_SUPPLIED_USD } from "./rates";
 
 const API_URL = "https://api.kamino.finance/kvaults";
-const BPS_PER_PERCENT = 100;
 
 type Vault = { address: string; state: { name: string; tokenMint: string; performanceFeeBps: number; managementFeeBps: number } };
 /** Numbers arrive as strings; APYs are fractions, 0.0638 meaning 6.38%. Token amounts are in the vault's token. */

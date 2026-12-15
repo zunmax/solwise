@@ -1,6 +1,7 @@
 import "server-only";
 
 import { cacheLife } from "next/cache";
+import { DAYS_PER_YEAR } from "@/lib/units";
 import { coingecko } from "@/server/coingecko/client";
 import type { PoolFee } from "./poolFees";
 import { getDailyCandles, LP_DEX_IDS, toPool, type IncludedToken, type Pool, type PoolRow } from "./pools";
@@ -13,14 +14,13 @@ const POOLS_RANKED = 30;
 export const VOLUME_DAYS = 7;
 /** Pools that trade more than ten times their reserve every day are usually wash-traded. */
 const MAX_DAILY_TURNOVER = 10;
-const DAYS_PER_YEAR = 365;
 
 type MegafilterPage = { data: PoolRow[]; included?: IncludedToken[] };
 
 /** `baseCoinId` and `quoteCoinId` are both CoinGecko coin ids: pools with an unlisted token are left out. */
-export type PoolCandidate = Pool & { baseCoinId: string; quoteCoinId: string };
+type PoolCandidate = Pool & { baseCoinId: string; quoteCoinId: string };
 /** `feeApr` is the yearly fee income of the whole pool as a percent of its reserve, at the average daily volume. */
-export type PoolYield = PoolCandidate & { fee: PoolFee; avgVolumeUsd: number; turnover: number; feeApr: number };
+type PoolYield = PoolCandidate & { fee: PoolFee; feeApr: number };
 
 async function getMegafilterPage(page: number): Promise<MegafilterPage> {
   "use cache";
@@ -76,7 +76,7 @@ export function rankPools(pools: PoolCandidate[], fees: Record<string, PoolFee>,
       if (!fee || avgVolumeUsd == null) return [];
       const turnover = avgVolumeUsd / pool.reserveUsd;
       if (turnover > MAX_DAILY_TURNOVER) return [];
-      return { ...pool, fee, avgVolumeUsd, turnover, feeApr: turnover * fee.feeRate * fee.lpShare * DAYS_PER_YEAR * 100 };
+      return { ...pool, fee, feeApr: turnover * fee.feeRate * fee.lpShare * DAYS_PER_YEAR * 100 };
     })
     .sort((a, b) => b.feeApr - a.feeApr);
 }

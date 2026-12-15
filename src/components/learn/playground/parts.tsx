@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import type { Tone } from "@/lib/learn/types";
+import type { Tone } from "@/lib/tone";
 import styles from "./Playground.module.css";
 
 /**

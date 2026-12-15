@@ -73,7 +73,7 @@ async function getVaultSharesMint(vault: string): Promise<string> {
 }
 
 /** Deposits less borrows across the wallet's Kamino lending accounts, and each Earn vault position with its share token. */
-export type KaminoDeposits = { lendingUsd: number; vaults: { sharesMint: string; valueUsd: number }[] };
+type KaminoDeposits = { lendingUsd: number; vaults: { sharesMint: string; valueUsd: number }[] };
 
 export async function getKaminoDeposits(wallet: string): Promise<KaminoDeposits> {
   const portfolio = await getPortfolio(wallet);

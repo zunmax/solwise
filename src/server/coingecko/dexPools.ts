@@ -1,7 +1,8 @@
 import "server-only";
 
 import { cacheLife } from "next/cache";
-import { coingecko } from "./client";
+import { HOUR_MS } from "@/lib/units";
+import { coingecko, numberOrNull } from "./client";
 
 /** A Solana DEX pool as the trending and new-pool lists show it, priced by its base token. */
 export type DexPool = {
@@ -9,7 +10,6 @@ export type DexPool = {
   /** "BONK / SOL". */
   name: string;
   dex: string;
-  baseSymbol: string;
   baseMint: string;
   /** A CoinGecko logo, or null when the token has none there. */
   imageUrl: string | null;
@@ -20,8 +20,6 @@ export type DexPool = {
   /** Hours since the pool opened, as of when the list was read; the list is cached for minutes, not hours. */
   ageHours: number;
 };
-
-const HOUR_MS = 3_600_000;
 
 type PoolsResponse = {
   data: {
@@ -36,10 +34,8 @@ type PoolsResponse = {
     };
     relationships: { base_token: { data: { id: string } }; quote_token: { data: { id: string } }; dex: { data: { id: string } } };
   }[];
-  included?: { id: string; type: string; attributes: { address?: string; symbol?: string; name?: string; image_url?: string | null } }[];
+  included?: { id: string; attributes: { address?: string; symbol?: string; name?: string; image_url?: string | null } }[];
 };
-
-const numberOrNull = (text: string | null | undefined) => (text == null || text === "" ? null : Number(text));
 
 /** Only logos on CoinGecko's own image host are allowed by the app's image settings; others show a plain mark. */
 const coinGeckoLogo = (url: string | null | undefined) => (url && url.startsWith("https://coin-images.coingecko.com/coins/images/") ? url : null);
@@ -55,7 +51,6 @@ function toPools({ data, included = [] }: PoolsResponse): DexPool[] {
       address: attributes.address,
       name: base?.symbol && quote?.symbol ? `${base.symbol} / ${quote.symbol}` : attributes.name,
       dex: dex?.name ?? relationships.dex.data.id,
-      baseSymbol: base?.symbol ?? attributes.name.split(" / ")[0],
       baseMint: base?.address ?? relationships.base_token.data.id.replace(/^solana_/, ""),
       imageUrl: coinGeckoLogo(base?.image_url),
       priceUsd: numberOrNull(attributes.base_token_price_usd),

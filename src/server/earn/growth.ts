@@ -1,8 +1,9 @@
 import "server-only";
 
-import { withoutSpikes, type PricePoint } from "@/lib/stretches";
+import type { PricePoint } from "@/lib/annualYield";
+import { withoutSpikes } from "@/lib/stretches";
 import { getDailyPrices } from "@/server/coingecko/history";
-import { getSolanaMints } from "@/server/coingecko/listings";
+import { SOL_MINT } from "@/server/config";
 import { findPricePools, getDailyCloseHistory } from "@/server/lp/pools";
 import { getLiquidStakingTokens } from "@/server/staking/liquidStaking";
 import { getYieldDollars } from "@/server/staking/yieldDollars";
@@ -31,9 +32,7 @@ export async function getGrowthOptions(): Promise<GrowthOption[]> {
  * yield-bearing dollar uses CoinGecko's daily dollar price over its whole history. */
 export async function getGrowthHistory(option: GrowthOption): Promise<PricePoint[]> {
   if (option.unit === "USD") return withoutSpikes(await getDailyPrices(option.coinId, "max"));
-  const { "wrapped-solana": solMint } = await getSolanaMints(["wrapped-solana"]);
-  if (!solMint) throw new Error("No Solana mint listed for wrapped SOL");
-  const [pool] = await findPricePools(option.mint, solMint, 1);
+  const [pool] = await findPricePools(option.mint, SOL_MINT, 1);
   if (!pool) return [];
   return withoutSpikes(await getDailyCloseHistory(pool.address, pool.baseMint === option.mint ? "base" : "quote", STAKING_HISTORY_DAYS));
 }

@@ -1,29 +1,22 @@
 import { fitLogTrend, type PricePoint } from "./annualYield";
+import { median } from "./median";
 
 /** Days on each side compared with a point when looking for a bad tick. */
 const SPIKE_WINDOW = 3;
 /** A daily price this far from the median of its neighbours is a bad tick, not a real move. */
 const SPIKE_LIMIT = 0.02;
 
-const medianOf = (values: number[]) => {
-  const sorted = [...values].sort((a, b) => a - b);
-  const middle = Math.floor(sorted.length / 2);
-  return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
-};
-
-/**
- * Replaces one-day outliers with the median of the days around them. CoinGecko's daily history holds bad ticks
- * (INF/SOL 1.457 → 1.243 → 1.456 over three days), which would otherwise read as a crash. A move that lasts is kept,
- * because its neighbours move with it. The first and last days lack neighbours on one side, so they are kept as they
- * are: a fall on the latest day is real news, not a tick to smooth away. */
-export function despike(points: PricePoint[]): PricePoint[] {
+/** Replaces one-day outliers with the median of the days around them: CoinGecko's daily history has bad ticks (INF/SOL
+1.457 → 1.243 → 1.456) that would read as a crash, while a lasting move keeps its neighbours with it. The first and last
+`SPIKE_WINDOW` days lack neighbours on one side and are kept, so a fall on the latest day stays visible. */
+function despike(points: PricePoint[]): PricePoint[] {
   return points.map((point, index) => {
     if (index < SPIKE_WINDOW || index >= points.length - SPIKE_WINDOW) return point;
     const neighbours = [...points.slice(index - SPIKE_WINDOW, index), ...points.slice(index + 1, index + 1 + SPIKE_WINDOW)].map(
       (entry) => entry.price,
     );
-    const median = medianOf(neighbours);
-    return Math.abs(point.price / median - 1) > SPIKE_LIMIT ? { ...point, price: median } : point;
+    const middle = median(neighbours)!;
+    return Math.abs(point.price / middle - 1) > SPIKE_LIMIT ? { ...point, price: middle } : point;
   });
 }
 

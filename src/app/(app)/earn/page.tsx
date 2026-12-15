@@ -19,11 +19,11 @@ import { PageHeader } from "@/components/shell/PageHeader";
 import { LinkSelect } from "@/components/ui/LinkSelect";
 import { formatPercent, formatUsd } from "@/lib/format";
 import { pickById } from "@/lib/searchParams";
-import { EXPOSURES, HOLDING_WORDS, RISK_LEVELS, SAFETY_METHOD } from "@/lib/yieldFinder";
+import { EXPOSURES, HOLDING_WORDS, rankingYield, RISK_LEVELS, SAFETY_METHOD } from "@/lib/yieldFinder";
 import { section } from "@/server/dataFailure";
 import { getCoinDetails } from "@/server/coingecko/coinDetails";
 import { getTradingDays } from "@/server/coingecko/history";
-import { highestYield, loadOpportunities, rankingYield, safestOption, scoreOpportunities } from "@/server/earn/opportunities";
+import { highestYield, loadOpportunities, safestOption, scoreOpportunities } from "@/server/earn/opportunities";
 import { getPlatformEvents } from "@/server/earn/platformEvents";
 import { EARN_PLATFORMS } from "@/server/earn/platforms";
 

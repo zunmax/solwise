@@ -6,7 +6,7 @@ import { readJson } from "@/server/http";
 /** Jupiter Lend's API. Keyless access allows one request every two seconds, so each list is read once and shared. */
 export const JUPITER_LEND_API = "https://api.jup.ag/lend/v1";
 
-export type JupiterToken = { address: string; symbol: string; uiSymbol: string; decimals: number; price: string };
+type JupiterToken = { address: string; uiSymbol: string; decimals: number; price: string };
 
 /** A borrow vault: one collateral token and one debt token, with the debt token's rate and the vault's oracle price. */
 export type JupiterVault = {
@@ -19,7 +19,6 @@ export type JupiterVault = {
   collateralFactor: string;
   liquidationThreshold: string;
   totalSupply: string;
-  totalBorrow: string;
   /** Debt tokens per collateral token, scaled by 10^15 whatever the token decimals. */
   oraclePriceLiquidate: string;
   /** Collateral feeds are multiplied in; a feed for the debt token is divided, which the API marks as inverted. */

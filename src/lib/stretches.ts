@@ -1,11 +1,10 @@
-const DAY_MS = 86_400_000;
-
-export type PricePoint = { time: number; price: number };
+import type { PricePoint } from "./annualYield";
+import { DAY_MS, DAYS_PER_YEAR } from "./units";
 
 /** One real stretch of history: bought at `start`, held for the chosen days, and what the price did. */
 export type Stretch = { start: number; end: number; growth: number };
 
-export type StretchOutcomes = {
+type StretchOutcomes = {
   /** Every stretch, oldest start first. */
   stretches: Stretch[];
   lowest: Stretch;
@@ -57,4 +56,4 @@ export function withoutSpikes(points: PricePoint[]): PricePoint[] {
 }
 
 /** A growth over `days` as a yearly rate, compounding: 1% over 73 days is about 5.1% a year. */
-export const yearlyRate = (growth: number, days: number) => (Math.pow(1 + growth, 365 / days) - 1) * 100;
+export const yearlyRate = (growth: number, days: number) => (Math.pow(1 + growth, DAYS_PER_YEAR / days) - 1) * 100;

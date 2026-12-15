@@ -16,8 +16,8 @@ import { LinkSelect } from "@/components/ui/LinkSelect";
 import { SearchSelect, type SearchOption, type SelectColumn } from "@/components/ui/SearchSelect";
 import { formatPercent, formatUsd } from "@/lib/format";
 import { pickById } from "@/lib/searchParams";
-import { headlineYield, optionName, weighPoints } from "@/lib/weigh";
-import { EXPOSURES, HOLDING_WORDS, SAFETY_METHOD } from "@/lib/yieldFinder";
+import { optionName, weighPoints } from "@/lib/weigh";
+import { EXPOSURES, HOLDING_WORDS, rankingYield, SAFETY_METHOD } from "@/lib/yieldFinder";
 import { getOpportunities, highestYield, safestOption, type ScoredOpportunity } from "@/server/earn/opportunities";
 
 export const metadata: Metadata = { title: "Weigh up" };
@@ -48,7 +48,7 @@ const OPTION_COLUMNS: SelectColumn[] = [
 ];
 
 function menuOption(row: ScoredOpportunity, href: string): SearchOption {
-  const yearly = headlineYield(row);
+  const yearly = rankingYield(row);
   return {
     id: row.id,
     label: `${row.name} · ${row.platform}`,
@@ -96,8 +96,8 @@ function WeighSentence({ exposureId, rows, left, right }: { exposureId: string; 
 function tradeoffSentence(left: ScoredOpportunity, right: ScoredOpportunity): string {
   const leftName = optionName(left, right);
   const rightName = optionName(right, left);
-  const leftYield = headlineYield(left);
-  const rightYield = headlineYield(right);
+  const leftYield = rankingYield(left);
+  const rightYield = rankingYield(right);
   const yieldPart =
     leftYield === null || rightYield === null
       ? "the yields cannot be compared"
@@ -114,7 +114,7 @@ function tradeoffSentence(left: ScoredOpportunity, right: ScoredOpportunity): st
 }
 
 function OptionCard({ row, other }: { row: ScoredOpportunity; other: ScoredOpportunity }) {
-  const yearly = headlineYield(row);
+  const yearly = rankingYield(row);
   return (
     <StatCard
       icon="MoneybagBulk"
@@ -143,7 +143,9 @@ async function Weigh({ searchParams }: Pick<PageProps<"/earn/weigh">, "searchPar
   }
   const left = rows.find((row) => row.id === query.a) ?? highestYield(rows) ?? rows[0];
   const right = rows.find((row) => row.id === query.b && row.id !== left.id) ?? [safestOption(rows), ...rows].find((row) => row && row.id !== left.id)!;
-  const yieldGap = headlineYield(left) !== null && headlineYield(right) !== null ? headlineYield(left)! - headlineYield(right)! : null;
+  const leftYield = rankingYield(left);
+  const rightYield = rankingYield(right);
+  const yieldGap = leftYield !== null && rightYield !== null ? leftYield - rightYield : null;
 
   return (
     <StageProvider key={`${exposure.id}:${left.id}:${right.id}`} stages={STAGES}>

@@ -7,7 +7,7 @@ export const STABLECOIN_COUNT = 30;
 const WELL_KNOWN_COIN_COUNT = 250;
 
 type Market = { id: string; symbol: string; name: string; image: string; market_cap: number | null };
-type ListedCoin = { id: string; symbol: string; platforms: Record<string, string> };
+type ListedCoin = { id: string; platforms: Record<string, string> };
 
 export type Stablecoin = {
   id: string;

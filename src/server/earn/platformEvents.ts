@@ -4,7 +4,7 @@ import { orNull } from "@/server/dataFailure";
 import { getCoinEvents, type CoinEvent } from "@/server/coingecko/insights";
 import { EARN_PLATFORMS } from "./platforms";
 
-export type PlatformEvent = CoinEvent & { about: string };
+type PlatformEvent = CoinEvent & { about: string };
 
 const EVENTS_SHOWN = 30;
 

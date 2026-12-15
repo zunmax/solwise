@@ -1,3 +1,5 @@
+import { DAY_MS } from "@/lib/units";
+
 /** A row of CoinGecko's `/coins/markets` for a category, with the fields Solwise reads. */
 export type CategoryCoin = {
   id: string;
@@ -10,7 +12,4 @@ export type CategoryCoin = {
 export type YieldToken = { id: string; name: string; mint: string };
 
 /** CoinGecko keeps listing retired tokens with their last market data; anything not updated for a day is left out. */
-const MAX_QUOTE_AGE_MS = 86_400_000;
-
-export const isFreshQuote = (coin: CategoryCoin) =>
-  coin.last_updated !== null && Date.now() - Date.parse(coin.last_updated) < MAX_QUOTE_AGE_MS;
+export const isFreshQuote = (coin: CategoryCoin) => coin.last_updated !== null && Date.now() - Date.parse(coin.last_updated) < DAY_MS;

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { formatPercent, formatUsd } from "@/lib/format";
-import type { Tone } from "@/lib/learn/types";
+import type { Tone } from "@/lib/tone";
 import { Compare, Lab, Readout, Slider } from "./parts";
 
 /** Colours match the Exit value table: green when all of it can be sold, amber for half or more, red for less. */

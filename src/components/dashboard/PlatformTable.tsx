@@ -6,7 +6,7 @@ import { Change } from "./Change";
 import table from "./DataTable.module.css";
 import { Missing } from "./Missing";
 
-type PlatformRow ={ name: string; note?: string; token: CoinDetails | null };
+type PlatformRow = { name: string; note?: string; token: CoinDetails | null };
 
 
 /** How large each platform is and how its token is valued, from CoinGecko. */

@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { Term } from "@/components/learn/Term";
 import { formatPercent, formatUsd } from "@/lib/format";
-import { isTightExit } from "@/lib/yieldFinder";
-import { rankingYield, type ScoredOpportunity } from "@/server/earn/opportunities";
+import { DAYS_PER_YEAR } from "@/lib/units";
+import { isTightExit, rankingYield } from "@/lib/yieldFinder";
+import type { ScoredOpportunity } from "@/server/earn/opportunities";
 import { platformOf } from "@/server/earn/platforms";
 import type { Exit, Fee, Opportunity } from "@/server/earn/types";
 import { Badge } from "./Badge";
@@ -137,15 +138,13 @@ function SafetyCell({ row }: { row: ScoredOpportunity }) {
 }
 
 /** What CoinGecko says about a platform: its total value locked, and how long its own token has traded. */
-type PlatformFacts ={ tvlUsd: number | null; tokenAgeDays: number | null };
+type PlatformFacts = { tvlUsd: number | null; tokenAgeDays: number | null };
 
 type Props = {
   rows: ScoredOpportunity[];
   /** By the CoinGecko id of the platform's token. */
   platforms: Record<string, PlatformFacts>;
 };
-
-const DAYS_PER_YEAR = 365;
 
 /** "$962M TVL, token 2.6 yrs": the platform's TVL and how long its token has traded, so its TVL is not read as the option's size. */
 function platformFacts(platform: string, platforms: Record<string, PlatformFacts>): string | null {

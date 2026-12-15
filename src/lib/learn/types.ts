@@ -1,7 +1,6 @@
 import type { IconName } from "@/components/icons/Icon";
+import type { Tone } from "@/lib/tone";
 import type { TermId } from "./terms";
-
-export type Tone = "brand" | "good" | "warn" | "bad" | "neutral";
 
 /** A flat drawing beside a comic panel's words: shapes and short labels only, chosen by `kind`. */
 export type Picture =
@@ -57,7 +56,7 @@ export type PlaygroundSpec =
   | { kind: "depth" }
   | { kind: "spot"; prompt: string; items: { label: string; detail: string; pick: boolean; why: string }[] };
 
-export type Lesson = {
+type Lesson = {
   id: string;
   title: string;
   minutes: number;

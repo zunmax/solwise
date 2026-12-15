@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { SENTIMENT, sentimentOf } from "@/components/dashboard/sentiment";
-import type { Tone } from "@/lib/learn/types";
+import type { Tone } from "@/lib/tone";
 import { Lab, Meter, Readout, Slider } from "./parts";
 
 const ZONES: { width: number; tone: Tone }[] = [

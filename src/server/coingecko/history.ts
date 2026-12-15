@@ -1,6 +1,7 @@
 import "server-only";
 
 import { cacheLife } from "next/cache";
+import { DAY_MS } from "@/lib/units";
 import { coingecko } from "./client";
 
 /**
@@ -22,17 +23,8 @@ export async function getDailyPrices(
   return prices.slice(0, -1).map(([time, price]) => ({ time, price }));
 }
 
-const DAY_MS = 86_400_000;
-
 /** Days since CoinGecko's price history for the coin begins: how long the token has traded. */
 export async function getTradingDays(coinId: string): Promise<number | null> {
-  "use cache";
-  cacheLife("listings");
-
-  const { prices } = await coingecko<{ prices: [number, number][] }>(`/coins/${encodeURIComponent(coinId)}/market_chart`, {
-    vs_currency: "usd",
-    days: "max",
-    interval: "daily",
-  });
-  return prices.length ? (Date.now() - prices[0][0]) / DAY_MS : null;
+  const prices = await getDailyPrices(coinId, "max");
+  return prices.length ? (Date.now() - prices[0].time) / DAY_MS : null;
 }

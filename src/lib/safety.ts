@@ -1,8 +1,6 @@
 import type { TokenPowers } from "@/server/tokenPowers/types";
 import { formatAmount, formatPercent, formatUsd } from "./format";
-
-/** Matches the dashboard's badge tones. */
-type Tone = "good" | "brand" | "warn" | "bad" | "neutral";
+import type { Tone } from "./tone";
 
 /**
  * What Solwise reads about the token a position leaves you holding: market figures from CoinGecko and the issuer's

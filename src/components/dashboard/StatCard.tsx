@@ -2,11 +2,12 @@ import { Icon, type IconName } from "@/components/icons/Icon";
 import { Term } from "@/components/learn/Term";
 import { changeDirection, formatPercent } from "@/lib/format";
 import type { TermId } from "@/lib/learn/terms";
-import { Badge, type Tone } from "./Badge";
+import type { Tone } from "@/lib/tone";
+import { Badge } from "./Badge";
 import { InfoButton, type Info } from "./InfoButton";
 import styles from "./StatCard.module.css";
 
-type StatTag ={ label: string; tone: Tone };
+type StatTag = { label: string; tone: Tone };
 
 /** Figures longer than this, such as a low–high range, print smaller so they fit the narrowest card on one line. */
 const LONG_VALUE = 10;

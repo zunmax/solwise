@@ -1,12 +1,13 @@
 import "server-only";
 
 import { cacheLife } from "next/cache";
+import { chunk } from "@/lib/chunk";
 import { coingecko } from "./client";
 
 const MAX_AGE_SECONDS = 15 * 60;
 const IDS_PER_REQUEST = 100;
 
-export type CoinPrice = { usd: number; change24h: number | null };
+type CoinPrice = { usd: number; change24h: number | null };
 
 type SimplePrice = Record<string, { usd?: number; usd_24h_change?: number | null; last_updated_at?: number }>;
 
@@ -16,9 +17,7 @@ export async function getFreshPrices(coinIds: string[]): Promise<Record<string, 
   cacheLife("prices");
 
   const ids = [...new Set(coinIds)].sort();
-  const batches = Array.from({ length: Math.ceil(ids.length / IDS_PER_REQUEST) }, (_, index) =>
-    ids.slice(index * IDS_PER_REQUEST, (index + 1) * IDS_PER_REQUEST),
-  );
+  const batches = chunk(ids, IDS_PER_REQUEST);
   const responses = await Promise.all(
     batches.map((batch) =>
       coingecko<SimplePrice>("/simple/price", {

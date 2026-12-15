@@ -2,17 +2,18 @@ import "server-only";
 
 import { cacheLife } from "next/cache";
 import { aprToApy } from "@/lib/annualYield";
+import { BPS_PER_PERCENT } from "@/lib/units";
 import { readJson } from "@/server/http";
 import { getJupiterVaults, JUPITER_LEND_API, type JupiterVault } from "./jupiterVaults";
 import type { LendingReserve } from "./types";
 
-/** Rates are basis points of APR: 383 means 3.83% a year before compounding. */
-const BPS_PER_PERCENT = 100;
 /** Collateral factors are per mille: 800 means 80%. */
 const FACTOR_SCALE = 1000;
 
 type Token = { address: string; decimals: number };
-/** `withdrawable` is how much of the asset the liquidity layer lets Earn withdraw now, in the asset's smallest unit. */
+/**
+ * `supplyRate` and `rewardsRate` are basis points of APR: 383 means 3.83% a year before compounding. `withdrawable` is
+ * how much of the asset the liquidity layer lets Earn withdraw now, in the asset's smallest unit. */
 type EarnToken = {
   address: string;
   asset: Token;

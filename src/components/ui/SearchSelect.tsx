@@ -3,7 +3,8 @@
 import { Combobox } from "@base-ui/react/combobox";
 import { useRouter } from "next/navigation";
 import type { CSSProperties } from "react";
-import { Badge, type Tone } from "@/components/dashboard/Badge";
+import { Badge } from "@/components/dashboard/Badge";
+import type { Tone } from "@/lib/tone";
 import { Icon } from "@/components/icons/Icon";
 import type { LinkOption } from "./LinkSelect";
 import styles from "./SentenceToken.module.css";

@@ -1,9 +1,9 @@
 import { formatAmount, formatPercent, formatUsd } from "@/lib/format";
-import { RISK_LEVELS } from "@/lib/yieldFinder";
+import { rankingYield, SAFE_LEVEL } from "@/lib/yieldFinder";
 import type { Exit, Opportunity } from "@/server/earn/types";
 
 /** What Weigh up needs of a yield option: the yield finder's own fields and its safety result. */
-export type Weighed = Opportunity & { safety: { score: number | null; cap: string | null } };
+type Weighed = Opportunity & { safety: { score: number | null; cap: string | null } };
 
 /** -1 favours the left option, 1 the right one, 0 neither. */
 export type Lean = -1 | 0 | 1;
@@ -14,11 +14,6 @@ export type Point = { id: string; label: string; left: string; right: string; le
 const SAME_YIELD = 0.005;
 /** Amounts within a tenth of each other are level: the figures are estimates. */
 const SAME_AMOUNT = 1.1;
-
-const SAFE_LEVEL = RISK_LEVELS[0];
-
-/** The yield the finder ranks by: the 7-day average where the platform publishes one. */
-export const headlineYield = (row: Opportunity) => row.apy7d ?? row.apy;
 
 /** The option's name, with its platform when both options share a name, such as two "Lend USDC". */
 export function optionName(row: Weighed, other: Weighed): string {
@@ -55,7 +50,7 @@ const sameAmount = (a: number, b: number) => (a === Infinity && b === Infinity) 
 
 /** The share of the yield paid in reward tokens, which a platform can stop; 0 when there are none. */
 export function rewardShare(row: Opportunity): number {
-  const total = headlineYield(row);
+  const total = rankingYield(row);
   return row.rewardsApy && total ? row.rewardsApy / total : 0;
 }
 
@@ -170,8 +165,8 @@ export function weighTokens(left: WeighedToken, right: WeighedToken): Point[] {
 export function weighPoints(left: Weighed, right: Weighed): Point[] {
   const name = (side: Lean) => (side === -1 ? optionName(left, right) : optionName(right, left));
 
-  const leftYield = headlineYield(left);
-  const rightYield = headlineYield(right);
+  const leftYield = rankingYield(left);
+  const rightYield = rankingYield(right);
   const yieldLean = leanToBigger(leftYield, rightYield, (a, b) => Math.abs(a - b) < SAME_YIELD);
 
   const leftScore = left.safety.score;

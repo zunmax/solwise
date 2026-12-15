@@ -1,5 +1,4 @@
-const DAY_MS = 86_400_000;
-const DAYS_PER_YEAR = 365;
+import { DAY_MS, DAYS_PER_YEAR } from "./units";
 
 /** Lending protocols accrue interest every slot, so a yearly rate (APR) compounds continuously. Both in percent. */
 export const aprToApy = (aprPercent: number) => (Math.exp(aprPercent / 100) - 1) * 100;
@@ -7,7 +6,7 @@ export const aprToApy = (aprPercent: number) => (Math.exp(aprPercent / 100) - 1)
 export type PricePoint = { time: number; price: number };
 
 /** A straight line through the logarithm of a price: `trendAt(time)` is the price the line expects at that time. */
-export type LogTrend = { slopePerDay: number; slopeError: number; trendAt: (time: number) => number };
+type LogTrend = { slopePerDay: number; slopeError: number; trendAt: (time: number) => number };
 
 /** Least-squares line through log price against days; null with fewer than three positive prices. */
 export function fitLogTrend(points: PricePoint[]): LogTrend | null {

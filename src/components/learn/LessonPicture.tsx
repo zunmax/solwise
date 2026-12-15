@@ -1,5 +1,6 @@
 import { Icon, type IconName } from "@/components/icons/Icon";
-import type { Picture, Tone } from "@/lib/learn/types";
+import type { Picture } from "@/lib/learn/types";
+import type { Tone } from "@/lib/tone";
 import styles from "./LessonPicture.module.css";
 
 const TONE_COLOR: Record<Tone, string> = {

@@ -1,11 +1,10 @@
 import "server-only";
 
-import { getAddressDecoder } from "@solana/kit";
 import { cacheLife } from "next/cache";
-import { getMultipleAccounts, type RawAccount } from "@/server/solanaRpc";
+import { accountReader, getMultipleAccounts, type RawAccount } from "@/server/solanaRpc";
 
 /** How a pool prices liquidity: spread over every price, or placed in ranges or bins. */
-export type PoolShape = "constant-product" | "concentrated";
+type PoolShape = "constant-product" | "concentrated";
 
 export type PoolFee = {
   kind: string;
@@ -30,26 +29,13 @@ const PROGRAMS = {
   meteoraDammV2: "cpamdpZCGKUy5JxQXB4dcpGPiikHawvSWAd6mEn1sGG",
 } as const;
 
-const addressDecoder = getAddressDecoder();
-
-/** Little-endian readers over an account's data. Offsets include the 8-byte Anchor discriminator where the program has one. */
-function reader(account: RawAccount) {
-  const bytes = Buffer.from(account.data[0], "base64");
-  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  return {
-    u8: (offset: number) => view.getUint8(offset),
-    u16: (offset: number) => view.getUint16(offset, true),
-    u32: (offset: number) => view.getUint32(offset, true),
-    u64: (offset: number) => Number(view.getBigUint64(offset, true)),
-    pubkey: (offset: number): string => addressDecoder.decode(bytes.subarray(offset, offset + 32)),
-  };
-}
 
 /** Pools whose fee is read from a separate config account, with the offset of that account's address in the pool. */
 const CONFIG_OFFSET: Record<string, number> = { [PROGRAMS.raydiumClmm]: 9, [PROGRAMS.raydiumCpmm]: 8 };
 
+/** Offsets include the 8-byte Anchor discriminator where the program has one. */
 function decodeFee(pool: RawAccount, config: RawAccount | null): PoolFee | null {
-  const data = reader(pool);
+  const data = accountReader(pool);
   switch (pool.owner) {
     case PROGRAMS.orcaWhirlpool:
       return { kind: "Orca Whirlpool", shape: "concentrated", feeRate: data.u16(45) / 1e6, lpShare: 1 - data.u16(47) / 1e4 };
@@ -60,13 +46,13 @@ function decodeFee(pool: RawAccount, config: RawAccount | null): PoolFee | null 
     }
     case PROGRAMS.raydiumClmm: {
       if (!config) return null;
-      const settings = reader(config);
+      const settings = accountReader(config);
       const cut = (settings.u32(43) + settings.u32(53)) / 1e6;
       return { kind: "Raydium CLMM", shape: "concentrated", feeRate: settings.u32(47) / 1e6, lpShare: 1 - cut };
     }
     case PROGRAMS.raydiumCpmm: {
       if (!config) return null;
-      const settings = reader(config);
+      const settings = accountReader(config);
       const cut = (settings.u64(20) + settings.u64(28)) / 1e6;
       return { kind: "Raydium CPMM", shape: "constant-product", feeRate: settings.u64(12) / 1e6, lpShare: 1 - cut };
     }
@@ -104,7 +90,7 @@ export async function getPoolFees(poolAddresses: string[]): Promise<Record<strin
   cacheLife("history");
 
   const pools = await getMultipleAccounts<RawAccount>(poolAddresses, "base64");
-  const configAddresses = pools.map((pool) => (pool && pool.owner in CONFIG_OFFSET ? reader(pool).pubkey(CONFIG_OFFSET[pool.owner]) : null));
+  const configAddresses = pools.map((pool) => (pool && pool.owner in CONFIG_OFFSET ? accountReader(pool).pubkey(CONFIG_OFFSET[pool.owner]) : null));
   const wanted = [...new Set(configAddresses.filter((address): address is string => address !== null))];
   const configs = wanted.length ? await getMultipleAccounts<RawAccount>(wanted, "base64") : [];
   const configByAddress = Object.fromEntries(wanted.map((address, index) => [address, configs[index]]));

@@ -1,7 +1,8 @@
 import { Term } from "@/components/learn/Term";
 import type { TermId } from "@/lib/learn/terms";
 import type { Answer, TokenPowers, Unread } from "@/server/tokenPowers/types";
-import { Badge, type Tone } from "./Badge";
+import type { Tone } from "@/lib/tone";
+import { Badge } from "./Badge";
 import { CopyAddress } from "./CopyAddress";
 import { EmptyState } from "./EmptyState";
 import styles from "./IssuerPowers.module.css";

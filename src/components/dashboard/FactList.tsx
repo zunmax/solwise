@@ -1,4 +1,5 @@
-import { Badge, type Tone } from "./Badge";
+import type { Tone } from "@/lib/tone";
+import { Badge } from "./Badge";
 import styles from "./FactList.module.css";
 
 export type Fact = { label: string; value: string; tone: Tone; sentence: string };

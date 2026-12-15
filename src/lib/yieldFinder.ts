@@ -68,5 +68,10 @@ export const RISK_LEVELS = [
   { id: "all", label: "Everything", rule: "Every option, warnings included", includes: () => true },
 ] as const;
 
+export const SAFE_LEVEL = RISK_LEVELS[0];
+
+/** The yield options are ranked by: the 7-day average where the platform publishes one, so a brief spike does not lead. */
+export const rankingYield = (row: { apy: number | null; apy7d: number | null }) => row.apy7d ?? row.apy;
+
 export const SAFETY_METHOD =
   "Solwise's own score for the token you end up holding. It looks at how steady its price was, how easy it is to sell, its size and age, how many people hold it, and whether its issuer can freeze or take tokens. It does not cover bugs or hacks in the platform itself.";

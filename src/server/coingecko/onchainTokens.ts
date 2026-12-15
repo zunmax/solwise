@@ -1,8 +1,9 @@
 import "server-only";
 
 import { cacheLife } from "next/cache";
+import { chunk } from "@/lib/chunk";
 import { UpstreamError } from "@/server/http";
-import { coingecko } from "./client";
+import { coingecko, numberOrNull } from "./client";
 
 /** CoinGecko accepts 50 addresses per `tokens/multi` request on the Analyst plan, which Solwise needs. */
 const MINTS_PER_REQUEST = 50;
@@ -34,7 +35,6 @@ type TokenRow = {
   };
 };
 
-const numberOrNull = (text: string | null | undefined) => (text == null ? null : Number(text));
 
 /** Symbol, price and size by mint. Mints CoinGecko does not track are absent. */
 export async function getOnchainTokens(mints: string[]): Promise<Record<string, OnchainToken>> {
@@ -42,9 +42,7 @@ export async function getOnchainTokens(mints: string[]): Promise<Record<string, 
   cacheLife("prices");
 
   const unique = [...new Set(mints)].sort();
-  const batches = Array.from({ length: Math.ceil(unique.length / MINTS_PER_REQUEST) }, (_, index) =>
-    unique.slice(index * MINTS_PER_REQUEST, (index + 1) * MINTS_PER_REQUEST),
-  );
+  const batches = chunk(unique, MINTS_PER_REQUEST);
   const responses = await Promise.all(
     batches.map((batch) => coingecko<{ data: TokenRow[] }>(`/onchain/networks/solana/tokens/multi/${batch.join(",")}`)),
   );
@@ -74,14 +72,12 @@ type TokenInfoResponse = {
     attributes: {
       name: string;
       symbol: string;
-      image_url: string | null;
       coingecko_coin_id: string | null;
       gt_score: number | null;
-      gt_score_details: { pool: number; transaction: number; creation: number; info: number; holders: number } | null;
       gt_verified: boolean | null;
       holders: { count: number | null; distribution_percentage: { top_10: string; "11_20": string; "21_40": string; rest: string } | null } | null;
       is_honeypot: boolean | "unknown" | null;
-      launchpad_details?: { graduation_percentage: number | null; completed: boolean | null } | null;
+      launchpad_details?: { graduation_percentage: number | null } | null;
       developer_holding_percentage: string | null;
     };
   };
@@ -96,7 +92,6 @@ export type TokenInfo = {
   symbol: string;
   coinId: string | null;
   gtScore: number | null;
-  gtScoreParts: { pool: number; transaction: number; creation: number; info: number; holders: number } | null;
   verified: boolean;
   holders: number | null;
   holderShares: { top10: number; next10: number; next20: number; rest: number } | null;
@@ -119,7 +114,6 @@ export async function getTokenInfo(mint: string): Promise<TokenInfo | null> {
       symbol: attributes.symbol,
       coinId: attributes.coingecko_coin_id,
       gtScore: attributes.gt_score,
-      gtScoreParts: attributes.gt_score_details,
       verified: attributes.gt_verified === true,
       holders: attributes.holders?.count ?? null,
       holderShares: shares
@@ -140,7 +134,7 @@ export async function getTokenHolders(mint: string): Promise<number | null> {
   return (await getTokenInfo(mint))?.holders ?? null;
 }
 
-export type TopHolder = { address: string; label: string | null; share: number; valueUsd: number | null };
+type TopHolder = { address: string; label: string | null; share: number; valueUsd: number | null };
 
 type TopHoldersResponse = { data: { attributes: { holders: { address: string; label: string | null; percentage: string; value: string | null }[] } } };
 
@@ -173,7 +167,7 @@ export async function getTokenPriceHistory(mint: string): Promise<{ time: number
   return data.attributes.ohlcv_list.map(([time, , , , close]) => ({ time: time * 1000, value: close })).sort((a, b) => a.time - b.time);
 }
 
-type HoldersChartResponse ={ data: { attributes: { token_holders_list: [string, number][] } } };
+type HoldersChartResponse = { data: { attributes: { token_holders_list: [string, number][] } } };
 
 /** The holder count once a day over the last 30 days, oldest first. */
 export async function getHolderHistory(mint: string): Promise<{ time: number; value: number }[]> {

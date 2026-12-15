@@ -2,6 +2,7 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 import { formatPercent } from "@/lib/format";
+import { HOUR_MS } from "@/lib/units";
 import styles from "./SinceLastVisit.module.css";
 
 /** The market as one visit saw it. `time` is in milliseconds. */
@@ -12,8 +13,7 @@ type Visits = { base: Snapshot | null; latest: Snapshot | null };
 const STORAGE_KEY = "solwise:visits";
 const CHANGE_EVENT = "solwise:visits-change";
 /** Reloads within this long count as the same visit, so the line keeps comparing with the visit before. */
-const SAME_VISIT_MS = 3_600_000;
-const HOUR_MS = 3_600_000;
+const SAME_VISIT_MS = HOUR_MS;
 const EMPTY: Visits = { base: null, latest: null };
 
 const isNumber = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);

@@ -4,6 +4,7 @@ import { cacheLife } from "next/cache";
 import { fitAnnualYield, type FittedYield } from "@/lib/annualYield";
 import { coingecko } from "@/server/coingecko/client";
 import { getSolanaMints } from "@/server/coingecko/listings";
+import { SOL_MINT } from "@/server/config";
 import { findPricePools, getDailyCandles } from "@/server/lp/pools";
 import { isFreshQuote, type CategoryCoin, type YieldToken } from "./yieldTokens";
 
@@ -52,8 +53,6 @@ async function measureStakingYield(mint: string, solMint: string): Promise<Fitte
 
 /** Staking yields by mint; a token with no usable SOL pool maps to null. */
 export async function getStakingYields(tokens: YieldToken[]): Promise<Record<string, FittedYield | null>> {
-  const { "wrapped-solana": solMint } = await getSolanaMints(["wrapped-solana"]);
-  if (!solMint) throw new Error("No Solana mint listed for wrapped SOL");
-  const yields = await Promise.all(tokens.map((token) => measureStakingYield(token.mint, solMint)));
+  const yields = await Promise.all(tokens.map((token) => measureStakingYield(token.mint, SOL_MINT)));
   return Object.fromEntries(tokens.map((token, index) => [token.mint, yields[index]]));
 }

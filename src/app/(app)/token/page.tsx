@@ -217,7 +217,7 @@ function peakFacts({ allTimeHigh: high, allTimeLow: low, circulatingShare: share
 /** "a, b and c". */
 const listWords = (words: string[]) => (words.length < 2 ? words.join("") : `${words.slice(0, -1).join(", ")} and ${words[words.length - 1]}`);
 
-const gtTone =(score: number) => (score >= 70 ? "good" : score >= 40 ? "warn" : "bad");
+const gtTone = (score: number) => (score >= 70 ? "good" : score >= 40 ? "warn" : "bad");
 
 type FoundToken = { status: "found"; info: TokenInfo | null; market: OnchainToken | null } | { status: "untracked" | "unavailable" };
 

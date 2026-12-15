@@ -1,8 +1,7 @@
 import "server-only";
 
-import { getAddressDecoder } from "@solana/kit";
 import { cacheLife } from "next/cache";
-import { getMultipleAccounts, getProgramAccountSlices, type RawAccount } from "@/server/solanaRpc";
+import { accountReader, getMultipleAccounts, getProgramAccountSlices, type RawAccount } from "@/server/solanaRpc";
 
 /**
  * The SPL stake pool program and Sanctum's single- and multi-validator forks of it, which all share one account layout.
@@ -20,13 +19,10 @@ const TOTAL_LAMPORTS_OFFSET = 258;
 /** The epoch and lockup fields between the token supply and the first fee, which are not read. */
 const LOCKUP_END_OFFSET = 330;
 
-const addressDecoder = getAddressDecoder();
-
 /**
  * What a liquid staking token's stake pool says about it. Fees are percent: the pool's cut of staking rewards, and what
  * it charges to deposit SOL or to redeem the token for SOL or a stake account. */
 export type StakePool = {
-  address: string;
   solPerToken: number;
   rewardsFee: number;
   solDepositFee: number;
@@ -43,32 +39,36 @@ async function getPoolAddressesByMint(): Promise<Record<string, string>> {
     STAKE_POOL_PROGRAMS.map((program) => getProgramAccountSlices(program, [STAKE_POOL_TYPE], { offset: POOL_MINT_OFFSET, length: 32 })),
   );
   return Object.fromEntries(
-    listings.flat().map(({ pubkey, account }) => [addressDecoder.decode(Buffer.from(account.data[0], "base64")), pubkey]),
+    listings.flat().map(({ pubkey, account }) => [accountReader(account).pubkey(0), pubkey]),
   );
+}
+
+/** SOL per token from a stake pool account, or null with no tokens issued. Pool tokens and SOL both have 9 decimals. */
+export function solPerTokenOf(account: RawAccount): number | null {
+  const data = accountReader(account);
+  const supply = data.u64(TOTAL_LAMPORTS_OFFSET + 8);
+  return supply ? data.u64(TOTAL_LAMPORTS_OFFSET) / supply : null;
 }
 
 /**
  * Reads the pool's fields in order, since optional fields make later offsets vary. Layout from the SPL stake pool
  * program's `StakePool` state: a `Fee` is a u64 denominator then a u64 numerator, a `FutureEpoch<Fee>` and an
  * `Option<Pubkey>` start with a one-byte tag. */
-function decodePool(address: string, account: RawAccount): StakePool {
-  const bytes = Buffer.from(account.data[0], "base64");
-  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+function decodePool(account: RawAccount): StakePool {
+  const data = accountReader(account);
   let offset = LOCKUP_END_OFFSET;
   const fee = () => {
-    const denominator = Number(view.getBigUint64(offset, true));
-    const numerator = Number(view.getBigUint64(offset + 8, true));
+    const denominator = data.u64(offset);
+    const numerator = data.u64(offset + 8);
     offset += 16;
     return denominator ? (numerator / denominator) * 100 : 0;
   };
   const skipFutureFee = () => {
-    offset += view.getUint8(offset) ? 17 : 1;
+    offset += data.u8(offset) ? 17 : 1;
   };
   const skipOptionalKey = () => {
-    offset += view.getUint8(offset) ? 33 : 1;
+    offset += data.u8(offset) ? 33 : 1;
   };
-  const totalLamports = Number(view.getBigUint64(TOTAL_LAMPORTS_OFFSET, true));
-  const supply = Number(view.getBigUint64(TOTAL_LAMPORTS_OFFSET + 8, true));
 
   const rewardsFee = fee();
   skipFutureFee();
@@ -83,8 +83,7 @@ function decodePool(address: string, account: RawAccount): StakePool {
   offset += 1;
   skipOptionalKey();
   const solWithdrawalFee = fee();
-  /** Pool tokens and SOL both have 9 decimals, so lamports over tokens is SOL per token. */
-  return { address, solPerToken: supply ? totalLamports / supply : 0, rewardsFee, solDepositFee, solWithdrawalFee, stakeWithdrawalFee };
+  return { solPerToken: solPerTokenOf(account) ?? 0, rewardsFee, solDepositFee, solWithdrawalFee, stakeWithdrawalFee };
 }
 
 /** Stake pools by the mint of the token they issue. Tokens from other programs, such as Marinade's mSOL, are absent. */
@@ -101,7 +100,7 @@ export async function getStakePools(mints: string[]): Promise<Record<string, Sta
   return Object.fromEntries(
     found.flatMap((mint, index) => {
       const account = accounts[index];
-      return account ? [[mint, decodePool(byMint[mint], account)]] : [];
+      return account ? [[mint, decodePool(account)]] : [];
     }),
   );
 }

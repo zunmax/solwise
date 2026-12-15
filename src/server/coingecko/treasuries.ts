@@ -4,7 +4,7 @@ import { cacheLife } from "next/cache";
 import { coingecko } from "./client";
 
 /** A public company holding SOL in its treasury. Values are in US dollars. */
-export type SolTreasury = { name: string; symbol: string | null; country: string; holdings: number; valueUsd: number; supplyShare: number };
+type SolTreasury = { name: string; symbol: string | null; country: string; holdings: number; valueUsd: number; supplyShare: number };
 
 type TreasuryResponse = {
   total_holdings: number;

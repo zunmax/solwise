@@ -13,7 +13,7 @@ const FEAR_GREED_DAYS = 30;
 
 export type Sentiment = "extreme_fear" | "fear" | "neutral" | "greed" | "extreme_greed";
 
-export type GlobalMarket = {
+type GlobalMarket = {
   marketCapUsd: number;
   /** Percent over the last 24 hours. */
   change24h: number;
@@ -23,7 +23,7 @@ export type GlobalMarket = {
   fearGreed: { value: number; sentiment: Sentiment } | null;
 };
 
-export type Mover = { id: string; symbol: string; name: string; imageUrl: string; priceUsd: number; change24h: number; volumeUsd: number };
+type Mover = { id: string; symbol: string; name: string; imageUrl: string; priceUsd: number; change24h: number };
 export type Sector = { id: string; name: string; marketCapUsd: number; change24h: number };
 export type NewsItem = { title: string; url: string; source: string; postedAt: string };
 
@@ -77,7 +77,7 @@ type TrendingResponse = {
   }[];
 };
 
-export type TrendingCoin = { id: string; symbol: string; name: string; imageUrl: string; rank: number | null; priceUsd: number; change24h: number | null };
+type TrendingCoin = { id: string; symbol: string; name: string; imageUrl: string; rank: number | null; priceUsd: number; change24h: number | null };
 
 export async function getTrendingCoins(): Promise<TrendingCoin[]> {
   "use cache";
@@ -101,7 +101,6 @@ type MarketRow = {
   name: string;
   image: string;
   current_price: number | null;
-  total_volume: number | null;
   price_change_percentage_24h_in_currency: number | null;
 };
 
@@ -127,7 +126,6 @@ async function getSolanaMovers(order: "price_change_percentage_24h_desc" | "pric
       imageUrl: row.image,
       priceUsd: row.current_price!,
       change24h: row.price_change_percentage_24h_in_currency!,
-      volumeUsd: row.total_volume ?? 0,
     }));
 }
 

@@ -35,7 +35,7 @@ export function formatAmount(value: number): string {
 /** An amount moved in a trade or transfer: whole tokens from one thousand up, where decimals add nothing. */
 export const formatTokenAmount = (value: number) => formatAmount(value >= 1000 ? Math.round(value) : value);
 
-const percentDigits =(value: number) => (Math.abs(value) < 10 ? 2 : 1);
+const percentDigits = (value: number) => (Math.abs(value) < 10 ? 2 : 1);
 
 /** `value` is already a percent, such as 2.5 for 2.5%. Values that round to zero print as 0.00%, never -0.00%. */
 export function formatPercent(value: number, withSign = false): string {

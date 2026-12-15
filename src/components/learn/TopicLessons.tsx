@@ -8,7 +8,7 @@ import { DitherGround } from "@/components/ui/DitherGround";
 import { useLearnPrefs } from "./learnPrefs";
 import styles from "./TopicLessons.module.css";
 
-type TopicLesson ={ key: string; href: string; title: string; minutes: number; summary: string; section: string };
+type TopicLesson = { key: string; href: string; title: string; minutes: number; summary: string; section: string };
 
 /**
  * A topic's lessons: the next one to read on a moving field of dither dots, then every lesson as a row with a dithered

@@ -22,7 +22,7 @@ export type CoinDetails = {
   notice: string | null;
 };
 
-export type PriceRecord = { priceUsd: number; time: number; changePercent: number };
+type PriceRecord = { priceUsd: number; time: number; changePercent: number };
 
 type UsdField<T> = { usd?: T } | null;
 

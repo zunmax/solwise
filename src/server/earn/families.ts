@@ -13,7 +13,7 @@ const BTC_PRICE_TOLERANCE = 0.02;
 const SOL_COIN_IDS = ["solana", "wrapped-solana"];
 
 /** What a token moves with, and whether holding it already earns, as a staking token or a yield-bearing dollar does. */
-export type TokenFamily = { exposure: Exposure; earnsYield: boolean };
+type TokenFamily = { exposure: Exposure; earnsYield: boolean };
 
 /**
  * Classifies tokens by CoinGecko coin id: dollar stablecoins and yield-bearing dollars by CoinGecko's categories, SOL and

@@ -1,8 +1,9 @@
 import "server-only";
 
 import { cacheLife } from "next/cache";
+import { BPS_PER_PERCENT } from "@/lib/units";
 import { readJson } from "@/server/http";
-import { getMultipleAccounts, type RawAccount } from "@/server/solanaRpc";
+import { accountReader, getMultipleAccounts, type RawAccount } from "@/server/solanaRpc";
 
 const API_URL = "https://perps-api.jup.ag/v1/jlp-info";
 /** Dollar amounts are integers in millionths of a dollar. */
@@ -21,8 +22,6 @@ type Custody = {
 };
 type JlpInfo = {
   aumUsd: string;
-  aumLimitUsd: string;
-  jlpAprPct: string;
   jlpApyPct: string;
   custodies: Custody[];
 };
@@ -42,8 +41,8 @@ export type JlpAsset = {
   shortTradersPnlUsd: number;
 };
 
-/** `apy` and `apr` are Jupiter's own published figures, in percent. */
-export type JlpPool = { aumUsd: number; aumLimitUsd: number; apr: number; apy: number; assets: JlpAsset[] };
+/** `apy` is Jupiter's own published figure, in percent. */
+type JlpPool = { aumUsd: number; apy: number; assets: JlpAsset[] };
 
 export async function getJlpPool(): Promise<JlpPool> {
   "use cache";
@@ -52,8 +51,6 @@ export async function getJlpPool(): Promise<JlpPool> {
   const info = await readJson<JlpInfo>("Jupiter Perps", API_URL);
   return {
     aumUsd: Number(info.aumUsd) / USD_SCALE,
-    aumLimitUsd: Number(info.aumLimitUsd) / USD_SCALE,
-    apr: Number(info.jlpAprPct),
     apy: Number(info.jlpApyPct),
     assets: info.custodies.map((custody) => ({
       symbol: custody.symbol,
@@ -70,7 +67,6 @@ export async function getJlpPool(): Promise<JlpPool> {
 
 /** Jupiter Perps' only Pool account, which holds JLP's fee schedule. */
 const POOL_ADDRESS = "5BUwFW4nRbftYTDMbgxykoFWqWHPzahFSNAaaaJtVKsq";
-const BPS_PER_PERCENT = 100;
 
 /**
  * JLP's fees in percent: the base fee to mint or burn JLP, the most the weight tax can move it either way, and
@@ -87,12 +83,11 @@ export async function getJlpFees(): Promise<JlpFees> {
 
   const [account] = await getMultipleAccounts<RawAccount>([POOL_ADDRESS], "base64");
   if (!account) throw new Error("Jupiter Perps pool account not found");
-  const bytes = Buffer.from(account.data[0], "base64");
-  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const data = accountReader(account);
   let offset = 8;
-  offset += 4 + view.getUint32(offset, true);
-  offset += 4 + 32 * view.getUint32(offset, true);
+  offset += 4 + data.u32(offset);
+  offset += 4 + 32 * data.u32(offset);
   offset += 16 + 16 + 16 + 8;
-  const fee = (index: number) => Number(view.getBigUint64(offset + 8 * index, true)) / BPS_PER_PERCENT;
+  const fee = (index: number) => data.u64(offset + 8 * index) / BPS_PER_PERCENT;
   return { mintBurnFee: fee(2), maxWeightTax: fee(4), protocolShare: fee(8) };
 }

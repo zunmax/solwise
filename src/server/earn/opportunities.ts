@@ -1,8 +1,8 @@
 import "server-only";
 
 import { scoreSafety, type Safety } from "@/lib/safety";
-import { RISK_LEVELS } from "@/lib/yieldFinder";
-import { logFailure, rethrowUnlessDataFailure } from "@/server/dataFailure";
+import { rankingYield, SAFE_LEVEL } from "@/lib/yieldFinder";
+import { settled } from "@/server/dataFailure";
 import {
   fixedSource,
   hyloSource,
@@ -36,31 +36,21 @@ const SOURCES: { name: string; exposures: Exposure[]; load: (exposure: Exposure)
 export type ScoredOpportunity = Opportunity & { safety: Safety; scoredBy: string | null };
 export type FinderResult = { rows: ScoredOpportunity[]; unavailable: string[] };
 
-async function settle(name: string, load: Promise<SourceResult>): Promise<SourceResult | { failed: string }> {
-  try {
-    return await load;
-  } catch (error) {
-    rethrowUnlessDataFailure(error);
-    logFailure(error);
-    return { failed: name };
-  }
-}
-
 const notScored = (cap: string | null): Safety => ({ score: null, band: { label: "Not scored", tone: "neutral" }, parts: [], cap });
 
 /** The opportunities with one exposure before scoring, the incidents that cap scores, and the sources that failed. */
-export type SourcedOpportunities = { rows: Opportunity[]; incidents: Record<string, string>; unavailable: string[] };
+type SourcedOpportunities = { rows: Opportunity[]; incidents: Record<string, string>; unavailable: string[] };
 
 /** Step one: every source's rates for this exposure. A failing source is named in `unavailable`. */
 export async function loadOpportunities(exposure: Exposure): Promise<SourcedOpportunities> {
   const sources = SOURCES.filter((source) => source.exposures.includes(exposure));
-  const results = await Promise.all(sources.map((source) => settle(source.name, source.load(exposure))));
-  const loaded = results.filter((result): result is SourceResult => !("failed" in result));
+  const results = await Promise.all(sources.map((source) => settled(source.load(exposure))));
+  const loaded = results.flatMap((result) => (result.status === "ok" ? [result.value] : []));
   return {
     rows: loaded.flatMap((result) => result.rows).filter((row) => row.exposure === exposure),
     incidents: Object.assign({}, ...loaded.map((result) => result.incidents ?? {})),
     unavailable: [
-      ...results.flatMap((result) => ("failed" in result ? [result.failed] : [])),
+      ...sources.filter((_, index) => results[index].status === "unavailable").map((source) => source.name),
       ...loaded.flatMap((result) => result.unavailable ?? []),
     ],
   };
@@ -71,12 +61,8 @@ export async function getOpportunities(exposure: Exposure): Promise<FinderResult
   return scoreOpportunities(await loadOpportunities(exposure));
 }
 
-/** The yield options are ranked by: the 7-day average where the platform publishes one, so a brief spike does not lead. */
-export const rankingYield = (row: Opportunity) => row.apy7d ?? row.apy;
-
 /** Options with less in them are too thin for a headline figure; the yield finder's table still lists them. */
 const HEADLINE_SIZE_USD = 1_000_000;
-const SAFE_LEVEL = RISK_LEVELS.find((level) => level.id === "safe")!;
 
 /** The highest yield among rows with a safety score, no warning and $1M or more in them. Rows come highest yield first. */
 export const highestYield = (rows: ScoredOpportunity[]) =>

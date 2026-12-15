@@ -1,3 +1,5 @@
+import { DAYS_PER_YEAR } from "./units";
+
 /**
  * Price range of a liquidity position as fractions around its entry price, such as 0.1 for ±10%.
  * Null is the full range of a constant-product pool. */
@@ -37,7 +39,6 @@ export function impermanentLossUsd(depositUsd: number, priceRatio: number, range
   return heldUsd * impermanentLoss(priceRatio, range);
 }
 
-const DAYS_PER_YEAR = 365;
 /** Fewer daily closes than this give too rough a variance to quote. */
 const MIN_CLOSES = 14;
 

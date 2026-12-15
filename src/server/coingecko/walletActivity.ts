@@ -39,10 +39,10 @@ type TransferRow = {
   to_address: string;
 };
 
-export type TokenAmount = { symbol: string; amount: number };
+type TokenAmount = { symbol: string; amount: number };
 export type WalletSwap = { id: string; time: number; sold: TokenAmount; bought: TokenAmount; valueUsd: number | null };
 export type WalletTransfer = { id: string; time: number; direction: "in" | "out"; moved: TokenAmount; valueUsd: number | null; counterparty: string };
-export type WalletActivity = { swaps: WalletSwap[]; transfers: WalletTransfer[] };
+type WalletActivity = { swaps: WalletSwap[]; transfers: WalletTransfer[] };
 
 async function readActivity<T>(address: string, kind: "trades" | "transfers"): Promise<Page<T>> {
   "use cache";

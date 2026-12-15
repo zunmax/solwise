@@ -3,7 +3,7 @@ import { COMFORTABLE_HEALTH } from "@/lib/loanHealth";
 /**
  * The words learning mode explains where they appear on a page. `lesson` is "topic/lesson" under /learn and must match
  * an entry in lessons.ts. */
-export type Term = { label: string; short: string; example: string; lesson: string };
+type Term = { label: string; short: string; example: string; lesson: string };
 
 export const TERMS = {
   yield: {

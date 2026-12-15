@@ -8,7 +8,7 @@ import { coingecko } from "./client";
 export type SwapWindow = { hours: 6 | 24; buys: number; sells: number };
 
 /** How the token traded across its listed pools: the swap counts over 6 and 24 hours, and the dollars traded in 24 hours. */
-export type SwapFlow = { pools: number; volume24hUsd: number; windows: SwapWindow[] };
+type SwapFlow = { pools: number; volume24hUsd: number; windows: SwapWindow[] };
 
 /** Counts from the token's pool list, the one its exit liquidity is read from, so it costs no request of its own. */
 export async function getSwapFlow(mint: string): Promise<SwapFlow> {

@@ -46,7 +46,7 @@ export const HERO = {
 };
 
 /** A problem card's evidence: the case it states and where to check it. */
-type ProblemSource ={ label: string; href: string };
+type ProblemSource = { label: string; href: string };
 
 export const PROBLEM = {
   title: "A big rate tells you half the story.",
@@ -158,14 +158,14 @@ export const SOURCES: Source[] = [
 
 export const FLOW_OUTPUTS = ["yield", "lp", "funding", "stable", "mood", "token", "wallet", "loans"];
 
-const SAFE = RISK_LEVELS.find((level) => level.id === "safe")!;
+const [SAFE_LEVEL, BALANCED_LEVEL, ALL_LEVEL] = RISK_LEVELS;
 
 /** A rule as it reads mid-sentence: only its first letter lower-cased, so amounts such as "$10M" keep their case. */
 const midSentence = (rule: string) => rule.charAt(0).toLowerCase() + rule.slice(1);
 
 export const STEPS = [
   { title: "Say what you hold", text: "Dollars, SOL, BTC or a mix. Solwise shows only the options that keep that exposure." },
-  { title: "Pick a risk level", text: `Safe needs this: ${midSentence(SAFE.rule)}. Balanced and Everything show more.` },
+  { title: "Pick a risk level", text: `Safe needs this: ${midSentence(SAFE_LEVEL.rule)}. Balanced and Everything show more.` },
   { title: "Compare on the same terms", text: "Yield, safety, exit, fees and size sit on one row, highest yield first." },
   { title: "Open the option", text: "Its safety breakdown, fees and 90-day price are one click away, with its platform's markets where it has them." },
 ];
@@ -194,8 +194,6 @@ export const LEARN = {
   lines: TOPICS[0].lessons[0].panels.slice(0, LANDING_LINES).map((panel) => panel.say),
   first: "On your first visit, choose learner or pro. Learners get learning mode, where words like yield or funding explain themselves.",
 };
-
-const [SAFE_LEVEL, BALANCED_LEVEL, ALL_LEVEL] = RISK_LEVELS;
 
 export const FAQ = [
   {

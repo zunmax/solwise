@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
+import type { Tone } from "@/lib/tone";
 import styles from "./Badge.module.css";
-
-export type Tone = "brand" | "good" | "warn" | "bad" | "neutral";
 
 export function Badge({ tone, square = false, children }: { tone: Tone; square?: boolean; children: ReactNode }) {
   return (

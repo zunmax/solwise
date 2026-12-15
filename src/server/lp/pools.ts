@@ -1,6 +1,7 @@
 import "server-only";
 
 import { cacheLife } from "next/cache";
+import { chunk } from "@/lib/chunk";
 import { coingecko } from "@/server/coingecko/client";
 import { UpstreamError } from "@/server/http";
 
@@ -93,13 +94,13 @@ export async function findPairPools(mintA: string, mintB: string): Promise<Pool[
 }
 
 /** A token CoinGecko returns beside pools when asked to include them; `coingecko_coin_id` is null for unlisted tokens. */
-export type IncludedToken = { id: string; type: string; attributes: { coingecko_coin_id: string | null } };
+export type IncludedToken = { id: string; attributes: { coingecko_coin_id: string | null } };
 
 /** Swaps in a pool over one window. A buy takes the pool's base token out of the pool; a sell puts it in. */
 type SwapCounts = { buys: number; sells: number };
 
 /** A pool as the token's pool list returns it, with its swap counts over the last 6 and 24 hours. */
-export type TokenPoolRow = PoolRow & { attributes: { transactions: { h6: SwapCounts; h24: SwapCounts } } };
+type TokenPoolRow = PoolRow & { attributes: { transactions: { h6: SwapCounts; h24: SwapCounts } } };
 
 /**
  * CoinGecko answers 404 for a token its onchain data does not index; that is an empty answer, not a failure, so it is
@@ -140,7 +141,7 @@ export async function getTokenPoolAddresses(mint: string, limit: number): Promis
 const POOLS_PER_REQUEST = 50;
 
 /** How much of a pool's money sits on each side, in dollars. */
-export type PoolSides = { address: string; baseMint: string; quoteMint: string; baseUsd: number; quoteUsd: number };
+export type PoolSides = { baseMint: string; quoteMint: string; baseUsd: number; quoteUsd: number };
 
 type CompositionRow = PoolRow & { attributes: { base_token_liquidity_usd: string | null; quote_token_liquidity_usd: string | null } };
 
@@ -150,9 +151,7 @@ export async function getPoolSides(addresses: string[]): Promise<PoolSides[]> {
   cacheLife("market");
 
   const unique = [...new Set(addresses)].sort();
-  const batches = Array.from({ length: Math.ceil(unique.length / POOLS_PER_REQUEST) }, (_, index) =>
-    unique.slice(index * POOLS_PER_REQUEST, (index + 1) * POOLS_PER_REQUEST),
-  );
+  const batches = chunk(unique, POOLS_PER_REQUEST);
   const responses = await Promise.all(
     batches.map((batch) =>
       coingecko<{ data: CompositionRow[] }>(`/onchain/networks/solana/pools/multi/${batch.join(",")}`, { include_composition: true }),
@@ -163,7 +162,6 @@ export async function getPoolSides(addresses: string[]): Promise<PoolSides[]> {
       const { base_token_liquidity_usd: base, quote_token_liquidity_usd: quote } = row.attributes;
       if (base == null || quote == null) return [];
       return {
-        address: row.attributes.address,
         baseMint: mintOf(row.relationships.base_token.data.id),
         quoteMint: mintOf(row.relationships.quote_token.data.id),
         baseUsd: Number(base),

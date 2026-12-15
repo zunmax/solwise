@@ -1,4 +1,5 @@
-import { Badge, type Tone } from "./Badge";
+import type { Tone } from "@/lib/tone";
+import { Badge } from "./Badge";
 import styles from "./ActivityList.module.css";
 
 export type ActivityRow = { id: string; title: string; meta: string; badge?: { label: string; tone: Tone } };

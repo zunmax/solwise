@@ -1,12 +1,11 @@
 import "server-only";
 
-import { RISK_LEVELS } from "@/lib/yieldFinder";
+import { rankingYield, SAFE_LEVEL } from "@/lib/yieldFinder";
 import type { Holding } from "@/server/holdings";
 import { getTokenFamilies } from "./families";
-import { getOpportunities, rankingYield, type ScoredOpportunity } from "./opportunities";
+import { getOpportunities, type ScoredOpportunity } from "./opportunities";
 import type { Exposure } from "./types";
 
-const SAFE_LEVEL = RISK_LEVELS.find((level) => level.id === "safe")!;
 /** Smaller balances would earn cents a year, which is not worth a suggestion. */
 const MIN_IDLE_USD = 10;
 
@@ -17,7 +16,8 @@ export type IdleSuggestion = { holding: Holding; exposure: Exposure; option: Sco
 
 /** Stablecoins, SOL and BTC held as they are, largest first, each with where it could earn at the Safe level. */
 export async function getIdleSuggestions(holdings: Holding[]): Promise<IdleSuggestion[]> {
-  const listed = holdings.filter((holding) => holding.coinId && !holding.isLookalike && (holding.valueUsd ?? 0) >= MIN_IDLE_USD);
+  /** Lookalikes are unlisted by definition, so requiring a coin id leaves them out. */
+  const listed = holdings.filter((holding) => holding.coinId && (holding.valueUsd ?? 0) >= MIN_IDLE_USD);
   const familyOf = await getTokenFamilies(listed.map((holding) => holding.coinId!));
   const idle = listed.flatMap((holding) => {
     const family = familyOf(holding.coinId!);

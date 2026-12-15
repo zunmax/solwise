@@ -7,7 +7,7 @@ import { Icon } from "@/components/icons/Icon";
 import styles from "./SentenceToken.module.css";
 import { useClothDrop } from "./useClothDrop";
 
-type AmountPreset ={ label: string; href: string; active: boolean };
+type AmountPreset = { label: string; href: string; active: boolean };
 
 type Props = {
   /** Names the amount, such as "Deposit". */
