@@ -372,7 +372,7 @@ export const POOLS: Topic = {
           picture: { kind: "symbol", icon: "ListBulk", label: "Table columns" },
         },
         {
-          say: "Fees earned puts it together: your share of each pool's reserve today, times what the pool paid its LPs over the days you chose. It is an estimate from past trading, not a promise.",
+          say: "Fees earned puts it together: your share of each pool once your deposit joins today's reserve, times what the pool paid its LPs over the days you chose. It is an estimate from past trading, not a promise.",
           picture: { kind: "pair", left: { icon: "Stack2Bulk", label: "Your share" }, link: "times", right: { icon: "ReceiptDollarBulk", label: "LPs' fees", tone: "good" } },
         },
       ],

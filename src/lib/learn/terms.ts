@@ -69,7 +69,7 @@ export const TERMS = {
   reserve: {
     label: "Reserve",
     short: "All the money sitting in the pool right now, both tokens together.",
-    example: "Your share of the fees is your deposit divided by the reserve.",
+    example: "Your share of the fees is your deposit divided by the reserve with your deposit in it.",
     lesson: "pools/pools",
   },
   inRange: {

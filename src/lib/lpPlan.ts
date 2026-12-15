@@ -39,6 +39,8 @@ export function planPosition(pool: PlanPool, closes: number[], depositUsd: numbe
   }
   const poolFeeYield = (avgDailyVolumeUsd * pool.feeRate * pool.lpShare * days) / pool.reserveUsd;
   const activeShare = daysInRange === null ? 1 : daysInRange / ratios.length;
-  const feesUsd = depositUsd * poolFeeYield * activeShare;
+  /** The deposit joins the pool, so it takes deposit ÷ (reserve + deposit) of the fees, never more than the pool paid. */
+  const poolShare = depositUsd / (pool.reserveUsd + depositUsd);
+  const feesUsd = pool.reserveUsd * poolFeeYield * poolShare * activeShare;
   return { avgDailyVolumeUsd, poolFeeYield, daysInRange, feesUsd, impermanentLossUsd, netUsd: feesUsd + impermanentLossUsd };
 }
