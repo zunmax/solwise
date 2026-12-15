@@ -107,9 +107,10 @@ async function Planner({ searchParams }: Pick<PageProps<"/lp">, "searchParams">)
   const pairPools = getPairPools(pair);
   const fees = pairPools.then(({ pools }) => getPoolFees(pools.map((pool) => pool.address)));
   const history = pairPools.then((found) => getPairHistory(found, days));
-  const rows = Promise.all([pairPools, fees, history]).then(([{ pools }, feeByPool, pairHistory]) =>
-    pairHistory.prices.length ? planPools(pools, feeByPool, pairHistory, depositUsd, rangePercent) : [],
-  );
+  const rows = Promise.all([pairPools, fees, history]).then(([{ pools }, feeByPool, pairHistory]) => ({
+    poolCount: pools.length,
+    planned: pairHistory.prices.length ? planPools(pools, feeByPool, pairHistory, depositUsd, rangePercent) : [],
+  }));
 
   return (
     <StageProvider key={`${pair.id}:${depositUsd}:${rangePercent}:${days}`} stages={STAGES}>
@@ -193,8 +194,14 @@ async function Planner({ searchParams }: Pick<PageProps<"/lp">, "searchParams">)
       </div>
       <Panel icon="ArrowsExchangeBulk" title={`${pair.label} pools`} info={INFO.table}>
         <LoadBlock waitsFor="history" height={tableHeight(6.5)} load={rows}>
-          {(planned) =>
-            planned.length ? <LpTable rows={planned} /> : <EmptyState icon="ArrowsExchangeBulk">No pools with $50k or more in reserves</EmptyState>
+          {({ poolCount, planned }) =>
+            planned.length ? (
+              <LpTable rows={planned} />
+            ) : (
+              <EmptyState icon="ArrowsExchangeBulk">
+                {poolCount ? "No daily prices for this pair over these days, so nothing can be estimated" : "No pools with $50k or more in reserves"}
+              </EmptyState>
+            )
           }
         </LoadBlock>
       </Panel>
@@ -202,7 +209,7 @@ async function Planner({ searchParams }: Pick<PageProps<"/lp">, "searchParams">)
         <Panel icon="ListBulk" title="Fees earned by pool" info={INFO.feesChart} term="feesEarned">
           {/** Stretches to the price chart beside it on wide screens, so both panels share one height. */}
           <LoadBlock waitsFor="history" height={RANKED_BARS_HEIGHT} fit="fill" load={rows}>
-            {(planned) => {
+            {({ planned }) => {
               const earning = planned.filter((row) => (row.feesUsd ?? 0) > 0);
               if (!earning.length) return <EmptyState icon="ListBulk">No fee estimates yet</EmptyState>;
               return (
