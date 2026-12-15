@@ -4,7 +4,7 @@ import { readStored, writeStored } from "@/lib/storage";
 export type Role = "learner" | "pro";
 
 /** How Solwise teaches this visitor, kept in this browser only. */
-export type LearnPrefs = {
+type LearnPrefs = {
   role: Role | null;
   learningMode: boolean;
   /** Lessons marked done, as "topic/lesson". */
