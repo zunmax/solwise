@@ -486,7 +486,7 @@ export const TRADE: Topic = {
           picture: { kind: "pair", left: { icon: "ChartCapsule", label: "Middle perp" }, link: "vs", right: { icon: "CurrencyDollarBulk", label: "Spot" } },
         },
         {
-          say: "Almost level means the gap is under 0.05% either way. Perps priced more than 5% away from spot, such as 1000BONK, are left out of the card, because they cover more than one token.",
+          say: "Almost level means the gap is under 0.05% either way. Perps priced 5% or more away from spot, such as 1000BONK, are left out of the card, because they cover more than one token.",
           picture: { kind: "symbol", icon: "Check", label: "Same units only" },
         },
       ],

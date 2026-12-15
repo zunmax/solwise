@@ -865,11 +865,11 @@ export const POOLS: Topic = {
           },
         },
         {
-          say: "Your $10,000 is one three-hundredth of that pool's reserve. Over 30 days, that is 30 × $1,300 ÷ 300, which is $130. That is the Fees earned column.",
+          say: "Your $10,000 is about one three-hundredth of that pool's reserve. Over 30 days, that is about 30 × $1,300 ÷ 300, or $130. That is the Fees earned column.",
           picture: { kind: "coins", from: "$10,000", to: "+$130 fees", note: "30 days" },
         },
         {
-          say: "Next it compares the price on the first day with the price on the last. Say the move left the pool 0.25% behind holding. On your $10,000, the Impermanent loss column shows −$25.",
+          say: "Next it compares the price on the first day with the price on the last. Say the move left the pool 0.25% behind holding. On your $10,000, the Impermanent loss column shows about −$25.",
           picture: {
             kind: "bars",
             items: [
@@ -883,7 +883,7 @@ export const POOLS: Topic = {
           picture: { kind: "symbol", icon: "Check", label: "Net +$105", tone: "good" },
         },
         {
-          say: "A bigger move changes the answer. Had the prices drifted far enough apart to leave the pool 2% behind, the loss would be −$200, and Net $130 − $200 = −$70.",
+          say: "A bigger move changes the answer. Had the prices drifted far enough apart to leave the pool 2% behind, the loss would be about −$200, and Net about $130 − $200 = −$70.",
           picture: {
             kind: "bars",
             items: [

@@ -121,7 +121,7 @@ export const EARN: Topic = {
           picture: { kind: "symbol", icon: "CirclePercentageBulk", label: "12.68% APY", tone: "brand" },
         },
         {
-          say: "Lending apps add interest every moment, so Solwise shows lending rates as APYs. A trading pool's figure stays a fee APR, marked 'Fees over 7 days'.",
+          say: "Lending apps add interest every moment, so Solwise shows lending rates as APYs. A trading pool's figure stays a fee APR, marked 'Fees over 7 days', or 'Price moves' when its two tokens drift apart.",
           picture: { kind: "pair", left: { icon: "BuildingBankBulk", label: "Lending APY" }, link: "vs", right: { icon: "ArrowsExchangeBulk", label: "Pool APR" } },
         },
         { say: "A yearly rate is earned bit by bit, not paid on day one. After one month, $1,000 at 4% has earned only about $3.", picture: { kind: "coins", from: "$1,000", to: "$1,003", note: "1 month at 4%" } },
@@ -591,7 +591,7 @@ export const EARN: Topic = {
           picture: { kind: "symbol", icon: "Check", label: "Most agree", tone: "good" },
         },
         {
-          say: "Running a validator costs money: powerful computers, fast internet, and small fees for every vote it casts. So validators need to be paid to keep doing it.",
+          say: "Running a validator costs money: powerful computers and fast internet, around the clock. So validators need to be paid to keep doing it.",
           picture: { kind: "symbol", icon: "ReceiptDollarBulk", label: "Running costs" },
         },
         {

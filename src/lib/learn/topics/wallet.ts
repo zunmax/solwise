@@ -102,7 +102,7 @@ export const WALLET: Topic = {
           },
         },
         {
-          say: "Wallet value adds them up: $1,500 + $500 = $2,000. Tokens with no price add nothing, and lookalikes, fakes that copy a famous coin's symbol, are left out.",
+          say: "Wallet value adds them up: $1,500 + $500 = $2,000, plus any deposits with Kamino or Jupiter Lend, less what was borrowed there. Tokens with no price add nothing, and lookalikes, fakes that copy a famous coin's symbol, are left out.",
           picture: { kind: "coins", from: "$1,500", to: "$2,000", note: "+ $500 USDC" },
         },
         {
@@ -136,7 +136,7 @@ export const WALLET: Topic = {
           picture: { kind: "symbol", icon: "LayoutDashboardBulk", label: "Holdings page" },
         },
         {
-          say: "Last comes Profit and loss: what the wallet made or lost on each token it swapped, meaning traded for another token, on Solana. Made on sales counts what it sold; On what is held counts the rest at today's price.",
+          say: "Then comes Profit and loss: what the wallet made or lost on each token it swapped, meaning traded for another token, on Solana. Made on sales counts what it sold; On what is held counts the rest at today's price.",
           picture: { kind: "symbol", icon: "TrendingUpBulk", label: "Made or lost" },
         },
         {
@@ -297,7 +297,7 @@ export const WALLET: Topic = {
           { label: "USDC", detail: "Listed on CoinGecko, real mint", pick: false, why: "Listed with its real mint, so it's the real USDC." },
           { label: "USDC", detail: "Not listed, arrived on its own", pick: true, why: "A famous symbol on an unlisted token is a lookalike." },
           { label: "SOL", detail: "Solana's own coin", pick: false, why: "This is the real SOL." },
-          { label: "JUP", detail: "Not listed, claims a big value", pick: true, why: "A copied symbol with no listing is a lookalike, whatever price it claims." },
+          { label: "USDT", detail: "Not listed, claims a big value", pick: true, why: "A copied symbol with no listing is a lookalike, whatever price it claims." },
           { label: "MYCAT", detail: "Not listed, its own name", pick: false, why: "It doesn't copy a famous symbol, so it isn't a lookalike. It can still be risky." },
         ],
       },
@@ -452,7 +452,7 @@ export const WALLET: Topic = {
           picture: { kind: "dots", caption: "Depth keeps changing" },
         },
         {
-          say: "On Holdings, the Exit value card shows the sellable total and its share of the wallet. With our token plus that $10,000 of USDC, that's $15,076 of $50,000: 30.2%.",
+          say: "On Holdings, the Exit value card shows the sellable total and its share of the wallet's tokens. With our token plus that $10,000 of USDC, that's $15,076 of $50,000: 30.2%.",
           picture: {
             kind: "bars",
             items: [
