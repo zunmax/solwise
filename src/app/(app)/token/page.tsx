@@ -164,7 +164,6 @@ async function TokenCheck({ searchParams }: Pick<PageProps<"/token">, "searchPar
           title="Check a Solana token"
           destination="token"
           text="Paste a Solana token's address and I will show whether it can be frozen, whether more can be made, who holds it and how safe it scores."
-          look="dither"
         />
       </>
     );
@@ -173,7 +172,7 @@ async function TokenCheck({ searchParams }: Pick<PageProps<"/token">, "searchPar
     return (
       <>
         <PageHeader title="Token check" />
-        <AddressEntry icon="AlertTriangleBulk" title="This is not a Solana address" destination="token" look="dither" tone="warn" />
+        <AddressEntry icon="AlertTriangleBulk" title="This is not a Solana address" destination="token" tone="warn" />
       </>
     );
   }
@@ -181,7 +180,7 @@ async function TokenCheck({ searchParams }: Pick<PageProps<"/token">, "searchPar
     return (
       <>
         <PageHeader title="Token check" />
-        <AddressEntry icon="AlertTriangleBulk" title="Too many checks. Wait a minute and try again" destination="token" look="dither" tone="warn" />
+        <AddressEntry icon="AlertTriangleBulk" title="Too many checks. Wait a minute and try again" destination="token" tone="warn" />
       </>
     );
   }
@@ -192,14 +191,13 @@ async function TokenCheck({ searchParams }: Pick<PageProps<"/token">, "searchPar
       <>
         <PageHeader title="Token check" />
         {token.status === "untracked" ? (
-          <AddressEntry icon="AlertTriangleBulk" title="CoinGecko does not track this token" destination="token" look="dither" tone="warn" />
+          <AddressEntry icon="AlertTriangleBulk" title="CoinGecko does not track this token" destination="token" tone="warn" />
         ) : (
           <AddressEntry
             icon="AlertTriangleBulk"
             title="Token data is unavailable right now"
             text="CoinGecko did not answer this time, so I cannot tell what it knows about this token. Try again in a minute."
             destination="token"
-            look="dither"
             tone="warn"
           />
         )}

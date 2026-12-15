@@ -13,7 +13,7 @@ export function WalletProblem({ title, message, section }: Props) {
   return (
     <>
       <PageHeader title={title} />
-      <AddressEntry icon="AlertTriangleBulk" title={message} destination={section ?? "holdings"} />
+      <AddressEntry icon="AlertTriangleBulk" title={message} destination={section ?? "holdings"} tone="warn" />
     </>
   );
 }
