@@ -35,6 +35,8 @@ Portions are derived from open-licence icon sets (MIT and ISC);
 see THIRD_PARTY_LICENSES.md.
 ```
 
+The last line of Loopo's notice points to the THIRD_PARTY_LICENSES.md in Loopo's own repository, which names the icon sets Loopo's icons derive from.
+
 ## Fabric Kit (MIT)
 
 `src/vendor/fabric-kit/` (the cloth drop motion of the sentence pop-ups) is copied unchanged from Fabric Kit, https://github.com/inkspireadi/fabric-kit.
@@ -91,7 +93,7 @@ SOFTWARE.
 
 ## Fonts (SIL Open Font License 1.1)
 
-Plus Jakarta Sans (Copyright 2020 The Plus Jakarta Sans Project Authors, https://github.com/tokotype/PlusJakartaSans) and Sora (Copyright 2019 The Sora Project Authors, https://github.com/sora-xor/sora-font) are fetched from Google Fonts by `next/font` when the app is built. No font files are kept in this repository; each served font file keeps its copyright notice and a link to the licence in its metadata. Licence: https://openfontlicense.org.
+Plus Jakarta Sans (Copyright 2020 The Plus Jakarta Sans Project Authors, https://github.com/tokotype/PlusJakartaSans) and Sora (Copyright 2019 The Sora Project Authors, https://github.com/sora-xor/sora-font) are fetched from Google Fonts by `next/font` when the app is built; each served font file keeps its copyright notice and a link to the licence in its metadata. The README banners (`docs/banner-light.svg`, `docs/banner-dark.svg`) embed a subset of Plus Jakarta Sans that keeps the font's own copyright and licence records. No other font files are kept in this repository. Licence: https://openfontlicense.org.
 
 ## CoinGecko and GeckoTerminal marks
 

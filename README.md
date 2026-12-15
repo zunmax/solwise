@@ -6,7 +6,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/banner-dark.svg">
-  <img src="docs/banner-light.svg" width="100%" alt="Sol the owl and the Solwise name over the line 'Find a yield. See its risk. Learn as you go.', on a band of flickering green and grey squares, with the caption 'Solana DeFi in plain words · Data from CoinGecko API'.">
+  <img src="docs/banner-light.svg" width="100%" alt="Sol the owl and the Solwise name over lines that cycle from 'Find a yield. See its risk.' through pools, tokens, perps and loans, then 'Learn as you go.', on a band of flickering green and grey squares, with the caption 'Solana DeFi in plain words · Data from CoinGecko API'.">
 </picture>
 
 Entry for CoinGecko × Superteam "Long Tail" · Trading & Financial Markets track · Built new, 11–15 Dec 2026 · MIT
@@ -68,7 +68,7 @@ pnpm dev                # then open http://localhost:3000
 | `COINGECKO_API_KEY` | CoinGecko Pro key, Analyst plan or higher. Read on the server only and sent only to `pro-api.coingecko.com`. |
 | `SOLANA_RPC_URL` | A Solana mainnet RPC endpoint, such as `https://api.mainnet-beta.solana.com`; a provider's endpoint answers faster. |
 
-`pnpm typecheck` and `pnpm lint` check the code and print nothing when it passes. For production, run `pnpm build` with both values set, then `pnpm start`. Allow requests of at least 25 seconds, because one page of a large wallet's balances can take CoinGecko about 12.
+`pnpm typecheck` and `pnpm lint` check the code and report no errors when it passes. For production, run `pnpm build` with both values set, then `pnpm start`. Allow requests of at least 25 seconds, because one page of a large wallet's balances can take CoinGecko about 12.
 
 <img src="docs/divider.svg" width="100%" alt="">
 
@@ -81,7 +81,8 @@ CoinGecko is the main source: 33 endpoints, 17 of them onchain, feed every secti
 - **Onchain (GeckoTerminal):** tokens, pools, daily OHLCV, trades, top holders and holder history for Solana tokens; pool composition for exit liquidity; pool search, megafilter, trending and new pools.
 - **Wallets:** balances, profit and loss, swaps and transfers for any Solana wallet.
 - **Derivatives:** `/derivatives` and `/derivatives/underlyings` for funding, basis and open interest.
-- **Market mood:** `/global`, `/global/fear_and_greed_chart`, `/search/trending`, `/news`, `/insights` and `/companies/public_treasury/solana`.
+- **Market mood:** `/global`, `/global/fear_and_greed_chart`, `/search/trending`, `/news` and `/companies/public_treasury/solana`.
+- **Events:** `/insights` for platform and token events on the Yield finder, option pages and Token check.
 
 CoinGecko data is credited with its official symbol and "Powered by Coingecko API" in the sidebar on every app page (the top bar on phones) and in the landing page's footer. The endpoint behind every figure is listed in [JUDGING.md](JUDGING.md#-every-coingecko-endpoint).
 
