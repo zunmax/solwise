@@ -6,19 +6,20 @@ import { CTA, FAQ, FEATURES, FLOW_OUTPUTS, FOOT_TAGLINE, HERO, LEARN, LEVELS, PR
 import { CursorTrail } from "@/components/landing/CursorTrail";
 import { FeatureBento } from "@/components/landing/FeatureBento";
 import { FlowSection } from "@/components/landing/FlowSection";
-import { DitherField } from "@/components/landing/DitherField";
 import { FlickerBand } from "@/components/landing/FlickerBand";
 import { HeroHeadline } from "@/components/landing/HeroHeadline";
 import styles from "@/components/landing/Landing.module.css";
 import { LandingFooter } from "@/components/landing/LandingFooter";
 import { LandingNav } from "@/components/landing/LandingNav";
 import { LearnCards } from "@/components/landing/LearnCards";
+import { Opening } from "@/components/landing/Opening";
 import { CAST, Owl } from "@/components/landing/Owl";
 import { ProblemStat } from "@/components/landing/ProblemFigures";
 import { ProblemStack } from "@/components/landing/ProblemStack";
 import { OwlGaze } from "@/components/landing/OwlGaze";
 import { Reveal } from "@/components/landing/Reveal";
 import { ScrollScrub } from "@/components/landing/ScrollScrub";
+import { SkyGround } from "@/components/landing/SkyGround";
 import { FooterReveal } from "@/components/landing/FooterReveal";
 import { SmoothScroll } from "@/components/landing/SmoothScroll";
 
@@ -78,6 +79,8 @@ export default function LandingPage() {
 
   return (
     <div className={styles.page}>
+      {/** The cream round owl: the hero's green one would vanish into the green opening card. */}
+      <Opening owl={<Owl look={CAST[6]} />} />
       <SmoothScroll />
       <OwlGaze />
       <Reveal />
@@ -88,7 +91,7 @@ export default function LandingPage() {
       <main>
         <CursorTrail />
         <section className={styles.hero} id="top">
-          <DitherField />
+          <SkyGround />
           <HeroHeadline terms={HERO.terms} owl={<Owl look={CAST[0]} />} owlId={HERO_OWL_ID} />
           <p className={styles.sub}>{HERO.sub}</p>
           <div className={styles.actions}>
