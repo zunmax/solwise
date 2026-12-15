@@ -1,10 +1,10 @@
+import { Badge } from "@/components/dashboard/Badge";
+import { CopyAddress } from "@/components/dashboard/CopyAddress";
+import table from "@/components/dashboard/DataTable.module.css";
+import { SignedUsd } from "@/components/dashboard/SignedUsd";
 import { Term } from "@/components/learn/Term";
 import { formatPercent, formatUsd } from "@/lib/format";
 import type { LpRow } from "@/server/lp/planner";
-import { Badge } from "./Badge";
-import { CopyAddress } from "./CopyAddress";
-import table from "./DataTable.module.css";
-import { SignedUsd } from "./SignedUsd";
 
 /** One row per pool of the pair, with the estimate for the chosen deposit and range. */
 export function LpTable({ rows }: { rows: LpRow[] }) {

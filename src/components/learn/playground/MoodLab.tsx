@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { SENTIMENT, sentimentOf } from "@/components/dashboard/sentiment";
+import { SENTIMENT, sentimentOf } from "@/components/market/sentiment";
 import type { Tone } from "@/lib/tone";
 import { Lab, Meter, Readout, Slider } from "./Lab";
 

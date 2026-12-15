@@ -1,9 +1,9 @@
+import { Change } from "@/components/dashboard/Change";
+import { CopyAddress } from "@/components/dashboard/CopyAddress";
+import table from "@/components/dashboard/DataTable.module.css";
+import { Missing } from "@/components/dashboard/Missing";
 import { formatRatio } from "@/lib/format";
 import type { LstRate } from "@/server/hylo/state";
-import { Change } from "./Change";
-import { CopyAddress } from "./CopyAddress";
-import table from "./DataTable.module.css";
-import { Missing } from "./Missing";
 
 const rate = (value: number | null) => (value === null ? <Missing>Unknown</Missing> : formatRatio(value, "SOL"));
 

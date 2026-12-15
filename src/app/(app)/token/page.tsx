@@ -10,7 +10,7 @@ import grid from "@/components/dashboard/PageGrid.module.css";
 import { Panel } from "@/components/dashboard/Panel";
 import { SafetyBreakdown } from "@/components/dashboard/SafetyBreakdown";
 import { StatCard } from "@/components/dashboard/StatCard";
-import { SwapFlow } from "@/components/dashboard/SwapFlow";
+import { SwapFlow } from "@/components/token/SwapFlow";
 import {
   LINE_CHART_HEIGHT,
   LINE_CHART_PHONE_HEIGHT,

@@ -1,10 +1,10 @@
 import Image from "next/image";
+import { Change } from "@/components/dashboard/Change";
+import table from "@/components/dashboard/DataTable.module.css";
+import { Missing } from "@/components/dashboard/Missing";
 import { Term } from "@/components/learn/Term";
 import { formatUsd } from "@/lib/format";
 import type { CoinDetails } from "@/server/coingecko/coinDetails";
-import { Change } from "./Change";
-import table from "./DataTable.module.css";
-import { Missing } from "./Missing";
 
 type PlatformRow = { name: string; note?: string; token: CoinDetails | null };
 

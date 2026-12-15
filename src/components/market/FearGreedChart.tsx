@@ -1,6 +1,6 @@
 import { BarChart } from "@/components/charts/BarChart";
+import { EmptyState } from "@/components/dashboard/EmptyState";
 import { formatDay } from "@/lib/format";
-import { EmptyState } from "./EmptyState";
 import { SENTIMENT, sentimentOf } from "./sentiment";
 
 const TICKS = [0, 25, 50, 75, 100].map((value) => ({ value, label: String(value) }));

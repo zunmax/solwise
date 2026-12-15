@@ -1,10 +1,10 @@
 "use client";
 
 import { useId, useState } from "react";
+import { Badge } from "@/components/dashboard/Badge";
 import { healthAfterFall, healthAfterRise } from "@/lib/cushion";
 import { formatPercent } from "@/lib/format";
 import { healthStatus } from "@/lib/loanHealth";
-import { Badge } from "./Badge";
 import { STATUS_TONE } from "./loanStatus";
 import styles from "./CushionSlider.module.css";
 

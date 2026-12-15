@@ -1,10 +1,10 @@
+import { Badge } from "@/components/dashboard/Badge";
+import { CopyAddress } from "@/components/dashboard/CopyAddress";
+import table from "@/components/dashboard/DataTable.module.css";
+import { Missing } from "@/components/dashboard/Missing";
 import type { PoolHealth } from "@/lib/hyloPool";
 import { formatAmount, formatPercent, formatUsd } from "@/lib/format";
 import type { HyloPool } from "@/server/hylo/state";
-import { Badge } from "./Badge";
-import { CopyAddress } from "./CopyAddress";
-import table from "./DataTable.module.css";
-import { Missing } from "./Missing";
 
 export type HyloPoolRow = { pool: HyloPool; health: PoolHealth | null };
 

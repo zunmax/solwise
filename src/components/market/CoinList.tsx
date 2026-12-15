@@ -1,10 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Badge } from "@/components/dashboard/Badge";
+import { DeltaChip } from "@/components/dashboard/DeltaChip";
+import { EmptyState } from "@/components/dashboard/EmptyState";
 import { formatPrice } from "@/lib/format";
-import { Badge } from "./Badge";
 import styles from "./CoinList.module.css";
-import { DeltaChip } from "./DeltaChip";
-import { EmptyState } from "./EmptyState";
 
 /** `imageUrl` null shows a plain mark with the symbol's first letter; `priceUsd` null shows "No price"; `href` makes the row a link. */
 export type CoinRow = {

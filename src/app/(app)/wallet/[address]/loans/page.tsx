@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { EmptyState } from "@/components/dashboard/EmptyState";
-import { LoanCard } from "@/components/dashboard/LoanCard";
-import { STATUS_TONE } from "@/components/dashboard/loanStatus";
+import { LoanCard } from "@/components/wallet/LoanCard";
+import { STATUS_TONE } from "@/components/wallet/loanStatus";
 import grid from "@/components/dashboard/PageGrid.module.css";
 import type { Info } from "@/components/dashboard/InfoButton";
 import { Panel } from "@/components/dashboard/Panel";

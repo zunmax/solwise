@@ -1,9 +1,9 @@
 import Link from "next/link";
+import table from "@/components/dashboard/DataTable.module.css";
+import { EmptyState } from "@/components/dashboard/EmptyState";
+import { SignedUsd } from "@/components/dashboard/SignedUsd";
 import { formatPrice, formatUsd } from "@/lib/format";
 import type { WalletPnl } from "@/server/coingecko/walletPnl";
-import table from "./DataTable.module.css";
-import { EmptyState } from "./EmptyState";
-import { SignedUsd } from "./SignedUsd";
 
 const total = (token: WalletPnl["tokens"][number]) => Math.abs(token.realizedUsd) + Math.abs(token.unrealizedUsd ?? 0);
 

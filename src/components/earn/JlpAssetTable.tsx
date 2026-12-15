@@ -1,8 +1,8 @@
+import { Badge } from "@/components/dashboard/Badge";
+import { CopyAddress } from "@/components/dashboard/CopyAddress";
+import table from "@/components/dashboard/DataTable.module.css";
 import { formatPercent, formatUsd } from "@/lib/format";
 import type { JlpAsset } from "@/server/perps/jlp";
-import { Badge } from "./Badge";
-import { CopyAddress } from "./CopyAddress";
-import table from "./DataTable.module.css";
 
 /** A weight further than this many percentage points from its target is marked "Off target". */
 const WEIGHT_DRIFT_POINTS = 2;

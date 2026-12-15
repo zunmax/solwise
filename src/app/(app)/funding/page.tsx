@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { RankedBars } from "@/components/charts/RankedBars";
 import { EmptyState } from "@/components/dashboard/EmptyState";
 import { FactList, type Fact } from "@/components/dashboard/FactList";
-import { FundingTable } from "@/components/dashboard/FundingTable";
+import { FundingTable } from "@/components/funding/FundingTable";
 import grid from "@/components/dashboard/PageGrid.module.css";
 import type { Info } from "@/components/dashboard/InfoButton";
 import { Panel } from "@/components/dashboard/Panel";

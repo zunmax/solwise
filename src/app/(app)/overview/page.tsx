@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Badge } from "@/components/dashboard/Badge";
-import { CoinList } from "@/components/dashboard/CoinList";
+import { CoinList } from "@/components/market/CoinList";
 import { DeltaChip } from "@/components/dashboard/DeltaChip";
-import { GoalCard, GoalFigure } from "@/components/dashboard/GoalCard";
+import { GoalCard, GoalFigure } from "@/components/overview/GoalCard";
 import type { Info } from "@/components/dashboard/InfoButton";
 import grid from "@/components/dashboard/PageGrid.module.css";
 import { Panel } from "@/components/dashboard/Panel";
-import { FearGreedChart } from "@/components/dashboard/FearGreedChart";
-import { FEAR_GREED_ABOUT, SENTIMENT } from "@/components/dashboard/sentiment";
+import { FearGreedChart } from "@/components/market/FearGreedChart";
+import { FEAR_GREED_ABOUT, SENTIMENT } from "@/components/market/sentiment";
 import { BAR_CHART_HEIGHT, BAR_CHART_PHONE_HEIGHT, COIN_LIST_HEIGHT } from "@/components/loading/blockHeights";
 import { LoadBlock } from "@/components/loading/LoadBlock";
 import { StageMarker } from "@/components/loading/StagePanel";

@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { RankedBars } from "@/components/charts/RankedBars";
-import { CoinList, type CoinRow } from "@/components/dashboard/CoinList";
+import { CoinList, type CoinRow } from "@/components/market/CoinList";
 import { EmptyState } from "@/components/dashboard/EmptyState";
 import { NewsList, SectorList } from "@/components/dashboard/MarketLists";
 import grid from "@/components/dashboard/PageGrid.module.css";
 import type { Info } from "@/components/dashboard/InfoButton";
 import { Panel } from "@/components/dashboard/Panel";
-import { SinceLastVisit } from "@/components/dashboard/SinceLastVisit";
+import { SinceLastVisit } from "@/components/market/SinceLastVisit";
 import { changeTag, StatCard } from "@/components/dashboard/StatCard";
 import { BAR_CHART_HEIGHT, BAR_CHART_PHONE_HEIGHT, COIN_LIST_HEIGHT, NEWS_LIST_HEIGHT, RANKED_BARS_HEIGHT, SECTOR_LIST_HEIGHT } from "@/components/loading/blockHeights";
 import { LoadBlock } from "@/components/loading/LoadBlock";
@@ -29,8 +29,8 @@ import {
   getSolanaNews,
   getTrendingCoins,
 } from "@/server/coingecko/marketMood";
-import { FearGreedChart } from "@/components/dashboard/FearGreedChart";
-import { FEAR_GREED_ABOUT, SENTIMENT } from "@/components/dashboard/sentiment";
+import { FearGreedChart } from "@/components/market/FearGreedChart";
+import { FEAR_GREED_ABOUT, SENTIMENT } from "@/components/market/sentiment";
 
 export const metadata: Metadata = { title: "Market mood" };
 

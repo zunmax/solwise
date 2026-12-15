@@ -1,9 +1,9 @@
+import { Badge } from "@/components/dashboard/Badge";
+import table from "@/components/dashboard/DataTable.module.css";
+import { Missing } from "@/components/dashboard/Missing";
 import { Term } from "@/components/learn/Term";
 import { formatPercent, formatUsd } from "@/lib/format";
 import type { AssetRates } from "@/server/lending/rates";
-import { Badge } from "./Badge";
-import table from "./DataTable.module.css";
-import { Missing } from "./Missing";
 
 const percentOrMissing = (value: number | null, missing: string) =>
   value === null ? <Missing>{missing}</Missing> : formatPercent(value);

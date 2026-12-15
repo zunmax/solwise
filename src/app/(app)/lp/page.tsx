@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { LineChart } from "@/components/charts/LineChart";
 import { RankedBars } from "@/components/charts/RankedBars";
 import { EmptyState } from "@/components/dashboard/EmptyState";
-import { LpTable } from "@/components/dashboard/LpTable";
+import { LpTable } from "@/components/lp/LpTable";
 import grid from "@/components/dashboard/PageGrid.module.css";
 import type { Info } from "@/components/dashboard/InfoButton";
 import { Panel } from "@/components/dashboard/Panel";

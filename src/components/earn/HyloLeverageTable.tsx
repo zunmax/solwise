@@ -1,9 +1,9 @@
+import { Change } from "@/components/dashboard/Change";
+import { CopyAddress } from "@/components/dashboard/CopyAddress";
+import table from "@/components/dashboard/DataTable.module.css";
+import { Missing } from "@/components/dashboard/Missing";
 import { formatAmount, formatPrice } from "@/lib/format";
-import { Change } from "./Change";
-import { CopyAddress } from "./CopyAddress";
-import table from "./DataTable.module.css";
 import type { HyloPoolRow } from "./HyloPoolTable";
-import { Missing } from "./Missing";
 
 /** One row per leveraged token: its leverage, the collateral behind each token, and what the market pays for it. */
 export function HyloLeverageTable({ rows }: { rows: HyloPoolRow[] }) {

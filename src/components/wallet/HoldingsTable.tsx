@@ -1,12 +1,12 @@
+import { Badge } from "@/components/dashboard/Badge";
+import { Change } from "@/components/dashboard/Change";
+import { CopyAddress } from "@/components/dashboard/CopyAddress";
+import table from "@/components/dashboard/DataTable.module.css";
+import { EmptyState } from "@/components/dashboard/EmptyState";
+import { PowerChips } from "@/components/dashboard/IssuerPowers";
 import { Term } from "@/components/learn/Term";
 import { formatAmount, formatPercent, formatPrice, formatUsd } from "@/lib/format";
 import type { Holding } from "@/server/holdings";
-import { Badge } from "./Badge";
-import { Change } from "./Change";
-import { CopyAddress } from "./CopyAddress";
-import { EmptyState } from "./EmptyState";
-import table from "./DataTable.module.css";
-import { PowerChips } from "./IssuerPowers";
 
 function TokenCell({ holding }: { holding: Holding }) {
   return (

@@ -1,10 +1,10 @@
+import { Badge } from "@/components/dashboard/Badge";
+import { CopyAddress } from "@/components/dashboard/CopyAddress";
 import { fallBeforeLiquidation, riseBeforeLiquidation } from "@/lib/cushion";
 import { formatPercent, formatPrice, formatUsd } from "@/lib/format";
 import { COMFORTABLE_HEALTH, healthStatus, marketRepaymentForHealth } from "@/lib/loanHealth";
 import type { LoanCushion } from "@/server/loans/cushion";
 import type { Loan } from "@/server/loans/types";
-import { Badge } from "./Badge";
-import { CopyAddress } from "./CopyAddress";
 import { CushionSlider } from "./CushionSlider";
 import { STATUS_TONE } from "./loanStatus";
 import styles from "./LoanCard.module.css";

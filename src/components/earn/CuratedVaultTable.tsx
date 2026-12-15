@@ -1,7 +1,7 @@
+import { CopyAddress } from "@/components/dashboard/CopyAddress";
+import table from "@/components/dashboard/DataTable.module.css";
 import { formatAmount, formatPercent, formatUsd } from "@/lib/format";
 import type { CuratedVault } from "@/server/lending/kaminoVaults";
-import { CopyAddress } from "./CopyAddress";
-import table from "./DataTable.module.css";
 
 const fees = (vault: CuratedVault) =>
   [vault.performanceFee > 0 && `${formatPercent(vault.performanceFee)} of yield`, vault.managementFee > 0 && `${formatPercent(vault.managementFee)} a year`]

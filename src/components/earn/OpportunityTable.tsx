@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Badge } from "@/components/dashboard/Badge";
+import table from "@/components/dashboard/DataTable.module.css";
 import { Term } from "@/components/learn/Term";
 import { formatPercent, formatUsd } from "@/lib/format";
 import { DAYS_PER_YEAR } from "@/lib/units";
@@ -6,8 +8,6 @@ import { isTightExit, rankingYield } from "@/lib/yieldFinder";
 import type { ScoredOpportunity } from "@/server/earn/opportunities";
 import { platformOf } from "@/server/earn/platforms";
 import type { Exit, Fee, Opportunity } from "@/server/earn/types";
-import { Badge } from "./Badge";
-import table from "./DataTable.module.css";
 import styles from "./OpportunityTable.module.css";
 
 const APPLIES: Record<Fee["applies"], string> = {

@@ -1,8 +1,8 @@
+import { Change } from "@/components/dashboard/Change";
+import table from "@/components/dashboard/DataTable.module.css";
 import { Term } from "@/components/learn/Term";
 import { formatSignedPercent, formatUsd } from "@/lib/format";
 import type { FundingRow } from "@/server/funding/rates";
-import { Change } from "./Change";
-import table from "./DataTable.module.css";
 import styles from "./FundingTable.module.css";
 
 const formatRate = (value: number) => formatSignedPercent(value, 4);

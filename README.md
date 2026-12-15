@@ -38,7 +38,8 @@ Solwise is a Solana trading and risk dashboard built on the Coingecko API. It ra
 | `src/components/landing` | The landing page's parts: the owl, the opening card, the hero's sky, the data-flow diagram, the navbar, the flip cards, the flickering band, and its words in `content.ts`, where most figures come from the app's own constants and a few dated examples are written in. |
 | `src/components/shell` | Sidebar (a drawer on narrow screens), page header, wallet address search. |
 | `src/components/loading` | `StageProvider`, `LoadBlock`, `StagePanel`, the owl loader and the block heights that make each section stream in panel by panel. |
-| `src/components/dashboard` | Stat cards, panels, tables, lists, issuer-power matrix, loan cards, planner controls. |
+| `src/components/dashboard` | Building blocks shared by several sections: stat cards, panels, the table styles, badges, empty states, fact and event lists, the issuer-power matrix, the safety breakdown, the planner sentence. |
+| `src/components/earn`, `wallet`, `funding`, `lp`, `market`, `overview`, `token` | Parts used by one section only, such as the yield finder's tables, the loan cards or the funding table. A part moves to `dashboard` once a second section needs it. |
 | `src/components/charts` | Loopo's bar chart, line chart and ranked list, all plain SVG and CSS. |
 | `src/components/learn` | The first-visit question, learning-mode terms, the Learn hub's topic cards and progress, each topic's lesson rows, the lesson tiles (comic, playground, quiz, hints), the settings, and the saved learning preferences. |
 | `src/lib/learn` | Lesson and term content in plain words: 7 topics, their lessons, and the terms learning mode explains. |

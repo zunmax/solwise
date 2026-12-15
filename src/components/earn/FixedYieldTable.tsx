@@ -1,9 +1,9 @@
+import { Change } from "@/components/dashboard/Change";
+import { CopyAddress } from "@/components/dashboard/CopyAddress";
+import table from "@/components/dashboard/DataTable.module.css";
+import { Missing } from "@/components/dashboard/Missing";
 import { formatDate, formatPercent, formatUsd } from "@/lib/format";
 import type { FixedYieldMarket, UnderlyingCheck } from "@/server/fixedYield/exponent";
-import { Change } from "./Change";
-import { CopyAddress } from "./CopyAddress";
-import table from "./DataTable.module.css";
-import { Missing } from "./Missing";
 
 
 /** One row per fixed-yield market, highest fixed APY first, with CoinGecko's check on the underlying token. */
