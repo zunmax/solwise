@@ -46,12 +46,11 @@ export type Holding = {
   powers: TokenPowers | null;
 };
 
-/** A page of a large wallet takes CoinGecko up to about 12 seconds; each attempt costs a paid call, so one that times out is not repeated. */
-const BALANCE_PAGE_TIMING = { timeoutMs: 25_000, retryTimeouts: false };
+/** A page of a large wallet takes CoinGecko up to about 12 seconds, longer than the usual per-attempt timeout allows. */
+const BALANCE_PAGE_DEADLINE_MS = 25_000;
 
-/**
- * `capped` is true when every page came back full, so the wallet may hold more than was read. Pages are slow, so all
- * are asked for at once; past the last token a page is empty. */
+/** `capped` is true when every page came back full, so the wallet may hold more than was read. Pages are slow, so all
+are asked for at once; past the last token a page is empty. */
 async function getBalances(wallet: string): Promise<{ balances: Balance[]; capped: boolean }> {
   "use cache";
   cacheLife("wallet");
@@ -62,7 +61,7 @@ async function getBalances(wallet: string): Promise<{ balances: Balance[]; cappe
         networks: "solana",
         per_page: BALANCES_PER_PAGE,
         page: index + 1,
-      }, BALANCE_PAGE_TIMING).then(({ data }) => data.attributes.balances),
+      }, { deadlineMs: BALANCE_PAGE_DEADLINE_MS }).then(({ data }) => data.attributes.balances),
     ),
   );
   return {

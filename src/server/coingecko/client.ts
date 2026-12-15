@@ -14,9 +14,9 @@ export const numberOrNull = (text: string | null | undefined) => (text == null |
 export function coingecko<T>(
   path: string,
   query: Record<string, string | number | boolean> = {},
-  timing: Pick<ReadOptions, "timeoutMs" | "retryTimeouts"> = {},
+  { deadlineMs }: Pick<ReadOptions, "deadlineMs"> = {},
 ): Promise<T> {
   const url = new URL(BASE_URL + path);
   for (const [name, value] of Object.entries(query)) url.searchParams.set(name, String(value));
-  return readJson<T>("CoinGecko", url, { headers: { "x-cg-pro-api-key": coingeckoApiKey() } }, { ...timing, retryRateLimited: false });
+  return readJson<T>("CoinGecko", url, { headers: { "x-cg-pro-api-key": coingeckoApiKey() } }, { retryRateLimited: false, deadlineMs });
 }

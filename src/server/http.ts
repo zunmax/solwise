@@ -27,15 +27,12 @@ export class UpstreamError extends Error {
   }
 }
 
-/**
- * `retryRateLimited: false` is for services whose 429 lasts until a per-minute quota resets, so a quick retry fails too.
- * `timeoutMs` is per attempt; `retryTimeouts: false` is for slow, paid endpoints, where a timed-out attempt is not repeated. */
-export type ReadOptions = { retryRateLimited?: boolean; timeoutMs?: number; retryTimeouts?: boolean };
+/** `retryRateLimited: false` is for services whose 429 lasts until a per-minute quota resets, so a quick retry fails too.
+`deadlineMs` is for slow endpoints: it bounds the whole call, every attempt included, in place of the per-attempt timeout. */
+export type ReadOptions = { retryRateLimited?: boolean; deadlineMs?: number };
 
-function isRetryable(status: UpstreamError["status"], retryRateLimited: boolean, retryTimeouts: boolean): boolean {
-  if (status === "timeout") return retryTimeouts;
-  return status === "network" || status >= 500 || (status === 429 && retryRateLimited);
-}
+const isRetryable = (status: UpstreamError["status"], retryRateLimited: boolean) =>
+  typeof status === "string" || status >= 500 || (status === 429 && retryRateLimited);
 
 /** How long a 429 asks to wait, from `Retry-After` in seconds or the `x-ratelimit-reset` time; null when it does not say. */
 function rateLimitWaitMs(headers: Pick<Headers, "get">): number | null {
@@ -51,13 +48,15 @@ export async function readJson<T>(
   service: string,
   url: string | URL,
   init?: RequestInit,
-  { retryRateLimited = true, timeoutMs = TIMEOUT_MS, retryTimeouts = true }: ReadOptions = {},
+  { retryRateLimited = true, deadlineMs }: ReadOptions = {},
 ): Promise<T> {
+  const deadline = deadlineMs === undefined ? null : Date.now() + deadlineMs;
+  const timeLeft = () => (deadline === null ? TIMEOUT_MS : deadline - Date.now());
   let failure = new UpstreamError(service, "network");
   for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
     let waitMs: number | null = null;
     try {
-      const response = await fetch(url, { ...init, dispatcher: connections, signal: AbortSignal.timeout(timeoutMs) });
+      const response = await fetch(url, { ...init, dispatcher: connections, signal: AbortSignal.timeout(timeLeft()) });
       if (response.ok) return (await response.json()) as T;
       /** An unread body holds its connection until garbage collection, which can stall the shared pool. */
       await response.body?.cancel();
@@ -67,9 +66,10 @@ export async function readJson<T>(
       const timedOut = error instanceof DOMException && error.name === "TimeoutError";
       failure = new UpstreamError(service, timedOut ? "timeout" : "network");
     }
-    if (!isRetryable(failure.status, retryRateLimited, retryTimeouts) || attempt === ATTEMPTS - 1) break;
-    if (waitMs !== null && waitMs > MAX_RATE_LIMIT_WAIT_MS) break;
-    await new Promise((resolve) => setTimeout(resolve, waitMs ?? RETRY_DELAY_MS * 2 ** attempt));
+    if (!isRetryable(failure.status, retryRateLimited) || attempt === ATTEMPTS - 1) break;
+    const delayMs = waitMs ?? RETRY_DELAY_MS * 2 ** attempt;
+    if ((waitMs !== null && waitMs > MAX_RATE_LIMIT_WAIT_MS) || delayMs >= timeLeft()) break;
+    await new Promise((resolve) => setTimeout(resolve, delayMs));
   }
   throw failure;
 }
