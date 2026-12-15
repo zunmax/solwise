@@ -1,8 +1,12 @@
+/** The lenders whose loans and deposits are read, in the order the Loans page lists them. */
+export const LENDERS = ["Kamino", "Jupiter Lend"] as const;
+export type Lender = (typeof LENDERS)[number];
+
 export type LoanAsset = { mint: string; symbol: string; amount: number; valueUsd: number };
 
 export type Loan = {
   id: string;
-  protocol: "Kamino" | "Jupiter Lend";
+  protocol: Lender;
   /** Where the loan is kept: an account on Solana (a Kamino obligation), or a numbered position in a Jupiter Lend vault. */
   record: { kind: "account"; address: string } | { kind: "position"; vault: number; position: number };
   collateral: LoanAsset[];

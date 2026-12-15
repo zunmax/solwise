@@ -12,6 +12,7 @@ import { BlockSkeleton, StatsSkeleton } from "@/components/loading/Skeletons";
 import { StagePanel } from "@/components/loading/StagePanel";
 import { StageTrace } from "@/components/loading/StageTrace";
 import { StageProvider, type Stage } from "@/components/loading/Stages";
+import { AddressBar } from "@/components/shell/AddressBar";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { WalletProblem } from "@/components/shell/WalletProblem";
 import { formatPercent, formatUsd } from "@/lib/format";
@@ -20,7 +21,7 @@ import { orNull, section } from "@/server/dataFailure";
 import { getLoanCushions, type LoanCushion } from "@/server/loans/cushion";
 import { getJupiterLoans } from "@/server/loans/jupiterLend";
 import { getKaminoLoans } from "@/server/loans/kamino";
-import type { Loan } from "@/server/loans/types";
+import { LENDERS, type Loan } from "@/server/loans/types";
 import { openWallet } from "../openWallet";
 import styles from "../../wallet.module.css";
 
@@ -30,8 +31,6 @@ const STAGES: Stage[] = [
   { id: "kamino", label: "Kamino", source: "Kamino portfolio API" },
   { id: "jupiter", label: "Jupiter Lend", source: "Jupiter Lend API" },
 ];
-/** The lenders read, in the order their loans are loaded below. */
-const LENDERS = ["Kamino", "Jupiter Lend"] as const;
 const HEALTH_METHOD =
   "Health is collateral times its liquidation limit, divided by debt, at the lender's own prices. Below 1 the loan can be liquidated. Healthy (1.5 and up), Watch and At risk (under 1.1) are Solwise's labels.";
 const CUSHION_METHOD =
@@ -90,6 +89,7 @@ async function LoansSection({ params }: Pick<PageProps<"/wallet/[address]/loans"
       <PageHeader title="Loans">
         <StageTrace />
       </PageHeader>
+      <AddressBar label="Wallet" address={address} copyLabel="Wallet address" destination="loans" />
       <Suspense fallback={<StatsSkeleton />}>
         <StagePanel load={both}>
           {(sections) => {
@@ -115,7 +115,7 @@ async function LoansSection({ params }: Pick<PageProps<"/wallet/[address]/loans"
                   empty={unread.length ? "Not known" : "No open loans"}
                   sentence={
                     lowest !== null
-                      ? `The lowest health of its ${loans.length} ${loans.length === 1 ? "loan" : "loans"}. Below 1 a loan can be liquidated; ${COMFORTABLE_HEALTH} and up is healthy.${unreadNote}`
+                      ? `${loans.length === 1 ? "The health of its only loan" : `The lowest health of its ${loans.length} loans`}. Below 1 a loan can be liquidated; ${COMFORTABLE_HEALTH} and up is healthy.${unreadNote}`
                       : nothingRead
                         ? `${LENDERS.join(" and ")} could not be read right now.`
                         : `This wallet has no open loan on ${read.join(" or ")}.${unreadNote}`

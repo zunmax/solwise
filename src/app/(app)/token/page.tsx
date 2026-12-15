@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { LineChart } from "@/components/charts/LineChart";
 import { RankedBars } from "@/components/charts/RankedBars";
-import { CopyAddress } from "@/components/dashboard/CopyAddress";
 import { EmptyState } from "@/components/dashboard/EmptyState";
 import { FactList, type Fact } from "@/components/dashboard/FactList";
 import type { Info } from "@/components/dashboard/InfoButton";
@@ -27,6 +26,7 @@ import { LoadBlock } from "@/components/loading/LoadBlock";
 import { BlockSkeleton } from "@/components/loading/Skeletons";
 import { StageTrace } from "@/components/loading/StageTrace";
 import { StageProvider, type Stage } from "@/components/loading/Stages";
+import { AddressBar } from "@/components/shell/AddressBar";
 import { AddressEntry } from "@/components/shell/AddressEntry";
 import { AddressSearch } from "@/components/shell/AddressSearch";
 import { PageHeader } from "@/components/shell/PageHeader";
@@ -50,7 +50,6 @@ import { getLargeTrades, getSwapFlow, LARGE_TRADE_FLOOR_RANGE_USD, largeTradeFlo
 import { getSafetyInputs } from "@/server/earn/tokenRisk";
 import { overRequestLimit } from "@/server/requestLimit";
 import type { TokenPowers } from "@/server/tokenPowers/types";
-import styles from "./token.module.css";
 
 export const metadata: Metadata = { title: "Token check" };
 
@@ -220,14 +219,6 @@ const listWords = (words: string[]) => (words.length < 2 ? words.join("") : `${w
 
 const gtTone =(score: number) => (score >= 70 ? "good" : score >= 40 ? "warn" : "bad");
 
-function SearchBox() {
-  return (
-    <div className={styles.search}>
-      <AddressSearch destination="token" />
-    </div>
-  );
-}
-
 type FoundToken = { status: "found"; info: TokenInfo | null; market: OnchainToken | null } | { status: "untracked" | "unavailable" };
 
 /** CoinGecko's two records of a token. "untracked" only when both answered with nothing; a failed read is "unavailable". */
@@ -326,11 +317,7 @@ async function TokenCheck({ searchParams }: Pick<PageProps<"/token">, "searchPar
       <PageHeader title={`${name} (${symbol})`}>
         <StageTrace />
       </PageHeader>
-      <p className={styles.subtitle}>
-        Token check
-        <CopyAddress address={mint} label={`${symbol} mint`} showAddress />
-      </p>
-      <SearchBox />
+      <AddressBar label="Token check" address={mint} copyLabel={`${symbol} mint`} destination="token" />
       <div className={grid.stats}>
         <LoadBlock stage="safety" height={STAT_CARD_HEIGHT} load={safety}>
           {(score) => (
@@ -486,6 +473,7 @@ async function TokenCheck({ searchParams }: Pick<PageProps<"/token">, "searchPar
       </Panel>
       <Panel icon="ScaleBulk" title="Weigh it against another token" info={INFO.weigh}>
         <AddressSearch destination="weigh-token" base={mint} />
+        {!other && <EmptyState icon="ScaleBulk">{vs === mint ? "That is the same token" : "No token to weigh it against yet"}</EmptyState>}
         {other && !comparison && <EmptyState icon="AlertTriangleBulk">That is not a Solana address</EmptyState>}
         {comparison && (
           <LoadBlock stage="weigh" height={WEIGH_HEIGHT} fit="grow" load={comparison}>
