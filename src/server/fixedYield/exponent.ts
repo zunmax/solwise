@@ -37,8 +37,9 @@ type Market = {
 };
 
 /**
- * A fixed-yield market: buying its principal token (PT) below the underlying and holding it to maturity, when it
- * redeems one for one, locks in `fixedApy`. Percent figures; `underlyingApy` is null when Exponent has no plausible figure. */
+ * A fixed-yield market: buying its principal token (PT) for less than one unit of the quote asset and holding it to
+ * maturity, when it redeems for one, locks in `fixedApy`. Percent figures; `underlyingApy` is null when Exponent has
+ * no plausible figure. */
 export type FixedYieldMarket = {
   vault: string;
   platform: string;
@@ -48,6 +49,7 @@ export type FixedYieldMarket = {
   /** Not a real mint for a plain dollar quote, which Exponent writes as "USD111…". */
   quoteMint: string;
   ptMint: string;
+  /** In the quote asset, the unit the PT and its yield token split: their two prices add up to 1. */
   ptPrice: number;
   fixedApy: number;
   underlyingApy: number | null;

@@ -50,7 +50,7 @@ export function FixedYieldTable({ markets, checks }: { markets: FixedYieldMarket
                   <span className={table.symbol}>{market.daysLeft} days</span>
                 </td>
                 <td>
-                  {market.ptPrice.toFixed(4)} {market.underlyingSymbol}
+                  {market.ptPrice.toFixed(4)} {market.quoteSymbol}
                 </td>
                 <td>{formatUsd(market.liquidityUsd)}</td>
               </tr>
