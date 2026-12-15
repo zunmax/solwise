@@ -22,7 +22,7 @@ type TreasuryResponse = {
 /** Public companies holding SOL, largest first, with the total they hold between them. */
 export async function getSolTreasuries(): Promise<{ totalSol: number; totalUsd: number; companies: SolTreasury[] }> {
   "use cache";
-  cacheLife("listings");
+  cacheLife("market");
 
   const data = await coingecko<TreasuryResponse>("/companies/public_treasury/solana");
   return {

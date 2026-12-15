@@ -36,9 +36,11 @@ async function getAddresses(coinIds: string[]): Promise<Record<string, Record<st
   );
 }
 
+/** The largest stablecoins with their market caps, which move with supply, so they refresh as market data does; their
+addresses come from the coin list, cached for longer. */
 export async function getStablecoins(): Promise<Stablecoin[]> {
   "use cache";
-  cacheLife("listings");
+  cacheLife("market");
 
   const markets = await coingecko<Market[]>("/coins/markets", {
     vs_currency: "usd",

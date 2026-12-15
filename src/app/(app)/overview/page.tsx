@@ -33,7 +33,7 @@ import styles from "./overview.module.css";
 
 export const metadata: Metadata = { title: "Overview" };
 
-const EARN_SOURCES = "Kamino, Jupiter, Save, Project 0, Exponent, Hylo and Solana";
+const EARN_SOURCES = "Kamino, Jupiter, Save, Project 0, Exponent, Hylo, Solana and CoinGecko pools and prices";
 const STAGES: Stage[] = [
   { id: "market", label: "Market", source: "CoinGecko global" },
   { id: "dollar", label: "Dollar yields", source: EARN_SOURCES },

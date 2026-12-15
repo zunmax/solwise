@@ -89,7 +89,7 @@ const INFO = {
     method: "GeckoTerminal's trending list, which weighs page views, trades and volume, and checks liquidity and honeypots. Trending is attention, not a sign a token is safe.",
   },
   newPools: {
-    about: "The newest Solana trading pools, all opened in the last 48 hours. Most new tokens fail, and many are scams; check a token before you buy.",
+    about: "The newest Solana trading pools. Most new tokens fail, and many are scams; check a token before you buy.",
     method: "GeckoTerminal's list of the latest pools on Solana, newest first.",
   },
   treasuries: {

@@ -40,7 +40,7 @@ const INFO = {
     method: "Pools are matched by token address, never by name, so copycat pools are left out. Pools under $50k are skipped, and the rest are ranked by 24-hour volume.",
   },
   fees: {
-    about: "The swap fee each pool charges, cheapest first.",
+    about: "The swap fees the pools charge, from the cheapest to the dearest.",
     method: "Read from each pool's own account on Solana. Meteora DLMM shows its base fee and adds more when prices move fast.",
   },
   price: {
@@ -181,7 +181,7 @@ async function Planner({ searchParams }: Pick<PageProps<"/lp">, "searchParams">)
                 value={formatRatio(now, "")}
                 unit={`${quoteSymbol} now`}
                 tag={{ label: formatPercent(change, true), tone: Math.abs(change) < BIG_MOVE_PERCENT ? "good" : "warn" }}
-                sentence={`${baseSymbol} ${moved} against ${quoteSymbol} in ${prices.length} days, from ${formatRatio(then, "")}. Big moves cause impermanent loss.`}
+                sentence={`${baseSymbol} ${moved} against ${quoteSymbol} in ${prices.length - 1} days, from ${formatRatio(then, "")}. Big moves cause impermanent loss.`}
               />
             );
           }}

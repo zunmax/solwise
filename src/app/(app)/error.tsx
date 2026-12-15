@@ -15,7 +15,7 @@ export default function ErrorPage({ retry }: { error: unknown; retry: () => void
           </button>
         }
       >
-        CoinGecko or a lending protocol did not answer.
+        Something went wrong while loading this page.
       </EmptyState>
     </Panel>
   );

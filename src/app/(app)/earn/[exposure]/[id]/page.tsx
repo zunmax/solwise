@@ -49,7 +49,7 @@ const HISTORY_DAYS = 90;
 const STAGES: Stage[] = [
   { id: "option", label: "Option and safety", source: "Solana and CoinGecko onchain tokens" },
   { id: "history", label: "Price history", source: "CoinGecko price charts" },
-  { id: "details", label: "Details", source: "Kamino, Jupiter, Save, Project 0, Exponent, Hylo and Solana" },
+  { id: "details", label: "Details", source: "Kamino, Jupiter, Save, Project 0, Exponent, Hylo, Solana and CoinGecko" },
   { id: "events", label: "Platform events", source: "CoinGecko coin insights" },
 ];
 

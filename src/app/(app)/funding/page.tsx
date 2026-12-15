@@ -20,7 +20,6 @@ import { FUNDING_COINS, FUNDING_PERIOD_HOURS, HOURS_PER_YEAR } from "@/lib/fundi
 import { formatPercent, formatPrice, formatSignedPercent, formatUsd, priceDigits } from "@/lib/format";
 import { median } from "@/lib/median";
 import { pickById } from "@/lib/searchParams";
-import { orNull } from "@/server/dataFailure";
 import { getFreshPrices } from "@/server/coingecko/prices";
 import { getFundingIntervals } from "@/server/funding/intervals";
 import { getOpenInterestTrend, getPerpTickers, type OpenInterestTrend } from "@/server/funding/perps";
@@ -139,7 +138,7 @@ async function Monitor({ searchParams }: Pick<PageProps<"/funding">, "searchPara
   const intervals = tickers.then(getFundingIntervals);
   const rows = Promise.all([tickers, intervals]).then(([perps, hours]) => ({ perps, rows: fundingRows(perps, hours) }));
   const spot = getFreshPrices([coin.id]).then((prices) => prices[coin.id]?.usd ?? null);
-  const trend = orNull(getOpenInterestTrend(coin.id));
+  const trend = getOpenInterestTrend(coin.id);
 
   return (
     <StageProvider key={coin.id} stages={STAGES}>

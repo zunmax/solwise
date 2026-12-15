@@ -30,7 +30,7 @@ import { EARN_PLATFORMS } from "@/server/earn/platforms";
 export const metadata: Metadata = { title: "Yield finder" };
 
 const STAGES: Stage[] = [
-  { id: "rates", label: "Platform rates", source: "Kamino, Jupiter, Save, Project 0, Exponent, Hylo and Solana" },
+  { id: "rates", label: "Platform rates", source: "Kamino, Jupiter, Save, Project 0, Exponent, Hylo, Solana and CoinGecko pools and prices" },
   { id: "options", label: "Safety scores", source: "CoinGecko onchain tokens" },
   { id: "platforms", label: "Platforms", source: "CoinGecko coin pages" },
   { id: "events", label: "Platform events", source: "CoinGecko coin insights" },
@@ -52,7 +52,7 @@ const INFO = {
   table: {
     about: "Every way to earn with this kind of token on Solana, highest yield first. Open an option to see its safety and details.",
     method:
-      "Each yield is a yearly rate and says what it is based on, such as a 7-day average, the current rate or a fixed rate. Pool yields are fees before losses from price moves. Exit is how much can be taken out at once.",
+      "Each yield is a yearly rate and says what it is based on, such as a 7-day average, the current rate or a fixed rate. Pool yields are fees before losses from price moves. Staking, yield-bearing dollar and pool yields are Solwise's own measures from CoinGecko prices and volumes; lending and vault rates are the platforms' own. Exit is how much can be taken out at once.",
   },
   platforms: {
     about: "The platforms behind these options, biggest first. A bigger platform has more at stake, but size does not prove it is safe.",

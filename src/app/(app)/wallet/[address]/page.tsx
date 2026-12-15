@@ -78,7 +78,7 @@ const INFO = {
       "CoinGecko works this out from the wallet's swaps over all time. Tokens that arrived by transfer, airdrop or staking have no buy price, so their gains can look larger than they were.",
   },
   swaps: {
-    about: `Every swap this wallet made on a Solana DEX in the last ${ACTIVITY_DAYS} days, newest first, with what it was worth then.`,
+    about: `The swaps this wallet made on a Solana DEX in the last ${ACTIVITY_DAYS} days, newest first, with what each was worth then.`,
     method: "From CoinGecko's onchain data. The latest 100 are shown.",
   },
   transfers: {
