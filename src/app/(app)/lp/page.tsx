@@ -47,7 +47,7 @@ const INFO = {
   },
   table: {
     about: "What a deposit made at the start of the days you chose would have earned in each pool: fees earned minus impermanent loss.",
-    method: `Fees use each pool's daily volume over those days, shared by the pool's reserve today, so a pool that grew or shrank a lot over 90 or 180 days is estimated less well. A pool younger than the period earns only from its first day. Concentrated pools earn only on days the price ends inside your range. Impermanent loss compares the pool with just holding both tokens. ${ESTIMATE}`,
+    method: `Fees use each pool's daily volume over those days, shared by the pool's reserve today, so a pool that grew or shrank a lot over 90 or 180 days is estimated less well. A pool younger than the period earns only from its first day. Concentrated pools earn only on days the price ends inside your range, at the pool's average rate, as if your range were as wide as other LPs' typical one; how wide theirs are is not public. A narrower range really earns more on each day inside it, which this cannot show, so here it only shows fewer days in range and a bigger loss. Impermanent loss compares the pool with just holding both tokens. ${ESTIMATE}`,
   },
   feesChart: {
     about: "The fees each pool would have paid on your deposit over the days you chose, before impermanent loss.",
