@@ -3,9 +3,9 @@ import "server-only";
 import { cacheLife } from "next/cache";
 import { aprToApy } from "@/lib/annualYield";
 import { readJson } from "@/server/http";
+import { getJupiterVaults, JUPITER_LEND_API, type JupiterVault } from "./jupiterVaults";
 import type { LendingReserve } from "./types";
 
-const API_URL = "https://api.jup.ag/lend/v1";
 /** Rates are basis points of APR: 383 means 3.83% a year before compounding. */
 const BPS_PER_PERCENT = 100;
 /** Collateral factors are per mille: 800 means 80%. */
@@ -21,22 +21,13 @@ type EarnToken = {
   totalAssets: string;
   liquiditySupplyData: { withdrawable: string };
 };
-type Vault = {
-  supplyToken: Token;
-  borrowToken: Token;
-  borrowRate: string;
-  collateralFactor: string;
-  totalSupply: string;
-  totalBorrow: string;
-};
-
 const toAmount = (raw: string, token: Token) => Number(raw) / 10 ** token.decimals;
 
 /**
  * Earn pays the supply rate plus a reward rate that builds up in the receipt token's price. Borrowing goes through
  * vaults, one per collateral and debt pair; the debt token's rate and the collateral's LTV differ per vault, so a
  * token gets its lowest borrow rate and highest LTV. Tokens taken only as collateral earn nothing. */
-function toReserves(earnTokens: EarnToken[], vaults: Vault[]): LendingReserve[] {
+function toReserves(earnTokens: EarnToken[], vaults: JupiterVault[]): LendingReserve[] {
   const earnByMint = new Map(earnTokens.map((token) => [token.asset.address, token]));
   const mints = new Set([...earnByMint.keys(), ...vaults.flatMap((vault) => [vault.supplyToken.address, vault.borrowToken.address])]);
   return [...mints].map((mint) => {
@@ -71,12 +62,11 @@ function toReserves(earnTokens: EarnToken[], vaults: Vault[]): LendingReserve[] 
   });
 }
 
-/** Keyless access allows about one request every two seconds, so the two lists are fetched one after the other. */
+/** Keyless access allows one request every two seconds, so the two lists are fetched one after the other. */
 export async function getJupiterReserves(): Promise<LendingReserve[]> {
   "use cache";
   cacheLife("market");
 
-  const earnTokens = await readJson<EarnToken[]>("Jupiter Lend", `${API_URL}/earn/tokens`);
-  const vaults = await readJson<Vault[]>("Jupiter Lend", `${API_URL}/borrow/vaults`);
-  return toReserves(earnTokens, vaults);
+  const earnTokens = await readJson<EarnToken[]>("Jupiter Lend", `${JUPITER_LEND_API}/earn/tokens`);
+  return toReserves(earnTokens, await getJupiterVaults());
 }

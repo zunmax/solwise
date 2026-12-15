@@ -5,16 +5,32 @@ import { healthFactor } from "@/lib/loanHealth";
 import { readJson } from "@/server/http";
 import type { Loan, LoanAsset } from "./types";
 
+const API_URL = "https://api.kamino.finance";
+
 type PortfolioToken = { mint: string; symbol: string; amount: string; value: string };
 type Obligation = {
   obligation: string;
+  /** Deposits less borrows at market prices, in USD. */
+  netValue: string;
   totalDepositValue: string;
   ltv: string;
   liquidationLtv: string;
   deposits: PortfolioToken[];
   borrows: PortfolioToken[];
 };
-type Portfolio = Record<"lending" | "multiply" | "leverage", Obligation[]>;
+/** A position in a Kamino Earn vault, worth `netValue` USD. */
+type EarnPosition = { vault: string; netValue: string };
+type Portfolio = Record<"lending" | "multiply" | "leverage", Obligation[]> & { earn: EarnPosition[] };
+
+/** Kamino lists a wallet's lending accounts by kind, and its Earn vault positions. A section with none is an empty list. */
+async function getPortfolio(wallet: string): Promise<Portfolio> {
+  "use cache";
+  cacheLife("loans");
+
+  return readJson<Portfolio>("Kamino", `${API_URL}/portfolio/${wallet}`);
+}
+
+const obligationsOf = (portfolio: Portfolio) => [...portfolio.lending, ...portfolio.multiply, ...portfolio.leverage];
 
 const toAsset = (token: PortfolioToken): LoanAsset => ({
   mint: token.mint,
@@ -43,11 +59,26 @@ function toLoan(obligation: Obligation): Loan {
 }
 
 export async function getKaminoLoans(wallet: string): Promise<Loan[]> {
-  "use cache";
-  cacheLife("loans");
-
-  const portfolio = await readJson<Portfolio>("Kamino", `https://api.kamino.finance/portfolio/${wallet}`);
-  return [...portfolio.lending, ...portfolio.multiply, ...portfolio.leverage]
+  return obligationsOf(await getPortfolio(wallet))
     .filter((obligation) => obligation.borrows.length > 0)
     .map(toLoan);
+}
+
+/** The mint of a vault's share token, which the depositor holds as its receipt. */
+async function getVaultSharesMint(vault: string): Promise<string> {
+  "use cache";
+  cacheLife("listings");
+
+  return (await readJson<{ state: { sharesMint: string } }>("Kamino", `${API_URL}/kvaults/vaults/${vault}`)).state.sharesMint;
+}
+
+/** Deposits less borrows across the wallet's Kamino lending accounts, and each Earn vault position with its share token. */
+export type KaminoDeposits = { lendingUsd: number; vaults: { sharesMint: string; valueUsd: number }[] };
+
+export async function getKaminoDeposits(wallet: string): Promise<KaminoDeposits> {
+  const portfolio = await getPortfolio(wallet);
+  const vaults = await Promise.all(
+    portfolio.earn.map(async (position) => ({ sharesMint: await getVaultSharesMint(position.vault), valueUsd: Number(position.netValue) })),
+  );
+  return { lendingUsd: obligationsOf(portfolio).reduce((sum, obligation) => sum + Number(obligation.netValue), 0), vaults };
 }

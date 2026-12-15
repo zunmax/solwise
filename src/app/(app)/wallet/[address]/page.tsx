@@ -15,6 +15,7 @@ import { LoadBlock } from "@/components/loading/LoadBlock";
 import { BlockSkeleton, StatsSkeleton } from "@/components/loading/Skeletons";
 import { StageTrace } from "@/components/loading/StageTrace";
 import { StageProvider, type Stage } from "@/components/loading/Stages";
+import { AddressBar } from "@/components/shell/AddressBar";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { WalletProblem } from "@/components/shell/WalletProblem";
 import { formatAmount, formatDateTime, formatPercent, formatPrice, formatTokenAmount, formatUsd, shortAddress } from "@/lib/format";
@@ -23,12 +24,15 @@ import { ACTIVITY_DAYS, getWalletActivity, type WalletSwap, type WalletTransfer 
 import { getWalletPnl } from "@/server/coingecko/walletPnl";
 import { getIdleSuggestions } from "@/server/earn/idle";
 import { getHoldings, getSellableByMint, holdingsCapped, MAX_HOLDINGS, totalValueUsd, type Holding } from "@/server/holdings";
+import { getLenderDeposits } from "@/server/loans/deposits";
+import { LENDERS } from "@/server/loans/types";
 import { openWallet } from "./openWallet";
 
 export const metadata: Metadata = { title: "Holdings" };
 
 const STAGES: Stage[] = [
   { id: "balances", label: "Balances", source: "CoinGecko wallet balances" },
+  { id: "deposits", label: "Lender deposits", source: "Kamino and Jupiter Lend APIs" },
   { id: "idle", label: "Idle money", source: "Solwise yield finder" },
   { id: "exit", label: "Exit depth", source: "CoinGecko tickers" },
   { id: "pnl", label: "Profit and loss", source: "CoinGecko wallet profit and loss" },
@@ -41,8 +45,8 @@ const PRICE_METHOD =
 
 const INFO = {
   value: {
-    about: `What the tokens in this wallet are worth now, and how that changed in 24 hours. Only the ${MAX_HOLDINGS} largest are read; a "+" means there are more.`,
-    method: PRICE_METHOD,
+    about: `What this wallet is worth now: its tokens, plus what it has put into Kamino and Jupiter Lend less what it borrowed there. The change is its tokens' change over 24 hours. Only the ${MAX_HOLDINGS} largest tokens are read; a "+" means there are more.`,
+    method: `${PRICE_METHOD} Deposits are Kamino lending accounts and Earn vaults and Jupiter Lend borrow vaults, at each lender's own prices. Pool positions on DEXs and NFTs are not counted.`,
   },
   risks: {
     about: "Tokens whose issuer can freeze them in your wallet, and unlisted tokens that copy a well-known coin's symbol (lookalikes).",
@@ -118,25 +122,39 @@ async function HoldingsSection({ params }: Pick<PageProps<"/wallet/[address]">, 
   const withSellable = Promise.all([holdings, sellable]);
   const idle = holdings.then(getIdleSuggestions);
   const activity = orNull(getWalletActivity(address));
+  const deposits = holdings.then((items) =>
+    getLenderDeposits(address, new Set(items.flatMap((holding) => (holding.valueUsd !== null && !holding.isLookalike ? [holding.mint] : [])))),
+  );
 
   return (
     <StageProvider key={address} stages={STAGES}>
       <PageHeader title="Holdings">
         <StageTrace />
       </PageHeader>
+      <AddressBar label="Wallet" address={address} copyLabel="Wallet address" destination="holdings" />
       <div className={grid.stats}>
-        <LoadBlock stage="balances" height={STAT_CARD_HEIGHT} load={Promise.all([holdings, holdingsCapped(address)])}>
-          {([items, capped]) => {
+        <LoadBlock stage="deposits" height={STAT_CARD_HEIGHT} load={Promise.all([holdings, holdingsCapped(address), deposits])}>
+          {([items, capped, lent]) => {
             const change = walletChange24h(items);
-            const lookalikes = items.filter((holding) => holding.isLookalike).length;
+            const tokensUsd = totalValueUsd(items);
+            const tokenCount = items.filter((holding) => !holding.isLookalike).length;
+            const tokens = `${tokenCount}${capped ? "+" : ""} ${tokenCount === 1 && !capped ? "token" : "tokens"}`;
+            /** Dust left in an emptied account is worth less than a cent, which would print as $0.00. */
+            const lentUsd = Math.round(lent.valueUsd * 100) / 100;
+            const lenders = lentUsd
+              ? ` and ${formatUsd(lentUsd)} with Kamino and Jupiter Lend, deposits less debt`
+              : lent.unread.length < LENDERS.length
+                ? `; it has nothing with ${LENDERS.filter((lender) => !lent.unread.includes(lender)).join(" or ")}`
+                : "";
+            const unread = lent.unread.length ? ` ${lent.unread.join(" and ")} could not be read, so money there is left out.` : "";
             return (
               <StatCard
                 icon="WalletBulk"
                 title="Wallet value"
                 info={INFO.value}
-                value={formatUsd(totalValueUsd(items))}
+                value={formatUsd(tokensUsd + lentUsd)}
                 tag={change === null ? undefined : changeTag(change)}
-                sentence={`What its ${items.length - lookalikes}${capped ? "+" : ""} tokens are worth at today's prices, and the change in 24 hours. Lookalikes are left out.`}
+                sentence={`${formatUsd(tokensUsd)} in its ${tokens}${lenders}.${unread}`}
               />
             );
           }}
@@ -174,7 +192,7 @@ async function HoldingsSection({ params }: Pick<PageProps<"/wallet/[address]">, 
                 info={INFO.exit}
                 value={formatUsd(sellableTotal)}
                 unit="sellable"
-                tag={total > 0 ? { label: `${formatPercent((sellableTotal / total) * 100)} of wallet`, tone: "brand" } : undefined}
+                tag={total > 0 ? { label: `${formatPercent((sellableTotal / total) * 100)} of its tokens`, tone: "brand" } : undefined}
                 sentence={`How much of the ${checked} checked ${checked === 1 ? "token" : "tokens"} could be sold before prices fall 2%.`}
               />
             );
