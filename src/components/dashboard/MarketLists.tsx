@@ -4,8 +4,8 @@ import { DeltaChip } from "./DeltaChip";
 import { EmptyState } from "./EmptyState";
 import styles from "./MarketLists.module.css";
 
-export function SectorList({ sectors }: { sectors: Sector[] }) {
-  if (!sectors.length) return <EmptyState icon="LayoutGridBulk">No sectors to show right now</EmptyState>;
+export function SectorList({ sectors, empty }: { sectors: Sector[]; empty: string }) {
+  if (!sectors.length) return <EmptyState icon="LayoutGridBulk">{empty}</EmptyState>;
   return (
     <ol className={styles.list}>
       {sectors.map((sector) => (

@@ -141,7 +141,7 @@ export async function getSolanaGainersLosers(): Promise<{ gainers: Mover[]; lose
 
 type CategoryRow = { id: string; name: string; market_cap: number | null; market_cap_change_24h: number | null };
 
-/** The categories that rose and fell most in 24 hours, among those worth at least $100M. */
+/** The categories that rose most and fell most in 24 hours, among those worth at least $100M; each list holds only its own direction. */
 export async function getSectors(): Promise<{ up: Sector[]; down: Sector[] }> {
   "use cache";
   cacheLife("market");
@@ -151,7 +151,10 @@ export async function getSectors(): Promise<{ up: Sector[]; down: Sector[] }> {
     .filter((row) => (row.market_cap ?? 0) >= SECTOR_MIN_MARKET_CAP_USD && row.market_cap_change_24h !== null)
     .map((row) => ({ id: row.id, name: row.name, marketCapUsd: row.market_cap!, change24h: row.market_cap_change_24h! }))
     .sort((a, b) => b.change24h - a.change24h);
-  return { up: sectors.slice(0, SECTORS_SHOWN), down: sectors.slice(-SECTORS_SHOWN).reverse() };
+  return {
+    up: sectors.filter((sector) => sector.change24h > 0).slice(0, SECTORS_SHOWN),
+    down: sectors.filter((sector) => sector.change24h < 0).slice(-SECTORS_SHOWN).reverse(),
+  };
 }
 
 type NewsRow = { title: string; url: string; source_name: string; posted_at: string };

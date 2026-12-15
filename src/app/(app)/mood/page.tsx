@@ -244,12 +244,12 @@ export default function MoodPage() {
       <div className={grid.pair}>
         <Panel icon="LayoutGridBulk" title="Sectors rising"info={INFO.sectorsUp}>
           <LoadBlock stage="sectors" height={SECTOR_LIST_HEIGHT} load={sectors}>
-            {({ up }) => <SectorList sectors={up} />}
+            {({ up }) => <SectorList sectors={up} empty="No sector worth $100M or more rose in the last 24 hours" />}
           </LoadBlock>
         </Panel>
         <Panel icon="LayoutGridBulk" title="Sectors falling"info={INFO.sectorsDown}>
           <LoadBlock stage="sectors" height={SECTOR_LIST_HEIGHT} load={sectors}>
-            {({ down }) => <SectorList sectors={down} />}
+            {({ down }) => <SectorList sectors={down} empty="No sector worth $100M or more fell in the last 24 hours" />}
           </LoadBlock>
         </Panel>
       </div>
