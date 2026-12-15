@@ -24,8 +24,8 @@ import { niceTicks } from "@/lib/chartScale";
 import { formatAmount, formatPercent, formatPrice, formatUsd, shortAddress } from "@/lib/format";
 import { scoreSafety, type Safety, type SafetyInputs } from "@/lib/safety";
 import { weighTokens, type WeighedToken } from "@/lib/weigh";
-import { orNull } from "@/server/dataFailure";
-import { getHolderHistory, getOnchainTokens, getTokenInfo, getTopHolders, type TokenInfo } from "@/server/coingecko/onchainTokens";
+import { orNull, settled } from "@/server/dataFailure";
+import { getHolderHistory, getOnchainTokens, getTokenInfo, getTopHolders, type OnchainToken, type TokenInfo } from "@/server/coingecko/onchainTokens";
 import { getSafetyInputs } from "@/server/earn/tokenRisk";
 import type { TokenPowers } from "@/server/tokenPowers/types";
 import styles from "./token.module.css";
@@ -139,6 +139,19 @@ function SearchBox() {
   );
 }
 
+type FoundToken = { status: "found"; info: TokenInfo | null; market: OnchainToken | null } | { status: "untracked" | "unavailable" };
+
+/** CoinGecko's two records of a token. "untracked" only when both answered with nothing; a failed read is "unavailable". */
+async function findToken(mint: string): Promise<FoundToken> {
+  const [info, market] = await Promise.all([
+    settled(getTokenInfo(mint)),
+    settled(getOnchainTokens([mint]).then((tokens) => tokens[mint] ?? null)),
+  ]);
+  const found = { info: info.status === "ok" ? info.value : null, market: market.status === "ok" ? market.value : null };
+  if (found.info || found.market) return { status: "found", ...found };
+  return { status: info.status === "ok" && market.status === "ok" ? "untracked" : "unavailable" };
+}
+
 async function TokenCheck({ searchParams }: Pick<PageProps<"/token">, "searchParams">) {
   const { mint, vs } = await searchParams;
   if (typeof mint !== "string" || !mint) {
@@ -164,15 +177,27 @@ async function TokenCheck({ searchParams }: Pick<PageProps<"/token">, "searchPar
     );
   }
 
-  const [info, market] = await Promise.all([orNull(getTokenInfo(mint)), orNull(getOnchainTokens([mint]).then((tokens) => tokens[mint] ?? null))]);
-  if (!info && !market) {
+  const token = await findToken(mint);
+  if (token.status !== "found") {
     return (
       <>
         <PageHeader title="Token check" />
-        <AddressEntry icon="AlertTriangleBulk" title="CoinGecko does not track this token" destination="token" look="dither" tone="warn" />
+        {token.status === "untracked" ? (
+          <AddressEntry icon="AlertTriangleBulk" title="CoinGecko does not track this token" destination="token" look="dither" tone="warn" />
+        ) : (
+          <AddressEntry
+            icon="AlertTriangleBulk"
+            title="Token data is unavailable right now"
+            text="CoinGecko did not answer this time, so I cannot tell what it knows about this token. Try again in a minute."
+            destination="token"
+            look="dither"
+            tone="warn"
+          />
+        )}
       </>
     );
   }
+  const { info, market } = token;
   const name = info?.name ?? market!.name;
   const symbol = info?.symbol ?? market!.symbol;
   const inputs = getSafetyInputs([mint]).then((byMint) => byMint[mint]);
@@ -184,15 +209,10 @@ async function TokenCheck({ searchParams }: Pick<PageProps<"/token">, "searchPar
   const other = typeof vs === "string" && vs && vs !== mint ? vs : null;
   const comparison =
     other && isAddress(other)
-      ? Promise.all([
-          inputs,
-          getSafetyInputs([other]).then((byMint) => byMint[other]),
-          orNull(getTokenInfo(other)),
-          orNull(getOnchainTokens([other]).then((tokens) => tokens[other] ?? null)),
-        ]).then(([own, theirs, otherInfo, otherMarket]) => {
-          if (!otherInfo && !otherMarket) return null;
-          const otherSymbol = otherInfo?.symbol ?? otherMarket!.symbol;
-          return { otherSymbol, points: weighTokens(weighed(symbol, info, own), weighed(otherSymbol, otherInfo, theirs)) };
+      ? Promise.all([inputs, getSafetyInputs([other]).then((byMint) => byMint[other]), findToken(other)]).then(([own, theirs, found]) => {
+          if (found.status !== "found") return found.status;
+          const otherSymbol = found.info?.symbol ?? found.market!.symbol;
+          return { otherSymbol, points: weighTokens(weighed(symbol, info, own), weighed(otherSymbol, found.info, theirs)) };
         })
       : null;
 
@@ -306,10 +326,12 @@ async function TokenCheck({ searchParams }: Pick<PageProps<"/token">, "searchPar
         {comparison && (
           <LoadBlock stage="weigh" height={WEIGH_HEIGHT} fit="grow" load={comparison}>
             {(result) =>
-              result ? (
-                <WeighRows leftName={symbol} rightName={result.otherSymbol} points={result.points} />
-              ) : (
+              result === "untracked" ? (
                 <EmptyState icon="AlertTriangleBulk">CoinGecko does not track that token</EmptyState>
+              ) : result === "unavailable" ? (
+                <EmptyState icon="AlertTriangleBulk">That token&apos;s data is unavailable right now</EmptyState>
+              ) : (
+                <WeighRows leftName={symbol} rightName={result.otherSymbol} points={result.points} />
               )
             }
           </LoadBlock>

@@ -25,6 +25,19 @@ export async function orNull<T>(load: Promise<T>): Promise<T | null> {
   }
 }
 
+export type Settled<T> = { status: "ok"; value: T } | { status: "unavailable" };
+
+/** Like `section`, for one value: a failure is logged and reported as unavailable, so it never reads as an empty answer. */
+export async function settled<T>(load: Promise<T>): Promise<Settled<T>> {
+  try {
+    return { status: "ok", value: await load };
+  } catch (error) {
+    rethrowUnlessDataFailure(error);
+    logFailure(error);
+    return { status: "unavailable" };
+  }
+}
+
 export type Section<T> = { status: "ok"; items: T[] } | { status: "unavailable" };
 
 /** Lets one failing source blank only its own section. Errors thrown inside `use cache` arrive here without their class. */
