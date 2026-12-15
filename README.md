@@ -9,7 +9,7 @@
   <img src="docs/banner-light.svg" width="100%" alt="Sol the owl and the Solwise name over the line 'Find a yield. See its risk. Learn as you go.', on a band of flickering green and grey squares, with the caption 'Solana DeFi in plain words · Data from CoinGecko API'.">
 </picture>
 
-Entry for CoinGecko × Superteam "Long Tail" · Trading & Financial Markets track · MIT
+Entry for CoinGecko × Superteam "Long Tail" · Trading & Financial Markets track · Built new, 11–15 Dec 2026 · MIT
 
 [What it does](#what-solwise-does) · [Run it locally](#run-it-locally) · [CoinGecko API](#how-coingecko-api-is-used) · [Solana](#how-solana-is-used) · [How it works](#how-it-works) · [Judging notes](JUDGING.md)
 
@@ -83,7 +83,7 @@ CoinGecko is the main source: 33 endpoints, 17 of them onchain, feed every secti
 - **Derivatives:** `/derivatives` and `/derivatives/underlyings` for funding, basis and open interest.
 - **Market mood:** `/global`, `/global/fear_and_greed_chart`, `/search/trending`, `/news`, `/insights` and `/companies/public_treasury/solana`.
 
-CoinGecko data is credited with its official symbol and "Powered by Coingecko API" in the sidebar on every app page and in the landing page's footer. The endpoint behind every figure is listed in [JUDGING.md](JUDGING.md#-every-coingecko-endpoint).
+CoinGecko data is credited with its official symbol and "Powered by Coingecko API" in the sidebar on every app page (the top bar on phones) and in the landing page's footer. The endpoint behind every figure is listed in [JUDGING.md](JUDGING.md#-every-coingecko-endpoint).
 
 <img src="docs/divider.svg" width="100%" alt="">
 
@@ -106,6 +106,8 @@ flowchart LR
   N --> CG["CoinGecko API"]
   N --> RPC["Solana RPC"]
   N --> LA["Platform APIs<br/>Kamino, Jupiter Lend, Save,<br/>Project 0, Exponent, Jupiter Perps"]
+  N --> EX["Exchange APIs<br/>funding intervals"]
+  N --> EVM["EVM and Tron RPCs<br/>stablecoin issuer powers"]
 ```
 
 Each page reads its sources on the server and caches them for as long as the data stays fresh. Every panel streams in on its own, so a slow or failing source blanks only its own panel and says so. Scores and estimates are worked out in `src/lib`. The code map and how each part works are in [JUDGING.md](JUDGING.md#-code-map).
