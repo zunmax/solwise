@@ -21,7 +21,8 @@
   gap: 2px;
   padding: 2px;
   border-radius: var(--radius-pill);
-  background: var(--hover);
+  /** The sidebar sits on the page colour, which --hover matches in light mode, so the track takes the line colour. */
+  background: var(--line);
 }
 
 .option {
@@ -51,6 +52,8 @@
 
 .on {
   background: var(--card);
-  box-shadow: var(--shadow-button);
+  box-shadow:
+    var(--shadow-button),
+    0 0 0 1px var(--line-strong);
   color: var(--text);
 }
