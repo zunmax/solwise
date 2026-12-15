@@ -16,7 +16,7 @@ Solwise is a Solana trading and risk dashboard built on the Coingecko API. It ra
 
 ## Setup
 
-1. Install Node 22 or newer and pnpm 10.
+1. Install Node 22.19 or newer and pnpm 10. Undici 8, which makes every upstream call, needs at least 22.19.
 2. Run `pnpm install`.
 3. Run `cp env.example .env` and fill in:
 
@@ -323,6 +323,7 @@ flowchart LR
 - **Grow drops one-day price glitches.** A day whose price jumps more than 2% from both neighbours and comes straight back, while the neighbours agree within 0.5%, is left out (`withoutSpikes` in `src/lib/stretches.ts`). A real depeg lasting days is kept: reUSD traded between $0.88 and $1.07 in March 2026, so its worst and best stretches show it.
 - **CoinGecko returns very old prices without an error.** `getFreshPrices` leaves out anything older than 15 minutes.
 - **Cache lifetimes follow how often the data changes** (`cacheLife` in `next.config.ts`). Daily price points and finished daily candles use `daily`, refreshed every 6 hours, because CoinGecko adds them once a day. `/coins/list` is 3.8 MB, so it is downloaded once into a Solana mint index that every lookup shares (`getSolanaMintIndex`).
+- **Upstream calls use undici's `fetch`, not Node's built-in one** (`src/server/http.ts`). Its shared Agent speaks HTTP/2, which CoinGecko, Kamino, Jupiter, Save and Exponent all offer. Parallel calls to one host share a connection, and idle connections stay open for a minute, so a page load soon after another skips new TLS handshakes. Next.js does not see these requests as `fetch` calls, so its fetch logging and fetch cache do not apply; caching is done with `"use cache"`.
 - **A CoinGecko 429 is not retried.** `readJson` retries timeouts, network errors and 5xx twice. It also retries a 429 for services whose limit is a short burst cap, such as TronGrid. CoinGecko's 429 means the plan's per-minute limit is used up, so its client turns that retry off.
 - **CoinGecko ignores unknown query parameters**, so a misspelled filter returns unfiltered results. `/coins/markets` cannot sort by price change, so Solana movers come from megafilter.
 - **The onchain price of a token comes from its largest pool**, and fake pools report enormous sizes. A fresh coin price always wins, and LP pools are matched on mints, never on names.
