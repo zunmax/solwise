@@ -151,7 +151,10 @@ export default function OverviewPage() {
   });
 
   const tickers = getPerpTickers(SOL_FUNDING.id);
-  const funding = tickers.then(async (perps) => fundingRows(perps, await getFundingIntervals(perps)));
+  const funding = tickers.then(async (perps) => {
+    const { intervals, unavailable } = await getFundingIntervals(perps);
+    return { rows: fundingRows(perps, intervals), unavailable };
+  });
 
   const stablecoins = getStablecoins();
   const powers = stablecoins.then(getSolanaPowersByCoin);
@@ -216,8 +219,9 @@ export default function OverviewPage() {
           }}
         </LoadBlock>
         <LoadBlock stage="intervals" shape={<GoalCard {...FUNDING_CARD} />} load={funding}>
-          {(rows) => {
+          {({ rows, unavailable }) => {
             const yearly = rows.length ? (weightedFundingRate(rows) * HOURS_PER_YEAR) / FUNDING_PERIOD_HOURS : null;
+            const unread = unavailable.length ? ` ${listWords(unavailable)} could not be read.` : "";
             return (
               <GoalCard {...FUNDING_CARD}>
                 <GoalFigure
@@ -226,8 +230,10 @@ export default function OverviewPage() {
                   negative={yearly !== null && yearly < 0}
                   note={
                     yearly === null
-                      ? "No market with a confirmed funding interval right now."
-                      : `${yearly >= 0 ? "Positive: those betting on a rise pay" : "Negative: those betting on a fall pay"}, across ${rows.length} markets.`
+                      ? unavailable.length
+                        ? `No market read has a confirmed funding interval;${unread}`
+                        : "No market with a confirmed funding interval right now."
+                      : `${yearly >= 0 ? "Positive: those betting on a rise pay" : "Negative: those betting on a fall pay"}, across ${rows.length} markets.${unread}`
                   }
                 />
               </GoalCard>

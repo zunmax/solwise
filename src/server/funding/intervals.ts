@@ -2,7 +2,7 @@ import "server-only";
 
 import { cacheLife } from "next/cache";
 import { HOUR_MS } from "@/lib/units";
-import { orNull } from "@/server/dataFailure";
+import { orNull, settled } from "@/server/dataFailure";
 import { readJson } from "@/server/http";
 import type { PerpTicker } from "./perps";
 
@@ -81,26 +81,38 @@ async function getWhitebitIntervals(): Promise<Record<string, number>> {
 }
 
 /** Venues read one market at a time, with the CoinGecko symbols each can answer for. */
-const PER_SYMBOL_VENUES: Record<string, { accepts: (symbol: string) => boolean; read: (symbol: string) => Promise<number | null> }> = {
-  okex_swap: { accepts: () => true, read: getOkxInterval },
-  gate_futures: { accepts: (symbol) => symbol.endsWith("_USDT"), read: getGateInterval },
-  bitget_futures: { accepts: (symbol) => symbol.endsWith("USDT_UMCBL"), read: getBitgetInterval },
+const PER_SYMBOL_VENUES: Record<string, { name: string; accepts: (symbol: string) => boolean; read: (symbol: string) => Promise<number | null> }> = {
+  okex_swap: { name: "OKX", accepts: () => true, read: getOkxInterval },
+  gate_futures: { name: "Gate", accepts: (symbol) => symbol.endsWith("_USDT"), read: getGateInterval },
+  bitget_futures: { name: "Bitget", accepts: (symbol) => symbol.endsWith("USDT_UMCBL"), read: getBitgetInterval },
 };
 
-/** Funding interval in hours for each ticker, keyed by `exchangeId:symbol`. CoinGecko gives no interval and venues set it
-per symbol, so it is read from each venue. Tickers from venues Solwise cannot confirm are absent. */
-export async function getFundingIntervals(tickers: PerpTicker[]): Promise<Record<string, number>> {
+/** `intervals` holds hours keyed by `exchangeId:symbol`; `unavailable` names the venues with a failed read. */
+type FundingIntervals = { intervals: Record<string, number>; unavailable: string[] };
+
+/** Funding interval in hours for each ticker. CoinGecko gives no interval and venues set it per symbol, so it is read from
+each venue. Tickers from venues Solwise cannot confirm are absent, and a venue whose read failed is named. */
+export async function getFundingIntervals(tickers: PerpTicker[]): Promise<FundingIntervals> {
   const needs = (exchangeId: string) => tickers.some((ticker) => ticker.exchangeId === exchangeId);
   const keyOf = (ticker: PerpTicker) => `${ticker.exchangeId}:${ticker.symbol}`;
   const perSymbol = tickers.filter((ticker) => PER_SYMBOL_VENUES[ticker.exchangeId]?.accepts(ticker.symbol));
-  /** A venue that blocks or fails leaves only its own tickers without an interval. */
-  const [binance, bybit, whitebit, perSymbolHours] = await Promise.all([
+  /** A venue that blocks or fails leaves only its own tickers without an interval. A per-symbol read can also answer null
+  for a market it does not list, so those reads are settled to tell that apart from a failure. */
+  const [binance, bybit, whitebit, perSymbolReads] = await Promise.all([
     needs("binance_futures") ? orNull(getBinanceIntervals()) : null,
     needs("bybit") ? orNull(getBybitIntervals()) : null,
     needs("whitebit_futures") ? orNull(getWhitebitIntervals()) : null,
-    Promise.all(perSymbol.map((ticker) => orNull(PER_SYMBOL_VENUES[ticker.exchangeId].read(ticker.symbol)))),
+    Promise.all(perSymbol.map((ticker) => settled(PER_SYMBOL_VENUES[ticker.exchangeId].read(ticker.symbol)))),
   ]);
+  const perSymbolHours = perSymbolReads.map((read) => (read.status === "ok" ? read.value : null));
   const perSymbolByKey = Object.fromEntries(perSymbol.map((ticker, index) => [keyOf(ticker), perSymbolHours[index]]));
+  const unavailable = new Set<string>();
+  if (needs("binance_futures") && !binance) unavailable.add("Binance");
+  if (needs("bybit") && !bybit) unavailable.add("Bybit");
+  if (needs("whitebit_futures") && !whitebit) unavailable.add("WhiteBIT");
+  perSymbol.forEach((ticker, index) => {
+    if (perSymbolReads[index].status === "unavailable") unavailable.add(PER_SYMBOL_VENUES[ticker.exchangeId].name);
+  });
 
   const intervals: Record<string, number> = {};
   for (const ticker of tickers) {
@@ -114,5 +126,5 @@ export async function getFundingIntervals(tickers: PerpTicker[]): Promise<Record
     else if (ticker.exchangeId === "whitebit_futures") hours = whitebit?.[ticker.symbol];
     if (hours && hours > 0) intervals[key] = hours;
   }
-  return intervals;
+  return { intervals, unavailable: [...unavailable] };
 }

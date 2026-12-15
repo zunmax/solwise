@@ -17,7 +17,7 @@ import { StageProvider, type Stage } from "@/components/loading/Stages";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { LinkSelect } from "@/components/ui/LinkSelect";
 import { FUNDING_COINS, FUNDING_PERIOD_HOURS, HOURS_PER_YEAR } from "@/lib/fundingCoins";
-import { formatPercent, formatPrice, formatSignedPercent, formatUsd, priceDigits } from "@/lib/format";
+import { formatPercent, formatPrice, formatSignedPercent, formatUsd, listWords, priceDigits } from "@/lib/format";
 import { median } from "@/lib/median";
 import { pickById } from "@/lib/searchParams";
 import { getFreshPrices } from "@/server/coingecko/prices";
@@ -136,7 +136,7 @@ async function Monitor({ searchParams }: Pick<PageProps<"/funding">, "searchPara
 
   const tickers = getPerpTickers(coin.id);
   const intervals = tickers.then(getFundingIntervals);
-  const rows = Promise.all([tickers, intervals]).then(([perps, hours]) => ({ perps, rows: fundingRows(perps, hours) }));
+  const rows = Promise.all([tickers, intervals]).then(([perps, read]) => ({ perps, rows: fundingRows(perps, read.intervals), unavailable: read.unavailable }));
   const spot = getFreshPrices([coin.id]).then((prices) => prices[coin.id]?.usd ?? null);
   const trend = getOpenInterestTrend(coin.id);
 
@@ -175,7 +175,8 @@ async function Monitor({ searchParams }: Pick<PageProps<"/funding">, "searchPara
           }}
         </LoadBlock>
         <LoadBlock stage="intervals" height={STAT_CARD_HEIGHT} load={rows}>
-          {({ rows: compared, perps }) => {
+          {({ rows: compared, perps, unavailable }) => {
+            const unread = unavailable.length ? ` ${listWords(unavailable)} could not be read.` : "";
             if (!compared.length) {
               return (
                 <StatCard
@@ -183,8 +184,12 @@ async function Monitor({ searchParams }: Pick<PageProps<"/funding">, "searchPara
                   title={`Funding per ${FUNDING_PERIOD_HOURS}h`}
                   term="funding"
                   info={INFO.funding}
-                  empty="No rates compared"
-                  sentence={`None of the ${perps.length} markets has a confirmed funding interval, so no rates can be compared.`}
+                  empty={unavailable.length ? "Not known" : "No rates compared"}
+                  sentence={
+                    unavailable.length
+                      ? `No market read has a confirmed funding interval, so no rates can be compared.${unread}`
+                      : `None of the ${perps.length} markets has a confirmed funding interval, so no rates can be compared.`
+                  }
                 />
               );
             }
@@ -198,7 +203,7 @@ async function Monitor({ searchParams }: Pick<PageProps<"/funding">, "searchPara
                 info={INFO.funding}
                 value={fundingRate(average)}
                 tag={{ label: `${formatPercent((average * HOURS_PER_YEAR) / FUNDING_PERIOD_HOURS, true)} a year`, tone: average >= 0 ? "good" : "bad" }}
-                sentence={`${average >= 0 ? "Longs pay shorts" : "Shorts pay longs"} on average. Rates run from ${fundingRate(Math.min(...rates))} to ${fundingRate(Math.max(...rates))} across ${compared.length} of ${perps.length} markets.`}
+                sentence={`${average >= 0 ? "Longs pay shorts" : "Shorts pay longs"} on average. Rates run from ${fundingRate(Math.min(...rates))} to ${fundingRate(Math.max(...rates))} across ${compared.length} of ${perps.length} markets.${unread}`}
               />
             );
           }}
@@ -243,9 +248,11 @@ async function Monitor({ searchParams }: Pick<PageProps<"/funding">, "searchPara
       </div>
       <Panel icon="CirclePercentageBulk" title={`${coin.label} funding by venue`} info={INFO.table}>
         <LoadBlock waitsFor="intervals" height={tableHeight(8.5)} load={rows}>
-          {({ rows: compared }) =>
+          {({ rows: compared, unavailable }) =>
             compared.length ? (
               <FundingTable rows={compared} periodHours={FUNDING_PERIOD_HOURS} />
+            ) : unavailable.length ? (
+              <EmptyState icon="AlertTriangleBulk">{listWords(unavailable)} could not be read, so no venue has a confirmed funding interval</EmptyState>
             ) : (
               <EmptyState icon="CirclePercentageBulk">No venue with a confirmed funding interval</EmptyState>
             )
