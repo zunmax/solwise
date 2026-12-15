@@ -75,7 +75,7 @@ export function Sidebar() {
             <Icon name="X" size={18} />
           </button>
         </div>
-        <Suspense fallback={<NavList activePath={null} activeSection={null} wallet={null} />}>
+        <Suspense fallback={<NavList activePath={null} activeSection={null} />}>
           <ActiveNav />
         </Suspense>
         <div className={styles.foot}>
