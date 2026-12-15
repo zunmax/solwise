@@ -6,7 +6,6 @@ import styles from "./Sidebar.module.css";
 type NavItem = {
   label: string;
   icon: IconName;
-  /** Holdings and Loans always open the empty address form: a wallet opened on one never carries over to the other. */
   href: string;
   /** `section` is the address form's `?section=` value, which says which wallet page it leads to. */
   matches: (path: string, section: string | null) => boolean;
@@ -52,6 +51,7 @@ const SECTIONS: { title: string | null; items: NavItem[] }[] = [
   {
     title: "Wallet",
     items: [
+      /** Holdings and Loans always open the empty address form, so a wallet open on one is not carried to the other. */
       {
         label: "Holdings",
         icon: "WalletBulk",

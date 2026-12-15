@@ -12,8 +12,6 @@ import styles from "./LearnProgress.module.css";
 /** The lessons-done bar is drawn as this many segments, whatever the number of lessons. */
 const SEGMENTS = 14;
 
-/** "A", "A and B", "A, B and C". */
-
 /** This browser's progress through every lesson: the next lesson on a dark green card with Sol, beside three rows for
 lessons done, minutes learned and topics finished. The text that depends on saved lessons fades in once they are
 read, so it never shows a false zero or the wrong next lesson first. */

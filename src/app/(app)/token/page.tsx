@@ -61,8 +61,6 @@ const FACTS_HEIGHT = 5 * 64;
 /** The 10 largest wallets holding more than this share of supply means a few sellers can sink the price. */
 const TOP10_WARNING = 50;
 
-/** "a, b and c". */
-
 const gtTone = (score: number) => (score >= 70 ? "good" : score >= 40 ? "warn" : "bad");
 
 /** The address form under the page title, for every state before a token is found. */

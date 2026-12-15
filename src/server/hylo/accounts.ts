@@ -58,7 +58,7 @@ export function reader(account: RawAccount) {
   };
 }
 
-/** Field offsets, from the Anchor IDLs in Hylo's SDK v2.0.5. */
+/** Field offsets, from Hylo's published Anchor IDL (the `hylo-idl` crate, IDL v2.0.5). */
 export const OFFSETS = {
   hylo: { totalSol: 312, virtualStablecoin: 433, protocolPaused: 478, lstPairPaused: 479, drawdown: 489 },
   exoPair: { virtualStablecoin: 134, paused: 286, drawdown: 296 },

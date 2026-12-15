@@ -11,7 +11,7 @@ export type DexPool = {
   name: string;
   dex: string;
   baseMint: string;
-  /** A CoinGecko logo, or null when the token has none there. */
+  /** A logo on CoinGecko's or GeckoTerminal's image host, or null when the token has none there. */
   imageUrl: string | null;
   priceUsd: number | null;
   change24h: number | null;

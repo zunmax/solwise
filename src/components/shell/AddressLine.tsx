@@ -2,10 +2,10 @@ import { CopyAddress } from "@/components/dashboard/CopyAddress";
 import styles from "./AddressLine.module.css";
 
 type Props = {
-  /** What the address belongs to, such as "Wallet" or a platform's name, shown before it. */
+  /** What the address belongs to, such as a platform's name, shown before it. */
   label: string;
   address: string;
-  /** Names the address for the copy button, such as "JUP mint". */
+  /** Names the address for the copy button, such as "Hylo Earn Pool address". */
   copyLabel: string;
 };
 
