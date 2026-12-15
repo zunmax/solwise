@@ -5,8 +5,9 @@ import { coingecko } from "@/server/coingecko/client";
 import { getVenueQuotes } from "@/server/coingecko/exchangeDepth";
 import { getWellKnownSymbols } from "@/server/coingecko/listings";
 import { getFreshPrices } from "@/server/coingecko/prices";
+import { orNull } from "@/server/dataFailure";
 import { getSolanaPowers } from "@/server/tokenPowers/solana";
-import type { TokenPowers } from "@/server/tokenPowers/types";
+import { UNKNOWN_POWERS, type TokenPowers } from "@/server/tokenPowers/types";
 
 /** Selling into a constant-product pool moves the price 2% once this share of its total reserves has been sold. */
 const POOL_SHARE_FOR_2_PERCENT = (1 / Math.sqrt(0.98) - 1) / 2;
@@ -115,7 +116,8 @@ export async function getHoldings(wallet: string): Promise<Holding[]> {
   const valued = await getValuedBalances(wallet);
   const [wellKnownSymbols, powers] = await Promise.all([
     getWellKnownSymbols(),
-    getSolanaPowers(valued.filter(({ balance }) => balance.token_type === "spl").map(({ balance }) => balance.address)),
+    /** The balances still show when the chain cannot be read; every token's issuer powers are then unknown, never "no". */
+    orNull(getSolanaPowers(valued.filter(({ balance }) => balance.token_type === "spl").map(({ balance }) => balance.address))),
   ]);
   return valued.map(({ balance, ...value }) => {
     const symbol = symbolOf(balance);
@@ -126,7 +128,7 @@ export async function getHoldings(wallet: string): Promise<Holding[]> {
       name: balance.name ?? symbol,
       coinId: balance.coingecko_coin_id,
       isLookalike: isLookalike(balance, wellKnownSymbols),
-      powers: powers[balance.address] ?? null,
+      powers: powers ? (powers[balance.address] ?? null) : balance.token_type === "spl" ? UNKNOWN_POWERS : null,
     };
   });
 }

@@ -118,6 +118,7 @@ async function HoldingsSection({ params }: Pick<PageProps<"/wallet/[address]">, 
           {(items) => {
             const lookalikes = items.filter((holding) => holding.isLookalike).length;
             const canFreeze = items.filter((holding) => holding.powers?.canFreeze === "yes").length;
+            const unchecked = items.filter((holding) => holding.powers?.canFreeze === "unknown").length;
             return (
               <StatCard
                 icon="AlertTriangleBulk"
@@ -126,7 +127,7 @@ async function HoldingsSection({ params }: Pick<PageProps<"/wallet/[address]">, 
                 value={String(canFreeze)}
                 unit="can be frozen"
                 tag={{ label: `${lookalikes} lookalike${lookalikes === 1 ? "" : "s"}`, tone: lookalikes ? "bad" : "good" }}
-                sentence={`Tokens here whose issuer can freeze them. ${
+                sentence={`Tokens here whose issuer can freeze them${unchecked ? `; ${unchecked} could not be checked` : ""}. ${
                   lookalikes === 0 ? "No token copies a famous coin's symbol." : "Lookalikes copy a famous coin's symbol and are left out of the value."
                 }`}
               />
