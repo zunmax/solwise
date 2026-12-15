@@ -178,7 +178,7 @@ export async function getEvmPowers(chain: string, contract: string): Promise<Tok
   "use cache";
   cacheLife("listings");
 
-  if (!EVM_RPC_URLS[chain]) return "unreadable-chain";
+  if (!Object.hasOwn(EVM_RPC_URLS, chain)) return "unreadable-chain";
   const address = toRpcAddress(chain, contract);
   const codes = await readCodeChain(chain, address);
   if (!codes.some((code) => code.length >= MIN_CONTRACT_HEX)) return "no-contract";

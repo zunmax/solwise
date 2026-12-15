@@ -258,7 +258,7 @@ flowchart LR
   T -- Retry --> R["router.refresh()"]
 ```
 
-Pages call the server modules in `src/server` directly; there is no JSON API. The wallet pages and Token check share a request limit of 60 checks a minute per client (`overRequestLimit` in `requestLimit.ts`), because each new wallet or token costs many CoinGecko calls.
+Pages call the server modules in `src/server` directly; there is no JSON API. The wallet pages and Token check share a request limit of 20 checks a minute per client (`overRequestLimit` in `requestLimit.ts`), because each new wallet or token costs many CoinGecko calls.
 
 The look follows the open-source Loopo dashboard design system by Ingot UI (MIT): the sidebar on a grey page, every page in one white sheet, Loopo's bar, line and ranked-list charts, and its dropdowns. The accent is CoinGecko's brand green `#4BCC00` and the font is Plus Jakarta Sans. Colors, radii and dark-mode values are CSS variables in `src/app/globals.css`.
 
@@ -430,6 +430,6 @@ flowchart LR
 - **JLP's yield is Jupiter's figure, never fitted from its price.** JLP's price follows its basket, so a price fit gives the market's move (−71% in one test), not the fees. Jupiter's dollar amounts are integers in millionths.
 - **Pool fee APR covers the whole pool.** It uses 7-day average volume, because one busy day can inflate a 24-hour figure several times over. Pools trading more than 10 times their reserve a day are left out as likely wash trading. Megafilter's `on_coingecko` check covers only the base token, so the quote token's CoinGecko id is checked too, and megafilter has no APR sort, so only the 30 busiest pools are ranked.
 - **Panels must not swallow cancelled renders.** `rethrowUnlessDataFailure` lets Next.js errors and aborted cache fills through, so an aborted prerender is never saved as "unavailable".
-- **The request limit is counted per server instance**, so several instances each allow the full 60 checks a minute. A visitor is told apart by the last address in `x-forwarded-for`, the one the nearest proxy added, because earlier ones can be written by the visitor. That assumes exactly one trusted proxy in front of the app; behind two, every visitor would share the inner proxy's address and its limit.
+- **The request limit is counted per server instance**, so several instances each allow the full 20 checks a minute. A visitor is told apart by the last address in `x-forwarded-for`, the one the nearest proxy added, because earlier ones can be written by the visitor. That assumes exactly one trusted proxy in front of the app; behind two, every visitor would share the inner proxy's address and its limit.
 - **The server runs in Frankfurt on Vercel** (`vercel.json`). Binance and Bybit refuse requests from the US, where Vercel runs code by default, so their funding intervals went unread and the funding card named them as unread.
 - **Saved choices live in `localStorage`** (theme, learning preferences, the last visit), read and written through `src/lib/storage.ts`. Where the visitor blocks site data, reading gives nothing and writing is skipped, so the pages still work and the choice is simply not kept.

@@ -164,7 +164,7 @@ export async function getSolanaNews(): Promise<NewsItem[]> {
   cacheLife("market");
 
   const rows = await coingecko<NewsRow[]>("/news", { coin_id: "solana", type: "news" });
-  /** The feed can list one article twice. */
-  const unique = [...new Map(rows.map((row) => [row.url, row])).values()];
+  /** The feed can list one article twice. Only https links are kept, since each becomes a link on the page. */
+  const unique = [...new Map(rows.filter((row) => row.url.startsWith("https://")).map((row) => [row.url, row])).values()];
   return unique.slice(0, NEWS_SHOWN).map((row) => ({ title: row.title, url: row.url, source: row.source_name, postedAt: row.posted_at }));
 }

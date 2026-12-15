@@ -4,7 +4,8 @@ import { headers } from "next/headers";
 import { connection } from "next/server";
 
 const WINDOW_MS = 60_000;
-const REQUESTS_PER_WINDOW = 60;
+/** Each new wallet or token costs CoinGecko about ten calls, so this keeps one visitor well under the plan's per-minute limit. */
+const REQUESTS_PER_WINDOW = 20;
 const MAX_TRACKED_CLIENTS = 10_000;
 
 const windows = new Map<string, { startedAt: number; count: number }>();

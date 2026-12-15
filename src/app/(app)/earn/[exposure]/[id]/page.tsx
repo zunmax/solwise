@@ -61,7 +61,7 @@ const findOption = cache(async (exposure: string, id: string): Promise<ScoredOpp
   const { rows, unavailable } = await getOpportunities(choice.id);
   const option = rows.find((row) => row.id === id);
   if (option) return option;
-  if (unavailable.length) throw new Error(`Option ${id} not found while ${unavailable.join(", ")} could not be read`);
+  if (unavailable.length) throw new Error(`Option not found while ${unavailable.join(", ")} could not be read`);
   notFound();
 });
 
