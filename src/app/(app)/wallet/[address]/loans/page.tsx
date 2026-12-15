@@ -30,6 +30,8 @@ const STAGES: Stage[] = [
   { id: "kamino", label: "Kamino", source: "Kamino portfolio API" },
   { id: "jupiter", label: "Jupiter Lend", source: "Jupiter Lend API" },
 ];
+/** The lenders read, in the order their loans are loaded below. */
+const LENDERS = ["Kamino", "Jupiter Lend"] as const;
 const HEALTH_METHOD =
   "Health is collateral times its liquidation limit, divided by debt, at the lender's own prices. Below 1 the loan can be liquidated. Healthy (1.5 and up), Watch and At risk (under 1.1) are Solwise's labels.";
 const CUSHION_METHOD =
@@ -80,7 +82,7 @@ async function LoansSection({ params }: Pick<PageProps<"/wallet/[address]/loans"
 
   const kamino = getKaminoLoans(address);
   const jupiter = getJupiterLoans(address);
-  /** Each source settles on its own, so one failing lender does not hide the other's loans in the summary. */
+  /** Each source settles on its own, so one failing lender does not hide the other's loans in the summary. In LENDERS order. */
   const both = Promise.all([section(kamino), section(jupiter)]);
 
   return (
@@ -95,6 +97,11 @@ async function LoansSection({ params }: Pick<PageProps<"/wallet/[address]/loans"
             const lowest = loans.length ? Math.min(...loans.map((loan) => loan.health)) : null;
             const collateral = loans.reduce((sum, loan) => sum + loan.collateralUsd, 0);
             const debt = loans.reduce((sum, loan) => sum + loan.debtUsd, 0);
+            /** A lender that could not be read is named and left out, never counted as holding no loan. */
+            const read = LENDERS.filter((_, index) => sections[index].status === "ok");
+            const unread = LENDERS.filter((_, index) => sections[index].status === "unavailable");
+            const unreadNote = unread.length ? ` ${unread.join(" and ")} could not be read, so ${unread.length === 1 ? "it is" : "they are"} left out.` : "";
+            const nothingRead = read.length === 0;
             return (
               <div className={grid.stats}>
                 <StatCard
@@ -105,11 +112,13 @@ async function LoansSection({ params }: Pick<PageProps<"/wallet/[address]/loans"
                   value={lowest === null ? undefined : lowest.toFixed(2)}
                   unit="lowest"
                   tag={lowest === null ? undefined : { label: healthStatus(lowest), tone: STATUS_TONE[healthStatus(lowest)] }}
-                  empty="No open loans"
+                  empty={unread.length ? "Not known" : "No open loans"}
                   sentence={
-                    lowest === null
-                      ? "This wallet has no open loan on Kamino or Jupiter Lend."
-                      : `The lowest health of its ${loans.length} ${loans.length === 1 ? "loan" : "loans"}. Below 1 a loan can be liquidated; ${COMFORTABLE_HEALTH} and up is healthy.`
+                    lowest !== null
+                      ? `The lowest health of its ${loans.length} ${loans.length === 1 ? "loan" : "loans"}. Below 1 a loan can be liquidated; ${COMFORTABLE_HEALTH} and up is healthy.${unreadNote}`
+                      : nothingRead
+                        ? `${LENDERS.join(" and ")} could not be read right now.`
+                        : `This wallet has no open loan on ${read.join(" or ")}.${unreadNote}`
                   }
                 />
                 <StatCard
@@ -117,19 +126,21 @@ async function LoansSection({ params }: Pick<PageProps<"/wallet/[address]/loans"
                   title="Collateral"
                   term="collateral"
                   info={INFO.collateral}
-                  value={formatUsd(collateral)}
+                  value={nothingRead ? undefined : formatUsd(collateral)}
                   unit="deposited"
-                  sentence="Everything this wallet has locked on Kamino and Jupiter Lend so that it could borrow."
+                  empty="Not known"
+                  sentence={`Everything this wallet has locked on ${(nothingRead ? LENDERS : read).join(" and ")} so that it could borrow.${unreadNote}`}
                 />
                 <StatCard
                   icon="ReceiptDollarBulk"
                   title="Debt"
                   term="debt"
                   info={INFO.debt}
-                  value={formatUsd(debt)}
+                  value={nothingRead ? undefined : formatUsd(debt)}
                   unit="borrowed"
+                  empty="Not known"
                   tag={collateral > 0 ? { label: `${formatPercent((debt / collateral) * 100)} of collateral`, tone: "neutral" } : undefined}
-                  sentence="What this wallet owes, counted the way each lender counts it."
+                  sentence={`What this wallet owes, counted the way each lender counts it.${unreadNote}`}
                 />
               </div>
             );
