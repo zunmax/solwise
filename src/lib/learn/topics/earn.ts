@@ -334,7 +334,7 @@ export const EARN: Topic = {
           picture: { kind: "symbol", icon: "X", label: "Not covered", tone: "bad" },
         },
         {
-          say: "Some options, such as money you lend into a shared pot, have no token of their own. Solwise then scores the weakest token it turns back into, and a note such as 'By USDC', a digital dollar, names it.",
+          say: "Some options, such as money you lend into a shared pot, have no token of their own. Solwise then scores the weakest token it turns back into, and a note such as 'By USDC', a digital dollar, names it. If any of those tokens can't be scored, the option shows Not scored.",
           picture: { kind: "pair", left: { icon: "BuildingBankBulk", label: "Deposit" }, link: "scored by", right: { icon: "CurrencyDollarBulk", label: "USDC" } },
         },
         {

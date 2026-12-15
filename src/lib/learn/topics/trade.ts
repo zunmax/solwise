@@ -329,7 +329,7 @@ export const TRADE: Topic = {
           picture: { kind: "symbol", icon: "ListBulk", label: "Funding by venue" },
         },
         {
-          say: "Solwise compares only markets whose payment times it can confirm with the venue, or that always pay hourly. The card's sentence counts them, for example across 12 of 20 markets. The rest are left out.",
+          say: "Solwise compares only markets whose payment times it can confirm with the venue, or that always pay hourly. The card's sentence counts them, for example across 12 of 20 markets. The rest are left out, and an exchange whose payment times could not be read is named.",
           picture: { kind: "grid", count: 60, caption: "12 of 20 compared" },
         },
       ],

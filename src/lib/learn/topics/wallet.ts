@@ -136,7 +136,7 @@ export const WALLET: Topic = {
           picture: { kind: "symbol", icon: "LayoutDashboardBulk", label: "Holdings page" },
         },
         {
-          say: "Then comes Profit and loss: what the wallet made or lost on each token it swapped, meaning traded for another token, on Solana. Made on sales counts what it sold; On what is held counts the rest at today's price.",
+          say: "After the Exit value table comes Profit and loss: what the wallet made or lost on each token it swapped, meaning traded for another token, on Solana. Made on sales counts what it sold; On what is held counts the rest at today's price.",
           picture: { kind: "symbol", icon: "TrendingUpBulk", label: "Made or lost" },
         },
         {
@@ -272,7 +272,7 @@ export const WALLET: Topic = {
           picture: { kind: "symbol", icon: "X", label: "Don't sign", tone: "bad" },
         },
         {
-          say: "On Holdings, a lookalike gets a red Lookalike badge by its symbol. Its Price column may still show the $1 from its own pool, but its Value column says Left out.",
+          say: "On Holdings, a lookalike gets a red Lookalike badge by its symbol. Its Price column may still show the $1 from its own pool, but its Value column says Left out, and it shows letters instead of the famous coin's logo.",
           picture: { kind: "pair", left: { icon: "ListBulk", label: "Tokens table" }, link: "shows", right: { icon: "AlertTriangleBulk", label: "Lookalike", tone: "bad" } },
         },
         {
@@ -627,7 +627,7 @@ export const WALLET: Topic = {
           picture: { kind: "symbol", icon: "LockBulk", label: "Read only" },
         },
         {
-          say: "On Holdings, the Idle money panel lists each idle token with its value, the best Safe option and its platform, the yield, and what it would pay in a year. Select an option's name to open it in the Yield finder.",
+          say: "On Holdings, the Idle money panel lists each idle token with its value, the best Safe option and its platform, the yield, and what it would pay in a year. Select an option's name to open its page, with its safety breakdown and fees.",
           picture: { kind: "symbol", icon: "MoneybagBulk", label: "Idle money panel" },
         },
         {

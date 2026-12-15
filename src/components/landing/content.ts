@@ -144,8 +144,8 @@ export type Source = { name: string; what: string; logo: "coingecko" | { coinId:
 
 export const SOURCES: Source[] = [
   { name: "CoinGecko API", what: "prices, pools, perps, wallets", logo: "coingecko", feeds: ["yield", "lp", "funding", "stable", "mood", "token", "wallet", "loans"] },
-  { name: "Kamino", what: "lending, vaults, loans", logo: { coinId: "kamino" }, feeds: ["yield", "loans"] },
-  { name: "Jupiter Lend", what: "lending and loans", logo: { coinId: "jupiter-exchange-solana" }, feeds: ["yield", "loans"] },
+  { name: "Kamino", what: "lending, vaults, loans", logo: { coinId: "kamino" }, feeds: ["yield", "wallet", "loans"] },
+  { name: "Jupiter Lend", what: "lending and loans", logo: { coinId: "jupiter-exchange-solana" }, feeds: ["yield", "wallet", "loans"] },
   { name: "Save", what: "lending rates", logo: { coinId: "save" }, feeds: ["yield"] },
   { name: "Project 0", what: "lending rates", logo: { initials: "P0" }, feeds: ["yield"] },
   { name: "Solana chain", what: "token powers, pool fees", logo: { coinId: "solana" }, feeds: ["yield", "lp", "stable", "token", "wallet"] },
@@ -213,7 +213,7 @@ export const FAQ = [
   },
   {
     q: "How fresh is the data?",
-    a: "Prices and loans refresh within about 20 seconds, rates and market lists within about 5 minutes, pools, holders and token charts within 15 minutes, and daily price history and slow-changing facts such as issuer powers within 6 hours. Each data page lists its sources beside its title.",
+    a: "Prices, loans and funding refresh within about 20 seconds, wallet balances within a minute, rates and market lists within about 5 minutes, pools, holders and token charts within 15 minutes, and daily price history and slow-changing facts such as issuer powers within 6 hours. Each data page lists its sources beside its title.",
   },
   {
     q: "What does the CoinGecko API do here?",
@@ -221,7 +221,7 @@ export const FAQ = [
   },
   {
     q: "How does it use Solana?",
-    a: "Its yields, pools, tokens, wallets and loans are all on Solana, and Solwise also reads the chain itself: mint accounts for freeze, mint, pause and take-back powers, pool accounts for swap fees, stake pools for staking fees, and the Jupiter Perps and Hylo accounts. Paste any Solana address to see its holdings, what they could sell for, and its Kamino and Jupiter Lend loans.",
+    a: "Its yields, pools, tokens, wallets and loans are all on Solana, and Solwise also reads the chain itself: mint accounts for freeze, mint, pause and take-back powers, pool accounts for swap fees, stake pools for staking fees, and the Jupiter Perps and Hylo accounts. Paste any Solana address into Holdings to see what it holds and what that could sell for, or into Loans to see its Kamino and Jupiter Lend loans.",
   },
   {
     q: "Is the safety score a promise?",
