@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { RankedBars } from "@/components/charts/RankedBars";
 import { EmptyState } from "@/components/dashboard/EmptyState";
+import { FactList, type Fact } from "@/components/dashboard/FactList";
 import { FundingTable } from "@/components/dashboard/FundingTable";
 import grid from "@/components/dashboard/PageGrid.module.css";
 import type { Info } from "@/components/dashboard/InfoButton";
@@ -18,9 +19,10 @@ import { LinkSelect } from "@/components/ui/LinkSelect";
 import { FUNDING_COINS, FUNDING_PERIOD_HOURS, HOURS_PER_YEAR } from "@/lib/fundingCoins";
 import { formatPercent, formatPrice, formatSignedPercent, formatUsd, priceDigits } from "@/lib/format";
 import { median } from "@/lib/median";
+import { orNull } from "@/server/dataFailure";
 import { getFreshPrices } from "@/server/coingecko/prices";
 import { getFundingIntervals } from "@/server/funding/intervals";
-import { getPerpTickers } from "@/server/funding/perps";
+import { getOpenInterestTrend, getPerpTickers, type OpenInterestTrend } from "@/server/funding/perps";
 import { fundingRows, weightedFundingRate } from "@/server/funding/rows";
 
 export const metadata: Metadata = { title: "Funding & basis" };
@@ -29,7 +31,10 @@ const STAGES: Stage[] = [
   { id: "perps", label: "Perpetuals", source: "CoinGecko derivatives" },
   { id: "intervals", label: "Funding intervals", source: "Binance, Bybit, OKX, Gate, Bitget, WhiteBIT" },
   { id: "spot", label: "Spot price", source: "CoinGecko prices" },
+  { id: "trend", label: "Open interest trend", source: "CoinGecko derivatives underlyings" },
 ];
+/** An open interest change smaller than this, either way, reads as bets holding steady. */
+const STEADY_PERCENT = 1;
 const VENUES_CHARTED = 12;
 /** Contracts priced this far from spot cover more than one token, such as 1000BONK, and are left out of the spot comparison. */
 const SAME_UNIT_TOLERANCE = 0.05;
@@ -62,7 +67,53 @@ const INFO = {
     about: "Where this coin's open perp positions sit, summed per venue.",
     method: OI_CAVEAT,
   },
+  trend: {
+    about: "Whether traders are opening new perp bets or closing old ones, read from how open interest and the price moved together.",
+    method:
+      "Open interest is summed across every venue CoinGecko tracks. More open bets with a rising price usually means new longs; with a falling price, new shorts. Fewer open bets means positions are closing, by choice or by liquidation.",
+  },
 } satisfies Record<string, Info>;
+
+/** What the day's open interest and price moves together usually mean. */
+function positioning({ change24h, priceChange24h }: OpenInterestTrend): Fact {
+  const label = "What it suggests";
+  if (Math.abs(change24h) < STEADY_PERCENT) {
+    return { label, value: "Holding steady", tone: "neutral", sentence: "About as many bets are open as a day ago, so traders are neither piling in nor leaving." };
+  }
+  if (change24h > 0) {
+    return priceChange24h >= 0
+      ? { label, value: "New longs", tone: "good", sentence: "More bets are open and the price rose, which usually means traders are betting it keeps rising." }
+      : { label, value: "New shorts", tone: "bad", sentence: "More bets are open while the price fell, which usually means traders are betting it falls further." };
+  }
+  return priceChange24h >= 0
+    ? { label, value: "Shorts closing", tone: "good", sentence: "Fewer bets are open while the price rose, which usually means short sellers are buying back, some forced out at a loss." }
+    : { label, value: "Longs closing", tone: "bad", sentence: "Fewer bets are open while the price fell, which usually means long holders are selling out, some forced out by liquidation." };
+}
+
+function trendFacts(trend: OpenInterestTrend): Fact[] {
+  const moved = (change: number) => (change >= 0 ? "grew" : "shrank");
+  return [
+    {
+      label: "Open interest, 24 hours",
+      value: formatPercent(trend.change24h, true),
+      tone: "neutral",
+      sentence: `Open bets ${moved(trend.change24h)} by ${formatPercent(Math.abs(trend.change24h))} over the last day.`,
+    },
+    {
+      label: "Open interest, 1 hour",
+      value: formatPercent(trend.change1h, true),
+      tone: "neutral",
+      sentence: `Open bets ${moved(trend.change1h)} by ${formatPercent(Math.abs(trend.change1h))} over the last hour.`,
+    },
+    {
+      label: "Price, 24 hours",
+      value: formatPercent(trend.priceChange24h, true),
+      tone: "neutral",
+      sentence: `The price ${trend.priceChange24h >= 0 ? "rose" : "fell"} ${formatPercent(Math.abs(trend.priceChange24h))} over the same day.`,
+    },
+    positioning(trend),
+  ];
+}
 
 /** A funding rate per period, signed, to four decimals. */
 const fundingRate = (rate: number) => formatSignedPercent(rate, 4);
@@ -87,6 +138,7 @@ async function Monitor({ searchParams }: Pick<PageProps<"/funding">, "searchPara
   const intervals = tickers.then(getFundingIntervals);
   const rows = Promise.all([tickers, intervals]).then(([perps, hours]) => ({ perps, rows: fundingRows(perps, hours) }));
   const spot = getFreshPrices([coin.id]).then((prices) => prices[coin.id]?.usd ?? null);
+  const trend = orNull(getOpenInterestTrend(coin.id));
 
   return (
     <StageProvider key={coin.id} stages={STAGES}>
@@ -195,24 +247,33 @@ async function Monitor({ searchParams }: Pick<PageProps<"/funding">, "searchPara
           }
         </LoadBlock>
       </Panel>
-      <Panel icon="ListBulk" title="Open interest by venue" info={INFO.openInterestChart}>
-        <LoadBlock waitsFor="perps" height={RANKED_BARS_HEIGHT} load={tickers}>
-          {(perps) => {
-            const byVenue = new Map<string, number>();
-            for (const perp of perps) byVenue.set(perp.venue, (byVenue.get(perp.venue) ?? 0) + perp.openInterestUsd);
-            const venues = [...byVenue.entries()].sort((a, b) => b[1] - a[1]).slice(0, VENUES_CHARTED);
-            if (!venues.length) return <EmptyState icon="ListBulk">No open interest reported</EmptyState>;
-            return (
-              <RankedBars
-                description={`${coin.label} perpetual open interest at the ${venues.length} largest venues`}
-                labelHeading="Venue"
-                valueHeading="Open interest"
-                rows={venues.map(([venue, openInterest]) => ({ id: venue, label: venue, value: openInterest, display: formatUsd(openInterest) }))}
-              />
-            );
-          }}
-        </LoadBlock>
-      </Panel>
+      <div className={grid.pair}>
+        <Panel icon="ListBulk" title="Open interest by venue" info={INFO.openInterestChart}>
+          <LoadBlock waitsFor="perps" height={RANKED_BARS_HEIGHT} fit="fill" load={tickers}>
+            {(perps) => {
+              const byVenue = new Map<string, number>();
+              for (const perp of perps) byVenue.set(perp.venue, (byVenue.get(perp.venue) ?? 0) + perp.openInterestUsd);
+              const venues = [...byVenue.entries()].sort((a, b) => b[1] - a[1]).slice(0, VENUES_CHARTED);
+              if (!venues.length) return <EmptyState icon="ListBulk">No open interest reported</EmptyState>;
+              return (
+                <RankedBars
+                  description={`${coin.label} perpetual open interest at the ${venues.length} largest venues`}
+                  labelHeading="Venue"
+                  valueHeading="Open interest"
+                  rows={venues.map(([venue, openInterest]) => ({ id: venue, label: venue, value: openInterest, display: formatUsd(openInterest) }))}
+                />
+              );
+            }}
+          </LoadBlock>
+        </Panel>
+        <Panel icon="TrendingUpBulk" title="Bets opening and closing" info={INFO.trend}>
+          <LoadBlock stage="trend" height={RANKED_BARS_HEIGHT} fit="fill" load={trend}>
+            {(found) =>
+              found ? <FactList facts={trendFacts(found)} /> : <EmptyState icon="TrendingUpBulk">No open interest trend for {coin.label} right now</EmptyState>
+            }
+          </LoadBlock>
+        </Panel>
+      </div>
     </StageProvider>
   );
 }

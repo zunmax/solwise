@@ -40,6 +40,29 @@ function readBasis(index: number | null, basis: number | null): { perpPrice: num
   return { perpPrice: index / (1 + basis / 100), basisPercent: -basis / (1 + basis / 100) };
 }
 
+type UnderlyingRow = {
+  id: string;
+  price_change_percentage_24h: number | null;
+  open_interest_change_percentage_1h: number | null;
+  open_interest_change_percentage_24h: number | null;
+};
+
+/** How the coin's open perp positions, summed across venues, and its price moved, in percent. */
+export type OpenInterestTrend = { change1h: number; change24h: number; priceChange24h: number };
+
+/** Null when CoinGecko tracks no perpetuals on the coin or leaves out a figure. */
+export async function getOpenInterestTrend(coinId: string): Promise<OpenInterestTrend | null> {
+  "use cache";
+  cacheLife("prices");
+
+  const rows = await coingecko<UnderlyingRow[]>("/derivatives/underlyings", { coin_ids: coinId });
+  const row = rows.find((entry) => entry.id === coinId);
+  if (row?.open_interest_change_percentage_1h == null || row.open_interest_change_percentage_24h == null || row.price_change_percentage_24h == null) {
+    return null;
+  }
+  return { change1h: row.open_interest_change_percentage_1h, change24h: row.open_interest_change_percentage_24h, priceChange24h: row.price_change_percentage_24h };
+}
+
 /** Perpetuals traded in the last 24 hours for one coin, across every venue CoinGecko covers. */
 export async function getPerpTickers(coinId: string): Promise<PerpTicker[]> {
   "use cache";
