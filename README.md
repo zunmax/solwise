@@ -120,4 +120,4 @@ Each page reads its sources on the server and caches them for as long as the dat
 
 Released under the [MIT License](LICENSE). Notices for Loopo by Ingot UI, Tabler Icons, Fabric Kit and the fonts are in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md). CoinGecko's name and logo are its trademarks and do not mean CoinGecko endorses Solwise.
 
-For research and education only, not investment, financial or legal advice. Built with the help of Claude Code, directed and reviewed by me.
+For research and education only, not investment, financial or legal advice.
