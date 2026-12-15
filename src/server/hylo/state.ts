@@ -123,8 +123,8 @@ export async function getHyloState(): Promise<HyloState> {
     hyUsd: state.fixed(OFFSETS.hylo.virtualStablecoin),
     xSupply: mintSupply(xSolMint),
     xPriceUsd: priceOf(core.xSolMint),
-    /** The SOL pool has no pause flag of its own; the protocol pause covers it. */
-    paused: false,
+    /** The SOL pool takes liquid staking tokens, so Hylo's `lst_pair_paused` flag is its pause. */
+    paused: state.bool(OFFSETS.hylo.lstPairPaused),
     drawdown: state.fixed(OFFSETS.hylo.drawdown),
   };
   const exoPools = exoMints.map((entry, index): HyloPool => {

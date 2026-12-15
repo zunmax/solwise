@@ -3,7 +3,7 @@ import "server-only";
 import { address, getAddressEncoder, getProgramDerivedAddress, type Address } from "@solana/kit";
 import { accountReader, type RawAccount } from "@/server/solanaRpc";
 
-/** Hylo's programs, from its published SDK (github.com/hylo-so/sdk). */
+/** Hylo's programs, from its published IDL (the `hylo-idl` crate on crates.io). */
 const EXCHANGE = address("HYEXCHtHkBagdStcJCp3xbbb9B7sdMdWXFNj6mdsG4hn");
 const EARN_POOL = address("HysTabVUfmQBFcmzu1ctRd1Y1fxd66RBpboy1bmtDSQQ");
 const ROUTER = address("hyRouTRDAgn65xyyJ3L5c4k5SFmSdr3NxDV8Euzjy3f");
@@ -60,7 +60,7 @@ export function reader(account: RawAccount) {
 
 /** Field offsets, from the Anchor IDLs in Hylo's SDK v2.0.5. */
 export const OFFSETS = {
-  hylo: { totalSol: 312, virtualStablecoin: 433, protocolPaused: 478, drawdown: 489 },
+  hylo: { totalSol: 312, virtualStablecoin: 433, protocolPaused: 478, lstPairPaused: 479, drawdown: 489 },
   exoPair: { virtualStablecoin: 134, paused: 286, drawdown: 296 },
   lstHeader: { stakePool: 72, priceSol: 122 },
   /** SPL Token accounts and mints, which Token-2022 shares for these fields. */
