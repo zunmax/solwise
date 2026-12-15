@@ -10,13 +10,14 @@ import { HyloDetails } from "@/components/dashboard/HyloDetails";
 import type { Info } from "@/components/dashboard/InfoButton";
 import { JlpAssetTable } from "@/components/dashboard/JlpAssetTable";
 import { LendingTable } from "@/components/dashboard/LendingTable";
+import { EventList } from "@/components/dashboard/MarketLists";
 import { Notice } from "@/components/dashboard/Notice";
 import { describeFee } from "@/components/dashboard/OpportunityTable";
 import grid from "@/components/dashboard/PageGrid.module.css";
 import { Panel } from "@/components/dashboard/Panel";
 import { SafetyBreakdown } from "@/components/dashboard/SafetyBreakdown";
 import { StatCard } from "@/components/dashboard/StatCard";
-import { LINE_CHART_HEIGHT, LINE_CHART_PHONE_HEIGHT, tableHeight } from "@/components/loading/blockHeights";
+import { LINE_CHART_HEIGHT, LINE_CHART_PHONE_HEIGHT, NEWS_LIST_HEIGHT, tableHeight } from "@/components/loading/blockHeights";
 import type { BlockSize } from "@/components/loading/blockSize";
 import { LoadBlock } from "@/components/loading/LoadBlock";
 import { BlockSkeleton, StatsSkeleton } from "@/components/loading/Skeletons";
@@ -29,9 +30,12 @@ import { formatPercent, formatPrice, formatRatio, formatUsd } from "@/lib/format
 import { LENDING_ASSETS } from "@/lib/lendingAssets";
 import { rewardShare } from "@/lib/weigh";
 import { EXPOSURES, SAFETY_METHOD } from "@/lib/yieldFinder";
+import { orNull } from "@/server/dataFailure";
 import { getDailyPrices } from "@/server/coingecko/history";
+import { getCoinEvents } from "@/server/coingecko/insights";
 import { getOnchainTokens } from "@/server/coingecko/onchainTokens";
 import { getOpportunities, rankingYield, type ScoredOpportunity } from "@/server/earn/opportunities";
+import { platformOf } from "@/server/earn/platforms";
 import type { Exit } from "@/server/earn/types";
 import { getFixedYieldMarkets, getUnderlyingChecks } from "@/server/fixedYield/exponent";
 import { getHyloState } from "@/server/hylo/state";
@@ -46,6 +50,7 @@ const STAGES: Stage[] = [
   { id: "option", label: "Option and safety", source: "Solana and CoinGecko onchain tokens" },
   { id: "history", label: "Price history", source: "CoinGecko price charts" },
   { id: "details", label: "Details", source: "Kamino, Jupiter, Save, Project 0, Exponent, Hylo and Solana" },
+  { id: "events", label: "Platform events", source: "CoinGecko coin insights" },
 ];
 
 const INFO = {
@@ -69,6 +74,10 @@ const INFO = {
     about: "The price over the last 90 days of the token you hold, or of the token it turns back into.",
   },
   details: { about: "What the platform reports about this option beyond its rate." },
+  events: {
+    about: "The latest notes CoinGecko writes about the platform behind this option, newest first, such as an exploit, a paused market or a new product.",
+    method: "Read from the platform token's CoinGecko notes. A platform with no token there has no notes.",
+  },
 } satisfies Record<string, Info>;
 
 async function findOption(exposure: string, id: string): Promise<ScoredOpportunity> {
@@ -188,6 +197,8 @@ async function OptionDetail({ params }: Pick<PageProps<"/earn/[exposure]/[id]">,
   const history = option.then(priceHistory);
   const details = option.then(kindDetails);
   const paused = loaded.kind === "stablecoin-pool" ? getHyloState().then((state) => state.protocolPaused) : Promise.resolve(false);
+  const platform = platformOf(loaded.platform);
+  const events = platform ? orNull(getCoinEvents(platform.coinId)) : Promise.resolve(null);
 
   return (
     <StageProvider key={loaded.id} stages={DETAIL_TITLES[loaded.kind] ? STAGES : STAGES.filter((stage) => stage.id !== "details")}>
@@ -293,6 +304,16 @@ async function OptionDetail({ params }: Pick<PageProps<"/earn/[exposure]/[id]">,
           </LoadBlock>
         </Panel>
       )}
+      <Panel icon="NewsBulk" title="Platform events" info={INFO.events}>
+        <LoadBlock stage="events" height={NEWS_LIST_HEIGHT} load={events}>
+          {(found) => (
+            <EventList
+              events={found ?? []}
+              empty={!platform ? "This platform has no token on CoinGecko, so it has no events" : found ? "No events for this platform yet" : "Its events are unavailable right now"}
+            />
+          )}
+        </LoadBlock>
+      </Panel>
     </StageProvider>
   );
 }

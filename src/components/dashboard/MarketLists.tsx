@@ -54,8 +54,10 @@ export function NewsList({ items }: { items: NewsItem[] }) {
   );
 }
 
-/** CoinGecko's notes on a coin carry no link, so each row is its headline and date, with the full note on hover. */
-export function EventList({ events, empty }: { events: CoinEvent[]; empty: string }) {
+/**
+ * CoinGecko's notes on a coin carry no link, so each row is its headline and date, with the full note on hover. `about`
+ * names what a note concerns when the list mixes several. */
+export function EventList({ events, empty }: { events: (CoinEvent & { about?: string })[]; empty: string }) {
   if (!events.length) return <EmptyState icon="NewsBulk">{empty}</EmptyState>;
   return (
     <ol className={`${styles.list} ${styles.news} scroll-list`} tabIndex={0}>
@@ -63,7 +65,7 @@ export function EventList({ events, empty }: { events: CoinEvent[]; empty: strin
         <li key={`${event.postedAt}:${event.title}`} className={styles.row} title={event.summary}>
           <span className={styles.main}>
             <span className={styles.headline}>{event.title}</span>
-            <span className={styles.meta}>{formatDate(event.postedAt)}</span>
+            <span className={styles.meta}>{event.about ? `${event.about} · ${formatDate(event.postedAt)}` : formatDate(event.postedAt)}</span>
           </span>
         </li>
       ))}

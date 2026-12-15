@@ -2,13 +2,14 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { EmptyState } from "@/components/dashboard/EmptyState";
 import type { Info } from "@/components/dashboard/InfoButton";
+import { EventList } from "@/components/dashboard/MarketLists";
 import { OpportunityTable } from "@/components/dashboard/OpportunityTable";
 import grid from "@/components/dashboard/PageGrid.module.css";
 import { Panel } from "@/components/dashboard/Panel";
 import { PlannerSentence } from "@/components/dashboard/PlannerSentence";
 import { PlatformTable } from "@/components/dashboard/PlatformTable";
 import { StatCard } from "@/components/dashboard/StatCard";
-import { STAT_CARD_HEIGHT, tableHeight } from "@/components/loading/blockHeights";
+import { NEWS_LIST_HEIGHT, STAT_CARD_HEIGHT, tableHeight } from "@/components/loading/blockHeights";
 import { LoadBlock } from "@/components/loading/LoadBlock";
 import { BlockSkeleton, SentenceSkeleton, StatsSkeleton } from "@/components/loading/Skeletons";
 import { StageMarker } from "@/components/loading/StagePanel";
@@ -22,6 +23,7 @@ import { section } from "@/server/dataFailure";
 import { getCoinDetails } from "@/server/coingecko/coinDetails";
 import { getTradingDays } from "@/server/coingecko/history";
 import { highestYield, loadOpportunities, rankingYield, safestOption, scoreOpportunities } from "@/server/earn/opportunities";
+import { getPlatformEvents } from "@/server/earn/platformEvents";
 import { EARN_PLATFORMS } from "@/server/earn/platforms";
 
 export const metadata: Metadata = { title: "Yield finder" };
@@ -30,6 +32,7 @@ const STAGES: Stage[] = [
   { id: "rates", label: "Platform rates", source: "Kamino, Jupiter, Save, Project 0, Exponent, Hylo and Solana" },
   { id: "options", label: "Safety scores", source: "CoinGecko onchain tokens" },
   { id: "platforms", label: "Platforms", source: "CoinGecko coin pages" },
+  { id: "events", label: "Platform events", source: "CoinGecko coin insights" },
 ];
 
 const INFO = {
@@ -53,6 +56,10 @@ const INFO = {
   platforms: {
     about: "The platforms behind these options, biggest first. A bigger platform has more at stake, but size does not prove it is safe.",
     method: "Size is the money locked in the platform (TVL). The token figure is the platform token's market cap divided by that.",
+  },
+  events: {
+    about: "The latest notes CoinGecko writes about these platforms, newest first, such as an exploit, a paused market or a new product. Check them before you put money in.",
+    method: "Read from each platform token's CoinGecko notes. Hylo, Exponent and Project 0 have no token there, so they have no notes.",
   },
 } satisfies Record<string, Info>;
 
@@ -85,6 +92,7 @@ async function Finder({ searchParams }: Pick<PageProps<"/earn">, "searchParams">
     .then(scoreOpportunities)
     .then((result) => ({ ...result, rows: result.rows.filter((row) => risk.includes(row)) }));
   const platforms = getCoinDetails(EARN_PLATFORMS.map((platform) => platform.coinId));
+  const events = getPlatformEvents();
 
   /** Platform TVL and token age are an extra line on each row, so the table still loads when CoinGecko's coin pages fail. */
   const tableData = Promise.all([
@@ -197,6 +205,11 @@ async function Finder({ searchParams }: Pick<PageProps<"/earn">, "searchParams">
                 .map((platform) => ({ name: platform.name, note: platform.does, token: coins[platform.coinId] ?? null }))}
             />
           )}
+        </LoadBlock>
+      </Panel>
+      <Panel icon="NewsBulk" title="Platform events" info={INFO.events}>
+        <LoadBlock stage="events" height={NEWS_LIST_HEIGHT} load={events}>
+          {(found) => <EventList events={found ?? []} empty={found ? "No platform events yet" : "Platform events are unavailable right now"} />}
         </LoadBlock>
       </Panel>
     </StageProvider>
