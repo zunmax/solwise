@@ -13,7 +13,8 @@ import { UNKNOWN_POWERS, type TokenPowers, type Unread } from "@/server/tokenPow
 const DOLLAR_QUOTES = new Set(["USD", "USDT", "USDC"]);
 const HISTORY_DAYS = 30;
 
-export type VenueSummary = { venues: { count: number; lowUsd: number; highUsd: number } | null; sellDepthUsd: number };
+/** `sellDepthUsd` is null when no exchange market passed the checks, so nothing could be measured. */
+export type VenueSummary = { venues: { count: number; lowUsd: number; highUsd: number } | null; sellDepthUsd: number | null };
 export type PricePoint = { time: number; priceUsd: number };
 /** `powers` names why it was not read on chains Solwise cannot read or addresses without a contract. */
 export type ChainPowers = { chain: string; address: string; powers: TokenPowers | Unread };
@@ -60,7 +61,7 @@ export async function getVenueSummary(coinId: string): Promise<VenueSummary> {
     venues: dollarPrices.length
       ? { count: dollarPrices.length, lowUsd: Math.min(...dollarPrices), highUsd: Math.max(...dollarPrices) }
       : null,
-    sellDepthUsd: quotes.reduce((total, quote) => total + quote.sellDepthUsd, 0),
+    sellDepthUsd: quotes.length ? quotes.reduce((total, quote) => total + quote.sellDepthUsd, 0) : null,
   };
 }
 

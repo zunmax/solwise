@@ -110,9 +110,10 @@ async function StablecoinDetail({ params }: Pick<PageProps<"/stablecoins/[id]">,
               icon="ReceiptDollarBulk"
               title="Sell depth"
               info={INFO.depth}
-              value={formatUsd(summary.sellDepthUsd)}
+              value={summary.sellDepthUsd === null ? undefined : formatUsd(summary.sellDepthUsd)}
               unit="sellable"
-              sentence={`How much could be sold on all usable exchanges before the price falls 2%. Market cap: ${coin.marketCapUsd === null ? "unknown" : formatUsd(coin.marketCapUsd)}.`}
+              empty="No usable market"
+              sentence={`${summary.sellDepthUsd === null ? "No exchange market passed the checks, so sell depth could not be measured." : "How much could be sold on all usable exchanges before the price falls 2%."} Market cap: ${coin.marketCapUsd === null ? "unknown" : formatUsd(coin.marketCapUsd)}.`}
             />
           )}
         </LoadBlock>
