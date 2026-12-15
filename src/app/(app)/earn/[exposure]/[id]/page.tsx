@@ -6,7 +6,6 @@ import { CuratedVaultTable } from "@/components/dashboard/CuratedVaultTable";
 import { EmptyState } from "@/components/dashboard/EmptyState";
 import { FixedYieldTable } from "@/components/dashboard/FixedYieldTable";
 import { HyloDetails } from "@/components/dashboard/HyloDetails";
-import type { Info } from "@/components/dashboard/InfoButton";
 import { JlpAssetTable } from "@/components/dashboard/JlpAssetTable";
 import { LendingTable } from "@/components/dashboard/LendingTable";
 import { EventList } from "@/components/dashboard/MarketLists";
@@ -29,7 +28,7 @@ import { niceTicks } from "@/lib/chartScale";
 import { formatPercent, formatPrice, formatRatio, formatUsd } from "@/lib/format";
 import { LENDING_ASSETS } from "@/lib/lendingAssets";
 import { rewardShare } from "@/lib/weigh";
-import { EXPOSURES, rankingYield, SAFETY_METHOD } from "@/lib/yieldFinder";
+import { EXPOSURES, rankingYield } from "@/lib/yieldFinder";
 import { orNull } from "@/server/dataFailure";
 import { getDailyPrices } from "@/server/coingecko/history";
 import { getCoinEvents } from "@/server/coingecko/insights";
@@ -43,6 +42,7 @@ import { getAssetVaults } from "@/server/lending/kaminoVaults";
 import { getAssetRates } from "@/server/lending/rates";
 import { getJlpPool } from "@/server/perps/jlp";
 import styles from "../../earn.module.css";
+import { INFO } from "./info";
 
 const HISTORY_DAYS = 90;
 
@@ -52,33 +52,6 @@ const STAGES: Stage[] = [
   { id: "details", label: "Details", source: "Kamino, Jupiter, Save, Project 0, Exponent, Hylo and Solana" },
   { id: "events", label: "Platform events", source: "CoinGecko coin insights" },
 ];
-
-const INFO = {
-  apy: {
-    about: "What this option pays in a year, and what that figure is based on. Rewards are extras the platform adds; they can stop at any time.",
-    method:
-      "For a pool of two tokens, the yearly loss from their prices moving apart is estimated from the last 30 days. Rates with different bases do not compare one for one.",
-  },
-  safety: { about: "Solwise's own safety score for this option. The breakdown below shows each part.", method: SAFETY_METHOD },
-  size: {
-    about: "How much money is in it now, and how much can leave at once.",
-  },
-  breakdown: {
-    about: "Each part of the safety score and the figure behind it. A part with no figure is left out and the others count for more.",
-    method: SAFETY_METHOD,
-  },
-  fees: {
-    about: "The fees the platform publishes. Yearly fees and cuts of the yield are already taken out of the yield shown.",
-  },
-  history: {
-    about: "The price over the last 90 days of the token you hold, or of the token it turns back into.",
-  },
-  details: { about: "What the platform reports about this option beyond its rate." },
-  events: {
-    about: "The latest notes CoinGecko writes about the platform behind this option, newest first, such as an exploit, a paused market or a new product.",
-    method: "Read from the platform token's CoinGecko notes. A platform with no token there has no notes.",
-  },
-} satisfies Record<string, Info>;
 
 /** The option the URL names, read once per request for both the metadata and the page. An option missing while a source
 failed may be in that source, so it is a data error the reader can retry, not a page that does not exist. */
