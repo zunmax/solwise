@@ -27,7 +27,7 @@ Solwise is entered in the Trading & Financial Markets track of "Long Tail", by C
 
 ## ⏰ Five-minute walkthrough
 
-Set up as in the README's [Run it locally](README.md#run-it-locally): Node.js 22.19 or newer, pnpm 10, a CoinGecko key on the Analyst plan or higher (the hackathon's complimentary key works) and a Solana mainnet RPC URL. Then open http://localhost:3000, choose **Open Solwise**, answer the first-visit question, and try these:
+Open the live app at https://solwise-xi.vercel.app, or set up as in the README's [Run it locally](README.md#run-it-locally): Node.js 22.19 or newer, pnpm 10, a CoinGecko key on the Analyst plan or higher (the hackathon's complimentary key works) and a Solana mainnet RPC URL. Then open http://localhost:3000, choose **Open Solwise**, answer the first-visit question, and try these:
 
 1. **Overview** (`/overview`): five goal cards with today's figures, such as the safest way to earn on dollars and how many stablecoins on Solana can be frozen.
 2. **Yield finder** (`/earn?exposure=dollar`): change the risk level in the sentence at the top, open a row for its safety breakdown, then **Weigh up** two options side by side.
@@ -426,4 +426,5 @@ flowchart LR
 - **Pool fee APR covers the whole pool.** It uses 7-day average volume, because one busy day can inflate a 24-hour figure several times over. Pools trading more than 10 times their reserve a day are left out as likely wash trading. Megafilter's `on_coingecko` check covers only the base token, so the quote token's CoinGecko id is checked too, and megafilter has no APR sort, so only the 30 busiest pools are ranked.
 - **Panels must not swallow cancelled renders.** `rethrowUnlessDataFailure` lets Next.js errors and aborted cache fills through, so an aborted prerender is never saved as "unavailable".
 - **The request limit is counted per server instance**, so several instances each allow the full 60 checks a minute. A visitor is told apart by the last address in `x-forwarded-for`, the one the nearest proxy added, because earlier ones can be written by the visitor. That assumes exactly one trusted proxy in front of the app; behind two, every visitor would share the inner proxy's address and its limit.
+- **The server runs in Frankfurt on Vercel** (`vercel.json`). Binance and Bybit refuse requests from the US, where Vercel runs code by default, so their funding intervals went unread and the funding card named them as unread.
 - **Saved choices live in `localStorage`** (theme, learning preferences, the last visit), read and written through `src/lib/storage.ts`. Where the visitor blocks site data, reading gives nothing and writing is skipped, so the pages still work and the choice is simply not kept.

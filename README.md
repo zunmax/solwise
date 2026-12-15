@@ -11,7 +11,7 @@
 
 Entry for CoinGecko × Superteam "Long Tail" · Trading & Financial Markets track
 
-[What it does](#what-solwise-does) · [Run it locally](#run-it-locally) · [CoinGecko API](#how-coingecko-api-is-used) · [Solana](#how-solana-is-used) · [How it works](#how-it-works) · [Judging notes](JUDGING.md)
+[Live app](https://solwise-xi.vercel.app) · [What it does](#what-solwise-does) · [Run it locally](#run-it-locally) · [CoinGecko API](#how-coingecko-api-is-used) · [Solana](#how-solana-is-used) · [How it works](#how-it-works) · [Judging notes](JUDGING.md)
 
 </div>
 
@@ -68,7 +68,7 @@ pnpm dev                # then open http://localhost:3000
 | `COINGECKO_API_KEY` | CoinGecko Pro key, Analyst plan or higher. Read on the server only and sent only to `pro-api.coingecko.com`. |
 | `SOLANA_RPC_URL` | A Solana mainnet RPC endpoint, such as `https://api.mainnet-beta.solana.com`; a provider's endpoint answers faster. |
 
-`pnpm typecheck` and `pnpm lint` check the code and report no errors when it passes. For production, run `pnpm build` with both values set, then `pnpm start`. Allow requests of at least 25 seconds, because one page of a large wallet's balances can take CoinGecko about 12.
+`pnpm typecheck` and `pnpm lint` check the code and report no errors when it passes. For production, run `pnpm build` with both values set, then `pnpm start`. Allow requests of at least 25 seconds, because one page of a large wallet's balances can take CoinGecko about 12. Host the server outside the US: Binance and Bybit refuse US traffic, so their funding intervals would go unread. On Vercel, `vercel.json` runs it in Frankfurt.
 
 <img src="assets/divider.svg" width="100%" alt="">
 
