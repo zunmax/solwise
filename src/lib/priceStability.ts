@@ -20,11 +20,15 @@ function despike(points: PricePoint[]): PricePoint[] {
   });
 }
 
-/** The furthest the price fell below its own trend in the window, in percent. For a dollar token the trend is flat at
-its peg; for a yield token it rises with the yield, so the measure catches a depeg either way. Null with too few points. */
-export function worstGapBelowTrend(points: PricePoint[]): number | null {
+/** The furthest the price fell below its expected price in the window, in percent; null with too few points. With `peg`
+the expected price is that fixed value, such as $1. Otherwise it is the token's own trend, which rises with its yield; a
+falling trend is held at its starting level, because a token that earns should not lose value, so a slow slide counts. */
+export function worstFallBelowExpected(points: PricePoint[], peg?: number): number | null {
   const clean = despike(points);
+  if (peg !== undefined) return clean.length ? Math.max(0, ...clean.map((point) => (1 - point.price / peg) * 100)) : null;
   const trend = fitLogTrend(clean);
   if (!trend) return null;
-  return Math.max(0, ...clean.map((point) => (1 - point.price / trend.trendAt(point.time)) * 100));
+  const start = trend.trendAt(clean[0].time);
+  const expectedAt = (time: number) => (trend.slopePerDay < 0 ? start : trend.trendAt(time));
+  return Math.max(0, ...clean.map((point) => (1 - point.price / expectedAt(point.time)) * 100));
 }

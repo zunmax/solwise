@@ -211,7 +211,7 @@ export const EARN: Topic = {
           },
         },
         {
-          say: "Steady price, 30 points: over 90 days, how far did it ever fall below its expected price, the trend it usually follows? A dollar coin is judged in dollars; a staking token, which grows in SOL, Solana's own coin, is judged in SOL.",
+          say: "Steady price, 30 points: over 90 days, how far did it ever fall below its expected price? For a plain digital dollar that is $1; for a token that earns, it is the trend it usually follows. A dollar coin is judged in dollars; a staking token, which grows in SOL, Solana's own coin, is judged in SOL.",
           picture: { kind: "symbol", icon: "ChartLineBulk", label: "Steady price" },
         },
         {
@@ -267,7 +267,7 @@ export const EARN: Topic = {
           picture: { kind: "symbol", icon: "LockBulk", label: "Controls" },
         },
         {
-          say: "A warning from CoinGecko about the token takes 30 more off this part. If Solwise can't read the issuer's powers, it counts them as halfway, 50, so a failed check never helps.",
+          say: "A warning from CoinGecko about the token takes 30 more off this part. If Solwise can't confirm the issuer's powers, it counts them as halfway, 50, and if it can't read the token on Solana at all, the token isn't scored, so a failed check never helps.",
           picture: { kind: "symbol", icon: "InfoCircle", label: "Warnings count" },
         },
         {

@@ -2,7 +2,7 @@ import "server-only";
 
 import type { PricePoint } from "@/lib/annualYield";
 import type { SafetyInputs } from "@/lib/safety";
-import { worstGapBelowTrend } from "@/lib/priceStability";
+import { worstFallBelowExpected } from "@/lib/priceStability";
 import { DAY_MS } from "@/lib/units";
 import { orNull, settled } from "@/server/dataFailure";
 import { getCoinDetails } from "@/server/coingecko/coinDetails";
@@ -19,19 +19,26 @@ const STABILITY_WINDOW_DAYS = 90;
 /** Exit liquidity counts the other side of this many of the token's busiest pools. */
 const EXIT_POOLS = 5;
 
-/** How a token's price is judged: in dollars for dollar tokens, in SOL for staking tokens, not at all for the rest. */
-type Valuation = "usd" | "sol" | "market";
+/** How a token's price is judged: a plain dollar stablecoin against $1 ("peg"), a yield-bearing dollar against its
+trend in dollars ("usd"), a staking token against its trend in SOL ("sol"), and the rest not at all. */
+type Valuation = "peg" | "usd" | "sol" | "market";
 
-/** Decides once per token, from CoinGecko's categories, whatever position mentions it. */
+/** Decides once per token, from CoinGecko's categories, whatever position mentions it. A yield-bearing dollar that is
+also in the stablecoin category grows past $1, so it is judged by its trend. */
 async function getValuations(tokens: Record<string, OnchainToken>): Promise<(mint: string) => Valuation> {
   const [dollarIds, yieldDollars, stakingTokens] = await Promise.all([getDollarStablecoinIds(), getYieldDollars(), getLiquidStakingTokens()]);
-  const dollar = new Set([...dollarIds, ...yieldDollars.map((token) => token.id)]);
+  const pegged = new Set(dollarIds);
+  const yielding = new Set(yieldDollars.map((token) => token.id));
   const staking = new Set(stakingTokens.map((token) => token.id));
   return (mint) => {
     const coinId = tokens[mint]?.coinId;
-    return coinId && dollar.has(coinId) ? "usd" : coinId && staking.has(coinId) ? "sol" : "market";
+    if (!coinId) return "market";
+    return yielding.has(coinId) ? "usd" : pegged.has(coinId) ? "peg" : staking.has(coinId) ? "sol" : "market";
   };
 }
+
+/** Dollar tokens, pegged or yielding, are priced in dollars; staking tokens in SOL. */
+const isDollar = (valuation: Valuation) => valuation === "peg" || valuation === "usd";
 
 /** Money on the other side of the token's busiest pools: what a seller can actually receive, which a pool's total hides
 when one side is nearly empty. Spoofed pools are skipped: one holding over 105% of the token's market cap, or one whose
@@ -64,10 +71,10 @@ async function getMarketInputs(unique: string[]) {
       unique.map((mint) => {
         const coinId = tokens[mint]?.coinId;
         const valuation = valuationOf(mint);
-        return coinId && valuation !== "market" ? settled(getDailyPrices(coinId, STABILITY_WINDOW_DAYS, valuation)) : null;
+        return coinId && valuation !== "market" ? settled(getDailyPrices(coinId, STABILITY_WINDOW_DAYS, isDollar(valuation) ? "usd" : "sol")) : null;
       }),
     ),
-    orNull(getFreshPrices(coinIds.filter((coinId) => unique.some((mint) => tokens[mint]?.coinId === coinId && valuationOf(mint) === "usd")))),
+    orNull(getFreshPrices(coinIds.filter((coinId) => unique.some((mint) => tokens[mint]?.coinId === coinId && isDollar(valuationOf(mint)))))),
   ]);
   return { tokens, valuationOf, coinIds, details, tradingDays, histories, fresh };
 }
@@ -77,7 +84,7 @@ the day's point. Staking tokens are checked live against their stake pool instea
 function withLatestPrice(history: PricePoint[], coinId: string, valuation: Valuation, fresh: Record<string, { usd: number }> | null): PricePoint[] {
   const usd = fresh?.[coinId]?.usd;
   const last = history.at(-1);
-  return valuation !== "usd" || usd === undefined || !last ? history : [...history, { time: last.time + DAY_MS, price: usd }];
+  return !isDollar(valuation) || usd === undefined || !last ? history : [...history, { time: last.time + DAY_MS, price: usd }];
 }
 
 /** The busiest pools of each token, how much sits on each side, the tokens on their other side, and whose list failed. */
@@ -129,7 +136,7 @@ export async function getSafetyInputs(mints: string[]): Promise<Record<string, S
             valuation === "market"
               ? "market"
               : history?.status === "ok" && coinId
-                ? worstGapBelowTrend(withLatestPrice(history.value, coinId, valuation, fresh))
+                ? worstFallBelowExpected(withLatestPrice(history.value, coinId, valuation, fresh), valuation === "peg" ? 1 : undefined)
                 : null,
           ...exitFor(mint, sides, marketCapUsd, poolTokens),
           marketCapUsd,
@@ -138,6 +145,7 @@ export async function getSafetyInputs(mints: string[]): Promise<Record<string, S
           powers: powers?.[mint] ?? null,
           notice: detail?.notice ?? null,
           readFailed:
+            powers === null ||
             (coinId !== null && coinFailed.has(coinId)) ||
             history?.status === "unavailable" ||
             poolListFailed[index] ||

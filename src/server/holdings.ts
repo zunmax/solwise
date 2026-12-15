@@ -132,10 +132,10 @@ async function getValuedBalances(wallet: string): Promise<ValuedBalance[]> {
 
 const symbolOf = (balance: Balance) => balance.symbol ?? "Unknown";
 
-/** A token CoinGecko does not list that uses the symbol of one of the largest coins. */
 /** Native SOL's address in the balances is the system program, so its logo is looked up under wrapped SOL's mint. */
 const logoMint = (balance: Balance) => (balance.token_type === "native" ? SOL_MINT : balance.address);
 
+/** A token CoinGecko does not list that uses the symbol of one of the largest coins. */
 const isLookalike = (balance: Balance, wellKnownSymbols: string[]) =>
   !balance.coingecko_coin_id && wellKnownSymbols.includes(symbolOf(balance).trim().toUpperCase());
 

@@ -6,7 +6,8 @@ import type { Tone } from "./tone";
 powers from the token's mint account on Solana. Null means there is no figure; that part is then left out and the
 others are reweighted. */
 export type SafetyInputs = {
-  /** Furthest fall below its own 90-day trend, in percent; "market" for tokens that move with the market; null with no history. */
+  /** Furthest fall below its expected price over 90 days ($1 for a plain dollar stablecoin, else its own trend), in
+  percent; "market" for tokens that move with the market; null with no history. */
   priceGap: number | "market" | null;
   exitLiquidityUsd: number | null;
   exitShare: number | null;
@@ -50,7 +51,7 @@ export const BAND_FLOORS = { strong: 75, fair: 55, weak: 35 } as const;
 const MIN_PARTS = 3;
 /** A depeg or an incident caps the score here, so good holder numbers cannot average away a broken token. */
 const CAP_SCORE = 20;
-/** A fall this far below trend is a depeg. */
+/** A fall this far below the expected price is a depeg. */
 const DEPEG_GAP = 5;
 
 const step = (value: number, levels: [number, number][], otherwise: number) =>
@@ -61,7 +62,7 @@ function stabilityPart(gap: SafetyInputs["priceGap"]): SafetyPart {
   if (gap === "market") return { ...base, score: null, value: "Moves with the market", sentence: "Its price follows the market, so a fall is exposure rather than a failure; this part is left out." };
   if (gap === null) return { ...base, score: null, value: "No price history", sentence: "CoinGecko has no daily price for it, so this part is left out." };
   const score = gap <= 0.5 ? 100 : gap <= 2 ? 70 : gap <= 5 ? 40 : 0;
-  return { ...base, score, value: `${formatPercent(gap)} below trend`, sentence: score >= 70 ? "It has held its expected price over the last 90 days." : "It has fallen below its expected price in the last 90 days." };
+  return { ...base, score, value: `${formatPercent(gap)} below expected`, sentence: score >= 70 ? "It has held its expected price over the last 90 days." : "It has fallen below its expected price in the last 90 days." };
 }
 
 function exitPart(liquidity: number | null, share: number | null): SafetyPart {
@@ -101,7 +102,8 @@ function holdersPart(holders: number | null): SafetyPart {
 }
 
 /** Taking tokens back from any wallet is the strongest power, then freezing a holder or pausing every transfer. Powers
-the chain did not confirm count halfway, the same as freezing, so a failed read never raises a score. */
+the chain read but could not confirm count halfway, the same as freezing; a mint account that could not be read at all
+leaves the token not scored (`readFailed`). */
 function controlsPart(powers: TokenPowers | null, notice: string | null): SafetyPart {
   const base = { key: "controls", label: "Controls and warnings", weight: SAFETY_WEIGHTS.controls } as const;
   const held = powers ? [powers.canTakeBack, powers.canFreeze, powers.canPause] : [];
@@ -121,7 +123,7 @@ function controlsPart(powers: TokenPowers | null, notice: string | null): Safety
     sentence: notice
       ? `CoinGecko notes: ${notice}`
       : !known
-        ? "Its mint account on Solana could not be read, so its issuer's powers count as halfway."
+        ? "Its issuer's powers could not be confirmed on Solana, so they count as halfway."
         : powers!.canTakeBack === "yes"
           ? "The issuer can move or burn tokens in any holder's wallet."
           : named.length

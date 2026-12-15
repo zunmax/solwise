@@ -10,8 +10,8 @@ import type { Exposure } from "./types";
 const MIN_IDLE_USD = 10;
 
 /** A holding that earns nothing as held, and the yield finder's best Safe option with the same exposure. `option` is
-null when no option with that exposure passes the Safe rule. `yearlyUsd` is what the option would pay on it a year. */
-/** `partlyRead` is true when a source of options for this exposure could not be read, so no option may mean unread. */
+null when no option passes the Safe rule; `partlyRead` is true when a source of options could not be read, so that may
+be why. `yearlyUsd` is what the option would pay on it a year. */
 export type IdleSuggestion = { holding: Holding; exposure: Exposure; option: ScoredOpportunity | null; partlyRead: boolean; yearlyUsd: number | null };
 
 /** Stablecoins, SOL and BTC held as they are, largest first, each with where it could earn at the Safe level. */

@@ -38,6 +38,8 @@ export async function stakingSource(): Promise<SourceResult> {
   /** Stake pools only add fees and the discount check, so their failure leaves those unread instead of hiding every row. */
   const [yields, onchain, poolsRead] = await Promise.all([getStakingYields(tokens), getOnchainTokens([...mints, SOL_MINT]), orNull(getStakePools(mints))]);
   const pools = poolsRead ?? {};
+  /** Without the stake pools, a staking token trading below what it redeems for cannot be flagged, so the reader is told. */
+  const unavailable = poolsRead === null ? ["Stake pools"] : [];
   const solUsd = onchain[SOL_MINT]?.priceUsd ?? null;
   const incidents: Record<string, string> = {};
   for (const mint of mints) {
@@ -67,5 +69,5 @@ export async function stakingSource(): Promise<SourceResult> {
       address: token.mint,
     };
   });
-  return { rows, incidents };
+  return { rows, incidents, unavailable };
 }

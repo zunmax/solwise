@@ -14,11 +14,12 @@ import { yieldDollarSource } from "./sources/yieldDollars";
 import { getSafetyInputs } from "./tokenRisk";
 import type { Exposure, Opportunity, SourceResult } from "./types";
 
-/** Every source of opportunities, and the exposures it can have. Hylo also loads for its incidents on other exposures. */
+/** Every source of opportunities, and the exposures it loads for. Hylo also loads for its incidents on other exposures,
+and liquid staking for its depeg checks on the staking tokens inside mixed pools. */
 const SOURCES: { name: string; exposures: Exposure[]; load: (exposure: Exposure) => Promise<SourceResult> }[] = [
   { name: "Lending markets", exposures: ["dollar", "sol", "btc"], load: lendingSource },
   { name: "Kamino vaults", exposures: ["dollar", "sol", "btc"], load: vaultSource },
-  { name: "Liquid staking", exposures: ["sol"], load: stakingSource },
+  { name: "Liquid staking", exposures: ["sol", "mixed"], load: stakingSource },
   { name: "Yield-bearing dollars", exposures: ["dollar"], load: yieldDollarSource },
   { name: "DEX pools", exposures: ["dollar", "sol", "btc", "mixed"], load: poolSource },
   { name: "Exponent fixed yield", exposures: ["dollar", "sol", "btc", "mixed"], load: fixedSource },
@@ -84,10 +85,12 @@ export async function scoreOpportunities({ rows: chosen, incidents, unavailable 
         const incident = incidents[row.heldMint] ?? (capped ? `${capped.label}: ${capped.safety.cap}` : null);
         return { ...row, exit, safety: scoreSafety(inputs[row.heldMint], incident), scoredBy: null };
       }
-      const cappedUnscored = underlying.find((entry) => entry.safety.score === null && entry.safety.cap);
-      if (cappedUnscored) return { ...row, safety: notScored(`${cappedUnscored.label}: ${cappedUnscored.safety.cap}`), scoredBy: null };
-      /** One unscored token means the weakest is unknown, so the row is not scored rather than taking another token's score. */
-      if (!underlying.length || underlying.some((entry) => entry.safety.score === null)) return { ...row, safety: notScored(null), scoredBy: null };
+      /** One unscored token means the weakest is unknown, so the row is not scored rather than taking another token's
+      score; a pause or depeg on any of its tokens still carries over as the warning. */
+      if (!underlying.length || underlying.some((entry) => entry.safety.score === null)) {
+        const capped = underlying.find((entry) => entry.safety.cap);
+        return { ...row, safety: notScored(capped ? `${capped.label}: ${capped.safety.cap}` : null), scoredBy: null };
+      }
       const weakest = underlying.toSorted((a, b) => a.safety.score! - b.safety.score!)[0];
       return { ...row, safety: weakest.safety, scoredBy: weakest.label };
     })
