@@ -22,7 +22,7 @@ import { getTokenFamilies } from "./families";
 import type { Exposure, Fee, Opportunity } from "./types";
 
 const JLP_COIN_ID = "jupiter-perpetuals-liquidity-provider-token";
-/** A supply rate below this rounds to 0.00%, so the market is not worth listing as a way to earn. */
+/** A yield below this rounds to 0.00%, so the market is not worth listing as a way to earn. Staking a lent token earns counts. */
 const MIN_LISTED_APY = 0.005;
 const DOLLAR_QUOTES = new Set(["USD", "USDC"]);
 /** A fee below this many percent shows as 0.00%. */
@@ -59,12 +59,12 @@ async function getLentStakingYields(exposure: Exposure): Promise<Record<string, 
 export async function lendingSource(exposure: Exposure): Promise<SourceResult> {
   const assets = LENDING_ASSETS.filter((asset) => asset.exposure === exposure);
   const [results, stakingYields] = await Promise.all([Promise.all(assets.map(getAssetRates)), getLentStakingYields(exposure)]);
-  const rows = assets.flatMap((asset, index) =>
-    results[index].reserves
-      .filter((reserve) => reserve.supplyApy !== null && reserve.supplyApy >= MIN_LISTED_APY)
-      .map((reserve): Opportunity => {
-        const staking = stakingYields[results[index].mint] ?? 0;
-        return {
+  const rows = assets.flatMap((asset, index) => {
+    const staking = stakingYields[results[index].mint] ?? 0;
+    return results[index].reserves
+      .filter((reserve) => reserve.supplyApy !== null && reserve.supplyApy + staking >= MIN_LISTED_APY)
+      .map(
+        (reserve): Opportunity => ({
           id: `lend-${reserve.address}`,
           kind: "lending",
           name: `Lend ${asset.label}`,
@@ -84,9 +84,9 @@ export async function lendingSource(exposure: Exposure): Promise<SourceResult> {
           isolatedMarket: reserve.primaryMarket ? undefined : true,
           marketExposed: false,
           address: reserve.address,
-        };
-      }),
-  );
+        }),
+      );
+  });
   return { rows, unavailable: [...new Set(results.flatMap((result) => result.unavailable))] };
 }
 
