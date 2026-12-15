@@ -1,35 +1,265 @@
+<div align="center">
+
 # Solwise
 
-**Every way to earn and trade on Solana, with the risk shown next to the rate.**
+**Every way to earn and trade on Solana, with the risk shown next to the rate. Built on the CoinGecko API for the CoinGecko × Superteam "Long Tail" hackathon, Trading & Financial Markets track.**
 
-Solwise is a Solana trading and risk dashboard built on the Coingecko API. It ranks every way to earn on Solana with a safety score, the money free to withdraw and the fees already taken; plans LP positions against impermanent loss; compares perp funding across centralised and Solana venues; tracks stablecoin issuers' powers and supply on Solana; and reads a wallet for exit value, issuer powers and loan health.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/banner-dark.svg">
+  <img src="docs/banner-light.svg" width="100%" alt="Sol the owl and the Solwise name over the line 'Find a yield. See its risk. Learn as you go.', on a band of flickering green and grey squares, with the caption 'Solana DeFi in plain words · Data from CoinGecko API'.">
+</picture>
 
-- **Track:** Trading & Financial Markets, CoinGecko × Superteam "Long Tail" hackathon.
-- **Built:** 11–15 December 2026, during the hackathon.
-- **Scores are Solwise's own.** Safety scores, risk levels, LP estimates and normalised funding are computed by Solwise from Coingecko and Solana data; they are not Coingecko fields.
+Solana · CoinGecko API · Next.js 16 · MIT
+
+[Overview](#-overview) · [Why we built it](#-why-we-built-solwise) · [Hackathon fit](#-hackathon-fit) · [Try it as a judge](#-try-it-as-a-judge) · [Features](#-features) · [Quick start](#-quick-start) · [CoinGecko API](#-how-coingecko-api-is-used) · [Solana](#-how-solana-is-used) · [How it works](#-how-it-works) · [License](#-disclaimer-and-license)
+
+</div>
+
+> [!NOTE]
+> **Judges, human or AI, start here.**
+> - [Try it as a judge](#-try-it-as-a-judge) runs Solwise on your computer in a few minutes, with your own CoinGecko key.
+> - [Hackathon fit](#-hackathon-fit) maps each rule and judging criterion to where it is met.
+> - [How CoinGecko API is used](#-how-coingecko-api-is-used) lists the endpoint behind every figure, and [How Solana is used](#-how-solana-is-used) the accounts read on chain.
+
+<img src="docs/divider.svg" width="100%" alt="">
+
+## <img src="docs/icons/overview.svg" width="20" height="20"> Overview
+
+**The problem.** A way to earn on Solana is usually shown as one number, a rate. The rate hides what decides whether you keep your money: whether the token can be frozen or taken back, whether anyone is there to sell to, what the fees take, and how far a loan sits from liquidation. Someone new to DeFi sees none of it.
+
+**What Solwise is.** A Solana trading and risk dashboard built on the CoinGecko API. It ranks every way to earn on Solana with a safety score, the money free to withdraw and the fees already taken; plans LP positions against impermanent loss; compares perp funding across centralised and Solana venues; tracks stablecoin issuers' powers and supply on Solana; checks any token by its mint; and reads a wallet for exit value, issuer powers and loan health.
+
+**Learn as you go.** A first-visit question asks whether you are learning or already know DeFi. Learners get learning mode, which underlines terms across the app and explains each on hover or tap, and a Learn hub of 28 lessons in 7 topics: a comic strip with Sol the owl, a hands-on playground that runs the app's own calculations, a quiz and a practice problem with hints.
+
+**Scores are Solwise's own.** Safety scores, risk levels, LP estimates and normalised funding are computed by Solwise from CoinGecko and Solana data; they are not CoinGecko fields. Nothing needs an account or a wallet connection: a wallet is read from the address you paste, the app never fills one in or remembers it, and the CoinGecko key stays on the server.
 
 | Yield finder | LP planner |
 |---|---|
-| ![Yield finder: dollar options ranked by yield, with safety, exit, fees and size](docs/screenshots/yield-finder.jpg) | ![LP planner: SOL/USDC pools with fees earned against impermanent loss](docs/screenshots/lp-planner.jpg) |
+| <img src="docs/screenshots/yield-finder.jpg" alt="Yield finder: dollar options ranked by yield, with safety, exit, fees and size"> | <img src="docs/screenshots/lp-planner.jpg" alt="LP planner: SOL/USDC pools with fees earned against impermanent loss"> |
+| Every way to earn with one exposure, highest yield first, each with its basis, safety score, exit, fees and size. | Each pool of a pair, with its onchain fee, fees earned, impermanent loss and the net result for a deposit. |
 | **Funding & basis** | **Stablecoins** |
-| ![Funding and basis: SOL funding by venue, normalised to 8 hours](docs/screenshots/funding.jpg) | ![Stablecoins: supply on all chains and on Solana, with issuer powers](docs/screenshots/stablecoins.jpg) |
+| <img src="docs/screenshots/funding.jpg" alt="Funding and basis: SOL funding by venue, normalised to 8 hours"> | <img src="docs/screenshots/stablecoins.jpg" alt="Stablecoins: supply on all chains and on Solana, with issuer powers"> |
+| Perp funding per venue on one 8-hour period and per year, with basis, open interest and perps against spot. | Supply on all chains and on Solana, prices, and whether each issuer can freeze, take back, pause or mint. |
 
-## Setup
+<img src="docs/divider.svg" width="100%" alt="">
 
-1. Install Node 22.19 or newer and pnpm 10. Undici 8, which makes every upstream call, needs at least 22.19.
+## <img src="docs/icons/why.svg" width="20" height="20"> Why we built Solwise
+
+A rate on its own hides each of these. Every row is something we found in live data while building Solwise, 11–15 December 2026, and where Solwise now shows it.
+
+| What a rate hides | What we found | Where Solwise shows it |
+|---|---|---|
+| **An empty side of a pool** | hyUSD's main pool held $961k of hyUSD against $2 of USDC, so its total said nothing about what a seller could get. | **Exit liquidity:** only the other side of a token's five busiest pools counts |
+| **Fake pools** | USDC's and USDT's busiest pools included fake "MONERO" and "Stellar" tokens valued at billions against a few hundred dollars of USDC. | Pools whose other token CoinGecko does not list are skipped |
+| **A rate that is not the usual rate** | Kamino's main USDC market once read 9.13% now against 5.68% over 7 days. | **Yield finder:** rows rank on the 7-day average, with the current rate beside it |
+| **A broken peg** | hyloSOL traded 12.7% below what its stake pool redeems it for after Hylo's exploit. | A staking token more than 2% below its pool is capped like a depeg |
+| **Price moves eating pool fees** | STONK/SOL's expected yearly loss to price moves came out near 67% against 254% in fees. | **Mixed pools:** the expected loss sits beside the fee yield |
+| **Stale prices** | CoinGecko answers with prices weeks old, without an error. | Only prices updated in the last 15 minutes are used |
+| **Issuer powers** | CoinGecko's `freeze_authority` is empty for PYUSD, which can freeze and take back tokens. | Powers are read from each token's mint account on Solana |
+| **Out-of-date loan values** | A Kamino loan's onchain record read $20,000 of debt from a refresh two weeks earlier, while it owed 38,000 USDG (13 Dec). | **Loans:** read from Kamino's API, which refreshes, and checked against the chain |
+
+<img src="docs/divider.svg" width="100%" alt="">
+
+## <img src="docs/icons/fit.svg" width="20" height="20"> Hackathon fit
+
+Solwise is an entry for the Trading & Financial Markets track of "Long Tail", by CoinGecko API and Superteam. The track's lens is whether the numbers are right and the risk is handled.
+
+| Rule or criterion | How Solwise meets it | Where to check |
+|---|---|---|
+| Usefulness: a real problem for a specific user | Someone about to put money into a Solana yield, pool, token or loan sees the risks next to the rate, in plain words, with a Learn hub for the terms. | [Why we built Solwise](#-why-we-built-solwise) |
+| CoinGecko data at work | 33 CoinGecko endpoints, 17 of them onchain, drive every section: prices, pools, OHLCV, holders, trades, wallet balances, PnL, derivatives, categories, treasuries and news. | [How CoinGecko API is used](#-how-coingecko-api-is-used) |
+| Execution: works end to end, and a judge can run it from the README | One clone, `pnpm install`, a `.env` with two values and `pnpm dev`. | [Try it as a judge](#-try-it-as-a-judge) |
+| Solana integration | Mint accounts for issuer powers, pool accounts for fee rates, stake pools, Hylo's program accounts and the Jupiter Perps pool, read over RPC; wallets read by address. | [How Solana is used](#-how-solana-is-used) |
+| Are the numbers right, and is the risk handled? | Every yield states its basis; fees are only those read live and otherwise say "Not read", never 0%; a failed read shows as unavailable, never as an empty answer; the safety score's parts and weights are shown. | [Developer guide: yield finder](#yield-finder) |
+| Built during the hackathon | A new project; the repository's first commit is dated 11 December 2026. | `git log --reverse` |
+| `.env.example` with no real keys, and no keys committed | Both values in [`.env.example`](.env.example) are empty, and no key is in the repository or its history. | [`.env.example`](.env.example) |
+| CoinGecko attribution wherever its data is shown | CoinGecko's official symbol, linked, with "Powered by Coingecko API" in the sidebar on every app page, the top bar on phones and the landing page's footer. | [`src/components/shell/Sidebar.tsx`](src/components/shell/Sidebar.tsx) |
+| README: setup, CoinGecko and Solana sections, 2 to 4 screenshots | [Quick start](#-quick-start), [How CoinGecko API is used](#-how-coingecko-api-is-used), [How Solana is used](#-how-solana-is-used) and four screenshots under [Overview](#-overview). | This README |
+
+<img src="docs/divider.svg" width="100%" alt="">
+
+## <img src="docs/icons/judge.svg" width="20" height="20"> Try it as a judge
+
+You need [Node.js](https://nodejs.org/en/download) 22.19 or newer, [pnpm](https://pnpm.io/installation) 10, a CoinGecko API key on the Analyst plan or higher (the hackathon's complimentary key works), and a Solana mainnet RPC URL. Run these in a terminal:
+
+```bash
+git clone <repository URL> solwise
+cd solwise
+pnpm install
+cp .env.example .env    # then fill in COINGECKO_API_KEY and SOLANA_RPC_URL
+pnpm dev
+```
+
+Open http://localhost:3000, answer the first-visit question, and try these:
+
+1. **Overview** (`/overview`): five goal cards with today's figures, such as the safest way to earn on dollars and how many stablecoins on Solana can be frozen.
+2. **Yield finder** (`/earn?exposure=dollar`): every way to earn on dollars. Change the risk level in the sentence at the top, open a row for its safety breakdown, then **Weigh up** two options side by side.
+3. **LP planner** (`/lp`): pick a pair, a deposit and a price range, and compare each pool's fees with its impermanent loss.
+4. **Token check** (`/token?mint=JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN`, Jupiter's JUP): whether it can be frozen, who holds it, its large trades, and its safety score. Paste a second mint in the last panel to weigh the two.
+5. **Funding & basis** (`/funding`): SOL funding across venues on one 8-hour period, and whether bets are opening or closing.
+6. **Holdings and Loans** (`/wallet`): paste any Solana wallet address to see its value, idle money, token risks and profit and loss, then **Loans** for its Kamino and Jupiter Lend loans with their health and cushion.
+7. **Learn** (`/learn`): open a topic, then a lesson, such as "What a yield is" with its coin jar playground.
+
+The theme (light, dark or your device's) and learning mode are switched at the bottom of the sidebar.
+
+<img src="docs/divider.svg" width="100%" alt="">
+
+## <img src="docs/icons/features.svg" width="20" height="20"> Features
+
+| Feature | What it does |
+| --- | --- |
+| **Yield finder** | Lending markets, Kamino curated vaults, liquid staking, yield-bearing dollars, DEX pools, Exponent fixed yield, JLP and Hylo's Earn Pool, compared within one exposure (dollar, SOL, BTC, mixed) at a risk level (safe, balanced, everything). Each row shows its yield with its basis and rewards, safety score, exit, fees, size and its platform's TVL. |
+| **Option page, Weigh up and Grow** | One option's yield, exit, safety breakdown, fees, 90-day price and platform detail; two options compared point by point; and what an amount in a staking token or yield-bearing dollar did over every real stretch of its history. |
+| **LP planner** | Orca, Raydium and Meteora pools for a pair, each with its onchain fee, past fees earned, impermanent loss and net result for a deposit made 30, 90 or 180 days ago. |
+| **Funding & basis** | Perp funding per venue on one period and per year, basis against index, open interest, perps against spot, and whether bets are opening or closing. |
+| **Token check** | Any Solana token by its mint: safety score, plain yes-or-no facts on issuer powers and sale, holders, price history, large trades, buys against sells, the largest holders, events, and a point-by-point comparison with a second token. |
+| **Stablecoins** | The 30 largest stablecoins' supply on all chains and on Solana, prices and issuer powers on Solana, and per coin its price range across venues, sell depth and powers on every chain. |
+| **Market mood** | What moved since your last visit, market cap, Fear & Greed history, trending coins, Solana gainers and losers, trending and new pools, companies holding SOL, sectors and news. |
+| **Holdings** | A wallet's value with its Kamino and Jupiter Lend deposits, token risks, idle money with the safest option of the same exposure, exit value per token, profit and loss per token, and its swaps and transfers over 30 days. |
+| **Loans** | Kamino and Jupiter Lend loans with health, collateral, debt, the repayment to reach health 1.5, the cushion before liquidation, the trigger price, and whether the loan would have survived the token's worst moves of the last year. |
+| **Learn** | 28 lessons in 7 topics, each a comic strip, a playground that runs the app's own calculations, a quiz and a practice problem with hints. Progress is kept in this browser only. |
+| **Every panel explains itself** | An info button on every card and panel says what it shows and how its numbers are worked out, and a line beside each page title lists every load and the sources behind it. |
+
+<img src="docs/divider.svg" width="100%" alt="">
+
+## <img src="docs/icons/start.svg" width="20" height="20"> Quick start
+
+1. Install Node.js 22.19 or newer and pnpm 10. Undici 8, which makes every upstream call, needs at least 22.19.
 2. Run `pnpm install`.
-3. Run `cp env.example .env` and fill in:
-
-   | Variable | Purpose |
-   |---|---|
-   | `COINGECKO_API_KEY` | CoinGecko Pro key, Analyst plan or higher. Wallet balances, megafilter, news and the Fear & Greed chart need it. Server only. |
-   | `SOLANA_RPC_URL` | Solana RPC endpoint, for example `https://api.mainnet-beta.solana.com`. |
-
+3. Run `cp .env.example .env` and fill in the two values under [Configuration](#-configuration).
 4. Run `pnpm dev` and open http://localhost:3000.
 
-`pnpm lint` and `pnpm exec tsc --noEmit` check the code. For production, set both variables before `pnpm build`, then run `pnpm start`: static pages such as `/stablecoins` are prerendered at build time and keep that data until they revalidate (up to 6 hours).
+| Command | What it does | Expected output |
+| --- | --- | --- |
+| `pnpm dev` | Starts the development server | `✓ Ready`, then the app at http://localhost:3000 |
+| `pnpm typecheck` | Type-checks the code with `tsc --noEmit` | Nothing printed; exit code 0 |
+| `pnpm lint` | Runs ESLint with the Next.js rules and a limit of 300 lines of code per file | Nothing printed; exit code 0 |
+| `pnpm build` | Builds for production | `✓ Compiled successfully`, then the table of routes |
+| `pnpm start` | Serves the production build | The app at http://localhost:3000 |
 
-## Structure
+<img src="docs/divider.svg" width="100%" alt="">
+
+## <img src="docs/icons/config.svg" width="20" height="20"> Configuration
+
+Both values are read on the server only and never reach the browser. `.env` is ignored by Git; [`.env.example`](.env.example) lists the names with empty values.
+
+| Variable | Purpose |
+|---|---|
+| `COINGECKO_API_KEY` | Required. CoinGecko Pro key, Analyst plan or higher: wallet balances, megafilter, news and the Fear & Greed chart need it. It is sent only to `pro-api.coingecko.com`. |
+| `SOLANA_RPC_URL` | Required. A Solana mainnet RPC endpoint, such as `https://api.mainnet-beta.solana.com`; a provider's endpoint answers faster and allows more requests. |
+
+Lending, vault, fixed-yield and perps data come from the platforms' public APIs and need no key.
+
+<img src="docs/divider.svg" width="100%" alt="">
+
+## <img src="docs/icons/checks.svg" width="20" height="20"> Run the checks
+
+There is no unit test suite. The checks are the type check, the linter and the production build:
+
+```bash
+pnpm typecheck
+pnpm lint
+pnpm build
+```
+
+The first two print nothing and exit with code 0. The build prints `✓ Compiled successfully` and the table of routes.
+
+<img src="docs/divider.svg" width="100%" alt="">
+
+## <img src="docs/icons/deploy.svg" width="20" height="20"> Deploy
+
+Solwise runs on any host with Node.js 22.19 or newer:
+
+```bash
+pnpm install --frozen-lockfile
+pnpm build     # with COINGECKO_API_KEY and SOLANA_RPC_URL set
+pnpm start     # serves on port 3000; set PORT to change it
+```
+
+- **Set both values before `pnpm build`.** Static pages such as `/stablecoins` are prerendered at build time and keep that data until they revalidate, up to 6 hours later.
+- **Allow requests of at least 25 seconds.** CoinGecko can take up to about 12 seconds for one page of a large wallet's balances, and each page has a 25-second limit for all its attempts.
+- **The request limit assumes one proxy.** Holdings, Loans and Token check allow 60 checks a minute per visitor on each server instance, and tell visitors apart by the last address in `x-forwarded-for`, the one the nearest proxy added.
+
+<img src="docs/divider.svg" width="100%" alt="">
+
+## <img src="docs/icons/coingecko.svg" width="20" height="20"> How CoinGecko API is used
+
+| Data | Endpoint |
+|---|---|
+| Wallet balances | `/onchain/wallets/{address}/balances` |
+| Wallet profit and loss | `/onchain/wallets/{address}/pnl?networks=solana&per_page=300` |
+| Prices | `/simple/price` |
+| Price range and sell depth across venues | `/coins/{id}/tickers?depth=true` |
+| 30-day stablecoin history | `/coins/{id}/market_chart` |
+| Stablecoin list, well-known symbols | `/coins/markets` |
+| Contract address on every chain, Solana mints for LP pairs | `/coins/list?include_platform=true` |
+| Pools of a pair | `/onchain/search/pools`, `/onchain/networks/solana/tokens/{mint}/pools` |
+| Pool volume and price history | `/onchain/networks/solana/pools/{pool}/ohlcv/day` |
+| Perpetual funding, basis, open interest | `/derivatives?coin_ids=&contract_type=perpetual` |
+| Market cap, dominance, Fear & Greed | `/global`, `/global/fear_and_greed_chart` |
+| Trending coins | `/search/trending` |
+| Solana gainers and losers | `/coins/megafilter?category=solana-ecosystem` |
+| Sectors | `/coins/categories` |
+| Solana news | `/news?coin_id=solana&type=news` |
+| Trending and new Solana pools | `/onchain/networks/solana/trending_pools?duration=24h`, `/onchain/networks/solana/new_pools`, both with `include=base_token,quote_token,dex` |
+| Companies holding SOL | `/companies/public_treasury/solana` |
+| Platform TVL, market cap ÷ TVL, warning notices | `/coins/{id}` (`market_data.total_value_locked`, `mcap_to_tvl_ratio`, `public_notice`, `additional_notices`) |
+| Prices that turn lending amounts into dollars | `/simple/price` |
+| Liquid staking tokens, yield-bearing dollars | `/coins/markets?category=liquid-staked-sol`, `/coins/markets?category=yield-bearing-stablecoins` |
+| Dollar stablecoins, to class pools as dollar exposure | `/coins/markets?category=usd-stablecoin` |
+| Liquid staking yield | `/onchain/networks/solana/tokens/{mint}/pools`, then `/onchain/networks/solana/pools/{pool}/ohlcv/day?currency=token` over 90 days |
+| Yield-bearing dollar yield, price stability | `/coins/{id}/market_chart?interval=daily` over 90 days, in USD or SOL |
+| Grow's price histories | Liquid staking tokens: `/onchain/networks/solana/pools/{pool}/ohlcv/day?currency=token&before_timestamp=` from the token's largest SOL pool, read back 180 days per request for two years. Yield-bearing dollars: `/coins/{id}/market_chart?days=max&interval=daily` in USD. CoinGecko's daily price in SOL is not used, because it jumps by up to 25% in a day for staking tokens. |
+| How long a token has traded | `/coins/{id}/market_chart?days=max` (its first point) |
+| Market cap, price and exit liquidity of held tokens | `/onchain/networks/solana/tokens/multi/{mints}?include=top_pools&include_composition=true` |
+| Size on Solana of staking tokens, yield-bearing dollars and stablecoins | `/onchain/networks/solana/tokens/multi/{mints}` (`normalized_total_supply` × `price_usd`; it matches the RPC's `getTokenSupply`, while `market_cap_usd` counts every chain) |
+| Holder count; Token check's GeckoTerminal score, holder shares, honeypot check, launchpad and launch wallet | `/onchain/networks/solana/tokens/{mint}/info` |
+| Token check's largest holders and holder history | `/onchain/networks/solana/tokens/{mint}/top_holders?holders=10`, `/onchain/networks/solana/tokens/{mint}/holders_chart?days=30` (both beta) |
+| Token check's 30-day price | `/onchain/networks/solana/tokens/{mint}/ohlcv/day?currency=usd&limit=31` |
+| Token check's large trades | `/onchain/networks/solana/tokens/{mint}/trades?trading_period=7d&trade_volume_in_usd_greater_than=` (at most 300; without the size floor they cover only minutes of a busy token) |
+| Token check's buys and sells | The `transactions` counts on `/onchain/networks/solana/tokens/{mint}/pools`, the same request its exit liquidity uses. A pool counts from its base token's side, so where the token is the quote token its buys and sells are swapped. |
+| Token check's all-time high and low, share of supply trading | `/coins/{id}` (`ath`, `atl`, `market_cap_fdv_ratio`) |
+| Events on a token or platform | `/insights?coin_id=` |
+| Open interest trend | `/derivatives/underlyings?coin_ids=` (`open_interest_change_percentage_1h`, `_24h`, `price_change_percentage_24h`) |
+| Wallet swaps and transfers | `/onchain/networks/solana/wallets/{address}/trades`, `/transfers`, with `from` and `to` 30 days apart. CoinGecko rejects a `to` even seconds past its own clock, so the window ends a minute ago. |
+| Which tokens are dollars or SOL | `/coins/markets?category=usd-stablecoin`, `yield-bearing-stablecoins`, `liquid-staked-sol` |
+| Which tokens are BTC | `/simple/price` within 2% of bitcoin, since Wormhole WBTC is in no BTC category |
+| Pools ranked by fee APR | `/onchain/pools/megafilter?checks=on_coingecko&include=base_token,quote_token`, then 7 daily candles per pool |
+
+Lending rates come from the platforms, since CoinGecko has none: Kamino `api.kamino.finance` (`/v2/kamino-market`, `/reserves/batch/stats?market=`), Jupiter Lend `api.jup.ag/lend/v1` (`/earn/tokens`, `/borrow/vaults`; the vault list is shared with Loans and Holdings, which add `/borrow/positions?users=`), Save `api.save.finance/v1` (`/markets/configs`, `/reserves?ids=`) and Project 0 `ai.0.xyz/v1/banks?venue=P0`. Kamino's curated vaults come from `/kvaults/vaults?type=live` and `/kvaults/vaults/metrics?pubkeys=`. None needs a key.
+
+Every card and panel has an info button that explains what it shows and how its numbers are worked out. The sidebar carries the "Powered by Coingecko API" credit with CoinGecko's official symbol, linked as CoinGecko's attribution guide asks; `public/brand/coingecko-symbol.svg` comes unchanged from CoinGecko's Brand Kit. Token mints, contract addresses, pool addresses and loan accounts can be copied with a copy icon.
+
+<img src="docs/divider.svg" width="100%" alt="">
+
+## <img src="docs/icons/solana.svg" width="20" height="20"> How Solana is used
+
+- Holdings and loans are read for a Solana wallet.
+- Freeze, mint, pause and permanent delegate (take back) authorities are read from each token's mint account, including Token-2022 extensions. They feed the stablecoin issuer matrix, the wallet's freezable count and the controls part of the yield finder's safety score.
+- LP fee rates and protocol cuts are read from each pool account (Orca Whirlpool and legacy, Raydium CLMM, CPMM and AMM v4, Meteora DLMM, DAMM v1 and v2), with Raydium's fee config read from a second account. They set the fee APR of every pool in the LP planner and the yield finder.
+- Hylo's state is decoded from its program accounts in three rounds of `getMultipleAccounts` (`src/server/hylo/state.ts`): the exchange, token mints, pool config and collateral registry; then each collateral pair, its mint and leveraged token, and the LST headers; then the collateral vaults, the LST stake pools and the Earn Pool's hyUSD account. This gives collateral ratios, leveraged-token backing and the protocol pause that caps every Hylo-minted token's score.
+- Lending, vault, fixed-yield and JLP figures come from the Solana programs' own public APIs (Kamino, Jupiter Lend, Save, Project 0, Exponent, Jupiter Perps), and every position is matched to its Solana mint.
+
+<img src="docs/divider.svg" width="100%" alt="">
+
+## <img src="docs/icons/how.svg" width="20" height="20"> How it works
+
+```mermaid
+flowchart LR
+  B[Browser] -- "pages" --> N["Next.js server<br/>src/app, src/server"]
+  N --> CG["CoinGecko API<br/>33 endpoints"]
+  N --> RPC["Solana RPC<br/>mints, pools, stake pools, Hylo"]
+  N --> LA["Platform APIs<br/>Kamino, Jupiter Lend, Save, Project 0,<br/>Exponent, Jupiter Perps"]
+  N --> EX["Exchange APIs<br/>funding intervals"]
+  N --> EVM["EVM and Tron RPCs<br/>stablecoin issuer powers"]
+```
+
+1. Each page reads its sources on the server; the browser receives rendered pages only, and no key leaves the server.
+2. Every read is cached for as long as its data stays fresh, from 20 seconds for prices to 6 hours for daily candles (`cacheLife` in `next.config.ts`).
+3. Each panel streams in on its own, so a slow or failing source blanks only its panel and names itself as unavailable.
+4. Scores and estimates are worked out in `src/lib` from the data read, and every figure keeps the basis it was measured on.
+
+### Structure
 
 | Path | Holds |
 |---|---|
@@ -59,7 +289,13 @@ Solwise is a Solana trading and risk dashboard built on the Coingecko API. It ra
 
 Cache times are in `next.config.ts`.
 
-## Sections
+<img src="docs/divider.svg" width="100%" alt="">
+
+## <img src="docs/icons/developer.svg" width="20" height="20"> Developer guide
+
+How each section works, the design rules every page follows, and the points that cause confusion.
+
+### Sections
 
 | Page | Shows |
 |---|---|
@@ -84,7 +320,7 @@ Cache times are in `next.config.ts`.
 
 The app never fills in or remembers a wallet address. From any other section, Holdings and Loans open the empty address form. While a wallet is open, they switch between that wallet's Holdings and Loans, and a box under the title (`AddressBar`, as on Token check) shows the open address with a copy button and opens another one.
 
-### Learning
+#### Learning
 
 - **First visit:** a dialog asks whether the visitor is learning or knows DeFi. A learner starts with learning mode on, a pro with it off. The answer and every later change are kept in this browser only, under the storage key `solwise:learn` (`src/components/learn/learnPrefs.ts`), and can be changed on `/learn`. Fields the app no longer uses in a saved value are dropped when it is read.
 - **Learning mode:** `<Term id>` wraps a word in a table header or card title. With learning mode on it is underlined and opens a short card on hover, focus or tap, with an example and a link to its lesson; with it off it is plain text. `Panel` and `StatCard` take a `term` prop. A `Term` renders a button, so it never goes inside a link or another button.
@@ -107,7 +343,7 @@ flowchart TD
   U --> LS["/learn lesson"]
 ```
 
-### Loading panel by panel
+#### Loading panel by panel
 
 Each section only loads its own data, listed as steps in the page's `STAGES`. Every panel streams on its own, so a slow or failing source blanks only its panel. A sidebar link shows a spinner while its page loads (`useLinkStatus`). With reduced motion on, animations run once instead of looping.
 
@@ -165,7 +401,7 @@ The look follows the open-source Loopo dashboard design system by Ingot UI (MIT)
 - **Safety breakdown** (`SafetyBreakdown`): one row per part of the score, with a square that fills from the bottom to the part's score in ordered-dither cells (`ScoreFill`, once, as it scrolls into view), the part's weight, and the figure behind it in plain words.
 - **Shared controls** live in `src/components/ui/`: `LinkSelect`, `SearchSelect`, `AmountSelect`, `useClothDrop`, the button styles, `DitherGround` (the moving dot field behind the address form of Token check, Holdings and Loans) and `animationLoop.ts`. Charts are in `src/components/charts/`.
 
-## Data flow
+### Data flow
 
 Each page reads its sources on the server; the browser receives rendered pages only.
 
@@ -198,7 +434,7 @@ flowchart LR
   T --> EVM[EVM and Tron RPCs]
 ```
 
-### Issuer powers on other chains
+#### Issuer powers on other chains
 
 `src/server/tokenPowers/evm.ts` reads a stablecoin's contract on each Ethereum-style chain listed in `EVM_RPC_URLS` (`src/server/config.ts`), including Tron through TronGrid's Ethereum-compatible endpoint.
 
@@ -217,54 +453,6 @@ flowchart LR
 - Proxies are followed through the EIP-1967, ZeppelinOS and EIP-1822 slots, beacons, an `implementation()` call (TrueUSD) and EIP-1167 minimal proxies. Paxos USDG keeps its functions behind a `getFacet(bytes4)` registry.
 - Calls go out in batches of at most 10, because X Layer and HyperEVM reject bigger ones; Tron sends spaced single calls to stay under TronGrid's limit.
 - On a stablecoin's page, a chain without an endpoint (TON, Aptos, Stellar, zkSync Era, …) reads "Not checked on this chain" (`"unreadable-chain"`), and an address that holds no contract reads "No contract at this address" (`"no-contract"`).
-
-## How CoinGecko API is used
-
-| Data | Endpoint |
-|---|---|
-| Wallet balances | `/onchain/wallets/{address}/balances` |
-| Wallet profit and loss | `/onchain/wallets/{address}/pnl?networks=solana&per_page=300` |
-| Prices | `/simple/price` |
-| Price range and sell depth across venues | `/coins/{id}/tickers?depth=true` |
-| 30-day stablecoin history | `/coins/{id}/market_chart` |
-| Stablecoin list, well-known symbols | `/coins/markets` |
-| Contract address on every chain, Solana mints for LP pairs | `/coins/list?include_platform=true` |
-| Pools of a pair | `/onchain/search/pools`, `/onchain/networks/solana/tokens/{mint}/pools` |
-| Pool volume and price history | `/onchain/networks/solana/pools/{pool}/ohlcv/day` |
-| Perpetual funding, basis, open interest | `/derivatives?coin_ids=&contract_type=perpetual` |
-| Market cap, dominance, Fear & Greed | `/global`, `/global/fear_and_greed_chart` |
-| Trending coins | `/search/trending` |
-| Solana gainers and losers | `/coins/megafilter?category=solana-ecosystem` |
-| Sectors | `/coins/categories` |
-| Solana news | `/news?coin_id=solana&type=news` |
-| Trending and new Solana pools | `/onchain/networks/solana/trending_pools?duration=24h`, `/onchain/networks/solana/new_pools`, both with `include=base_token,quote_token,dex` |
-| Companies holding SOL | `/companies/public_treasury/solana` |
-| Platform TVL, market cap ÷ TVL, warning notices | `/coins/{id}` (`market_data.total_value_locked`, `mcap_to_tvl_ratio`, `public_notice`, `additional_notices`) |
-| Prices that turn lending amounts into dollars | `/simple/price` |
-| Liquid staking tokens, yield-bearing dollars | `/coins/markets?category=liquid-staked-sol`, `/coins/markets?category=yield-bearing-stablecoins` |
-| Dollar stablecoins, to class pools as dollar exposure | `/coins/markets?category=usd-stablecoin` |
-| Liquid staking yield | `/onchain/networks/solana/tokens/{mint}/pools`, then `/onchain/networks/solana/pools/{pool}/ohlcv/day?currency=token` over 90 days |
-| Yield-bearing dollar yield, price stability | `/coins/{id}/market_chart?interval=daily` over 90 days, in USD or SOL |
-| Grow's price histories | Liquid staking tokens: `/onchain/networks/solana/pools/{pool}/ohlcv/day?currency=token&before_timestamp=` from the token's largest SOL pool, read back 180 days per request for two years. Yield-bearing dollars: `/coins/{id}/market_chart?days=max&interval=daily` in USD. CoinGecko's daily price in SOL is not used, because it jumps by up to 25% in a day for staking tokens. |
-| How long a token has traded | `/coins/{id}/market_chart?days=max` (its first point) |
-| Market cap, price and exit liquidity of held tokens | `/onchain/networks/solana/tokens/multi/{mints}?include=top_pools&include_composition=true` |
-| Size on Solana of staking tokens, yield-bearing dollars and stablecoins | `/onchain/networks/solana/tokens/multi/{mints}` (`normalized_total_supply` × `price_usd`; it matches the RPC's `getTokenSupply`, while `market_cap_usd` counts every chain) |
-| Holder count; Token check's GeckoTerminal score, holder shares, honeypot check, launchpad and launch wallet | `/onchain/networks/solana/tokens/{mint}/info` |
-| Token check's largest holders and holder history | `/onchain/networks/solana/tokens/{mint}/top_holders?holders=10`, `/onchain/networks/solana/tokens/{mint}/holders_chart?days=30` (both beta) |
-| Token check's 30-day price | `/onchain/networks/solana/tokens/{mint}/ohlcv/day?currency=usd&limit=31` |
-| Token check's large trades | `/onchain/networks/solana/tokens/{mint}/trades?trading_period=7d&trade_volume_in_usd_greater_than=` (at most 300; without the size floor they cover only minutes of a busy token) |
-| Token check's buys and sells | The `transactions` counts on `/onchain/networks/solana/tokens/{mint}/pools`, the same request its exit liquidity uses. A pool counts from its base token's side, so where the token is the quote token its buys and sells are swapped. |
-| Token check's all-time high and low, share of supply trading | `/coins/{id}` (`ath`, `atl`, `market_cap_fdv_ratio`) |
-| Events on a token or platform | `/insights?coin_id=` |
-| Open interest trend | `/derivatives/underlyings?coin_ids=` (`open_interest_change_percentage_1h`, `_24h`, `price_change_percentage_24h`) |
-| Wallet swaps and transfers | `/onchain/networks/solana/wallets/{address}/trades`, `/transfers`, with `from` and `to` 30 days apart. CoinGecko rejects a `to` even seconds past its own clock, so the window ends a minute ago. |
-| Which tokens are dollars or SOL | `/coins/markets?category=usd-stablecoin`, `yield-bearing-stablecoins`, `liquid-staked-sol` |
-| Which tokens are BTC | `/simple/price` within 2% of bitcoin, since Wormhole WBTC is in no BTC category |
-| Pools ranked by fee APR | `/onchain/pools/megafilter?checks=on_coingecko&include=base_token,quote_token`, then 7 daily candles per pool |
-
-Lending rates come from the platforms, since CoinGecko has none: Kamino `api.kamino.finance` (`/v2/kamino-market`, `/reserves/batch/stats?market=`), Jupiter Lend `api.jup.ag/lend/v1` (`/earn/tokens`, `/borrow/vaults`; the vault list is shared with Loans and Holdings, which add `/borrow/positions?users=`), Save `api.save.finance/v1` (`/markets/configs`, `/reserves?ids=`) and Project 0 `ai.0.xyz/v1/banks?venue=P0`. Kamino's curated vaults come from `/kvaults/vaults?type=live` and `/kvaults/vaults/metrics?pubkeys=`. None needs a key.
-
-Every card and panel has an info button that explains what it shows and how its numbers are worked out. The sidebar carries the "Data powered by CoinGecko" credit with CoinGecko's official symbol, linked as CoinGecko's attribution guide asks; `public/brand/coingecko-symbol.svg` comes unchanged from CoinGecko's Brand Kit. Token mints, contract addresses, pool addresses and loan accounts can be copied with a copy icon.
 
 ### Yield finder
 
@@ -320,15 +508,7 @@ flowchart LR
 - No Earn Pool APY or borrow rate is shown: Hylo's own figures assume 182 epochs a year while Solana now runs about 340, and harvesting stops while the protocol is paused.
 - hyUSD's 0.1%/0.3% fees in the Hylo account are a legacy V1 field the program no longer reads, so they are not shown.
 
-## How Solana is used
-
-- Holdings and loans are read for a Solana wallet.
-- Freeze, mint, pause and permanent delegate (take back) authorities are read from each token's mint account, including Token-2022 extensions. They feed the stablecoin issuer matrix, the wallet's freezable count and the controls part of the yield finder's safety score.
-- LP fee rates and protocol cuts are read from each pool account (Orca Whirlpool and legacy, Raydium CLMM, CPMM and AMM v4, Meteora DLMM, DAMM v1 and v2), with Raydium's fee config read from a second account. They set the fee APR of every pool in the LP planner and the yield finder.
-- Hylo's state is decoded from its program accounts in three rounds of `getMultipleAccounts` (`src/server/hylo/state.ts`): the exchange, token mints, pool config and collateral registry; then each collateral pair, its mint and leveraged token, and the LST headers; then the collateral vaults, the LST stake pools and the Earn Pool's hyUSD account. This gives collateral ratios, leveraged-token backing and the protocol pause that caps every Hylo-minted token's score.
-- Lending, vault, fixed-yield and JLP figures come from the Solana programs' own public APIs (Kamino, Jupiter Lend, Save, Project 0, Exponent, Jupiter Perps), and every position is matched to its Solana mint.
-
-## Points that cause confusion
+### Points that cause confusion
 
 - **Table rows keep to two lines and 64px.** Cell text never wraps (`white-space: nowrap`); a cell holds a figure and at most one short line under it, and longer detail goes in a hover title or the option's page. That keeps each table's scroll height at eight and a half rows. A table wider than its card scrolls sideways inside it, and at 960px and below its first column stays pinned. A wallet's token count ends in "+" when it reaches the 500 holdings read.
 - **Health factor uses the lending protocol's own prices**, because those decide liquidation. Most Jupiter Lend vaults price the collateral straight in the borrowed token (JLP in USDC, INF in SOL through its stake pool), so a move in the borrowed token's own price, such as a USDC depeg, does not change its health factor. Kamino uses market prices. `debtHasPriceFeed` carries this.
@@ -368,6 +548,14 @@ flowchart LR
 - **The request limit is counted per server instance**, so several instances each allow the full 60 checks a minute. A visitor is told apart by the last address in `x-forwarded-for`, the one the nearest proxy added, because earlier ones can be written by the visitor. That assumes exactly one trusted proxy in front of the app; behind two, every visitor would share the inner proxy's address and its limit.
 - **Saved choices live in `localStorage`** (theme, learning preferences, the last visit), read and written through `src/lib/storage.ts`. Where the visitor blocks site data, reading gives nothing and writing is skipped, so the pages still work and the choice is simply not kept.
 
-## License
+<img src="docs/divider.svg" width="100%" alt="">
 
-Solwise is released under the MIT License; see `LICENSE`. It includes work from Loopo by Ingot UI, Tabler Icons and Fabric Kit, all under MIT, whose notices are kept in `THIRD_PARTY_LICENSES.md` with notes on the fonts, the CoinGecko marks and the npm packages. Market data comes from the CoinGecko API under CoinGecko's terms and is credited wherever it is shown.
+## <img src="docs/icons/license.svg" width="20" height="20"> Disclaimer and license
+
+For research and education only. Solwise is not investment, financial or legal advice, and its safety scores do not cover smart contract, oracle or curator risk.
+
+- **Built with AI assistance.** The code and documentation were written with Claude Code, directed and reviewed by the author.
+- **Libraries** (versions locked in `pnpm-lock.yaml`): Next.js, React, Base UI, `@solana/kit`, Lenis, undici, TypeScript and ESLint; the Plus Jakarta Sans and Sora fonts (Google Fonts through `next/font`, SIL Open Font License 1.1), with Plus Jakarta Sans also embedded in the README banner. Work from Loopo by Ingot UI, Tabler Icons and Fabric Kit, all MIT, keeps its notices in [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md), with notes on the fonts, the CoinGecko marks and the npm packages. Section icons in this README are Tabler Icons.
+- **Data.** Market and onchain data from the CoinGecko API, credited wherever it is shown as CoinGecko's attribution guide asks; lending, vault, fixed-yield and perps data from each platform's public API; Solana accounts read over RPC. CoinGecko's name and logo are its trademarks and do not mean CoinGecko endorses Solwise.
+
+Released under the **MIT License**; see [LICENSE](LICENSE).
