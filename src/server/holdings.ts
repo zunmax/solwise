@@ -46,23 +46,26 @@ export type Holding = {
   powers: TokenPowers | null;
 };
 
-/** `capped` is true when every page came back full, so the wallet may hold more than was read. */
+/**
+ * `capped` is true when every page came back full, so the wallet may hold more than was read. A page of a large wallet
+ * takes CoinGecko up to about 12 seconds, so all pages are asked for at once; past the last token a page is empty. */
 async function getBalances(wallet: string): Promise<{ balances: Balance[]; capped: boolean }> {
   "use cache";
   cacheLife("wallet");
 
-  const balances: Balance[] = [];
-  let capped = false;
-  for (let page = 1; page <= MAX_BALANCE_PAGES; page++) {
-    const { data } = await coingecko<{ data: { attributes: { balances: Balance[] } } }>(
-      `/onchain/wallets/${wallet}/balances`,
-      { networks: "solana", per_page: BALANCES_PER_PAGE, page },
-    );
-    balances.push(...data.attributes.balances);
-    if (data.attributes.balances.length < BALANCES_PER_PAGE) break;
-    capped = page === MAX_BALANCE_PAGES;
-  }
-  return { balances: balances.filter((balance) => Number(balance.balance) > 0), capped };
+  const pages = await Promise.all(
+    Array.from({ length: MAX_BALANCE_PAGES }, (_, index) =>
+      coingecko<{ data: { attributes: { balances: Balance[] } } }>(`/onchain/wallets/${wallet}/balances`, {
+        networks: "solana",
+        per_page: BALANCES_PER_PAGE,
+        page: index + 1,
+      }).then(({ data }) => data.attributes.balances),
+    ),
+  );
+  return {
+    balances: pages.flat().filter((balance) => Number(balance.balance) > 0),
+    capped: pages[MAX_BALANCE_PAGES - 1].length === BALANCES_PER_PAGE,
+  };
 }
 
 /** Whether the wallet holds more tokens than the ones read, all worth less than the smallest shown. */

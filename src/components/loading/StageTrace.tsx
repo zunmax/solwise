@@ -1,7 +1,7 @@
 "use client";
 
 import { Popover } from "@base-ui/react/popover";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/icons/Icon";
 import { useStages, type Stage } from "./Stages";
 import { StatusMark, type MarkState } from "./StatusMark";
@@ -29,6 +29,26 @@ function creditLine(stages: Stage[]): string {
 const seconds = (value: number) => `${value.toFixed(1)}s`;
 
 /**
+ * The time since loading began, written straight into its text every 100 ms. A React update that often would keep
+ * interrupting React's idle-priority hydration of large streamed blocks, so their loads would never report done. */
+function RunningSeconds({ startedAt }: { startedAt: number }) {
+  const text = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    /** Held here because React empties the ref on unmount before this effect's cleanup stops the timer. */
+    const element = text.current!;
+    const tick = () => {
+      element.textContent = ` · ${seconds(Math.max(0, (performance.now() - startedAt) / 1000))}`;
+    };
+    tick();
+    const timer = setInterval(tick, 100);
+    return () => clearInterval(timer);
+  }, [startedAt]);
+
+  return <span ref={text} />;
+}
+
+/**
  * Below this, a load arrived with the page itself, as after a link inside the app, where the wait happened before the
  * page appeared; a time of 0.0s would be misleading, so none is shown. */
 const ARRIVED_WITH_PAGE_SECONDS = 0.1;
@@ -41,8 +61,6 @@ export function StageTrace() {
   const context = useStages();
   const [open, setOpen] = useState(false);
   const [openedForFailures, setOpenedForFailures] = useState("");
-  /** Null until mounted, so the server and the first browser render show the same text. */
-  const [now, setNow] = useState<number | null>(null);
 
   const stages = context?.stages ?? [];
   const outcomes = context?.outcomes ?? {};
@@ -57,12 +75,6 @@ export function StageTrace() {
     setOpen(true);
   }
 
-  useEffect(() => {
-    if (!loading) return;
-    const timer = setInterval(() => setNow(performance.now()), 100);
-    return () => clearInterval(timer);
-  }, [loading]);
-
   if (!context || !stages.length) return null;
   const { seconds: times, startedAt, retry, retrying } = context;
   const current = stages.find((stage) => !outcomes[stage.id]);
@@ -70,24 +82,26 @@ export function StageTrace() {
   const state: MarkState = loading ? "run" : failed.length ? "failed" : "done";
   const count = `${stages.length} ${stages.length === 1 ? "source" : "sources"}`;
   const summary = loading
-    ? `Loading ${count}${now === null ? "" : ` · ${seconds(Math.max(0, (now - startedAt) / 1000))}`}`
+    ? `Loading ${count}`
     : failed.length
       ? `${failed.length} of ${count} unavailable`
       : total < ARRIVED_WITH_PAGE_SECONDS
         ? `Loaded · ${count}`
         : `Loaded in ${seconds(total)} · ${count}`;
-  const announcement = loading ? `Loading ${count}` : summary;
 
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
       <Popover.Trigger className={`${styles.line} ${styles[state]}`}>
         <StatusMark state={state} />
-        <span className={`${styles.summary} tabular`}>{summary}</span>
+        <span className={`${styles.summary} tabular`}>
+          {summary}
+          {loading && <RunningSeconds startedAt={startedAt} />}
+        </span>
         <Icon name="ChevronDown" size={14} className={styles.chevron} />
       </Popover.Trigger>
       {/* Screen readers hear the start and the outcome, not every tick of the timer. */}
       <span className={styles.hidden} role="status">
-        {announcement}
+        {summary}
       </span>
       <Popover.Portal>
         <Popover.Positioner className={styles.positioner} side="bottom" align="end" sideOffset={6}>
