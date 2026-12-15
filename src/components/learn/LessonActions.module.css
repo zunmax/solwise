@@ -1,71 +1,92 @@
-.actions {
+/**
+ * The lesson's last tile: a dark green band with the way back to the topic on the left and the next lesson on the
+ * right. It stays dark green in both themes, so its text colours are fixed instead of following the theme. */
+.foot {
+  --foot-text: #f1f9ea;
   display: flex;
   flex-wrap: wrap;
-  align-items: stretch;
-  gap: 10px;
-  padding-top: 18px;
-  border-top: 1px solid var(--line);
-}
-
-.mark {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 52px;
-  padding: 0 16px;
-  border: 0;
-  border-radius: 12px;
-  background: transparent;
-  box-shadow: inset 0 0 0 1.5px var(--line-strong);
-  color: var(--text);
-  font: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition:
-    box-shadow 150ms ease,
-    color 150ms ease;
-}
-
-.marked {
-  box-shadow: inset 0 0 0 1.5px var(--brand);
-  color: var(--brand-strong);
-}
-
-.next {
-  display: flex;
-  flex: 1;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  min-width: 220px;
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--brand-ink);
+  color: var(--foot-text);
+}
+
+@media (prefers-color-scheme: dark) {
+  .foot {
+    background: var(--brand-soft);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 18px;
+  border-radius: var(--radius-pill);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--foot-text) 45%, transparent);
+  font-size: 14.5px;
+  font-weight: 700;
+  transition: background-color 150ms ease;
+}
+
+.back:hover {
+  background: color-mix(in srgb, var(--foot-text) 10%, transparent);
+}
+
+/** A raised pill: its darker bottom edge shrinks on press, so the button seems to push down. */
+.next {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
   min-height: 52px;
-  padding: 8px 16px;
-  border-radius: 12px;
+  padding: 6px 18px 6px 20px;
+  border-bottom: 4px solid color-mix(in srgb, var(--brand) 70%, #000000 30%);
+  border-radius: var(--radius-pill);
   background: var(--brand);
-  box-shadow: 0 4px 0 color-mix(in srgb, var(--brand) 62%, #000000 38%);
   color: var(--brand-ink);
   font-weight: 700;
   transition:
-    transform 120ms ease,
-    box-shadow 120ms ease;
+    transform 150ms ease-out,
+    border-bottom-width 150ms ease-out;
 }
 
 .next:active {
+  border-bottom-width: 1px;
   transform: translateY(3px);
-  box-shadow: 0 1px 0 color-mix(in srgb, var(--brand) 62%, #000000 38%);
 }
 
 .nextText {
   display: flex;
   flex-direction: column;
   min-width: 0;
+  line-height: 1.25;
 }
 
 .nextLabel {
-  font-size: 11.5px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   opacity: 0.75;
+}
+
+/** On a phone the two buttons stack, each across the full width, with the next lesson last. */
+@media (max-width: 600px) {
+  .back,
+  .next {
+    width: 100%;
+  }
+
+  .back {
+    justify-content: center;
+  }
+
+  .next {
+    justify-content: space-between;
+  }
 }

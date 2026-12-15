@@ -4,15 +4,25 @@
   gap: 12px;
 }
 
+/** The questions sit side by side while each has 340px, and stack below that; each is as tall as its own content. */
+.questions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  align-items: start;
+  gap: 12px;
+}
+
+/** A soft panel instead of a bordered card, since the quiz already sits in its lesson's tile. */
 .card {
   display: flex;
   flex-direction: column;
   gap: 10px;
   min-width: 0;
+  margin: 0;
   padding: 16px;
-  border: 1px solid var(--line);
+  border: 0;
   border-radius: var(--radius-lg);
-  background: var(--card);
+  background: var(--sunken);
 }
 
 .question {
@@ -120,13 +130,15 @@
   color: var(--good);
 }
 
-/** Holds two lines before an answer, so choosing does not push the page down. */
-/** Holds three lines, the length of most explanations on a small phone, so the page does not move on an answer. */
+/** Empty until an answer is picked, so an unanswered question stays compact; the explanation then appears in place. */
 .feedback {
-  min-height: 63px;
   color: var(--body);
   font-size: 14px;
   line-height: 1.5;
+}
+
+.feedback:empty {
+  display: none;
 }
 
 .yes {

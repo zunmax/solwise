@@ -29,7 +29,7 @@ export const POOLS: Topic = {
           say: "You add both tokens, the same dollar value of each.",
           picture: { kind: "pair", left: { icon: "MoneybagBulk", label: "$5,000 SOL" }, link: "and", right: { icon: "CurrencyDollarBulk", label: "$5,000 USDC" } },
         },
-        { say: "Now you own a slice of the pool, and earn that slice of every fee.", picture: { kind: "slice", main: "The pool", cut: "Your share" } },
+        { say: "Now you're a liquidity provider, or LP. You own a slice of the pool and earn that slice of the fees paid to LPs.", picture: { kind: "slice", main: "The pool", cut: "Your share" } },
         { say: "Solwise skips pools under $50k and matches tokens by address, never by name.", picture: { kind: "symbol", icon: "ShieldBulk", label: "No copycat pools", tone: "good" } },
       ],
       playground: { kind: "poolShare", focus: "share" },
@@ -48,7 +48,7 @@ export const POOLS: Topic = {
         },
       ],
       practice: {
-        question: "You add $10,000 to a pool that holds $2M. What percent of the pool is yours?",
+        question: "You add $10,000, and the pool now holds $2M in total. What percent of the pool is yours?",
         answer: { kind: "number", value: 0.5, unit: "%" },
         hints: ["Your share is your deposit divided by the whole pool.", "$10,000 ÷ $2,000,000 = 0.005.", "0.005 as a percent is 0.5%."],
         solution: "$10,000 ÷ $2M = 0.5% of the pool.",
@@ -70,7 +70,7 @@ export const POOLS: Topic = {
         },
         { say: "Most of the fee goes to the people in the pool. The platform may keep the rest.", picture: { kind: "slice", main: "To LPs", cut: "Platform" } },
         {
-          say: "Busy pools collect more. A cheap pool with lots of trading can pay more.",
+          say: "Busy pools collect more. A pool with a lower fee but lots of trading can pay more.",
           picture: {
             kind: "bars",
             items: [
@@ -86,7 +86,7 @@ export const POOLS: Topic = {
         { question: "A pool charges 0.25%. What's the fee on a $2,000 swap?", options: ["$5", "$0.50", "$25"], answer: 0, why: "0.25% of $2,000 is $5." },
         {
           question: "Which pool can pay you more?",
-          options: ["A cheap pool nobody uses", "A cheap pool with lots of trading", "They always pay the same"],
+          options: ["A low-fee pool nobody uses", "A low-fee pool with lots of trading", "They always pay the same"],
           answer: 1,
           why: "Earnings come from fees on trades, so a busy pool can pay more even with a lower fee.",
         },
@@ -166,7 +166,7 @@ export const POOLS: Topic = {
         { say: "Inside the fence, your money does more trading and earns more fees.", picture: { kind: "symbol", icon: "TrendingUpBulk", label: "More fees inside", tone: "good" } },
         { say: "When the price jumps outside, you earn nothing at all.", picture: { kind: "range", inside: false, caption: "Outside: no fees" } },
         {
-          say: "And you're left holding only the token that did worse.",
+          say: "If SOL falls below your range, you hold only SOL. If it rises above, you hold only USDC.",
           picture: {
             kind: "bars",
             items: [
@@ -176,7 +176,7 @@ export const POOLS: Topic = {
           },
         },
         {
-          say: "A narrow fence earns more, but the price leaves it more often.",
+          say: "A narrow fence earns more, but the price leaves it sooner and a move costs you more.",
           picture: {
             kind: "bars",
             items: [
@@ -214,22 +214,22 @@ export const POOLS: Topic = {
       id: "planner",
       title: "Reading the LP planner",
       minutes: 4,
-      summary: "The Net column is fees earned minus impermanent loss over the last 30 days; positive means the pool beat holding.",
+      summary: "The Net column is fees earned minus impermanent loss over the period you pick; positive means the pool beat holding.",
       panels: [
         { say: "The LP planner asks one question: would this pool have beaten just holding?", picture: { kind: "symbol", icon: "ArrowsExchangeBulk", label: "Pool or hold?" } },
-        { say: "First it adds up the fees your deposit would have earned in 30 days.", picture: { kind: "coins", from: "$10,000", to: "+$130 fees", note: "30 days" } },
+        { say: "First it adds up the fees your deposit would have earned, here over 30 days.", picture: { kind: "coins", from: "$10,000", to: "+$130 fees", note: "30 days" } },
         {
           say: "Then it takes away the loss from prices moving apart.",
           picture: {
             kind: "bars",
             items: [
               { label: "Fees earned", share: 1, value: "+$130", tone: "good" },
-              { label: "Price-move loss", share: 0.2, value: "−$25", tone: "bad" },
+              { label: "Impermanent loss", share: 0.2, value: "−$25", tone: "bad" },
             ],
           },
         },
         { say: "What's left is Net. Positive means the pool beat holding.", picture: { kind: "symbol", icon: "Check", label: "Net +$105", tone: "good" } },
-        { say: "It looks at the last 30 days. Next month can be different.", picture: { kind: "symbol", icon: "Clock", label: "Past, not future" } },
+        { say: "It looks back 30, 90 or 180 days, whichever you pick. The future can be different.", picture: { kind: "symbol", icon: "Clock", label: "Past, not future" } },
       ],
       playground: { kind: "priceMove", withFees: true },
       quiz: [
@@ -241,7 +241,7 @@ export const POOLS: Topic = {
         },
         {
           question: "In range shows 5 of 30 days. What does that mean?",
-          options: ["The pool earned on only 5 days", "It earned every day"],
+          options: ["Your position earned fees on only 5 days", "It earned every day"],
           answer: 0,
           why: "A concentrated pool earns only on days the price ends inside your range.",
         },

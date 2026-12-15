@@ -14,7 +14,7 @@ export const TERMS = {
   },
   safety: {
     label: "Safety score",
-    short: "Solwise's own score, out of 100%, for the token you end up holding. Higher is safer.",
+    short: "Solwise's own score, from 0 to 100%, for the token you end up holding. Higher is safer.",
     example: "It does not cover bugs or hacks in the platform itself.",
     lesson: "earn/safety",
   },
@@ -46,11 +46,11 @@ export const TERMS = {
     label: "TVL",
     short: "Total value locked: all the money people have deposited in a platform.",
     example: "A platform with $1B locked has more at stake than one with $10M.",
-    lesson: "earn/safety",
+    lesson: "earn/exit",
   },
   marketCap: {
     label: "Market cap",
-    short: "A coin's price times how many of its coins exist.",
+    short: "A coin's price times how many of its coins are in circulation.",
     example: "1 million coins at $2 each make a $2M market cap.",
     lesson: "market/market-cap",
   },
@@ -74,13 +74,13 @@ export const TERMS = {
   },
   inRange: {
     label: "In range",
-    short: "The days the price stayed inside your chosen range. A concentrated pool earns only on those days.",
+    short: "The days the price closed inside your chosen range. A concentrated pool earns only on those days.",
     example: "In range 20 of 30 days: it earned on 20 days and paid nothing on 10.",
     lesson: "pools/ranges",
   },
   feesEarned: {
     label: "Fees earned",
-    short: "What your deposit would have earned from swap fees over the last 30 days.",
+    short: "What your deposit would have earned from swap fees over the period you picked.",
     example: "It is counted before impermanent loss.",
     lesson: "pools/planner",
   },
@@ -135,8 +135,14 @@ export const TERMS = {
   maxLtv: {
     label: "Max LTV",
     short: "The most you can borrow against a token, as a share of its value.",
-    example: "At a 75% max LTV, $1,000 of a token lets you borrow up to $750.",
+    example: "At a 70% max LTV, $1,000 of a token lets you borrow up to $700.",
     lesson: "borrow/collateral",
+  },
+  liquidationLimit: {
+    label: "Liquidation limit",
+    short: "The share of your collateral the lender counts when deciding on liquidation. It is a little higher than the max LTV.",
+    example: "At a 75% liquidation limit, $10,000 of SOL counts as $7,500 against your debt.",
+    lesson: "borrow/health",
   },
   health: {
     label: "Health",
@@ -146,8 +152,8 @@ export const TERMS = {
   },
   liquidation: {
     label: "Liquidation",
-    short: "The lender sells part of your collateral to repay your loan, because health fell below 1.",
-    example: "Health at 0.95: part of your locked SOL can be sold.",
+    short: "A bot repays part of your debt and takes some of your collateral at a discount, because health fell below 1.",
+    example: "Health at 0.95: part of your locked SOL can be taken.",
     lesson: "borrow/liquidation",
   },
   fearGreed: {
@@ -189,7 +195,7 @@ export const TERMS = {
   idle: {
     label: "Idle money",
     short: "Stablecoins, SOL and BTC sitting in a wallet that earn nothing.",
-    example: "$1,000 of USDC earning 4% would pay about $40 a year.",
+    example: "$1,000 of idle USDC could earn about $40 a year in an option paying 4%.",
     lesson: "wallet/idle-money",
   },
 } satisfies Record<string, Term>;

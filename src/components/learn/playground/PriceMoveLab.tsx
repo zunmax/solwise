@@ -35,7 +35,7 @@ export function PriceMoveLab({ withFees }: { withFees: boolean }) {
           tone={withFees ? (net >= 0 ? "good" : "bad") : move === 0 ? "neutral" : "warn"}
           say={
             withFees
-              ? `Fees of ${formatUsd(fees)} minus a price-move loss of ${formatUsd(held - pool)}. ${net >= 0 ? "The pool beat holding." : "Holding would have been better."}`
+              ? `Fees of ${formatUsd(fees)} minus an impermanent loss of ${formatUsd(held - pool)}. ${net >= 0 ? "The pool beat holding." : "Holding would have been better."}`
               : move === 0
                 ? "No price move, so the pool and holding are worth the same."
                 : `Holding would be worth ${formatUsd(held)}, the pool ${formatUsd(pool)}. The pool is ${formatUsd(held - pool)} behind, before any fees.`

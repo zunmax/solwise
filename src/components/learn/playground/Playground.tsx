@@ -21,7 +21,7 @@ import { SpotLab } from "./SpotLab";
 export function Playground({ spec }: { spec: PlaygroundSpec }) {
   switch (spec.kind) {
     case "jar":
-      return <CoinJar coinValue={spec.coinValue} unit={spec.unit} rate={spec.rate} coins={spec.coins} />;
+      return <CoinJar action={spec.action} coinValue={spec.coinValue} unit={spec.unit} rate={spec.rate} coins={spec.coins} />;
     case "safety":
       return <SafetyLab />;
     case "riskLevel":

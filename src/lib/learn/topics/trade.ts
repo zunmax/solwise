@@ -11,14 +11,17 @@ export const TRADE: Topic = {
       minutes: 4,
       summary: "A perp is a bet on a coin's price going up or down, without owning the coin and with no end date.",
       panels: [
-        { say: "A perp is a bet on a price. You never own the coin itself.", picture: { kind: "symbol", icon: "CirclePercentageBulk", label: "A bet on price" } },
+        { say: "A perp is a bet on a price, with no end date. You never own the coin itself.", picture: { kind: "symbol", icon: "CirclePercentageBulk", label: "A bet on price" } },
         {
           say: "Think the price will rise? Go long. Think it will fall? Go short.",
           picture: { kind: "pair", left: { icon: "TrendingUpBulk", label: "Long", tone: "good" }, link: "or", right: { icon: "TrendingDownBulk", label: "Short", tone: "bad" } },
         },
         { say: "A $1,000 long gains about $100 if SOL rises 10%.", picture: { kind: "coins", from: "$1,000", to: "$1,100", note: "SOL +10%" } },
         { say: "If SOL falls 10% instead, the same long loses about $100.", picture: { kind: "coins", from: "$1,000", to: "$900", note: "SOL −10%", loss: true } },
-        { say: "Many traders borrow to bet bigger. That can wipe them out fast.", picture: { kind: "symbol", icon: "AlertTriangleBulk", label: "Borrowed bets", tone: "bad" } },
+        {
+          say: "Many traders use leverage: they bet more than they put in. With 10× leverage, a 10% move against them wipes out everything they put in.",
+          picture: { kind: "symbol", icon: "AlertTriangleBulk", label: "Borrowed bets", tone: "bad" },
+        },
       ],
       playground: { kind: "perp", mode: "pnl" },
       quiz: [
@@ -51,7 +54,7 @@ export const TRADE: Topic = {
           picture: { kind: "pair", left: { icon: "TrendingDownBulk", label: "Shorts" }, link: "pay", right: { icon: "TrendingUpBulk", label: "Longs" } },
         },
         {
-          say: "Venues charge every 1, 4 or 8 hours. Solwise turns them all into one 8-hour period.",
+          say: "Venues settle funding at different times, for example every 1, 4 or 8 hours. Solwise turns every rate into one 8-hour rate so you can compare them.",
           picture: {
             kind: "bars",
             items: [
@@ -61,13 +64,13 @@ export const TRADE: Topic = {
             ],
           },
         },
-        { say: "Negative funding means more traders are betting on a fall.", picture: { kind: "symbol", icon: "TrendingDownBulk", label: "Negative: shorts pay", tone: "bad" } },
+        { say: "Negative funding means shorts pay longs. It usually means betting on a fall is in demand.", picture: { kind: "symbol", icon: "TrendingDownBulk", label: "Negative: shorts pay", tone: "bad" } },
       ],
       playground: { kind: "perp", mode: "funding" },
       quiz: [
         { question: "Funding is positive. Who pays?", options: ["Longs pay shorts", "Shorts pay longs"], answer: 0, why: "Positive funding means longs pay shorts." },
         {
-          question: "A venue charges 0.01% every hour. What is that for 8 hours?",
+          question: "A venue settles 0.01% funding every hour. What is that for 8 hours?",
           options: ["0.08%", "0.01%", "0.8%"],
           answer: 0,
           why: "8 hourly payments of 0.01% make 0.08%.",
@@ -104,8 +107,11 @@ export const TRADE: Topic = {
           },
         },
         { say: "A positive basis means traders pay a little extra to be long.", picture: { kind: "symbol", icon: "TrendingUpBulk", label: "Eager longs", tone: "good" } },
-        { say: "A negative basis means the perp is cheaper, often because more traders are short.", picture: { kind: "symbol", icon: "TrendingDownBulk", label: "Cheaper perp", tone: "bad" } },
-        { say: "Contracts that hold 1,000 tokens, like 1000BONK, are left out of this check.", picture: { kind: "symbol", icon: "InfoCircle", label: "Same units only" } },
+        {
+          say: "A negative basis means the perp is cheaper, often because traders are rushing to bet on a fall.",
+          picture: { kind: "symbol", icon: "TrendingDownBulk", label: "Cheaper perp", tone: "bad" },
+        },
+        { say: "The Perps against spot card leaves out contracts priced for 1,000 tokens, like 1000BONK.", picture: { kind: "symbol", icon: "InfoCircle", label: "Same units only" } },
       ],
       playground: { kind: "perp", mode: "basis" },
       quiz: [
@@ -122,7 +128,10 @@ export const TRADE: Topic = {
         answer: { kind: "number", value: 2.5, unit: "%" },
         hints: ["Basis is the gap divided by the coin's price.", "The gap is $82 − $80 = $2.", "$2 ÷ $80 = 0.025. Turn that into a percent."],
         solution: "$2 ÷ $80 = +2.5%.",
-        nearMiss: [{ value: 2, message: "$2 is the gap in dollars. Divide it by $80 to get a percent." }],
+        nearMiss: [
+          { value: 2, message: "$2 is the gap in dollars. Divide it by $80 to get a percent." },
+          { value: 0.025, message: "That's the fraction. Multiply by 100 to get a percent." },
+        ],
       },
       section: { label: "Funding & basis", href: "/funding" },
       terms: ["basis", "funding"],
@@ -137,7 +146,7 @@ export const TRADE: Topic = {
           say: "Every open long has a short on the other side.",
           picture: { kind: "pair", left: { icon: "TrendingUpBulk", label: "Long" }, link: "matched", right: { icon: "TrendingDownBulk", label: "Short" } },
         },
-        { say: "Open interest adds up the value of all the bets still open.", picture: { kind: "symbol", icon: "ChartLineBulk", label: "All open bets" } },
+        { say: "Open interest adds up the value of all open longs. The shorts match them, so they aren't counted twice.", picture: { kind: "symbol", icon: "ChartLineBulk", label: "All open bets" } },
         {
           say: "New bets opened push it up. Bets closed bring it down.",
           picture: {
@@ -149,15 +158,15 @@ export const TRADE: Topic = {
           },
         },
         { say: "Price up and open interest up means new money is joining the move.", picture: { kind: "symbol", icon: "TrendingUpBulk", label: "New money", tone: "good" } },
-        { say: "A few venues report about half their real figure to Solwise, so compare with care.", picture: { kind: "symbol", icon: "InfoCircle", label: "Read with care" } },
+        { say: "In CoinGecko's data, a few venues show about half their own open interest, so compare venues with care.", picture: { kind: "symbol", icon: "InfoCircle", label: "Read with care" } },
       ],
       playground: { kind: "perp", mode: "openInterest" },
       quiz: [
         {
-          question: "Open interest goes from $2B to $2.4B. What happened?",
-          options: ["$400M of new bets were opened", "Prices doubled", "Bets were closed"],
+          question: "The price stays flat and open interest goes from $2B to $2.4B. What happened?",
+          options: ["$400M more in bets were opened than closed", "Prices doubled", "Bets were closed"],
           answer: 0,
-          why: "Open interest rose by $400M, so that much in new bets was opened.",
+          why: "With the price flat, a $400M rise means $400M more was opened than closed.",
         },
         {
           question: "Price rises but open interest falls. What is most likely?",

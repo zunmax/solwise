@@ -13,11 +13,11 @@ export const STABLECOINS: Topic = {
       panels: [
         { say: "A stablecoin is a token that tries to stay at one dollar.", picture: { kind: "symbol", icon: "CurrencyDollarBulk", label: "Aims for $1", tone: "good" } },
         {
-          say: "A company keeps real money behind every token it makes.",
+          say: "Most dollar stablecoins, like USDC, are backed by real money a company holds for every token.",
           picture: { kind: "pair", left: { icon: "CurrencyDollarBulk", label: "$1 paid in" }, link: "makes", right: { icon: "MoneybagBulk", label: "1 token" } },
         },
         {
-          say: "Hand the token back, and they give you the dollar back.",
+          say: "Big customers can hand tokens back to the company for dollars. Most people sell them near $1 on an exchange.",
           picture: { kind: "pair", left: { icon: "MoneybagBulk", label: "1 token" }, link: "returns", right: { icon: "CurrencyDollarBulk", label: "$1 back", tone: "good" } },
         },
         {
@@ -43,10 +43,10 @@ export const STABLECOINS: Topic = {
         },
       ],
       practice: {
-        question: "You swap $750 of SOL for USDC at $1 each. Then SOL falls 10%. What are your USDC worth?",
+        question: "You swap $750 of SOL for USDC at $1 each. Then SOL falls 10%. What is your USDC worth now?",
         answer: { kind: "number", value: 750, unit: "$" },
         hints: ["USDC aims to stay at $1 each.", "Your swap gave you 750 USDC.", "SOL's fall doesn't change what USDC is worth."],
-        solution: "750 USDC are still worth about $750.",
+        solution: "Your 750 USDC is still worth about $750.",
         nearMiss: [{ value: 675, message: "That would be true if you still held SOL. You swapped to USDC." }],
       },
       section: { label: "Stablecoins", href: "/stablecoins" },
@@ -56,7 +56,7 @@ export const STABLECOINS: Topic = {
       id: "depeg",
       title: "When a stablecoin depegs",
       minutes: 4,
-      summary: "A stablecoin that drifts away from its target price has depegged; how far, and for how long, matters.",
+      summary: "A stablecoin that drifts away from its target price has depegged; the further it drifts, the more it matters.",
       panels: [
         {
           say: "Depeg means a stablecoin drifts away from $1.",
@@ -69,7 +69,7 @@ export const STABLECOINS: Topic = {
           },
         },
         { say: "$0.998 is a normal wiggle. $0.96 means something is wrong.", picture: { kind: "symbol", icon: "AlertTriangleBulk", label: "$0.96 means trouble", tone: "bad" } },
-        { say: "People may doubt the money behind it, or can't cash out fast enough.", picture: { kind: "symbol", icon: "Clock", label: "Doubt and delays", tone: "warn" } },
+        { say: "It happens when people doubt the money behind it, or can't cash out fast enough.", picture: { kind: "symbol", icon: "Clock", label: "Doubt and delays", tone: "warn" } },
         {
           say: "Watch the gap between exchanges. A wide gap means some markets are stressed.",
           picture: {
@@ -106,7 +106,7 @@ export const STABLECOINS: Topic = {
       id: "issuer-powers",
       title: "Issuer powers",
       minutes: 4,
-      summary: "Many stablecoin issuers can freeze, take back, pause or mint tokens, even in your wallet.",
+      summary: "Many stablecoin issuers can mint new tokens, and can freeze, take back or pause tokens, even ones in your wallet.",
       panels: [
         { say: "The company behind a stablecoin can keep special powers.", picture: { kind: "symbol", icon: "CrownBulk", label: "Issuer powers" } },
         { say: "Freeze: your tokens can't move until they let them go.", picture: { kind: "symbol", icon: "LockBulk", label: "Freeze", tone: "warn" } },

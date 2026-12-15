@@ -3,7 +3,12 @@
 import { useState } from "react";
 import styles from "./Playground.module.css";
 
-type Props = { coinValue: number; unit: "$" | "SOL"; rate: number; coins: number };
+type Props = { action: "lend" | "stake"; coinValue: number; unit: "$" | "SOL"; rate: number; coins: number };
+
+const WORDS = {
+  lend: { title: "Lending jar", jar: "lending jar", verb: "Lend", past: "lent", doing: "lending" },
+  stake: { title: "Staking jar", jar: "staking jar", verb: "Stake", past: "staked", doing: "staking" },
+};
 
 const show = (value: number, unit: Props["unit"]) => {
   const amount = value.toLocaleString("en-US", { maximumFractionDigits: 2 });
@@ -11,20 +16,22 @@ const show = (value: number, unit: Props["unit"]) => {
 };
 
 /**
- * Lend coins by dropping them in a jar, then let a year pass: each lent coin earns the rate and the coins left in the
- * wallet earn nothing. */
-export function CoinJar({ coinValue, unit, rate, coins }: Props) {
+ * Lend or stake coins by dropping them in a jar, then let a year pass: each coin in the jar earns the rate and the
+ * coins left in the wallet earn nothing. */
+export function CoinJar({ action, coinValue, unit, rate, coins }: Props) {
   const [lent, setLent] = useState(0);
   const [year, setYear] = useState(false);
+  const words = WORDS[action];
   const extraPerCoin = (coinValue * rate) / 100;
-  const coinLabel = unit === "$" ? `$${coinValue}` : `${coinValue} SOL`;
+  const coinLabel = show(coinValue, unit);
+  /** The SOL unit is left off the small extra coin, where "+0.07 SOL" does not fit; the sentence below names it. */
   const extraLabel = unit === "$" ? `+$${extraPerCoin}` : `+${extraPerCoin}`;
   const lentValue = lent * coinValue;
 
   return (
     <div className={styles.spot}>
       <p className={styles.intro}>
-        Each coin is {coinLabel}. Drop some into the lending jar at {rate}% a year, then let a year pass.
+        Each coin is {coinLabel}. Drop some into the {words.jar} at {rate}% a year, then let a year pass.
       </p>
       <div className={styles.jarPlay}>
         <div className={styles.zone}>
@@ -39,7 +46,9 @@ export function CoinJar({ coinValue, unit, rate, coins }: Props) {
           </div>
         </div>
         <div className={styles.zone}>
-          <span className={styles.zoneTitle}>Lending jar, {rate}% a year</span>
+          <span className={styles.zoneTitle}>
+            {words.title}, {rate}% a year
+          </span>
           <span className={styles.zoneSum}>{year ? `${show(lentValue + lent * extraPerCoin, unit)} after a year` : show(lentValue, unit)}</span>
           <div className={styles.jar}>
             {Array.from({ length: lent }, (_, index) => (
@@ -58,7 +67,7 @@ export function CoinJar({ coinValue, unit, rate, coins }: Props) {
       </div>
       <div className={styles.actions}>
         <button type="button" className={styles.action} disabled={lent === coins || year} onClick={() => setLent((count) => Math.min(coins, count + 1))}>
-          Lend a coin
+          {words.verb} a coin
         </button>
         <button type="button" className={`${styles.action} ${styles.actionMain}`} disabled={!lent || year} onClick={() => setYear(true)}>
           Let a year pass
@@ -76,10 +85,10 @@ export function CoinJar({ coinValue, unit, rate, coins }: Props) {
       </div>
       <p className={styles.say} aria-live="polite">
         {year
-          ? `Every ${coinLabel} coin earned ${extraLabel.slice(1)} extra. You lent ${show(lentValue, unit)} and now have ${show(lentValue + lent * extraPerCoin, unit)}. That extra ${show(lent * extraPerCoin, unit)} is your yield. The coins left in your wallet earned nothing.`
+          ? `Every ${coinLabel} coin earned ${show(extraPerCoin, unit)} extra. You ${words.past} ${show(lentValue, unit)} and now have ${show(lentValue + lent * extraPerCoin, unit)}. That extra ${show(lent * extraPerCoin, unit)} is your yield. The coins left in your wallet earned nothing.`
           : lent
-            ? `You're lending ${show(lentValue, unit)}. Let a year pass to see what it earns.`
-            : "Start by lending a coin or two."}
+            ? `You're ${words.doing} ${show(lentValue, unit)}. Let a year pass to see what it earns.`
+            : `Start by ${words.doing} a coin or two.`}
       </p>
     </div>
   );

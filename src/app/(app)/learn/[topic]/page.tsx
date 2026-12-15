@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { LessonPath } from "@/components/learn/LessonPath";
+import { BackLink } from "@/components/learn/BackLink";
+import { TopicLessons } from "@/components/learn/TopicLessons";
 import { BlockSkeleton } from "@/components/loading/Skeletons";
-import { TOPIC_ICON } from "@/components/learn/topicIcons";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { TOPICS, findTopic, lessonKey } from "@/lib/learn/lessons";
 import styles from "../learn.module.css";
@@ -29,10 +29,10 @@ async function TopicPath({ params }: Pick<PageProps<"/learn/[topic]">, "params">
   if (!topic) notFound();
   return (
     <>
+      <BackLink href="/learn" label="Learn" />
       <PageHeader title={topic.title} />
       <p className={styles.intro}>{topic.blurb}</p>
-      <LessonPath
-        icon={TOPIC_ICON[topic.id]}
+      <TopicLessons
         lessons={topic.lessons.map((lesson) => ({
           key: lessonKey(topic.id, lesson.id),
           href: `/learn/${topic.id}/${lesson.id}`,

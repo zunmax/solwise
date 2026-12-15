@@ -1,13 +1,21 @@
 "use client";
 
 import { useState } from "react";
-import { scoreSafety } from "@/lib/safety";
+import { scoreSafety, type SafetyPart } from "@/lib/safety";
 import type { Answer } from "@/server/tokenPowers/types";
 import { Compare, Lab, Readout, Segment, Slider, Toggle } from "./parts";
 
 const LIQUIDITY = [20_000, 100_000, 500_000, 2_000_000];
 const MARKET_CAP = [5e6, 50e6, 200e6, 1e9];
 const HOLDERS = [500, 3_000, 20_000, 100_000];
+/** The part names the safety lesson teaches, shorter than the Yield finder's own labels. */
+const PART_NAMES: Record<SafetyPart["key"], string> = {
+  stability: "Steady price",
+  exit: "Easy to sell",
+  size: "Size, age",
+  holders: "Holders",
+  controls: "Controls",
+};
 const money = (value: number) => (value >= 1e9 ? `$${value / 1e9}B` : value >= 1e6 ? `$${value / 1e6}M` : `$${value / 1e3}k`);
 
 /** Builds a token from its five parts and scores it with the Yield finder's own safety score. */
@@ -41,7 +49,7 @@ export function SafetyLab() {
       controls={
         <>
           <Toggle label="Moves with the market, like SOL" on={market} onChange={setMarket} />
-          {!market && <Slider label="Fell below its usual price by" value={gap} min={0} max={10} step={0.5} display={`${gap}%`} onChange={setGap} />}
+          {!market && <Slider label="Fell below its expected price by" value={gap} min={0} max={10} step={0.5} display={`${gap}%`} onChange={setGap} />}
           <Segment label="Money in its pools" options={LIQUIDITY.map((value) => ({ value, label: money(value) }))} value={liquidity} onChange={setLiquidity} />
           <Segment label="Market cap" options={MARKET_CAP.map((value) => ({ value, label: money(value) }))} value={cap} onChange={setCap} />
           <Segment
@@ -77,12 +85,12 @@ export function SafetyLab() {
               ? `${safety.cap}, so the score stops at 20%. A broken price can't be averaged away.`
               : market
                 ? "It moves with the market, so price stability is left out and the other parts count for more."
-                : `${safety.band.label}. Each part below is scored out of 100, then weighted by its points.`
+                : `${safety.band.label}. Each part is scored out of 100, then weighted by its points.`
           }
         >
           <Compare
             items={safety.parts.map((part) => ({
-              label: `${part.label.split(" ")[0]} (${part.weight})`,
+              label: `${PART_NAMES[part.key]} (${part.weight})`,
               value: part.score ?? 0,
               display: part.score === null ? "Left out" : String(Math.round(part.score)),
               tone: part.score === null ? "neutral" : part.score >= 70 ? "good" : part.score >= 40 ? "warn" : "bad",

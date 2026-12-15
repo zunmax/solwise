@@ -9,7 +9,9 @@ import { Compare, Lab, Readout, Slider } from "./parts";
 export function LendingPoolLab() {
   const [sizeM, setSizeM] = useState(50);
   const [lent, setLent] = useState(80);
-  const [yoursM, setYoursM] = useState(5);
+  const [wantedM, setWantedM] = useState(5);
+  /** Your deposit is part of the market, so it never exceeds it, even after the market shrinks. */
+  const yoursM = Math.min(wantedM, sizeM);
   const free = sizeM * 1e6 * (1 - lent / 100);
   const yours = yoursM * 1e6;
   const tight = isTightExit({ kind: "withdraw", availableUsd: free, utilization: lent, queuedUsd: 0 });
@@ -22,7 +24,7 @@ export function LendingPoolLab() {
         <>
           <Slider label="Money in the market" value={sizeM} min={10} max={200} step={5} display={`$${sizeM}M`} onChange={setSizeM} />
           <Slider label="Lent out to borrowers" value={lent} min={0} max={100} step={1} display={`${lent}%`} onChange={setLent} />
-          <Slider label="Your deposit" value={yoursM} min={1} max={50} step={1} display={`$${yoursM}M`} onChange={(value) => setYoursM(Math.min(value, sizeM))} />
+          <Slider label="Your deposit" value={yoursM} min={1} max={Math.min(50, sizeM)} step={1} display={`$${yoursM}M`} onChange={setWantedM} />
         </>
       }
       result={

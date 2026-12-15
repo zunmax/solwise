@@ -25,7 +25,7 @@ export const EARN: Topic = {
         { say: "That extra money, counted over one whole year, is called the yield.", picture: { kind: "coins", from: "$1,000", to: "$1,040", note: "1 year" } },
         { say: "It's written as a percent. 4% means $4 extra for every $100.", picture: { kind: "grid", count: 4, caption: "4 of every $100" } },
         {
-          say: "When lots of people want to borrow, the rate goes up. When few do, it goes down.",
+          say: "When lots of people want to borrow, the rate goes up. When few do, it goes down. Some rates add rewards on top, which can stop at any time.",
           picture: {
             kind: "bars",
             items: [
@@ -34,9 +34,12 @@ export const EARN: Topic = {
             ],
           },
         },
-        { say: "Yearly fees and the platform's cut are already taken out of the rate you see.", picture: { kind: "slice", main: "Your yield", cut: "Platform's cut" } },
+        {
+          say: "Yearly fees and the platform's cut are already taken out of the rate. Fees to put money in or take it out are not, so check the Fees column.",
+          picture: { kind: "slice", main: "Your yield", cut: "Platform's cut" },
+        },
       ],
-      playground: { kind: "jar", coinValue: 100, unit: "$", rate: 4, coins: 10 },
+      playground: { kind: "jar", action: "lend", coinValue: 100, unit: "$", rate: 4, coins: 10 },
       quiz: [
         {
           question: "You lend $1,000 at 4% a year. About how much do you have after a year?",
@@ -45,7 +48,7 @@ export const EARN: Topic = {
           why: "4% of $1,000 is $40, so you end with about $1,040.",
         },
         {
-          question: "A rate says 9% a year, and 5% of it is rewards. What can happen?",
+          question: "A rate says 9% a year: 4% from borrowers and 5% from rewards. What can happen?",
           options: ["The rewards stop, so you earn less", "It pays 9% forever", "Rewards make it risk-free"],
           answer: 0,
           why: "Rewards are extras the platform adds. They can end at any time, and their price can fall.",
@@ -71,7 +74,7 @@ export const EARN: Topic = {
       summary: "Solwise scores the token you end up holding, out of 100%, so a high rate never hides a weak token.",
       panels: [
         { say: "A big rate means little if the token you hold can break.", picture: { kind: "symbol", icon: "AlertTriangleBulk", label: "High rate, weak token?", tone: "warn" } },
-        { say: "So Solwise gives every option a safety score, out of 100%.", picture: { kind: "symbol", icon: "ShieldBulk", label: "Safety score", tone: "good" } },
+        { say: "So Solwise gives most options a safety score, from 0 to 100%.", picture: { kind: "symbol", icon: "ShieldBulk", label: "Safety score", tone: "good" } },
         {
           say: "It's like a report card with five subjects. Some count more than others.",
           picture: {
@@ -86,7 +89,7 @@ export const EARN: Topic = {
           },
         },
         {
-          say: "A steady token with lots of buyers scores high. A shaky one scores low.",
+          say: "A steady token that is easy to sell and widely held scores high. A shaky one scores low.",
           picture: {
             kind: "bars",
             items: [
@@ -95,7 +98,7 @@ export const EARN: Topic = {
             ],
           },
         },
-        { say: "If a token falls more than 5% below its usual price, its score stops at 20%.", picture: { kind: "symbol", icon: "LockBulk", label: "Capped at 20%", tone: "bad" } },
+        { say: "If a token falls more than 5% below its expected price, its score stops at 20%.", picture: { kind: "symbol", icon: "LockBulk", label: "Capped at 20%", tone: "bad" } },
         { say: "The score rates the token, not the app's code. It can't see bugs or hacks.", picture: { kind: "symbol", icon: "InfoCircle", label: "Not about bugs" } },
       ],
       playground: { kind: "safety" },
@@ -114,7 +117,7 @@ export const EARN: Topic = {
         },
       ],
       practice: {
-        question: "A token scores 100 on steady price, worth 30 points, and 0 on the other four parts. What is its score?",
+        question: "A made-up token scores 100 on steady price, worth 30 points, and 0 on the other four parts. What is its score?",
         answer: { kind: "number", value: 30, unit: "%" },
         hints: [
           "Each part's score is multiplied by its points.",
@@ -125,16 +128,16 @@ export const EARN: Topic = {
         nearMiss: [{ value: 100, message: "Only one of the five parts scored. The others pull it down." }],
       },
       section: { label: "Yield finder", href: "/earn" },
-      terms: ["safety", "tvl"],
+      terms: ["safety", "marketCap"],
     },
     {
       id: "risk-levels",
       title: "Safe, Balanced and Everything",
       minutes: 4,
-      summary: "Three filters decide which options the Yield finder shows; pick the one that matches the risk you accept.",
+      summary: "Three risk levels decide which options the Yield finder shows; pick the one that matches the risk you accept.",
       panels: [
         {
-          say: "The Yield finder has three filters. Each one lets in more options.",
+          say: "The Yield finder has three risk levels. Each one lets in more options.",
           picture: {
             kind: "bars",
             items: [
@@ -144,18 +147,24 @@ export const EARN: Topic = {
             ],
           },
         },
-        { say: `Safe is the strictest. Its rule: ${SAFE.rule}.`, picture: { kind: "symbol", icon: "ShieldBulk", label: "Safe", tone: "good" } },
-        { say: "Free to exit means you can take your money out without waiting in line.", picture: { kind: "symbol", icon: "ArrowsExchangeBulk", label: "Free to exit", tone: "good" } },
-        { say: `Balanced lets in a bit more. Its rule: ${BALANCED.rule}.`, picture: { kind: "symbol", icon: "CirclePercentageBulk", label: "Balanced", tone: "brand" } },
+        {
+          say: `Safe is the strictest. Its rule: ${SAFE.rule}. It also leaves out curated vaults, fixed-yield tokens and isolated markets, because the score can't see their main risk.`,
+          picture: { kind: "symbol", icon: "ShieldBulk", label: "Safe", tone: "good" },
+        },
+        {
+          say: "Free to exit means less than 95% is lent out, at least $1M can leave now, and no one is waiting in line.",
+          picture: { kind: "symbol", icon: "ArrowsExchangeBulk", label: "Free to exit", tone: "good" },
+        },
+        { say: `Balanced lets in a bit more. Its rule: ${BALANCED.rule}. Unscored means Solwise had too little data to score it.`, picture: { kind: "symbol", icon: "CirclePercentageBulk", label: "Balanced", tone: "brand" } },
         { say: "Everything shows all options, even ones with warnings. Read before you pick.", picture: { kind: "symbol", icon: "AlertTriangleBulk", label: "Everything", tone: "warn" } },
       ],
       playground: { kind: "riskLevel" },
       quiz: [
         {
-          question: "You can't afford to lose this money. Which filter fits?",
+          question: "You want the fewest risks. Which risk level fits?",
           options: ["Everything", "Safe", "Balanced"],
           answer: 1,
-          why: "Safe shows only options that pass Solwise's strictest rule.",
+          why: "Safe shows only options that pass Solwise's strictest rule. It still can't rule out bugs or hacks.",
         },
         {
           question: "A lending market is 98% lent out. Can it count as Safe?",
@@ -165,7 +174,7 @@ export const EARN: Topic = {
         },
       ],
       practice: {
-        question: "An option scores 80% and holds $4M. Which is the strictest filter that still shows it?",
+        question: "An option scores 80% and holds $4M. Which is the strictest risk level that still shows it?",
         answer: { kind: "choice", options: ["Safe", "Balanced", "Everything"], answer: 1 },
         hints: [
           "Safe needs a score of 75% or more and $10M or more in it.",
@@ -189,7 +198,7 @@ export const EARN: Topic = {
         },
         { say: "For helping, Solana pays you a little more SOL.", picture: { kind: "coins", from: "10 SOL", to: "10.7 SOL", note: "1 year at 7%" } },
         {
-          say: "Liquid staking hands you a token, like JitoSOL, that you can swap back any time.",
+          say: "Liquid staking hands you a token, like JitoSOL, that you can swap back for SOL any time, at about its value.",
           picture: { kind: "pair", left: { icon: "MoneybagBulk", label: "SOL" }, link: "swap", right: { icon: "ShieldBulk", label: "JitoSOL", tone: "good" } },
         },
         {
@@ -202,9 +211,9 @@ export const EARN: Topic = {
             ],
           },
         },
-        { say: "But you still hold SOL. If SOL's price falls, your dollars fall too.", picture: { kind: "coins", from: "$1,000", to: "$856", note: "SOL falls 20%", loss: true } },
+        { say: "But you still hold SOL. If SOL's price falls, your dollars fall too.", picture: { kind: "coins", from: "$1,000", to: "$800", note: "SOL falls 20%", loss: true } },
       ],
-      playground: { kind: "jar", coinValue: 1, unit: "SOL", rate: 7, coins: 10 },
+      playground: { kind: "jar", action: "stake", coinValue: 1, unit: "SOL", rate: 7, coins: 10 },
       quiz: [
         { question: "What do you earn from staking SOL?", options: ["More SOL", "Dollars", "Nothing"], answer: 0, why: "Solana pays stakers in SOL." },
         {
@@ -240,7 +249,7 @@ export const EARN: Topic = {
             kind: "bars",
             items: [
               { label: "Lent out", share: 1, value: "$48M", tone: "warn" },
-              { label: "Free to leave", share: 0.06, value: "$2M", tone: "good" },
+              { label: "Free to leave", share: 0.04, value: "$2M", tone: "good" },
             ],
           },
         },

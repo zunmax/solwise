@@ -15,42 +15,44 @@ export function LessonQuiz({ questions }: { questions: Question[] }) {
 
   return (
     <div className={styles.quiz}>
-      {questions.map((item, index) => {
-        const choice = picked[index];
-        return (
-          <fieldset key={item.question} className={styles.card}>
-            <legend className={styles.question}>
-              <span className={styles.number}>{index + 1}</span>
-              {item.question}
-            </legend>
-            <div className={styles.options}>
-              {item.options.map((option, optionIndex) => {
-                const state = choice === null ? "" : optionIndex === item.answer ? styles.right : optionIndex === choice ? styles.wrong : styles.faded;
-                return (
-                  <button
-                    key={option}
-                    type="button"
-                    className={`${styles.option} ${state}`}
-                    disabled={choice !== null}
-                    onClick={() => setPicked((current) => current.map((value, i) => (i === index ? optionIndex : value)))}
-                  >
-                    <span className={styles.letter}>{LETTERS[optionIndex]}</span>
-                    {option}
-                    {choice !== null && optionIndex === item.answer && <Icon name="Check" size={16} className={styles.tick} />}
-                  </button>
-                );
-              })}
-            </div>
-            <p className={styles.feedback} aria-live="polite">
-              {choice !== null && (
-                <>
-                  <strong className={choice === item.answer ? styles.yes : styles.no}>{choice === item.answer ? "Right!" : "Not quite."}</strong> {item.why}
-                </>
-              )}
-            </p>
-          </fieldset>
-        );
-      })}
+      <div className={styles.questions}>
+        {questions.map((item, index) => {
+          const choice = picked[index];
+          return (
+            <fieldset key={item.question} className={styles.card}>
+              <legend className={styles.question}>
+                <span className={styles.number}>{index + 1}</span>
+                {item.question}
+              </legend>
+              <div className={styles.options}>
+                {item.options.map((option, optionIndex) => {
+                  const state = choice === null ? "" : optionIndex === item.answer ? styles.right : optionIndex === choice ? styles.wrong : styles.faded;
+                  return (
+                    <button
+                      key={option}
+                      type="button"
+                      className={`${styles.option} ${state}`}
+                      disabled={choice !== null}
+                      onClick={() => setPicked((current) => current.map((value, i) => (i === index ? optionIndex : value)))}
+                    >
+                      <span className={styles.letter}>{LETTERS[optionIndex]}</span>
+                      {option}
+                      {choice !== null && optionIndex === item.answer && <Icon name="Check" size={16} className={styles.tick} />}
+                    </button>
+                  );
+                })}
+              </div>
+              <p className={styles.feedback} aria-live="polite">
+                {choice !== null && (
+                  <>
+                    <strong className={choice === item.answer ? styles.yes : styles.no}>{choice === item.answer ? "Right!" : "Not quite."}</strong> {item.why}
+                  </>
+                )}
+              </p>
+            </fieldset>
+          );
+        })}
+      </div>
       <div className={styles.score}>
         <span>{answered === questions.length ? `You got ${right} of ${questions.length} right.` : `${answered} of ${questions.length} answered`}</span>
         {answered === questions.length && (

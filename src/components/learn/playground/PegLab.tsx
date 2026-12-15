@@ -21,7 +21,8 @@ export function PegLab({ mode }: { mode: "value" | "spread" }) {
 
 function ValueLab() {
   const [price, setPrice] = useState(1);
-  const gap = Math.abs(price - 1) * 100;
+  /** Rounded to 0.01% so that a slider stop such as $0.980 reads as exactly 2%, not 2.0000000000000018%. */
+  const gap = Math.round(Math.abs(price - 1) * 10_000) / 100;
   const { label, tone } = describe(gap);
   return (
     <Lab
@@ -32,7 +33,7 @@ function ValueLab() {
           label="Your coins are worth"
           value={formatUsd(COINS * price)}
           tone={tone}
-          say={`${label}: ${formatPercent(gap)} away from $1. ${gap > 2 ? "Something is wrong, such as doubts about the money behind it." : "Small moves around $1 are normal."}`}
+          say={`${label}: ${formatPercent(gap)} away from $1. ${gap > 2 ? "Something is wrong, such as doubts about the money behind it." : gap > 0.5 ? "Worth watching: a move this size can be the start of a depeg." : "Small moves around $1 are normal."}`}
         >
           <Compare
             items={[
@@ -51,7 +52,7 @@ function SpreadLab() {
   const [high, setHigh] = useState(1);
   const cheap = Math.min(low, high);
   const dear = Math.max(low, high);
-  const spread = ((dear - cheap) / dear) * 100;
+  const spread = Math.round(((dear - cheap) / dear) * 10_000) / 100;
   const { tone } = describe(spread);
   return (
     <Lab

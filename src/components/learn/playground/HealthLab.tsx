@@ -35,7 +35,7 @@ export function HealthLab({ mode }: { mode: Mode }) {
 
 function BorrowLab() {
   const [collateral, setCollateral] = useState(COLLATERAL);
-  const [ltv, setLtv] = useState(75);
+  const [ltv, setLtv] = useState(70);
   const [borrow, setBorrow] = useState(5000);
   const max = (collateral * ltv) / 100;
   const taken = Math.min(borrow, max);
@@ -78,7 +78,7 @@ function DropLab({ liquidation }: { liquidation: boolean }) {
   const dropToOne = (1 - debt / (COLLATERAL * LIMIT)) * 100;
   return (
     <Lab
-      intro={`You locked ${formatUsd(COLLATERAL)} of SOL. The lender counts ${LIMIT * 100}% of it. Pick your debt, then let SOL's price fall.`}
+      intro={`You locked ${formatUsd(COLLATERAL)} of SOL. At a ${LIMIT * 100}% liquidation limit, the lender counts ${LIMIT * 100}% of it. Pick your debt, then let SOL's price fall.`}
       controls={
         <>
           <Slider label="Your debt" value={debt} min={1000} max={9000} step={250} display={formatUsd(debt)} onChange={setDebt} />
@@ -94,7 +94,7 @@ function DropLab({ liquidation }: { liquidation: boolean }) {
             status === "Liquidation"
               ? `Below 1: a bot can now repay part of your debt and take some of your ${formatUsd(collateral)} of SOL, at a discount.`
               : liquidation
-                ? `${status}. SOL can fall ${formatPercent(Math.max(0, dropToOne))} from the start before this loan can be liquidated.`
+                ? `${status}. SOL can fall ${formatPercent(Math.max(0, dropToOne))} from its starting ${formatUsd(COLLATERAL)} before this loan can be liquidated.`
                 : `${status}. ${formatUsd(collateral)} × ${LIMIT * 100}% ÷ ${formatUsd(debt)} = ${shown(health)}.`
           }
         >
@@ -114,7 +114,7 @@ function RepayLab() {
   const after = healthFactor({ ...loan, debtUsd: debt - paid });
   return (
     <Lab
-      intro={`You locked ${formatUsd(COLLATERAL)} of SOL at a ${LIMIT * 100}% limit. Pick your debt, then repay some and watch health climb.`}
+      intro={`You locked ${formatUsd(COLLATERAL)} of SOL at a ${LIMIT * 100}% liquidation limit. Pick your debt, then repay some and watch health climb.`}
       controls={
         <>
           <Slider

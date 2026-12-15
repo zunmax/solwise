@@ -41,7 +41,7 @@ export type Practice = {
 
 /** Which hands-on playground the lesson uses, and its settings. Each kind lives in `src/components/learn/playground`. */
 export type PlaygroundSpec =
-  | { kind: "jar"; coinValue: number; unit: "$" | "SOL"; rate: number; coins: number }
+  | { kind: "jar"; action: "lend" | "stake"; coinValue: number; unit: "$" | "SOL"; rate: number; coins: number }
   | { kind: "safety" }
   | { kind: "riskLevel" }
   | { kind: "lendingPool" }

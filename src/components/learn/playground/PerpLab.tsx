@@ -28,8 +28,8 @@ function PnlLab() {
           <Segment
             label="Your side"
             options={[
-              { value: "long", label: "Long: price goes up" },
-              { value: "short", label: "Short: price goes down" },
+              { value: "long", label: "Long: bet it goes up" },
+              { value: "short", label: "Short: bet it goes down" },
             ]}
             value={side}
             onChange={setSide}
@@ -115,7 +115,7 @@ function BasisLab() {
             basis > 0
               ? "The perp costs more than the coin: traders pay extra to be long."
               : basis < 0
-                ? "The perp is cheaper than the coin, often because more traders are short."
+                ? "The perp is cheaper than the coin, often because traders are rushing to bet on a fall."
                 : "No gap: the perp and the coin cost the same."
           }
         >

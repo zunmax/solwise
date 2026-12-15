@@ -1,0 +1,200 @@
+.topic {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/** The next lesson's card floats on a field of moving dither dots that fills the ground behind it. */
+.ground {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 260px;
+  padding: 28px 18px;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+}
+
+.dots {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: min(100%, 580px);
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  box-shadow: var(--shadow-overlay);
+  text-align: center;
+}
+
+/** The card's words wait for the saved lessons, so the next lesson never shows as lesson 1 first. */
+.card > * {
+  opacity: 0;
+  transition: opacity 250ms ease;
+}
+
+.topic[data-ready] .card > * {
+  opacity: 1;
+}
+
+.chip {
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.title {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.summary {
+  color: var(--body);
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 14px;
+  margin-top: 4px;
+}
+
+.minutes {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-muted);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.lessons {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/** The number, the title over its size and page, the dithered bar, and the status. */
+.lesson {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 180px 96px;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  color: var(--text);
+  transition:
+    border-color 200ms ease,
+    transform 200ms ease;
+}
+
+.lesson:hover {
+  transform: translateX(3px);
+}
+
+.next {
+  border-color: var(--brand);
+}
+
+.number {
+  color: var(--text-muted);
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.done .number {
+  color: var(--brand-strong);
+}
+
+.name {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.name b {
+  font-weight: 700;
+}
+
+.name small {
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+.bar {
+  width: 180px;
+  height: 12px;
+  image-rendering: pixelated;
+}
+
+.status {
+  justify-self: end;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--hover);
+  color: var(--text-muted);
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 250ms ease;
+}
+
+.topic[data-ready] .status {
+  opacity: 1;
+}
+
+.done .status {
+  background: var(--good-soft);
+  color: var(--good);
+}
+
+.next .status {
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+}
+
+/** On a phone the bar is left out; the status says the same in words. */
+@media (max-width: 760px) {
+  .ground {
+    min-height: 0;
+    padding: 28px 14px;
+  }
+
+  .card {
+    padding: 20px 16px;
+  }
+
+  .lesson {
+    grid-template-columns: 32px minmax(0, 1fr) auto;
+    padding: 12px 14px;
+  }
+
+  .bar {
+    display: none;
+  }
+}

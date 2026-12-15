@@ -11,7 +11,7 @@ export const WALLET: Topic = {
       minutes: 4,
       summary: "A Solana wallet address is public; anyone can paste it into Holdings to see what it holds.",
       panels: [
-        { say: "Your wallet is an address on Solana, like a house number.", picture: { kind: "symbol", icon: "WalletBulk", label: "Your address" } },
+        { say: "Your wallet has an address on Solana, like a house number.", picture: { kind: "symbol", icon: "WalletBulk", label: "Your address" } },
         { say: "Anyone can look at what an address holds. It's public.", picture: { kind: "symbol", icon: "Search", label: "Public to read" } },
         { say: "That's how Solwise checks a wallet without you signing anything.", picture: { kind: "symbol", icon: "ShieldBulk", label: "No signing needed", tone: "good" } },
         {
@@ -53,7 +53,7 @@ export const WALLET: Topic = {
           say: "Anyone can make a token and call it USDC.",
           picture: { kind: "pair", left: { icon: "CurrencyDollarBulk", label: "Real USDC", tone: "good" }, link: "or", right: { icon: "AlertTriangleBulk", label: "Fake USDC", tone: "bad" } },
         },
-        { say: "A lookalike is unlisted and copies the symbol of one of the 250 biggest coins.", picture: { kind: "symbol", icon: "AlertTriangleBulk", label: "Copycat symbol", tone: "bad" } },
+        { say: "A lookalike is a token CoinGecko doesn't list that copies the symbol of one of the 250 biggest coins.", picture: { kind: "symbol", icon: "AlertTriangleBulk", label: "Copycat symbol", tone: "bad" } },
         { say: "Scammers send them to wallets, hoping you'll trust them.", picture: { kind: "symbol", icon: "WalletBulk", label: "Surprise tokens", tone: "warn" } },
         { say: "Solwise flags them and leaves them out of your wallet's value.", picture: { kind: "symbol", icon: "ShieldBulk", label: "Left out of value", tone: "good" } },
         { say: "A token you never bought? Don't touch it. It's often bait.", picture: { kind: "symbol", icon: "X", label: "Don't touch", tone: "bad" } },
@@ -81,7 +81,7 @@ export const WALLET: Topic = {
       practice: {
         question: "An unlisted token called USDT shows up in your wallet. What is it most likely?",
         answer: { kind: "choice", options: ["A lookalike", "The real USDT"], answer: 0 },
-        hints: ["USDT is one of the biggest coins.", "The real USDT is listed, with its real mint.", "An unlisted token using a famous symbol is..."],
+        hints: ["USDT is one of the biggest coins.", "The real USDT is listed, with its real mint.", "Is a token that copies a famous symbol without a listing the real one?"],
         solution: "A lookalike: it copies a famous symbol without being listed. Leave it alone.",
       },
       section: { label: "Holdings", href: "/wallet" },
@@ -131,7 +131,7 @@ export const WALLET: Topic = {
       practice: {
         question: "You hold $12,000 of a token, and $3,000 can be sold within a 2% drop. What percent is sellable?",
         answer: { kind: "number", value: 25, unit: "%" },
-        hints: ["The share is what's sellable divided by what you hold.", "That's $3,000 ÷ $12,000.", "0.25 as a percent."],
+        hints: ["The share is what's sellable divided by what you hold.", "That's $3,000 ÷ $12,000.", "$3,000 ÷ $12,000 = 0.25. Times 100, that's the percent."],
         solution: "$3,000 ÷ $12,000 = 25%, so most of it would be hard to sell.",
         nearMiss: [{ value: 4, message: "$12,000 ÷ $3,000 is upside down. Divide the sellable part by the whole." }],
       },
@@ -146,11 +146,11 @@ export const WALLET: Topic = {
       panels: [
         { say: "Money that just sits in a wallet earns nothing.", picture: { kind: "coins", from: "$1,000", to: "$1,000", note: "1 year sitting" } },
         { say: "Solwise looks for stablecoins, SOL and BTC that are sitting idle.", picture: { kind: "symbol", icon: "WalletBulk", label: "Idle money" } },
-        { say: "For each one, it finds the best Safe option of the same kind.", picture: { kind: "symbol", icon: "ShieldBulk", label: "Best Safe option", tone: "good" } },
+        { say: "For each one, it finds the best Safe option in the Yield finder of the same kind: dollars stay in dollars, SOL stays in SOL.", picture: { kind: "symbol", icon: "ShieldBulk", label: "Best Safe option", tone: "good" } },
         { say: "$1,000 of USDC at 4% would earn about $40 in a year.", picture: { kind: "coins", from: "$1,000", to: "$1,040", note: "at 4%" } },
-        { say: "Staking tokens already earn, so they're skipped. So are balances under $10.", picture: { kind: "symbol", icon: "InfoCircle", label: "Already earning? Skipped" } },
+        { say: "Tokens that already earn, like JitoSOL or yield-paying stablecoins, are skipped. So are balances under $10.", picture: { kind: "symbol", icon: "InfoCircle", label: "Already earning? Skipped" } },
       ],
-      playground: { kind: "jar", coinValue: 100, unit: "$", rate: 4, coins: 10 },
+      playground: { kind: "jar", action: "lend", coinValue: 100, unit: "$", rate: 4, coins: 10 },
       quiz: [
         {
           question: "You have $2,000 of USDC doing nothing. At 5% a year, what could it earn?",
