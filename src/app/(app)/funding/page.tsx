@@ -24,7 +24,7 @@ import { orNull } from "@/server/dataFailure";
 import { getFreshPrices } from "@/server/coingecko/prices";
 import { getFundingIntervals } from "@/server/funding/intervals";
 import { getOpenInterestTrend, getPerpTickers, type OpenInterestTrend } from "@/server/funding/perps";
-import { fundingRows, weightedFundingRate } from "@/server/funding/rows";
+import { fundingRows, weightedFundingRate } from "@/server/funding/rates";
 
 export const metadata: Metadata = { title: "Funding & basis" };
 

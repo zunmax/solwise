@@ -25,7 +25,7 @@ import { highestYield, loadOpportunities, safestOption, scoreOpportunities, type
 import type { Exposure } from "@/server/earn/types";
 import { getFundingIntervals } from "@/server/funding/intervals";
 import { getPerpTickers } from "@/server/funding/perps";
-import { fundingRows, weightedFundingRate } from "@/server/funding/rows";
+import { fundingRows, weightedFundingRate } from "@/server/funding/rates";
 import { getPairHistory, getPairPools, planPools } from "@/server/lp/planner";
 import { getPoolFees } from "@/server/lp/poolFees";
 import { countPowers, getSolanaPowersByCoin } from "@/server/stablecoins";

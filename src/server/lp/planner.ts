@@ -1,8 +1,7 @@
 import "server-only";
 
-import type { LpRow } from "@/components/dashboard/LpTable";
 import type { LpPair } from "@/lib/lpPairs";
-import { planPosition } from "@/lib/lpPlan";
+import { planPosition, type PoolOutcome } from "@/lib/lpPlan";
 import { getSolanaMints } from "@/server/coingecko/listings";
 import type { PoolFee } from "./poolFees";
 import { findPairPools, getDailyCandles, type Pool } from "./pools";
@@ -11,6 +10,17 @@ import { findPairPools, getDailyCandles, type Pool } from "./pools";
 export const HISTORY_CHOICES = [30, 90, 180] as const;
 export type HistoryDays = (typeof HISTORY_CHOICES)[number];
 export const DEFAULT_HISTORY_DAYS: HistoryDays = 30;
+
+/** One pool's plan for the chosen deposit and range, with what the LP table shows about the pool. */
+export type LpRow = PoolOutcome & {
+  address: string;
+  name: string;
+  kind: string;
+  feeRate: number | null;
+  lpShare: number | null;
+  reserveUsd: number;
+  windowDays: number;
+};
 
 type PairPools = { baseMint: string; pools: Pool[] };
 type PairHistory = {

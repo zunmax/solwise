@@ -1,20 +1,10 @@
 import { Term } from "@/components/learn/Term";
-import type { PoolOutcome } from "@/lib/lpPlan";
 import { formatPercent, formatUsd } from "@/lib/format";
+import type { LpRow } from "@/server/lp/planner";
 import { Badge } from "./Badge";
 import { CopyAddress } from "./CopyAddress";
 import table from "./DataTable.module.css";
 import { SignedUsd } from "./SignedUsd";
-
-export type LpRow = PoolOutcome & {
-  address: string;
-  name: string;
-  kind: string;
-  feeRate: number | null;
-  lpShare: number | null;
-  reserveUsd: number;
-  windowDays: number;
-};
 
 /** One row per pool of the pair, with the estimate for the chosen deposit and range. */
 export function LpTable({ rows }: { rows: LpRow[] }) {

@@ -1,8 +1,23 @@
 import "server-only";
 
-import type { FundingRow } from "@/components/dashboard/FundingTable";
 import { FUNDING_PERIOD_HOURS, HOURS_PER_YEAR } from "@/lib/fundingCoins";
 import type { PerpTicker } from "./perps";
+
+export type FundingRow = {
+  key: string;
+  venue: string;
+  symbol: string;
+  intervalHours: number;
+  /** Percent per the symbol's own interval, as the venue charges it. */
+  ratePerInterval: number;
+  /** Percent over the shared comparison period. */
+  ratePerPeriod: number;
+  /** Yearly rate in percent if funding stayed where it is. */
+  apr: number;
+  basisPercent: number | null;
+  openInterestUsd: number;
+  volume24hUsd: number;
+};
 
 /** Every market whose funding interval is confirmed, with its rate on one shared period and over a year; largest open interest first. */
 export function fundingRows(tickers: PerpTicker[], intervals: Record<string, number>): FundingRow[] {

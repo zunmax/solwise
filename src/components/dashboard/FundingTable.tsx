@@ -1,24 +1,9 @@
 import { Term } from "@/components/learn/Term";
 import { formatSignedPercent, formatUsd } from "@/lib/format";
+import type { FundingRow } from "@/server/funding/rates";
 import { Change } from "./Change";
 import table from "./DataTable.module.css";
 import styles from "./FundingTable.module.css";
-
-export type FundingRow = {
-  key: string;
-  venue: string;
-  symbol: string;
-  intervalHours: number;
-  /** Percent per the symbol's own interval, as the venue charges it. */
-  ratePerInterval: number;
-  /** Percent over the shared comparison period. */
-  ratePerPeriod: number;
-  /** Yearly rate in percent if funding stayed where it is. */
-  apr: number;
-  basisPercent: number | null;
-  openInterestUsd: number;
-  volume24hUsd: number;
-};
 
 const formatRate = (value: number) => formatSignedPercent(value, 4);
 
