@@ -39,7 +39,7 @@ The last line of Loopo's notice points to the THIRD_PARTY_LICENSES.md in Loopo's
 
 ## Fabric Kit (MIT)
 
-`src/vendor/fabric-kit/` is copied unchanged from Fabric Kit, https://github.com/inkspireadi/fabric-kit: `cloth-drop.js` gives the sentence pop-ups their cloth drop motion, and `dither.js` gives the ordered-dither dots of the score fills, the address forms' background, the landing page's cursor trail and its flickering band.
+`src/vendor/fabric-kit/` is copied unchanged from Fabric Kit, https://github.com/inkspireadi/fabric-kit: `cloth-drop.js` gives the sentence pop-ups their cloth drop motion, and `dither.js` gives the ordered-dither dots of the score fills, the moving dot field behind the address forms and Learn topic pages, the lesson progress bars, the landing page's cursor trail and its flickering band.
 
 ```
 MIT License

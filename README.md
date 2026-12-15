@@ -6,7 +6,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
-  <img src="assets/banner-light.svg" width="100%" alt="Sol the owl and the Solwise name over lines that cycle from 'Find a yield. See its risk.' through pools, tokens, perps and loans, then 'Learn as you go.', on a band of flickering green and grey squares, with the caption 'Solana DeFi in plain words · Data from CoinGecko API'.">
+  <img src="assets/banner-light.svg" width="100%" alt="Sol the owl and the Solwise name over lines that cycle from 'Find a yield. See its risk.' through pools, tokens, perps and loans, above 'Learn as you go.', on a band of flickering green and grey squares, with the caption 'Solana DeFi in plain words · Data from CoinGecko API'.">
 </picture>
 
 🌐 **Live app: [trysolwise.xyz](https://trysolwise.xyz)** · 🎬 **Demo video: [2:41 on YouTube](https://youtu.be/OWMqQJM5ZZA)**
@@ -70,14 +70,14 @@ pnpm dev                # then open http://localhost:3000
 | `COINGECKO_API_KEY` | CoinGecko Pro key, Analyst plan or higher. Read on the server only and sent only to `pro-api.coingecko.com`. |
 | `SOLANA_RPC_URL` | A Solana mainnet RPC endpoint, such as `https://api.mainnet-beta.solana.com`; a provider's endpoint answers faster. |
 
-`pnpm typecheck` and `pnpm lint` check the code and report no errors when it is clean. For production, run `pnpm build` with both values set, then `pnpm start`. Allow requests of at least 25 seconds, because one page of a large wallet's balances can take CoinGecko about 12 seconds. Host the server outside the US: Binance and Bybit refuse US traffic, so their funding intervals would go unread. On Vercel, `vercel.json` runs it in Frankfurt.
+`pnpm typecheck` and `pnpm lint` check the code and report no errors when it is clean. For production, run `pnpm build` with both values set, then `pnpm start`. Allow server requests of at least 25 seconds: one page of a large wallet's balances can take CoinGecko about 12 seconds, and Solwise gives each page up to 25 seconds, retries included. Host the server outside the US: Binance and Bybit refuse US traffic, so their funding intervals would go unread. On Vercel, `vercel.json` runs it in Frankfurt.
 
 <img src="assets/divider.svg" width="100%" alt="">
 
 <a name="how-coingecko-api-is-used"></a>
 <h2 align="center">🦎 How CoinGecko API is used 🦎</h2>
 
-CoinGecko is the main source: 33 endpoints, 17 of them onchain, feed every section.
+CoinGecko is the main source: 33 endpoints, 17 of them onchain, feed every data section.
 
 - **Prices and markets:** `/simple/price`, `/coins/markets` (with categories for stablecoins, liquid staking and yield-bearing dollars), `/coins/{id}`, `/coins/{id}/market_chart`, `/coins/{id}/tickers`, `/coins/list`, `/coins/categories`, `/coins/megafilter`.
 - **Onchain (GeckoTerminal):** tokens, pools, daily OHLCV, trades, top holders and holder history for Solana tokens; pool composition for exit liquidity; pool search, megafilter, trending and new pools.
@@ -96,7 +96,7 @@ CoinGecko data is credited with its official symbol and "Powered by Coingecko AP
 - **Token powers:** freeze, mint, pause and take-back authorities are read from each token's mint account, including Token-2022 extensions. They feed Token check, the stablecoin matrix, a wallet's token risks and the safety score.
 - **Pool fees:** fee rates and protocol cuts are read from each Orca, Raydium and Meteora pool account, and set every pool's fee APR.
 - **Staking and protocols:** stake pools give what each liquid staking token redeems for and its fees; Hylo's program accounts give its collateral ratios and pause; the Jupiter Perps pool account gives JLP's fees.
-- **Wallets:** any Solana wallet is read by its address. Holdings checks each token it holds against its mint account, and Loans covers its Kamino and Jupiter Lend positions.
+- **Wallets:** any Solana wallet is read by its address. Holdings checks each token it holds against its mint account, and Loans reads its Kamino and Jupiter Lend positions through those platforms' APIs.
 
 <img src="assets/divider.svg" width="100%" alt="">
 
