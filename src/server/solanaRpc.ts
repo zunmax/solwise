@@ -8,20 +8,24 @@ const ACCOUNTS_PER_REQUEST = 100;
 
 type Encoding = "jsonParsed" | "base64";
 
-/** Reads accounts in batches, keeping the input order. A missing account comes back as null. */
+/** Reads accounts in batches sent side by side, keeping the input order. A missing account comes back as null. */
 export async function getMultipleAccounts<T>(addresses: string[], encoding: Encoding): Promise<(T | null)[]> {
-  const accounts: (T | null)[] = [];
-  for (let start = 0; start < addresses.length; start += ACCOUNTS_PER_REQUEST) {
-    const batch = addresses.slice(start, start + ACCOUNTS_PER_REQUEST);
-    const response = await readJson<{ result?: { value: (T | null)[] } }>("Solana RPC", solanaRpcUrl(), {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "getMultipleAccounts", params: [batch, { encoding }] }),
-    });
+  const batches = Array.from({ length: Math.ceil(addresses.length / ACCOUNTS_PER_REQUEST) }, (_, index) =>
+    addresses.slice(index * ACCOUNTS_PER_REQUEST, (index + 1) * ACCOUNTS_PER_REQUEST),
+  );
+  const responses = await Promise.all(
+    batches.map((batch) =>
+      readJson<{ result?: { value: (T | null)[] } }>("Solana RPC", solanaRpcUrl(), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "getMultipleAccounts", params: [batch, { encoding }] }),
+      }),
+    ),
+  );
+  return responses.flatMap((response) => {
     if (!response.result) throw new Error("Solana RPC returned an error for getMultipleAccounts");
-    accounts.push(...response.result.value);
-  }
-  return accounts;
+    return response.result.value;
+  });
 }
 
 export type RawAccount = { owner: string; data: [string, "base64"] };

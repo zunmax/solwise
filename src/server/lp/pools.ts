@@ -129,8 +129,8 @@ export async function getTokenPoolAddresses(mint: string, limit: number): Promis
     .map((row) => row.attributes.address);
 }
 
-/** CoinGecko accepts at least 30 addresses per `pools/multi` request. */
-const POOLS_PER_REQUEST = 30;
+/** CoinGecko accepts 50 addresses per `pools/multi` request on the Analyst plan, which Solwise needs. */
+const POOLS_PER_REQUEST = 50;
 
 /** How much of a pool's money sits on each side, in dollars. */
 export type PoolSides = { address: string; baseMint: string; quoteMint: string; baseUsd: number; quoteUsd: number };
@@ -188,7 +188,7 @@ const CANDLE_DAYS_PER_REQUEST = 180;
  * until the pool's history runs out. Days without trades repeat the last close. */
 export async function getDailyCloseHistory(poolAddress: string, token: "base" | "quote", days: number): Promise<{ time: number; price: number }[]> {
   "use cache";
-  cacheLife("history");
+  cacheLife("daily");
 
   const candles: Candle[] = [];
   let before = Math.floor(Date.now() / 1000 / DAY_SECONDS) * DAY_SECONDS;
@@ -218,7 +218,7 @@ export async function getDailyCandles(
   days: number,
 ): Promise<{ time: number; close: number; volume: number }[]> {
   "use cache";
-  cacheLife("history");
+  cacheLife("daily");
 
   const { data } = await coingecko<{ data: { attributes: { ohlcv_list: Candle[] } } }>(
     `/onchain/networks/solana/pools/${poolAddress}/ohlcv/day`,

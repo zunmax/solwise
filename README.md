@@ -322,6 +322,7 @@ flowchart LR
 - **Kamino's `ltv` includes borrow factors.** It can be higher than borrows divided by deposits.
 - **Grow drops one-day price glitches.** A day whose price jumps more than 2% from both neighbours and comes straight back, while the neighbours agree within 0.5%, is left out (`withoutSpikes` in `src/lib/stretches.ts`). A real depeg lasting days is kept: reUSD traded between $0.88 and $1.07 in March 2026, so its worst and best stretches show it.
 - **CoinGecko returns very old prices without an error.** `getFreshPrices` leaves out anything older than 15 minutes.
+- **Cache lifetimes follow how often the data changes** (`cacheLife` in `next.config.ts`). Daily price points and finished daily candles use `daily`, refreshed every 6 hours, because CoinGecko adds them once a day. `/coins/list` is 3.8 MB, so it is downloaded once into a Solana mint index that every lookup shares (`getSolanaMintIndex`).
 - **A CoinGecko 429 is not retried.** `readJson` retries timeouts, network errors and 5xx twice. It also retries a 429 for services whose limit is a short burst cap, such as TronGrid. CoinGecko's 429 means the plan's per-minute limit is used up, so its client turns that retry off.
 - **CoinGecko ignores unknown query parameters**, so a misspelled filter returns unfiltered results. `/coins/markets` cannot sort by price change, so Solana movers come from megafilter.
 - **The onchain price of a token comes from its largest pool**, and fake pools report enormous sizes. A fresh coin price always wins, and LP pools are matched on mints, never on names.

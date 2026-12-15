@@ -4,8 +4,8 @@ import { cacheLife } from "next/cache";
 import { UpstreamError } from "@/server/http";
 import { coingecko } from "./client";
 
-/** CoinGecko accepts at least 30 addresses per `tokens/multi` request on every plan. */
-const MINTS_PER_REQUEST = 30;
+/** CoinGecko accepts 50 addresses per `tokens/multi` request on the Analyst plan, which Solwise needs. */
+const MINTS_PER_REQUEST = 50;
 
 /**
  * A Solana token as CoinGecko's onchain data sees it. `priceUsd` comes from its most liquid pool; `coinId` links it to

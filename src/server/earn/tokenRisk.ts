@@ -51,21 +51,12 @@ function exitFor(mint: string, sides: PoolSides[], marketCapUsd: number | null, 
   return total > 0 ? { exitLiquidityUsd: other, exitShare: other / total } : { exitLiquidityUsd: null, exitShare: null };
 }
 
-/**
- * Safety inputs for each mint: CoinGecko's market data, and issuer powers from the mint account on Solana. A mint
- * CoinGecko does not track gets nulls for its market figures. */
-export async function getSafetyInputs(mints: string[]): Promise<Record<string, SafetyInputs>> {
-  const unique = [...new Set(mints)];
-  const [tokens, holders, poolLists, powers] = await Promise.all([
-    getOnchainTokens(unique),
-    Promise.all(unique.map((mint) => orNull(getTokenHolders(mint)))),
-    Promise.all(unique.map((mint) => orNull(getTokenPoolAddresses(mint, EXIT_POOLS)))),
-    orNull(getSolanaPowers(unique)),
-  ]);
+/** Each token's coin page data and price history, which need only CoinGecko's onchain record of the tokens. */
+async function getMarketInputs(unique: string[]) {
+  const tokens = await getOnchainTokens(unique);
   const valuationOf = await getValuations(tokens);
   const coinIds = [...new Set(unique.flatMap((mint) => tokens[mint]?.coinId ?? []))];
-  const [sides, details, tradingDays, histories] = await Promise.all([
-    getPoolSides(poolLists.flatMap((list) => list ?? [])),
+  const [details, tradingDays, histories] = await Promise.all([
     Promise.all(coinIds.map((coinId) => orNull(getCoinDetails([coinId])))),
     Promise.all(coinIds.map((coinId) => orNull(getTradingDays(coinId)))),
     Promise.all(
@@ -76,7 +67,30 @@ export async function getSafetyInputs(mints: string[]): Promise<Record<string, S
       }),
     ),
   ]);
+  return { tokens, valuationOf, coinIds, details, tradingDays, histories };
+}
+
+/** The busiest pools of each token, how much sits on each side, and the tokens on their other side. */
+async function getExitInputs(unique: string[]) {
+  const poolLists = await Promise.all(unique.map((mint) => orNull(getTokenPoolAddresses(mint, EXIT_POOLS))));
+  const sides = await getPoolSides(poolLists.flatMap((list) => list ?? []));
   const poolTokens = await getOnchainTokens(sides.flatMap((pool) => [pool.baseMint, pool.quoteMint]));
+  return { sides, poolTokens };
+}
+
+/**
+ * Safety inputs for each mint: CoinGecko's market data, and issuer powers from the mint account on Solana. A mint
+ * CoinGecko does not track gets nulls for its market figures. Market data and exit liquidity load side by side,
+ * since neither needs the other. */
+export async function getSafetyInputs(mints: string[]): Promise<Record<string, SafetyInputs>> {
+  const unique = [...new Set(mints)];
+  const [{ tokens, valuationOf, coinIds, details, tradingDays, histories }, { sides, poolTokens }, holders, powers] =
+    await Promise.all([
+      getMarketInputs(unique),
+      getExitInputs(unique),
+      Promise.all(unique.map((mint) => orNull(getTokenHolders(mint)))),
+      orNull(getSolanaPowers(unique)),
+    ]);
   const detailById = Object.fromEntries(coinIds.map((coinId, index) => [coinId, details[index]?.[coinId] ?? null]));
   const daysById = Object.fromEntries(coinIds.map((coinId, index) => [coinId, tradingDays[index]]));
   return Object.fromEntries(

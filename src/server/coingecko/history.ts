@@ -12,7 +12,7 @@ export async function getDailyPrices(
   currency: "usd" | "sol" = "usd",
 ): Promise<{ time: number; price: number }[]> {
   "use cache";
-  cacheLife("history");
+  cacheLife("daily");
 
   const { prices } = await coingecko<{ prices: [number, number][] }>(`/coins/${encodeURIComponent(coinId)}/market_chart`, {
     vs_currency: currency,

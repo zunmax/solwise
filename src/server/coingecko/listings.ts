@@ -57,10 +57,21 @@ export async function getStablecoins(): Promise<Stablecoin[]> {
   }));
 }
 
+/**
+ * The Solana mint of every coin that has one (about 440 KB, against 3.8 MB for the whole list), so every Solana lookup
+ * shares one download of the list instead of one per set of ids. */
+async function getSolanaMintIndex(): Promise<Record<string, string>> {
+  "use cache";
+  cacheLife("listings");
+
+  const coins = await coingecko<ListedCoin[]>("/coins/list", { include_platform: true });
+  return Object.fromEntries(coins.flatMap((coin) => (coin.platforms.solana ? [[coin.id, coin.platforms.solana]] : [])));
+}
+
 /** Solana mint addresses by coin id, from CoinGecko's platform list. Coins without a Solana mint are left out. */
 export async function getSolanaMints(coinIds: string[]): Promise<Record<string, string>> {
-  const addresses = await getAddresses(coinIds);
-  return Object.fromEntries(coinIds.flatMap((id) => (addresses[id]?.solana ? [[id, addresses[id].solana]] : [])));
+  const index = await getSolanaMintIndex();
+  return Object.fromEntries(coinIds.flatMap((id) => (index[id] ? [[id, index[id]]] : [])));
 }
 
 /** Coin ids of stablecoins that follow the US dollar, as CoinGecko categorises them; euro and other pegs are left out. */
