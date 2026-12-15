@@ -1,6 +1,6 @@
 :root {
   color-scheme: light;
-  /** Loopo's neutral tokens with the CoinGecko green as the accent. The page sits behind the sidebar and the sheet. */
+  /** Neutral tokens with the CoinGecko green as the accent. The page sits behind the sidebar and the sheet. */
   --frame: #f5f5f5;
   --card: #ffffff;
   /** Recessed areas inside a card: table headers, wells and empty states. */
@@ -62,9 +62,8 @@
   --radius-pill: 999px;
 }
 
-/**
- * The dark theme, set on <html> by THEME_SCRIPT (src/components/shell/themeScript.ts) from the visitor's choice or the
- * device's setting. Not limited to :root: the dropdowns' cloth picture redraws a pop-up inside a wrapper carrying it. */
+/** The dark theme, set on <html> by THEME_SCRIPT (src/components/shell/themeScript.ts) from the visitor's choice or the
+device's setting. Not limited to :root: the dropdowns' cloth picture redraws a pop-up inside a wrapper carrying it. */
 [data-theme="dark"] {
   color-scheme: dark;
   --frame: #101010;
@@ -127,9 +126,8 @@ body {
   overflow-x: clip;
 }
 
-/**
- * The page scrolls without a visible scrollbar: wheel, touch, keyboard and scrolling to a link still work. Chromium
- * and Safari hide it through `::-webkit-scrollbar`; Firefox and old Edge, which lack that selector, use the rules below. */
+/** The page scrolls without a visible scrollbar: wheel, touch, keyboard and scrolling to a link still work. Chromium
+and Safari hide it through `::-webkit-scrollbar`; Firefox and old Edge, which lack that selector, use the rules below. */
 html::-webkit-scrollbar,
 body::-webkit-scrollbar {
   display: none;

@@ -47,9 +47,8 @@ export const isSteady = (fitted: FittedYield) => fitted.uncertainty <= MAX_UNCER
 /** A yield that can be shown: steady, and from a price that rises. Tokens that pay out extra tokens keep a flat price. */
 export const isReliable = (fitted: FittedYield | null): fitted is FittedYield => fitted !== null && isSteady(fitted) && fitted.apy > 0;
 
-/**
- * The yearly growth of a price that grows by itself (a staking or yield token), from a line fitted through its
- * logarithm, so one noisy day barely moves the result. `points` are daily, oldest first. */
+/** The yearly growth of a price that grows by itself (a staking or yield token), from a line fitted through its
+logarithm, so one noisy day barely moves the result. `points` are daily, oldest first. */
 export function fitAnnualYield(points: PricePoint[]): FittedYield | null {
   const trend = fitLogTrend(points);
   if (!trend) return null;

@@ -38,10 +38,9 @@ export const isTightExit = (exit: Exit) =>
 /** Kinds whose main risk is one the token score leaves out: a curator choosing markets, or selling a PT at market before maturity. */
 const OUTSIDE_SAFE: OpportunityKind[] = ["vault", "fixed"];
 
-/**
- * Risk levels, each with the rule it applies shown to the reader. Safe also leaves out isolated lending markets,
- * curated vaults and fixed-yield tokens, whose main risk the token score does not cover, and positions whose price
- * moves are not scored. */
+/** Risk levels, each with the rule it applies shown to the reader. Safe also leaves out isolated lending markets,
+curated vaults and fixed-yield tokens, whose main risk the token score does not cover, and positions whose price
+moves are not scored. */
 export const RISK_LEVELS = [
   {
     id: "safe",

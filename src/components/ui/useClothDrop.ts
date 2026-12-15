@@ -14,10 +14,9 @@ const PLACE_WAIT_FRAMES = 10;
 let clothModule: Promise<{ ClothDrop: typeof ClothDrop }> | null = null;
 const loadClothDrop = () => (clothModule ??= import("@/vendor/fabric-kit/cloth-drop"));
 
-/**
- * Opens a sentence pop-up as a dropped cloth and closes it with a collapse (Fabric Kit's ClothDrop). Wire `root` to
- * the box inside the Positioner, `stage` and `canvas` to the cloth layer beside the Popup, `body` to the Popup and
- * `inner` to the Popup's content; pass `actionsRef` and `onOpenChange` to the Root. */
+/** Opens a sentence pop-up as a dropped cloth and closes it with a collapse (Fabric Kit's ClothDrop). Wire `root` to
+the box inside the Positioner, `stage` and `canvas` to the cloth layer beside the Popup, `body` to the Popup and
+`inner` to the Popup's content; pass `actionsRef` and `onOpenChange` to the Root. */
 export function useClothDrop() {
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -36,10 +35,9 @@ export function useClothDrop() {
     waiting.current = 0;
   }, []);
 
-  /**
-   * The popup mounts only while open, so the cloth is made as it mounts, with its child refs set by then. It drops once
-   * Base UI has placed the popup, a frame or so later, when the Positioner sets `--anchor-width`: the cloth's picture
-   * takes the popup's size, and before that the popup is still at its unplaced width, narrower than it opens at. */
+  /** The popup mounts only while open, so the cloth is made as it mounts, with its child refs set by then. It drops once
+  Base UI has placed the popup, a frame or so later, when the Positioner sets `--anchor-width`: the cloth's picture
+  takes the popup's size, and before that the popup is still at its unplaced width, narrower than it opens at. */
   const root = useCallback(
     (element: HTMLDivElement | null) => {
       if (!element) return;

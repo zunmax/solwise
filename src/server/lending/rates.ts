@@ -12,9 +12,8 @@ import type { LendingProtocol, LendingReserve } from "./types";
 
 /** Smaller reserves are too thin to lend into or borrow from in size; one deposit would move their rate. */
 export const MIN_SUPPLIED_USD = 500_000;
-/**
- * Fully borrowed reserves cannot be withdrawn from or borrowed, and those stuck with bad debt quote the top of the rate
- * curve, so a rate there is not one anyone can get. */
+/** Fully borrowed reserves cannot be withdrawn from or borrowed, and those stuck with bad debt quote the top of the rate
+curve, so a rate there is not one anyone can get. */
 const MAX_UTILIZATION = 99.9;
 
 const LENDING_PLATFORMS: { protocol: LendingProtocol; load: () => Promise<LendingReserve[]> }[] = [
@@ -28,9 +27,8 @@ const LENDING_PLATFORMS: { protocol: LendingProtocol; load: () => Promise<Lendin
 const MIN_PAYING_APY = 0.005;
 
 type PricedReserve = LendingReserve & { suppliedUsd: number | null; borrowedUsd: number | null; availableUsd: number | null };
-/**
- * Without a fresh CoinGecko price the reserves' dollar sizes are null and no size floor applies. `bestLend` and
- * `cheapestBorrow` are null when no market pays to lend or lends this token. */
+/** Without a fresh CoinGecko price the reserves' dollar sizes are null and no size floor applies. `bestLend` and
+`cheapestBorrow` are null when no market pays to lend or lends this token. */
 export type AssetRates = {
   mint: string;
   reserves: PricedReserve[];
@@ -39,9 +37,8 @@ export type AssetRates = {
   unavailable: LendingProtocol[];
 };
 
-/**
- * Every platform's reserves for one asset, priced with CoinGecko and sorted by supply APY. A platform whose API fails
- * is named in `unavailable` instead of disappearing, so it never looks as if it offers nothing. */
+/** Every platform's reserves for one asset, priced with CoinGecko and sorted by supply APY. A platform whose API fails
+is named in `unavailable` instead of disappearing, so it never looks as if it offers nothing. */
 export async function getAssetRates(asset: LendingAsset): Promise<AssetRates> {
   const [mints, prices, ...platforms] = await Promise.all([
     getSolanaMints([asset.coinId]),

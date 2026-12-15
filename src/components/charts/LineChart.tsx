@@ -11,9 +11,8 @@ type Props = { points: Point[]; ticks: { value: number; label: string }[]; descr
 const VIEW_WIDTH = 1000;
 const VIEW_HEIGHT = 300;
 
-/**
- * Loopo's line with a highlight band, drawn in a stretched SVG; the marker, band and labels are HTML placed by
- * percentage so they keep their size. At rest a dark pill labels the latest point; on hover a tooltip card follows. */
+/** A line with a highlight band, drawn in a stretched SVG; the marker, band and labels are HTML placed by percentage so
+they keep their size. At rest a dark pill labels the latest point; on hover a tooltip card follows. */
 export function LineChart({ points, ticks, description, unit }: Props) {
   const formatValue = (value: number) => (unit ? formatRatio(value, unit) : formatPrice(value));
   const latest = points.length - 1;
@@ -67,7 +66,7 @@ export function LineChart({ points, ticks, description, unit }: Props) {
           </span>
         ))}
       </div>
-      {/* A finger lifting also leaves the plot, so only a mouse leaving puts the chart back to rest; a touch reading stays. */}
+      {/** A finger lifting also leaves the plot, so only a mouse leaving puts the chart back to rest; a touch reading stays. */}
       <div
         className={styles.plot}
         tabIndex={0}

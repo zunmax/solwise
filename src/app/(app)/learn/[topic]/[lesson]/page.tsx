@@ -59,7 +59,7 @@ async function LessonContent({ params }: Pick<PageProps<"/learn/[topic]/[lesson]
           Used in {lesson.section.label}
         </Link>
       </p>
-      {/* Each part is keyed by the lesson, so moving to the next lesson starts it fresh. */}
+      {/** Each part is keyed by the lesson, so moving to the next lesson starts it fresh. */}
       <div className={styles.bento}>
         <div className={`${styles.tile} ${styles.keep}`}>
           <span className={styles.keepLabel}>The one thing to keep</span>

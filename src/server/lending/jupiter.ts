@@ -11,9 +11,8 @@ import type { LendingReserve } from "./types";
 const FACTOR_SCALE = 1000;
 
 type Token = { address: string; decimals: number };
-/**
- * `supplyRate` and `rewardsRate` are basis points of APR: 383 means 3.83% a year before compounding. `withdrawable` is
- * how much of the asset the liquidity layer lets Earn withdraw now, in the asset's smallest unit. */
+/** `supplyRate` and `rewardsRate` are basis points of APR: 383 means 3.83% a year before compounding. `withdrawable` is
+how much of the asset the liquidity layer lets Earn withdraw now, in the asset's smallest unit. */
 type EarnToken = {
   address: string;
   asset: Token;
@@ -24,10 +23,9 @@ type EarnToken = {
 };
 const toAmount = (raw: string, token: Token) => Number(raw) / 10 ** token.decimals;
 
-/**
- * Earn pays the supply rate plus a reward rate that builds up in the receipt token's price. Borrowing goes through
- * vaults, one per collateral and debt pair; the debt token's rate and the collateral's LTV differ per vault, so a
- * token gets its lowest borrow rate and highest LTV. Tokens taken only as collateral earn nothing. */
+/** Earn pays the supply rate plus a reward rate that builds up in the receipt token's price. Borrowing goes through
+vaults, one per collateral and debt pair; the debt token's rate and the collateral's LTV differ per vault, so a
+token gets its lowest borrow rate and highest LTV. Tokens taken only as collateral earn nothing. */
 function toReserves(earnTokens: EarnToken[], vaults: JupiterVault[]): LendingReserve[] {
   const earnByMint = new Map(earnTokens.map((token) => [token.asset.address, token]));
   const mints = new Set([...earnByMint.keys(), ...vaults.flatMap((vault) => [vault.supplyToken.address, vault.borrowToken.address])]);

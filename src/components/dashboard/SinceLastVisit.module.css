@@ -1,6 +1,5 @@
-/**
- * Two lines at most, three on phones, in a box of fixed height (68px, 90px on phones, set where the line is placed), so
- * the page does not move when the saved visit is read. */
+/** Two lines at most, three on phones, in a box of fixed height (68px, 90px on phones, set where the line is placed), so
+the page does not move when the saved visit is read. */
 .line {
   display: -webkit-box;
   flex: 1;

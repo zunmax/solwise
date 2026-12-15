@@ -9,7 +9,7 @@
   gap: 10px;
 }
 
-/** Zero sits in the middle; negative rates grow left, positive rates grow right. The track is Loopo's hatch. */
+/** Zero sits in the middle; negative rates grow left, positive rates grow right, over a hatched track. */
 .track {
   position: relative;
   width: 110px;

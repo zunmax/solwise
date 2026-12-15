@@ -249,7 +249,7 @@
   }
 }
 
-/** Three across no longer fits, so each row takes the full width again. */
+/** Below 420px three across do not fit, so each row takes the full width. */
 @media (max-width: 420px) {
   .stats {
     grid-template-columns: minmax(0, 1fr);

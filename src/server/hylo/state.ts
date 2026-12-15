@@ -11,10 +11,9 @@ import { getCoreAddresses, getExoAddresses, getLstHeaderAddress, OFFSETS, reader
 /** LSTs Hylo's SOL pool holds, by CoinGecko coin id. */
 const SOL_POOL_LST_COIN_IDS = ["jito-staked-sol", "hylo-staked-sol"];
 
-/**
- * One collateral pool. Its hyUSD is backed by the collateral; the xASSET holds whatever is left and so carries the
- * pool's leverage. Dollar values use CoinGecko's onchain prices, so they are Solwise's estimate: Hylo itself uses the
- * Pyth oracle price minus its confidence band. */
+/** One collateral pool. Its hyUSD is backed by the collateral; the xASSET holds whatever is left and so carries the
+pool's leverage. Dollar values use CoinGecko's onchain prices, so they are Solwise's estimate: Hylo itself uses the
+Pyth oracle price minus its confidence band. */
 export type HyloPool = {
   collateralSymbol: string;
   collateralMint: string;

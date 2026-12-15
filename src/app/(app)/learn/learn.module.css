@@ -1,5 +1,3 @@
-/* ───── Hub ───── */
-
 /** One line across the page when it fits; it wraps only when the screen is too narrow. */
 .intro {
   color: var(--body);
@@ -22,8 +20,6 @@
   font-weight: 600;
 }
 
-/* ───── Lesson ───── */
-
 .meta {
   display: flex;
   flex-wrap: wrap;
@@ -45,9 +41,8 @@
   color: var(--brand-strong);
 }
 
-/**
- * The lesson as a stack of tiles, each across the sheet and only as tall as its content, so no tile is stretched to
- * match a neighbour. Inside a tile, the parts lay themselves out side by side or stacked to suit the width. */
+/** The lesson as a stack of tiles, each across the sheet and only as tall as its content, so no tile is stretched to
+match a neighbour. Inside a tile, the parts lay themselves out side by side or stacked to suit the width. */
 .bento {
   display: flex;
   flex-direction: column;

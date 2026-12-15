@@ -39,10 +39,8 @@ type PnlResponse = {
 /** CoinGecko lists up to 300 tokens per page; more than that in one wallet is rare enough to leave out. */
 const TOKENS_READ = 300;
 
-
-/**
- * Profit and loss of every token the wallet traded on Solana, all time, as CoinGecko works it out from the wallet's
- * swaps: realized on what was sold, unrealized on what is still held, at today's price. */
+/** Profit and loss of every token the wallet traded on Solana, all time, as CoinGecko works it out from the wallet's
+swaps: realized on what was sold, unrealized on what is still held, at today's price. */
 export async function getWalletPnl(address: string): Promise<WalletPnl> {
   "use cache";
   cacheLife("wallet");

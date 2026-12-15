@@ -1,6 +1,5 @@
-/**
- * Runs `frame` on every animation frame while `element` is on screen, at most `fps` times a second. With reduced
- * motion on it runs `frame` once, as a still picture. Returns the function that stops it, for an effect's cleanup. */
+/** Runs `frame` on every animation frame while `element` is on screen, at most `fps` times a second. With reduced
+motion on it runs `frame` once, as a still picture. Returns the function that stops it, for an effect's cleanup. */
 export function runWhileVisible(element: Element, frame: (now: number) => void, fps = 60): () => void {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
     frame(0);
@@ -27,9 +26,8 @@ export function runWhileVisible(element: Element, frame: (now: number) => void, 
   };
 }
 
-/**
- * A hex colour token, such as `--brand`, as one opaque pixel for a `Uint32Array` view of canvas `ImageData`, whose
- * bytes run red, green, blue, alpha in memory, so on little-endian machines the word reads alpha-blue-green-red. */
+/** A hex colour token, such as `--brand`, as one opaque pixel for a `Uint32Array` view of canvas `ImageData`, whose
+bytes run red, green, blue, alpha in memory, so on little-endian machines the word reads alpha-blue-green-red. */
 export function tokenPixel(element: Element, token: string): number {
   const hex = getComputedStyle(element).getPropertyValue(token).trim().replace("#", "");
   const full = hex.length === 3 ? [...hex].map((digit) => digit + digit).join("") : hex;

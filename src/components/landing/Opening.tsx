@@ -13,10 +13,9 @@ const LAST_HOLD_MS = 500;
 
 const startAt = (index: number) => ({ "--at": `${FIRST_MS + index * STEP_MS}ms` }) as CSSProperties;
 
-/**
- * The card that covers the landing page as it first appears: Solwise's name, then three of its tools one after another,
- * then Sol, before it slides up off the screen. It is CSS only, so it plays before any script loads; SmoothScroll holds
- * scrolling until it has gone. */
+/** The card that covers the landing page as it first appears: Solwise's name, then three of its tools one after another,
+then Sol, before it slides up off the screen. It is CSS only, so it plays before any script loads; SmoothScroll holds
+scrolling until it has gone. */
 export function Opening({ owl }: { owl: ReactNode }) {
   const tools = OPENING_TOOLS.map((id) => FEATURES.find((feature) => feature.id === id)!);
   const last = tools.length + 1;

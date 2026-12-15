@@ -32,9 +32,8 @@ export type PerpTicker = {
   volume24hUsd: number;
 };
 
-/**
- * CoinGecko's `basis` is (index − last) / last, so its sign is the reverse of the usual premium. The perp price and the
- * premium are rebuilt from it and the full-precision index, because `price` is rounded to cents in USD. */
+/** CoinGecko's `basis` is (index − last) / last, so its sign is the reverse of the usual premium. The perp price and the
+premium are rebuilt from it and the full-precision index, because `price` is rounded to cents in USD. */
 function readBasis(index: number | null, basis: number | null): { perpPrice: number | null; basisPercent: number | null } {
   if (index === null || basis === null || basis <= -100) return { perpPrice: null, basisPercent: null };
   return { perpPrice: index / (1 + basis / 100), basisPercent: -basis / (1 + basis / 100) };

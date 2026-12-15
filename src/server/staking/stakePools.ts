@@ -3,9 +3,8 @@ import "server-only";
 import { cacheLife } from "next/cache";
 import { accountReader, getMultipleAccounts, getProgramAccountSlices, type RawAccount } from "@/server/solanaRpc";
 
-/**
- * The SPL stake pool program and Sanctum's single- and multi-validator forks of it, which all share one account layout.
- * Marinade's mSOL and Sanctum Infinity use other programs. */
+/** The SPL stake pool program and Sanctum's single- and multi-validator forks of it, which all share one account layout.
+Marinade's mSOL and Sanctum Infinity use other programs. */
 const STAKE_POOL_PROGRAMS = [
   "SPoo1Ku8WFXoNDMHPsrGSTSG1Y47rzgn41SLUNakuHy",
   "SP12tWFxD9oJsVWNavTTBZvMbA6gkAmxtVgxdqvyvhY",
@@ -19,9 +18,8 @@ const TOTAL_LAMPORTS_OFFSET = 258;
 /** The epoch and lockup fields between the token supply and the first fee, which are not read. */
 const LOCKUP_END_OFFSET = 330;
 
-/**
- * What a liquid staking token's stake pool says about it. Fees are percent: the pool's cut of staking rewards, and what
- * it charges to deposit SOL or to redeem the token for SOL or a stake account. */
+/** What a liquid staking token's stake pool says about it. Fees are percent: the pool's cut of staking rewards, and what
+it charges to deposit SOL or to redeem the token for SOL or a stake account. */
 export type StakePool = {
   solPerToken: number;
   rewardsFee: number;
@@ -50,10 +48,9 @@ export function solPerTokenOf(account: RawAccount): number | null {
   return supply ? data.u64(TOTAL_LAMPORTS_OFFSET) / supply : null;
 }
 
-/**
- * Reads the pool's fields in order, since optional fields make later offsets vary. Layout from the SPL stake pool
- * program's `StakePool` state: a `Fee` is a u64 denominator then a u64 numerator, a `FutureEpoch<Fee>` and an
- * `Option<Pubkey>` start with a one-byte tag. */
+/** Reads the pool's fields in order, since optional fields make later offsets vary. Layout from the SPL stake pool
+program's `StakePool` state: a `Fee` is a u64 denominator then a u64 numerator, a `FutureEpoch<Fee>` and an
+`Option<Pubkey>` start with a one-byte tag. */
 function decodePool(account: RawAccount): StakePool {
   const data = accountReader(account);
   let offset = LOCKUP_END_OFFSET;

@@ -1,6 +1,5 @@
-/**
- * The landing page: Solwise's own colours (the page grey and white cards, CoinGecko green, near-black in dark mode).
- * `--deep` is the contrast surface: the brand ink in light mode, the mint shade in dark. */
+/** The landing page: Solwise's own colours (the page grey and white cards, CoinGecko green, near-black in dark mode).
+`--deep` is the contrast surface: the brand ink in light mode, the mint shade in dark. */
 .page {
   --deep: var(--brand-ink);
   --on-deep: var(--mint);
@@ -27,11 +26,8 @@
   font-weight: 800;
 }
 
-/* ───── Navbar ───── */
-
-/**
- * A floating card across the top that narrows and lifts once the page is scrolled. LandingNav sets `data-scrolled`,
- * `data-open`, `--open-height` (the open card's full height) and `--fly` (Sol's flight into the bar, 0 to 1). */
+/** A floating card across the top that narrows and lifts once the page is scrolled. LandingNav sets `data-scrolled`,
+`data-open`, `--open-height` (the open card's full height) and `--fly` (Sol's flight into the bar, 0 to 1). */
 .nav {
   position: fixed;
   top: 16px;
@@ -371,8 +367,6 @@
   }
 }
 
-/* ───── Buttons ───── */
-
 .round {
   display: inline-flex;
   align-items: center;
@@ -407,8 +401,6 @@
   color: var(--text);
 }
 
-/* ───── Hero ───── */
-
 .hero {
   position: relative;
   display: flex;
@@ -422,9 +414,8 @@
   text-align: center;
 }
 
-/**
- * The hero's sky (SkyGround): a rounded panel inset from the window edge, its layers stacked in order. The tones are the
- * brand's green, mint and a pale blue; dark mode swaps them for night shades. */
+/** The hero's sky (SkyGround): a rounded panel inset from the window edge, its layers stacked in order. The tones are the
+brand's green, mint and a pale blue; dark mode swaps them for night shades. */
 .sky {
   --sky-top: #ffffff;
   --sky-mid: #f3fbec;
@@ -537,11 +528,8 @@
   mix-blend-mode: screen;
 }
 
-/* ───── Opening ───── */
-
-/**
- * The opening card (Opening) covers the page, then slides up off the screen at --exit-at and stops catching clicks.
- * With reduced motion it is not shown at all. */
+/** The opening card (Opening) covers the page, then slides up off the screen at --exit-at and stops catching clicks.
+With reduced motion it is not shown at all. */
 .opening {
   position: fixed;
   inset: 0;
@@ -657,9 +645,8 @@
   }
 }
 
-/**
- * The page-wide trail: fixed to the screen, above the content's background and below its sections, so its dots show
- * only in the space between cards and never over text. */
+/** The page-wide trail: fixed to the screen, above the content's background and below its sections, so its dots show
+only in the space between cards and never over text. */
 .trail {
   position: fixed;
   inset: 0;
@@ -670,10 +657,9 @@
   pointer-events: none;
 }
 
-/**
- * The page's content is opaque and sits above the footer, which, when it fits the screen, waits pinned to the bottom:
- * scrolling to the end slides the content up off it. The cursor trail lives inside the content, under its sections;
- * the clip keeps that screen-fixed trail off the footer, which `overflow` would not. */
+/** The page's content is opaque and sits above the footer, which, when it fits the screen, waits pinned to the bottom:
+scrolling to the end slides the content up off it. The cursor trail lives inside the content, under its sections;
+the clip keeps that screen-fixed trail off the footer, which `overflow` would not. */
 .page > main {
   position: relative;
   z-index: 1;
@@ -697,10 +683,9 @@
   bottom: 0;
 }
 
-/**
- * From 640px wide the headline is two lines, "Find a ___. See its ___." over "Learn as you go.". The first never wraps;
- * its widest pair, "token. … holders.", is about 12.7 times the font size wide, so the font is capped at the width,
- * less the padding, over 13, and the lines stay put whichever words show. */
+/** From 640px wide the headline is two lines, "Find a ___. See its ___." over "Learn as you go.". The first never wraps;
+its widest pair, "token. … holders.", is about 12.7 times the font size wide, so the font is capped at the width,
+less the padding, over 13, and the lines stay put whichever words show. */
 .hero h1 {
   position: relative;
   z-index: 2;
@@ -714,9 +699,8 @@
   white-space: nowrap;
 }
 
-/**
- * On a phone the two phrases take a line each, fixed, so three lines in all. The widest, "Learn as you go." with Sol,
- * is about 8.4 times the font size, so the font is capped at the width, less the padding, over 8.6. */
+/** On a phone the two phrases take a line each, fixed, so three lines in all. The widest, "Learn as you go." with Sol,
+is about 8.4 times the font size, so the font is capped at the width, less the padding, over 8.6. */
 @media (max-width: 639px) {
   .hero h1 {
     font-size: min(44px, calc((100vw - 34px) / 8.6));
@@ -732,9 +716,8 @@
   white-space: nowrap;
 }
 
-/**
- * A rotating headline word. The current word sits in the line and sets its baseline; the others wait on top of it, out
- * of the flow. HeroHeadline eases the slot's width to the current word. */
+/** A rotating headline word. The current word sits in the line and sets its baseline; the others wait on top of it, out
+of the flow. HeroHeadline eases the slot's width to the current word. */
 .swap {
   position: relative;
   display: inline-block;
@@ -825,8 +808,6 @@
   margin-top: 30px;
 }
 
-/* ───── Shared section parts ───── */
-
 .column {
   max-width: 900px;
   margin: 0 auto;
@@ -875,9 +856,8 @@
   color: var(--brand-ink);
 }
 
-/**
- * Blocks rise into place as they scroll into view, once the page's script has switched reveals on, and drop back once
- * they leave through the bottom. The stagger applies on the way in only; leaving is immediate. */
+/** Blocks rise into place as they scroll into view, once the page's script has switched reveals on, and drop back once
+they leave through the bottom. The stagger applies on the way in only; leaving is immediate. */
 .page[data-motion="on"] [data-reveal] {
   transition:
     opacity 600ms,
@@ -894,12 +874,10 @@
   transform: translateY(22px);
 }
 
+/** Set by Reveal while a block is in view or above it. */
 .shown {
-  /* Set by Reveal while a block is in view or above it. */
   opacity: 1;
 }
-
-/* ───── The problem: stacked cards ───── */
 
 .stack {
   position: relative;
@@ -1008,8 +986,6 @@
   top: 0;
   left: 0;
 }
-
-/* ───── The problem cards' drawings ───── */
 
 .drawing {
   display: grid;
@@ -1287,11 +1263,8 @@
   color: var(--brand);
 }
 
-/* ───── What it does: the flow and the feature list ───── */
-
-/**
- * A dark panel in both themes, so the green routes stand out: the brand ink, or a green-black a shade off the dark page
- * with a hairline edge. It is measured, so the diagram stacks by the panel's own width. */
+/** A dark panel in both themes, so the green routes stand out: the brand ink, or a green-black a shade off the dark page
+with a hairline edge. It is measured, so the diagram stacks by the panel's own width. */
 .flowPanel {
   --flow-bg: var(--brand-ink);
   --flow-node: #13260b;
@@ -1544,8 +1517,6 @@ button.node {
   }
 }
 
-/* ───── The feature bento ───── */
-
 .wideColumn {
   max-width: 1180px;
   margin: 18px auto 0;
@@ -1560,18 +1531,16 @@ button.node {
   list-style: none;
 }
 
-/**
- * The tile itself is what Reveal watches, so it never moves: its card inside plays the entrance. `--delay` staggers a
- * row by each tile's place in it. */
+/** The tile itself is what Reveal watches, so it never moves: its card inside plays the entrance. `--delay` staggers a
+row by each tile's place in it. */
 .tile {
   --delay: calc(var(--index, 0) * 110ms);
   grid-column: span var(--span);
   min-width: 0;
 }
 
-/**
- * Two columns on mid-size screens, the tiles with a drawing across both; dense packing fills the cell a lone small tile
- * would leave. It must follow `.tile` to override its span. */
+/** Two columns on mid-size screens, the tiles with a drawing across both; dense packing fills the cell a lone small tile
+would leave. It must follow `.tile` to override its span. */
 @media (max-width: 900px) {
   .bento {
     grid-auto-flow: dense;
@@ -1633,9 +1602,8 @@ button.node {
   font-size: 14px;
 }
 
-/**
- * Each card is stamped down as it scrolls in: it drops from above, slightly large and turned, presses flat onto the page
- * with its shadow squashed, then springs back to its resting shadow. It resets once the tile leaves through the bottom. */
+/** Each card is stamped down as it scrolls in: it drops from above, slightly large and turned, presses flat onto the page
+with its shadow squashed, then springs back to its resting shadow. It resets once the tile leaves through the bottom. */
 @keyframes stamp {
   0% {
     opacity: 0;
@@ -1663,8 +1631,6 @@ button.node {
 .page[data-motion="on"] .tile.shown a {
   animation: stamp 620ms cubic-bezier(0.3, 0.9, 0.3, 1) var(--delay) both;
 }
-
-/* ───── The bento's drawings ───── */
 
 .drawingBox {
   display: flex;
@@ -1835,8 +1801,6 @@ button.node {
   transform: scaleY(0);
 }
 
-/* ───── How it works: dealt cards ───── */
-
 /** Fanned out and turned, then dealt flat into a row once the row scrolls into view. */
 .deal {
   display: grid;
@@ -1861,9 +1825,8 @@ button.node {
     opacity 400ms;
 }
 
-/**
- * Side by side, the four cards start gathered and turned in the middle of the row and are dealt out to their places,
- * one after another, once the row scrolls in. Each card is also a Reveal block of its own, for the phone layout below. */
+/** Side by side, the four cards start gathered and turned in the middle of the row and are dealt out to their places,
+one after another, once the row scrolls in. Each card is also a Reveal block of its own, for the phone layout below. */
 @media (min-width: 761px) {
   .page[data-motion="on"] .deal.shown li {
     transition-delay: calc(var(--index) * 120ms);
@@ -1896,8 +1859,6 @@ button.node {
   color: var(--text-muted);
   font-size: 14.5px;
 }
-
-/* ───── Safety score ───── */
 
 .gauge {
   width: min(400px, 92%);
@@ -2019,17 +1980,14 @@ button.node {
   font-size: 13.5px;
 }
 
-/* ───── Learn ───── */
-
 .flips {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
 }
 
-/**
- * Both faces share one grid cell, so a card is as tall as its longer face and the back's text never spills out. The
- * perspective sits on each card, so every card turns over with the same depth. */
+/** Both faces share one grid cell, so a card is as tall as its longer face and the back's text never spills out. The
+perspective sits on each card, so every card turns over with the same depth. */
 .flip {
   position: relative;
   display: grid;
@@ -2163,8 +2121,6 @@ button.node {
   transition: none;
 }
 
-/* ───── Questions ───── */
-
 .faq details {
   margin-bottom: 10px;
   overflow: hidden;
@@ -2215,8 +2171,6 @@ button.node {
   color: var(--text-muted);
 }
 
-/* ───── Closing band and footer ───── */
-
 .band {
   position: relative;
   display: grid;
@@ -2256,9 +2210,8 @@ button.node {
   color: var(--text-muted);
 }
 
-/**
- * The footer: a dark panel like the flow diagram's, rounded at the top, with the brand and CoinGecko's attribution on
- * the left, the sections in columns on the right, and the note below a hairline. */
+/** The footer: a dark panel like the flow diagram's, rounded at the top, with the brand and CoinGecko's attribution on
+the left, the sections in columns on the right, and the note below a hairline. */
 .footer {
   --foot-bg: var(--brand-ink);
   --foot-ink: #eef6e6;
@@ -2387,10 +2340,9 @@ button.node {
   }
 }
 
-/* ───── Scroll-linked motion ─────
- * Each block below reads `--p`, its scroll progress from 0 to 1 set by ScrollScrub, and falls back to 1, the finished
- * state, without it. The motion follows the scroll both ways, each block moving its own way: sideways, opening or
- * growing, rather than all rising. */
+/** Each block below reads `--p`, its scroll progress from 0 to 1 set by ScrollScrub, and falls back to 1, the finished
+state, without it. The motion follows the scroll both ways, each block moving its own way: sideways, opening or
+growing, rather than all rising. */
 
 /** Section titles: the label slides in from the left, the title wipes open left to right, the lead slides from the right. */
 .head > span {
@@ -2407,9 +2359,8 @@ button.node {
   transform: translateX(calc((1 - var(--p, 1)) * min(70px, 9vw)));
 }
 
-/**
- * The flow diagram rises and grows out from its centre into place, lifted on a shadow that settles as it lands. `--p`
- * comes from its wrapper, which never moves, so the panel's own movement never feeds back into its progress. */
+/** The flow diagram rises and grows out from its centre into place, lifted on a shadow that settles as it lands. `--p`
+comes from its wrapper, which never moves, so the panel's own movement never feeds back into its progress. */
 .flowPanel {
   --rest: calc(1 - var(--p, 1));
   border-radius: calc(34px + var(--rest) * 26px);
@@ -2482,8 +2433,6 @@ button.node {
   box-shadow: inset 4px 0 0 var(--brand);
   transform: translateX(calc(var(--p, 1) * 100%));
 }
-
-/* ───── Phones ───── */
 
 @media (max-width: 760px) {
   .hero {
@@ -2613,8 +2562,6 @@ button.node {
     border-radius: 26px 26px 0 0;
   }
 }
-
-/* ───── Short screens, such as a phone held sideways ───── */
 
 /** Less room above each title, so a title has wiped in by the time it is well on the screen. */
 @media (max-height: 500px) {

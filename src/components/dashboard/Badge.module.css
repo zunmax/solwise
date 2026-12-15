@@ -1,4 +1,4 @@
-/** Loopo's status pill. One line always; a badge wider than its container shrinks and ends with an ellipsis. */
+/** One line always; a badge wider than its container shrinks and ends with an ellipsis. */
 .badge {
   display: inline-flex;
   flex: none;

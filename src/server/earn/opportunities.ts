@@ -29,10 +29,9 @@ const SOURCES: { name: string; exposures: Exposure[]; load: (exposure: Exposure)
   { name: "Hylo", exposures: ["dollar", "sol", "btc", "mixed"], load: hyloSource },
 ];
 
-/**
- * A position holding a token takes that token's score, capped by a pause or depeg of what it redeems into. One with no
- * token of its own (a lending deposit, vault share, PT or pool share) takes the score of the weakest token it redeems
- * into, and `scoredBy` names that token: it is that token's safety, not the platform's. */
+/** A position holding a token takes that token's score, capped by a pause or depeg of what it redeems into. One with no
+token of its own (a lending deposit, vault share, PT or pool share) takes the score of the weakest token it redeems
+into, and `scoredBy` names that token: it is that token's safety, not the platform's. */
 export type ScoredOpportunity = Opportunity & { safety: Safety; scoredBy: string | null };
 export type FinderResult = { rows: ScoredOpportunity[]; unavailable: string[] };
 
@@ -72,9 +71,8 @@ export const highestYield = (rows: ScoredOpportunity[]) =>
 export const safestOption = (rows: ScoredOpportunity[]) =>
   rows.filter(SAFE_LEVEL.includes).sort((a, b) => b.safety.score! - a.safety.score! || (rankingYield(b) ?? 0) - (rankingYield(a) ?? 0))[0];
 
-/**
- * Step two: scores each opportunity from CoinGecko data on the token it holds or redeems into, and reads how much of a
- * held token its DEX pools can absorb. */
+/** Step two: scores each opportunity from CoinGecko data on the token it holds or redeems into, and reads how much of a
+held token its DEX pools can absorb. */
 export async function scoreOpportunities({ rows: chosen, incidents, unavailable }: SourcedOpportunities): Promise<FinderResult> {
   const inputs = await getSafetyInputs(chosen.flatMap((row) => [...(row.heldMint ? [row.heldMint] : []), ...row.underlyingMints]));
   const safetyOf = (mint: string) => scoreSafety(inputs[mint], incidents[mint] ?? null);

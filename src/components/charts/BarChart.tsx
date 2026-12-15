@@ -8,9 +8,8 @@ type Bar = { id: string; label: string; value: number; tooltip: { title: string;
 /** Bars taller than this share of the chart get their tooltip beside them instead of above. */
 const TALL_BAR_PERCENT = 55;
 
-/**
- * Above a short bar, centred; beside a tall bar, on the side with more room. Beside, it is held inside the plot by its
- * widest size (`--tip-max`), so on a narrow phone plot it may cover the bar rather than run off the screen. */
+/** Above a short bar, centred; beside a tall bar, on the side with more room. Beside, it is held inside the plot by its
+widest size (`--tip-max`), so on a narrow phone plot it may cover the bar rather than run off the screen. */
 function tooltipPosition(index: number, count: number, heightPercent: number): { className: string; style: CSSProperties } {
   const center = (index + 0.5) / count;
   if (heightPercent > TALL_BAR_PERCENT) {
@@ -33,9 +32,8 @@ type Props = {
   fill?: boolean;
 };
 
-/**
- * A time series of bars, oldest first: the focused bar carries the full gradient finish and the rest a hatched tint. The
- * latest bar is focused at rest. Ticks start at zero, and the last tick is the top of the chart. */
+/** A time series of bars, oldest first: the focused bar carries the full gradient finish and the rest a hatched tint. The
+latest bar is focused at rest. Ticks start at zero, and the last tick is the top of the chart. */
 export function BarChart({ bars, ticks, description, labelEvery, fill = false }: Props) {
   const top = ticks[ticks.length - 1].value;
   const latest = bars.length - 1;

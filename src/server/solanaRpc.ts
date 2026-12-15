@@ -50,9 +50,8 @@ export function accountReader(account: RawAccount) {
 /** A byte match on account data: `bytes` is base58, as the RPC expects. */
 type MemcmpFilter = { offset: number; bytes: string };
 
-/**
- * Accounts of one program that match every filter, with only `slice` of each account's data, so a listing of hundreds
- * of accounts stays small. */
+/** Accounts of one program that match every filter, with only `slice` of each account's data, so a listing of hundreds
+of accounts stays small. */
 export async function getProgramAccountSlices(
   program: string,
   filters: MemcmpFilter[],

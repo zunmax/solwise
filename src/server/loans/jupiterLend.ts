@@ -21,7 +21,6 @@ async function getPositions(wallet: string): Promise<Position[]> {
   return readJson<Position[]>("Jupiter Lend", `${JUPITER_LEND_API}/borrow/positions?users=${wallet}`);
 }
 
-/** The wallet's vault positions, each with its vault. */
 async function getVaultPositions(wallet: string): Promise<{ position: Position; vault: JupiterVault }[]> {
   const [vaults, positions] = await Promise.all([getJupiterVaults(), getPositions(wallet)]);
   const vaultById = new Map(vaults.map((vault) => [vault.id, vault]));
@@ -32,9 +31,8 @@ async function getVaultPositions(wallet: string): Promise<{ position: Position; 
   });
 }
 
-/**
- * Collateral is priced in the debt token at the vault's liquidation price, then in dollars at the debt token's price. A
- * missing price would zero both sides and make the loan look safe, so it fails the read instead. */
+/** Collateral is priced in the debt token at the vault's liquidation price, then in dollars at the debt token's price. A
+missing price would zero both sides and make the loan look safe, so it fails the read instead. */
 function amounts(position: Position, vault: JupiterVault) {
   const { supplyToken, borrowToken } = vault;
   const collateralAmount = Number(position.supply) / 10 ** supplyToken.decimals;

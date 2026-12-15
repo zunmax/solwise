@@ -45,9 +45,8 @@ export function NewsList({ items }: { items: NewsItem[] }) {
   );
 }
 
-/**
- * CoinGecko's notes on a coin carry no link, so each row is its headline and date, with the full note on hover. `about`
- * names what a note concerns when the list mixes several. */
+/** CoinGecko's notes on a coin carry no link, so each row is its headline and date, with the full note on hover. `about`
+names what a note concerns when the list mixes several. */
 export function EventList({ events, empty }: { events: (CoinEvent & { about?: string })[]; empty: string }) {
   if (!events.length) return <EmptyState icon="NewsBulk">{empty}</EmptyState>;
   return (
@@ -66,9 +65,8 @@ export function EventList({ events, empty }: { events: (CoinEvent & { about?: st
 
 type TradeListProps = { trades: LargeTrade[]; symbol: string; floorUsd: number };
 
-/**
- * Swaps of one token worth at least `floorUsd`, newest first: what was bought or sold, when and by which wallet, and
- * its dollar value. */
+/** Swaps of one token worth at least `floorUsd`, newest first: what was bought or sold, when and by which wallet, and
+its dollar value. */
 export function TradeList({ trades, symbol, floorUsd }: TradeListProps) {
   const floor = formatUsd(floorUsd);
   if (!trades.length) return <EmptyState icon="ArrowsExchangeBulk">No swaps of {floor} or more in the last 7 days</EmptyState>;

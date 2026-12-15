@@ -33,9 +33,8 @@ export function PowerChips({ powers }: { powers: TokenPowers | null }) {
   );
 }
 
-/**
- * `address` is the token's contract or mint on that row's chain, shown with a copy button. When the powers were not
- * read, the row says why in place of four "Unknown" answers. */
+/** `address` is the token's contract or mint on that row's chain, shown with a copy button. When the powers were not
+read, the row says why in place of four "Unknown" answers. */
 type Row = { key: string; name: string; detail?: string; address?: string; powers: TokenPowers | Unread };
 
 const UNREAD_TEXT: Record<Unread, string> = {

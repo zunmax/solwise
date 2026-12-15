@@ -6,10 +6,9 @@ import styles from "./Landing.module.css";
 
 type Drawing = "yield" | "token" | "mood" | "funding";
 
-/**
- * The bento's rows on a 6-column grid, in reading order: the main tools get the wide tiles and a drawing, so the rows
- * read 3 + 3, 2 + 2 + 2, 3 + 3, 2 + 2 + 2. Each tile is stamped down as it scrolls in; `position` is its place in its
- * row, so a row lands one tile after another. */
+/** The bento's rows on a 6-column grid, in reading order: the main tools get the wide tiles and a drawing, so the rows
+read 3 + 3, 2 + 2 + 2, 3 + 3, 2 + 2 + 2. Each tile is stamped down as it scrolls in; `position` is its place in its
+row, so a row lands one tile after another. */
 const LAYOUT: { id: string; span: number; position: number; drawing?: Drawing }[] = [
   { id: "yield", span: 3, position: 0, drawing: "yield" },
   { id: "token", span: 3, position: 1, drawing: "token" },

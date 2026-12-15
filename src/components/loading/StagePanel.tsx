@@ -5,9 +5,8 @@ import { blockSize, type BlockSize } from "./blockSize";
 import { StageDone } from "./Stages";
 import styles from "./StagePanel.module.css";
 
-/**
- * Without `stage` the content still develops in but marks no step, for summaries built from several steps. `size` keeps
- * the box its loader had; `lead` is text that needs no data, shown above the sized box and covered by the same loader. */
+/** Without `stage` the content still develops in but marks no step, for summaries built from several steps. `size` keeps
+the box its loader had; `lead` is text that needs no data, shown above the sized box and covered by the same loader. */
 type Props<T> = { stage?: string; load: Promise<T>; size?: BlockSize; lead?: ReactNode; children: (data: T) => ReactNode };
 
 /** A fixed box, at either width, too short to hold a full empty state without spilling over what sits below it. */
@@ -35,9 +34,8 @@ function Block({ size, lead, children }: { size?: BlockSize; lead?: ReactNode; c
   );
 }
 
-/**
- * Marks a step done in the step bar when its data arrives, for a step whose data only feeds a later step. It shows
- * nothing: the panels built on that later step show any failure. */
+/** Marks a step done in the step bar when its data arrives, for a step whose data only feeds a later step. It shows
+nothing: the panels built on that later step show any failure. */
 export async function StageMarker({ stage, load }: { stage: string; load: Promise<unknown> }) {
   try {
     await load;

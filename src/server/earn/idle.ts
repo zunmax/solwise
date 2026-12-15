@@ -9,9 +9,8 @@ import type { Exposure } from "./types";
 /** Smaller balances would earn cents a year, which is not worth a suggestion. */
 const MIN_IDLE_USD = 10;
 
-/**
- * A holding that earns nothing as held, and the yield finder's best Safe option with the same exposure. `option` is
- * null when no option with that exposure passes the Safe rule. `yearlyUsd` is what the option would pay on it a year. */
+/** A holding that earns nothing as held, and the yield finder's best Safe option with the same exposure. `option` is
+null when no option with that exposure passes the Safe rule. `yearlyUsd` is what the option would pay on it a year. */
 export type IdleSuggestion = { holding: Holding; exposure: Exposure; option: ScoredOpportunity | null; yearlyUsd: number | null };
 
 /** Stablecoins, SOL and BTC held as they are, largest first, each with where it could earn at the Safe level. */

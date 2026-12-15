@@ -2,10 +2,9 @@ import type { TokenPowers } from "@/server/tokenPowers/types";
 import { formatAmount, formatPercent, formatUsd } from "./format";
 import type { Tone } from "./tone";
 
-/**
- * What Solwise reads about the token a position leaves you holding: market figures from CoinGecko and the issuer's
- * powers from the token's mint account on Solana. Null means there is no figure; that part is then left out and the
- * others are reweighted. */
+/** What Solwise reads about the token a position leaves you holding: market figures from CoinGecko and the issuer's
+powers from the token's mint account on Solana. Null means there is no figure; that part is then left out and the
+others are reweighted. */
 export type SafetyInputs = {
   /** Furthest fall below its own 90-day trend, in percent; "market" for tokens that move with the market; null with no history. */
   priceGap: number | "market" | null;
@@ -96,9 +95,8 @@ function holdersPart(holders: number | null): SafetyPart {
   return { ...base, score, value: `${formatAmount(holders)} wallets`, sentence: score >= 70 ? "Ownership is spread across many wallets." : "Few wallets hold it." };
 }
 
-/**
- * Taking tokens back from any wallet is the strongest power, then freezing a holder or pausing every transfer. Powers
- * the chain did not confirm count halfway, the same as freezing, so a failed read never raises a score. */
+/** Taking tokens back from any wallet is the strongest power, then freezing a holder or pausing every transfer. Powers
+the chain did not confirm count halfway, the same as freezing, so a failed read never raises a score. */
 function controlsPart(powers: TokenPowers | null, notice: string | null): SafetyPart {
   const base = { key: "controls", label: "Controls and warnings", weight: 10 } as const;
   const held = powers ? [powers.canTakeBack, powers.canFreeze, powers.canPause] : [];
@@ -134,9 +132,9 @@ function bandOf(score: number): Safety["band"] {
   return { label: "Poor", tone: "bad" };
 }
 
-/**
- * Solwise's own safety score, from CoinGecko data and the token's mint account on Solana. Published weights: price stability 30, exit liquidity 25,
- * size and track record 20, holders 15, controls and warnings 10. `incident` (a protocol pause) and a depeg cap it. */
+/** Solwise's own safety score, from CoinGecko data and the token's mint account on Solana. Published weights: price
+stability 30, exit liquidity 25, size and track record 20, holders 15, controls and warnings 10. `incident` (a protocol
+pause) and a depeg cap it. */
 export function scoreSafety(inputs: SafetyInputs, incident: string | null): Safety {
   const parts = [
     stabilityPart(inputs.priceGap),

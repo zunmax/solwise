@@ -12,9 +12,8 @@ const FRAMES_PER_LETTER = 3;
 const scramble = (word: string, settled: number) =>
   [...word].map((char, index) => (index < settled ? char : GLYPHS[Math.floor(Math.random() * GLYPHS.length)])).join("");
 
-/**
- * A word that decrypts letter by letter while its card is on top, and goes back to noise when the card leaves. The real
- * word is rendered first and keeps the box's size, so nothing moves while the letters change. */
+/** A word that decrypts letter by letter while its card is on top, and goes back to noise when the card leaves. The real
+word is rendered first and keeps the box's size, so nothing moves while the letters change. */
 export function ScrambleWord({ word }: { word: string }) {
   const live = useRef<HTMLSpanElement>(null);
 

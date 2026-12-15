@@ -6,9 +6,8 @@ import { Icon } from "@/components/icons/Icon";
 import button from "@/components/ui/Button.module.css";
 import styles from "./AddressSearch.module.css";
 
-/**
- * Where the address leads: a wallet's Holdings or Loans, the Token check of a token's mint, or Token check weighing the
- * token in `base` against the one entered. */
+/** Where the address leads: a wallet's Holdings or Loans, the Token check of a token's mint, or Token check weighing the
+token in `base` against the one entered. */
 export type AddressDestination = "holdings" | "loans" | "token" | "weigh-token";
 
 const FORMS: Record<AddressDestination, { placeholder: string; label: string; button: string; href: (address: string, base: string) => string }> = {

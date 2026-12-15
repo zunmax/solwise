@@ -12,10 +12,9 @@ const PITCH = 8;
 /** The trail spreads 7 cells, about 56px, round the pointer's path. */
 const TRAIL_REACH = 7;
 
-/**
- * The rest of the page's dither: empty until the mouse moves, then a trail of brand-green dots behind the pointer that
- * thins out in dither order as it fades. A click sends a ring out. It sits behind the page's cards, so it shows
- * in the space between them. Only on screens with a mouse, and never with reduced motion. Its loop stops once the trail is gone. */
+/** The rest of the page's dither: empty until the mouse moves, then a trail of brand-green dots behind the pointer that
+thins out in dither order as it fades. A click sends a ring out. It sits behind the page's cards, so it shows in the
+space between them. Only on screens with a mouse, and never with reduced motion. Its loop stops once the trail is gone. */
 export function CursorTrail() {
   const canvas = useRef<HTMLCanvasElement>(null);
 

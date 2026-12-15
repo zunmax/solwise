@@ -159,9 +159,8 @@ export function weighTokens(left: WeighedToken, right: WeighedToken): Point[] {
   ];
 }
 
-/**
- * Two options compared point by point. Each point says which side it favours and why, in words; the points are not
- * added up, because what matters most differs from reader to reader. */
+/** Two options compared point by point. Each point says which side it favours and why, in words; the points are not
+added up, because what matters most differs from reader to reader. */
 export function weighPoints(left: Weighed, right: Weighed): Point[] {
   const name = (side: Lean) => (side === -1 ? optionName(left, right) : optionName(right, left));
 

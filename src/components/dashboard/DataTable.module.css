@@ -1,6 +1,5 @@
-/**
- * Row height 64px: eight rows and half of the ninth, plus the 44px header. At least as tall as the empty state, so a
- * one-row table and an empty one keep the same box. */
+/** Row height 64px: eight rows and half of the ninth, plus the 44px header. At least as tall as the empty state, so a
+one-row table and an empty one keep the same box. */
 .wrap {
   /** Fills a loading block's reserved height and scrolls inside it, so a short table keeps its frame. */
   flex: 1 1 auto;
@@ -13,9 +12,8 @@
   background: linear-gradient(var(--sunken) 0 44px, var(--card) 44px);
 }
 
-/**
- * The vertical scrollbar starts under the 44px pinned header and stops short of the rounded corner, so it runs only
- * beside the rows. Firefox has no way to offset its scrollbar, so there it still spans the whole box. */
+/** The vertical scrollbar starts under the 44px pinned header and stops short of the rounded corner, so it runs only
+beside the rows. Firefox has no way to offset its scrollbar, so there it still spans the whole box. */
 .wrap::-webkit-scrollbar-track:vertical {
   margin-top: 44px;
   margin-bottom: 8px;
@@ -152,9 +150,8 @@ a.name:hover {
   gap: 8px;
 }
 
-/**
- * On narrow screens a wide table scrolls sideways inside its box; its first column stays pinned with a solid
- * background, so each row keeps its name in view while the figures scroll under it. */
+/** On narrow screens a wide table scrolls sideways inside its box; its first column stays pinned with a solid
+background, so each row keeps its name in view while the figures scroll under it. */
 @media (max-width: 960px) {
   /** `width: 1%` keeps the pinned column to its content: the table's spare width goes to the figures that scroll. */
   .table th:first-child,

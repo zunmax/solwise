@@ -11,10 +11,9 @@ const TONE = { bad: styles.toneBad, warn: styles.toneWarn, good: styles.toneGood
 /** How long each word pair stays before the next rolls in. */
 const TERM_MS = 2800;
 
-/**
- * One rotating word: the old word blurs away as the new one comes into focus in its place. The slot eases to the width
- * of the current word, measured again when fonts load or the screen resizes, so its line stays centred. `delay` holds
- * the whole change back, so a second word turns a beat later. */
+/** One rotating word: the old word blurs away as the new one comes into focus in its place. The slot eases to the width
+of the current word, measured again when fonts load or the screen resizes, so its line stays centred. `delay` holds
+the whole change back, so a second word turns a beat later. */
 function Swap({ words, tones, index, delay = 0 }: { words: string[]; tones: string[]; index: number; delay?: number }) {
   const slot = useRef<HTMLSpanElement>(null);
   const current = useRef(index);
@@ -45,10 +44,9 @@ function Swap({ words, tones, index, delay = 0 }: { words: string[]; tones: stri
   );
 }
 
-/**
- * The hero's headline, "Find a ___. See its ___." over "Learn as you go.", its two words turning together through the
- * things Solwise finds and the fact it shows for each. Screen readers get one steady sentence; with reduced motion the
- * first pair stays. `owl` sits after "Learn", in a span with `owlId` that the navbar's flying owl starts from. */
+/** The hero's headline, "Find a ___. See its ___." over "Learn as you go.", its two words turning together through the
+things Solwise finds and the fact it shows for each. Screen readers get one steady sentence; with reduced motion the
+first pair stays. `owl` sits after "Learn", in a span with `owlId` that the navbar's flying owl starts from. */
 export function HeroHeadline({ terms, owl, owlId }: { terms: Term[]; owl: ReactNode; owlId: string }) {
   const [index, setIndex] = useState(0);
 

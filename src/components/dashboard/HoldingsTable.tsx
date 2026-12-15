@@ -19,7 +19,7 @@ function TokenCell({ holding }: { holding: Holding }) {
         <span className={table.symbol}>
           {holding.isLookalike && <Badge tone="bad">Lookalike</Badge>}
           {holding.symbol}
-          {/* Native SOL has no mint: its "address" is the system program, which is not worth copying. */}
+          {/** Only native SOL has no powers; its "mint" is the system program, which is not worth copying. */}
           {holding.powers && <CopyAddress address={holding.mint} label={`${holding.symbol} mint`} />}
         </span>
       </div>

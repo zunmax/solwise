@@ -1,6 +1,5 @@
-/**
- * At least 360px, the height of its loading placeholder, and as tall as its block when that stretches beside a taller
- * chart. Rows are 36px with a 4px gap: at 360px eight rows and half of the ninth show, and the list scrolls past that. */
+/** At least 360px, the height of its loading placeholder, and as tall as its block when that stretches beside a taller
+chart. Rows are 36px with a 4px gap: at 360px eight rows and half of the ninth show, and the list scrolls past that. */
 .ranked {
   display: flex;
   flex: 1;

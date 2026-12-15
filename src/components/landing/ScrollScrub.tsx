@@ -7,10 +7,9 @@ const DEFAULT_END = 0.3;
 /** An element whose centre is within this share of its parent's width from the parent's centre counts as centred. */
 const CENTRED = 0.1;
 
-/**
- * Gives each `[data-scrub-side]` element `--side`, the side it comes in from: -1 left of its parent's centre, 1 right of
- * it, and centred ones alternate, starting from the left. It reads the layout as it is, so it suits every screen width;
- * the element itself must not move, so its CSS moves what is inside it. */
+/** Gives each `[data-scrub-side]` element `--side`, the side it comes in from: -1 left of its parent's centre, 1 right of
+it, and centred ones alternate, starting from the left. It reads the layout as it is, so it suits every screen width;
+the element itself must not move, so its CSS moves what is inside it. */
 function measureSides(elements: HTMLElement[]) {
   const centred = new Map<Element, number>();
   for (const element of elements) {
@@ -28,11 +27,9 @@ function measureSides(elements: HTMLElement[]) {
   }
 }
 
-/**
- * Scroll-linked motion: every `[data-scrub]` element gets `--p`, its progress from 0, as its top enters at the bottom of
- * the screen, to 1, once its top reaches `data-scrub="end"` (a share of the screen's height, 0.3 if not given). Its CSS
- * turns `--p` into movement, so the motion follows the scroll exactly, forward going down and backward going up. Without
- * this script, or with reduced motion, `--p` stays unset and the CSS falls back to the finished state. */
+/** Scroll-linked motion: each `[data-scrub]` element gets `--p`, from 0 as its top enters at the bottom of the screen to 1
+once its top reaches the share of the screen's height given as the attribute's value (0.3 when empty). Its CSS turns `--p`
+into movement both ways; without this script, or with reduced motion, `--p` stays unset and the CSS shows the end state. */
 export function ScrollScrub() {
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;

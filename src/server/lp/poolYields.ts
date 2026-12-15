@@ -65,9 +65,8 @@ export async function getAverageVolumes(pools: Pool[]): Promise<Record<string, n
   return Object.fromEntries(pools.map((pool, index) => [pool.address, volumes[index]]));
 }
 
-/**
- * Ranks pools by fee APR. Pools of a type whose fee Solwise cannot read, with no volume history, or that look
- * wash-traded are left out. */
+/** Ranks pools by fee APR. Pools of a type whose fee Solwise cannot read, with no volume history, or that look
+wash-traded are left out. */
 export function rankPools(pools: PoolCandidate[], fees: Record<string, PoolFee>, volumes: Record<string, number | null>): PoolYield[] {
   return pools
     .flatMap((pool) => {

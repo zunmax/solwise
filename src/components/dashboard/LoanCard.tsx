@@ -15,9 +15,8 @@ const METER_MAX = 3;
 const symbols = (assets: Loan["collateral"]) => assets.map((asset) => asset.symbol).join(", ");
 const dayWord = (days: number) => (days === 1 ? "1 day" : `${days} days`);
 
-/**
- * How far the loan is from liquidation: the fall it can take, the trigger price when one token decides it, and whether
- * that token's worst moves of the last year would have reached it. `cushion` is null when its prices could not be read. */
+/** How far the loan is from liquidation: the fall it can take, the trigger price when one token decides it, and whether
+that token's worst moves of the last year would have reached it. `cushion` is null when its prices could not be read. */
 function Cushion({ loan, cushion }: { loan: Loan; cushion: LoanCushion | null }) {
   const trigger = cushion?.trigger ?? null;
   const rises = trigger?.direction === "rises";

@@ -1,6 +1,5 @@
-/**
- * Assets whose lending markets the yield finder compares, by CoinGecko coin id. Mints are looked up from CoinGecko,
- * never typed in. `exposure` is what a lender's money moves with. */
+/** Assets whose lending markets the yield finder compares, by CoinGecko coin id. Mints are looked up from CoinGecko,
+never typed in. `exposure` is what a lender's money moves with. */
 export const LENDING_ASSETS = [
   { label: "USDC", coinId: "usd-coin", exposure: "dollar" },
   { label: "USDT", coinId: "tether", exposure: "dollar" },

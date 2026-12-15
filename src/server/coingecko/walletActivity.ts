@@ -58,10 +58,9 @@ async function readActivity<T>(address: string, kind: "trades" | "transfers"): P
 
 const priceMint = (address: string) => (address === NATIVE_SOL ? SOL_MINT : address);
 
-/**
- * The wallet's latest 100 swaps and transfers over the last 30 days, newest first. Swaps name their tokens from CoinGecko's onchain
- * data; transfers are valued at today's price. A transfer inside a listed swap's transaction is one leg of that swap,
- * so it is left out, as are dust transfers. */
+/** The wallet's latest 100 swaps and transfers over the last 30 days, newest first. Swaps name their tokens from
+CoinGecko's onchain data; transfers are valued at today's price. A transfer inside a listed swap's transaction is one
+leg of that swap, so it is left out, as are dust transfers. */
 export async function getWalletActivity(address: string): Promise<WalletActivity> {
   const [swapPage, transferPage] = await Promise.all([readActivity<SwapRow>(address, "trades"), readActivity<TransferRow>(address, "transfers")]);
   const swapRows = swapPage.data.map(({ attributes }) => attributes);

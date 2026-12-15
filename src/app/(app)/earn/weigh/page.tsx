@@ -24,7 +24,7 @@ export const metadata: Metadata = { title: "Weigh up" };
 
 const STAGES: Stage[] = [{ id: "options", label: "Yield options", source: "Kamino, Jupiter, Save, Project 0, Exponent, Hylo, Solana and CoinGecko" }];
 
-/** Liquid staking tokens are where comparing side by side helps most, so SOL comes first. */
+/** Liquid staking tokens are where comparing side by side helps most, so SOL is the default exposure. */
 const DEFAULT_EXPOSURE = EXPOSURES[1];
 
 const INFO = {

@@ -19,9 +19,8 @@ type Props = {
   field: { path: string; name: string; value: number; min: number; max: number; prefix?: string; suffix?: string; keep: Record<string, string> };
 };
 
-/**
- * An amount in a planner sentence: preset links for common values and a box for any other, committed with Enter or
- * the button. Every value is a plain navigation, so it stays in the URL and can be shared. */
+/** An amount in a planner sentence: preset links for common values and a box for any other, committed with Enter or
+the button. Every value is a plain navigation, so it stays in the URL and can be shared. */
 export function AmountSelect({ label, display, presets, field }: Props) {
   const { root, stage, canvas, body, inner, actionsRef, onOpenChange } = useClothDrop();
   return (

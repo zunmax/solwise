@@ -59,9 +59,8 @@
   z-index: 50;
 }
 
-/**
- * A pop-up drops open as cloth and collapses shut (useClothDrop). The cloth is drawn on a canvas above the popup,
- * which stays see-through until the cloth lands on it. */
+/** A pop-up drops open as cloth and collapses shut (useClothDrop). The cloth is drawn on a canvas above the popup,
+which stays see-through until the cloth lands on it. */
 .drop {
   position: relative;
   --fabric-fold-shade: 0.2;
@@ -103,9 +102,8 @@
   outline: none;
 }
 
-/**
- * A menu shows eight and a half 40px rows and scrolls past that, so the cut row shows there is more; a short screen,
- * less the popup's 1px border top and bottom, makes it shorter still. */
+/** A menu shows eight and a half 40px rows and scrolls past that, so the cut row shows there is more; a short screen,
+less the popup's 1px border top and bottom, makes it shorter still. */
 .menu {
   max-height: min(calc(var(--available-height) - 2px), calc(40px * 8.5));
 }
@@ -156,9 +154,8 @@
   width: min(620px, var(--available-width));
 }
 
-/**
- * Its content: a search box, a header band naming the columns, then the rows. Only the rows scroll: eight and a half
- * of them, fewer on a short screen. */
+/** Its content: a search box, a header band naming the columns, then the rows. Only the rows scroll: eight and a half
+of them, fewer on a short screen. */
 .tableContent {
   display: flex;
   flex-direction: column;
@@ -259,9 +256,8 @@
   color: var(--text-muted);
 }
 
-/**
- * A narrow pop-up, as on phones, leaves out its phone-hidden columns. This asks the pop-up's own width, not the
- * screen's: the cloth's picture of the pop-up is an image as wide as the pop-up, where a screen query would misjudge. */
+/** A narrow pop-up, as on phones, leaves out its phone-hidden columns. This asks the pop-up's own width, not the
+screen's: the cloth's picture of the pop-up is an image as wide as the pop-up, where a screen query would misjudge. */
 @container (max-width: 480px) {
   .cells {
     grid-template-columns: var(--phone-columns);

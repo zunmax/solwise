@@ -24,9 +24,8 @@ const StageContext = createContext<StageState | null>(null);
 
 export const useStages = () => useContext(StageContext);
 
-/**
- * Records which of a page's loads have arrived or failed, and when. Retry reloads the page's data and clears the
- * failed loads, so they report again once the fresh data has rendered. */
+/** Records which of a page's loads have arrived or failed, and when. Retry reloads the page's data and clears the
+failed loads, so they report again once the fresh data has rendered. */
 export function StageProvider({ stages, children }: { stages: Stage[]; children: ReactNode }) {
   const router = useRouter();
   const [outcomes, setOutcomes] = useState<Record<string, Outcome>>({});

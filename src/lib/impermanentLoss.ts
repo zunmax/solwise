@@ -1,8 +1,7 @@
 import { DAYS_PER_YEAR } from "./units";
 
-/**
- * Price range of a liquidity position as fractions around its entry price, such as 0.1 for ±10%.
- * Null is the full range of a constant-product pool. */
+/** Price range of a liquidity position as fractions around its entry price, such as 0.1 for ±10%.
+Null is the full range of a constant-product pool. */
 export type RangeWidth = number | null;
 
 /** Token amounts per unit of liquidity at `price`, for a position over [low, high]. Entry price is 1. */
@@ -18,9 +17,8 @@ function bounds(range: RangeWidth): { low: number; high: number } {
   return range === null ? { low: 0, high: Infinity } : { low: 1 - range, high: 1 + range };
 }
 
-/**
- * The position's value against simply holding the tokens it started with, as a fraction (−0.019 is a 1.9% loss),
- * after the price moves by `priceRatio` (end price over entry price). Fees are not included. */
+/** The position's value against simply holding the tokens it started with, as a fraction (−0.019 is a 1.9% loss),
+after the price moves by `priceRatio` (end price over entry price). Fees are not included. */
 export function impermanentLoss(priceRatio: number, range: RangeWidth): number {
   const { low, high } = bounds(range);
   const start = amountsAt(1, low, high);
@@ -29,9 +27,8 @@ export function impermanentLoss(priceRatio: number, range: RangeWidth): number {
   return (end.base * priceRatio + end.quote) / held - 1;
 }
 
-/**
- * The same loss in dollars for a position worth `depositUsd` at entry. The fraction is taken of what holding the starting
- * tokens would be worth after the move, not of the deposit, so a rise in price gives a larger loss than the deposit alone. */
+/** The same loss in dollars for a position worth `depositUsd` at entry. The fraction is taken of what holding the starting
+tokens would be worth after the move, not of the deposit, so a rise in price gives a larger loss than the deposit alone. */
 export function impermanentLossUsd(depositUsd: number, priceRatio: number, range: RangeWidth): number {
   const { low, high } = bounds(range);
   const start = amountsAt(1, low, high);
@@ -42,10 +39,9 @@ export function impermanentLossUsd(depositUsd: number, priceRatio: number, range
 /** Fewer daily closes than this give too rough a variance to quote. */
 const MIN_CLOSES = 14;
 
-/**
- * The expected yearly impermanent loss of a full-range position, in percent, from daily closes of the pair's price
- * ratio: for small moves the loss is (ln ratio)² / 8, so its expectation over a year is the yearly variance of daily
- * log returns divided by 8. Null with too few closes. */
+/** The expected yearly impermanent loss of a full-range position, in percent, from daily closes of the pair's price
+ratio: for small moves the loss is (ln ratio)² / 8, so its expectation over a year is the yearly variance of daily
+log returns divided by 8. Null with too few closes. */
 export function expectedYearlyLoss(closes: number[]): number | null {
   const returns = closes.slice(1).flatMap((close, index) => (close > 0 && closes[index] > 0 ? [Math.log(close / closes[index])] : []));
   if (returns.length + 1 < MIN_CLOSES) return null;

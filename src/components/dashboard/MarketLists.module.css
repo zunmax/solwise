@@ -4,9 +4,8 @@
   list-style: none;
 }
 
-/**
- * A news row is a fixed 88px, room for a two-line headline and its source, so five rows and half of the sixth show and
- * the cut row says there is more. */
+/** A news row is a fixed 88px, room for a two-line headline and its source, so five rows and half of the sixth show and
+the cut row says there is more. */
 .news {
   max-height: calc(88px * 5.5);
 }

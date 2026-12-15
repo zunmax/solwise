@@ -4,9 +4,8 @@ import type { ReactNode } from "react";
 import type { Tone } from "@/lib/tone";
 import styles from "./Playground.module.css";
 
-/**
- * The playground: what to do, then everything you can change in a row, then what happens below it. The outer box is
- * measured, so the layout follows the room the lesson leaves it, not the screen's width. */
+/** The playground: what to do, then everything you can change in a row, then what happens below it. The outer box is
+measured, so the layout follows the room the lesson leaves it, not the screen's width. */
 export function Lab({ intro, controls, result }: { intro: string; controls: ReactNode; result: ReactNode }) {
   return (
     <div className={styles.labRoom}>
@@ -91,9 +90,8 @@ export function Toggle({ label, on, onChange }: { label: string; on: boolean; on
 
 const TONE_CLASS: Record<Tone, string> = { brand: styles.brand, good: styles.good, warn: styles.warn, bad: styles.bad, neutral: styles.neutral };
 
-/**
- * The headline result: a small label, a big figure and the sentence that explains it, with the bars or list that show
- * how it was reached beside them. */
+/** The headline result: a small label, a big figure and the sentence that explains it, with the bars or list that show
+how it was reached beside them. */
 export function Readout({ label, value, tone = "neutral", say, children }: { label: string; value: string; tone?: Tone; say: ReactNode; children?: ReactNode }) {
   return (
     <div className={children ? `${styles.readout} ${styles.readoutWide}` : styles.readout}>

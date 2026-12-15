@@ -23,7 +23,7 @@ import { getTokenFamilies } from "./families";
 import type { Exposure, Fee, Opportunity } from "./types";
 
 const JLP_COIN_ID = "jupiter-perpetuals-liquidity-provider-token";
-/** A yield below this rounds to 0.00%, so the market is not worth listing as a way to earn. Staking a lent token earns counts. */
+/** A yield below this rounds to 0.00%, so the market is not listed; a lent staking token's own staking yield counts toward it. */
 const MIN_LISTED_APY = 0.005;
 /** A fee below this many percent shows as 0.00%. */
 const MIN_SHOWN_FEE = 0.005;
@@ -32,23 +32,20 @@ const LOSS_WINDOW_DAYS = 30;
 /** A staking token trading this many percent below its stake pool's value is treated like a depeg. */
 const MAX_POOL_DISCOUNT = 2;
 
-/**
- * What one source adds: its opportunities, and mints in trouble (a paused protocol) with the reason. `unavailable`
- * names platforms whose data failed inside the source. */
+/** What one source adds: its opportunities, and mints in trouble (a paused protocol) with the reason. `unavailable`
+names platforms whose data failed inside the source. */
 export type SourceResult = { rows: Opportunity[]; incidents?: Record<string, string>; unavailable?: string[] };
 
-/**
- * Why a measured yield is missing: too little history, a price too noisy to read, or one that does not rise because
- * yield is paid as extra tokens. Bases stay short, because the finder shows each on one line. */
+/** Why a measured yield is missing: too little history, a price too noisy to read, or one that does not rise because
+yield is paid as extra tokens. Bases stay short, because the finder shows each on one line. */
 function measuredBasis(measured: FittedYield | null, basis: string): string {
   if (isReliable(measured)) return basis;
   if (!measured) return "Too little price history";
   return isSteady(measured) ? "Paid as extra tokens" : "Price too noisy to read";
 }
 
-/**
- * Measured staking yield by mint for SOL lending, where a staking token keeps earning while lent out. Platforms quote
- * the lending rate alone, so without it a JitoSOL deposit would rank far below plain SOL. */
+/** Measured staking yield by mint for SOL lending, where a staking token keeps earning while lent out. Platforms quote
+the lending rate alone, so without it a JitoSOL deposit would rank far below plain SOL. */
 async function getLentStakingYields(exposure: Exposure): Promise<Record<string, number>> {
   if (exposure !== "sol") return {};
   const yields = await getStakingYields(await getLiquidStakingTokens());
@@ -155,9 +152,8 @@ function stakePoolFees(pool: StakePool): Fee[] {
   return fees.filter((fee) => fee.percent >= MIN_SHOWN_FEE);
 }
 
-/**
- * A staking token trading below what its stake pool redeems it for, as a percent; null without a pool or prices. A gap
- * means the market doubts the pool, or that redeeming is blocked or slow. */
+/** A staking token trading below what its stake pool redeems it for, as a percent; null without a pool or prices. A gap
+means the market doubts the pool, or that redeeming is blocked or slow. */
 function discountToPool(pool: StakePool | undefined, tokenUsd: number | null, solUsd: number | null): number | null {
   if (!pool || !pool.solPerToken || tokenUsd === null || solUsd === null) return null;
   return (1 - tokenUsd / (solUsd * pool.solPerToken)) * 100;
@@ -359,9 +355,8 @@ export async function jlpSource(): Promise<SourceResult> {
   };
 }
 
-/**
- * Hylo's Earn Pool, and Hylo's pause as an incident on the tokens it mints: hyUSD, the Earn Pool share and the
- * xASSETs. hyloSOL is left out, because its own stake pool backs it, not Hylo's exchange. */
+/** Hylo's Earn Pool, and Hylo's pause as an incident on the tokens it mints: hyUSD, the Earn Pool share and the
+xASSETs. hyloSOL is left out, because its own stake pool backs it, not Hylo's exchange. */
 export async function hyloSource(): Promise<SourceResult> {
   const state = await getHyloState();
   const { earnPool } = state;

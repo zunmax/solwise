@@ -9,9 +9,8 @@ const CELL = 3;
 /** Share of the cells lit in the empty part, so the track shows as a faint dotted line. */
 const TRACK = 0.22;
 
-/**
- * A progress bar drawn in ordered-dither cells: solid `--brand` up to `fill` (0 to 1), a faint dotted track after it.
- * It fills its box; `className` sizes it. */
+/** A progress bar drawn in ordered-dither cells: solid `--brand` up to `fill` (0 to 1), a faint dotted track after it.
+It fills its box; `className` sizes it. */
 export function DitherBar({ fill, className }: { fill: number; className: string }) {
   const canvas = useRef<HTMLCanvasElement>(null);
 

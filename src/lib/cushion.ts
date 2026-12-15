@@ -1,9 +1,8 @@
 import type { PricePoint } from "./annualYield";
 
-/**
- * How far the collateral's value can fall against the debt before health reaches 1, the line below which the loan can
- * be liquidated, as a fraction: health 2 gives 0.5. Health already counts the liquidation threshold, so with the debt's
- * value fixed a fall to 1/health of today's collateral value brings health to exactly 1. */
+/** How far the collateral's value can fall against the debt before health reaches 1, the line below which the loan can
+be liquidated, as a fraction: health 2 gives 0.5. Health already counts the liquidation threshold, so with the debt's
+value fixed a fall to 1/health of today's collateral value brings health to exactly 1. */
 export function fallBeforeLiquidation(health: number): number {
   if (!Number.isFinite(health)) return 1;
   return health <= 1 ? 0 : 1 - 1 / health;
@@ -21,10 +20,9 @@ export const healthAfterFall = (health: number, fall: number) => health * (1 - f
 /** Health after the debt gains `rise` of its value (0.2 is 20%) while the collateral stays the same. */
 export const healthAfterRise = (health: number, rise: number) => health / (1 + rise);
 
-/**
- * The worst move within `days` days in a daily history: for every day, how far the price got from that day's price
- * at its lowest ("fall") or highest ("rise") over the following `days` days, as a fraction. Null when the history is
- * shorter than that. */
+/** The worst move within `days` days in a daily history: for every day, how far the price got from that day's price
+at its lowest ("fall") or highest ("rise") over the following `days` days, as a fraction. Null when the history is
+shorter than that. */
 export function worstMove(points: PricePoint[], days: number, direction: "fall" | "rise"): number | null {
   if (points.length <= days) return null;
   let worst = 0;

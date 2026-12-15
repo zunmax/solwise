@@ -1,7 +1,6 @@
-/**
- * A white card on the stat row's mint ground. Always 196px, the height of its loader, so it never grows or shrinks
- * when its figures arrive; the figure keeps to one line and the sentence to four, which holds about 110 characters in
- * the narrowest card. */
+/** A white card on the stat row's mint ground. Always 196px, the height of its loader, so it never grows or shrinks
+when its figures arrive; the figure keeps to one line and the sentence to four, which holds about 110 characters in
+the narrowest card. */
 .card {
   display: flex;
   flex: 1;

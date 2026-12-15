@@ -38,7 +38,6 @@ export async function getSolanaSupplyByCoin(stablecoins: Stablecoin[]): Promise<
   return Object.fromEntries(onSolana.map((coin) => [coin.id, tokens[coin.addressByChain.solana]?.solanaValueUsd ?? null]));
 }
 
-/** Returns null when the id is not one of the tracked stablecoins. */
 export async function findStablecoin(coinId: string): Promise<Stablecoin | null> {
   return (await getStablecoins()).find((coin) => coin.id === coinId) ?? null;
 }

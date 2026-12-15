@@ -14,10 +14,9 @@ type StretchOutcomes = {
   latest: Stretch;
 };
 
-/**
- * Every `days`-long stretch in a daily price history, each from one day's price to the price `days` later, as a growth
- * (0.02 is +2%). Days without a price are skipped rather than filled. Null when the history is shorter than one stretch.
- * The middle stretch is the median: half the stretches did no better. */
+/** Every `days`-long stretch in a daily price history, each from one day's price to the price `days` later, as a growth
+(0.02 is +2%). Days without a price are skipped rather than filled. Null when the history is shorter than one stretch.
+The middle stretch is the median: half the stretches did no better. */
 export function stretchOutcomes(points: PricePoint[], days: number): StretchOutcomes | null {
   const byDay = new Map(points.map((point) => [Math.round(point.time / DAY_MS), point]));
   const stretches: Stretch[] = [];
@@ -41,9 +40,8 @@ const SPIKE = 0.02;
 /** A spike counts only when the days before and after it agree within this, so a real step up or down is kept. */
 const NEIGHBOURS_AGREE = 0.005;
 
-/**
- * The history without one-day glitches: a single day's price that jumps and returns the next day. Price feeds show
- * these when one exchange or pool prints a stray trade; nobody could have bought or sold at them. */
+/** The history without one-day glitches: a single day's price that jumps and returns the next day. Price feeds show
+these when one exchange or pool prints a stray trade; nobody could have bought or sold at them. */
 export function withoutSpikes(points: PricePoint[]): PricePoint[] {
   return points.filter((point, index) => {
     const before = points[index - 1];

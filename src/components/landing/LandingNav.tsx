@@ -27,13 +27,10 @@ const PANELS = [
   { from: 5, to: undefined, tone: "navPanelPlain" },
 ] as const;
 
-/**
- * The landing page's navbar: a floating card with the menu button, the name and the way into the app. It narrows and
- * lifts once the page is scrolled, and the menu button opens it downward into three panels of section links, the
- * section being read marked. Sol, the headline's owl, flies into the bar with the scroll: it leaves the headline in a
- * small leaning arc, shrinking as it goes, and lands in a space that opens beside the name; scrolling back up flies it
- * home. The flying owl is drawn outside the page's content, which clips what it holds. With reduced motion Sol simply
- * sits in the bar. */
+/** The landing navbar: a floating card that narrows and lifts once the page scrolls, with a menu that opens into three
+panels of section links, the one being read marked. Sol, the headline's owl, flies into a slot beside the name as the
+page scrolls and back on the way up, drawn outside the page's content, which clips what it holds. With reduced motion
+Sol sits in the bar. */
 export function LandingNav({ links, cta, owl, home }: { links: SectionLink[]; cta: { href: string; label: string }; owl: ReactNode; home: string }) {
   const header = useRef<HTMLElement>(null);
   const card = useRef<HTMLDivElement>(null);
@@ -93,11 +90,9 @@ export function LandingNav({ links, cta, owl, home }: { links: SectionLink[]; ct
     };
   }, [open]);
 
-  /**
-   * Sol's flight, tied to the scroll. Each frame measures the headline owl, which moves with the page, and the slot in the
-   * bar, works out how far the flight has gone (0 at the top of the page, 1 once the headline has nearly reached the
-   * bar), and draws the flying owl between them. It also sets `--fly` on the bar, which opens the slot beside the name.
-   */
+  /** Sol's flight, tied to the scroll: each frame measures the headline owl and the bar's slot, works out the progress
+  (0 at the top of the page, 1 once the headline has nearly reached the bar), draws the flying owl between them and
+  sets `--fly` on the bar, which opens the slot beside the name. */
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const page = header.current!.parentElement!;

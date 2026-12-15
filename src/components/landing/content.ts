@@ -11,16 +11,13 @@ import { LP_PAIRS } from "@/lib/lpPairs";
 import { RISK_LEVELS } from "@/lib/yieldFinder";
 import { STABLECOIN_COUNT } from "@/server/coingecko/listings";
 
-/** The landing page's words. Every figure is read from the code that produces it, so the page cannot drift from the app. */
-
 /** A 32% fall in SOL against a SOL / USDC position set ±10% around its entry price. */
 const POOL_FALL = 0.32;
 const POOL_RANGE = 0.1;
 const poolLoss = formatPercent(Math.abs(impermanentLoss(1 - POOL_FALL, POOL_RANGE)) * 100);
 
-/**
- * Kamino's PYUSD lending market on 14 Dec 2026, from DefiLlama's yields API: 8.06% a year, 4.40 points of it in token
- * rewards, on about $99.5M deposited. */
+/** Kamino's PYUSD lending market on 14 Dec 2026, from DefiLlama's yields API: 8.06% a year, 4.40 points of it in token
+rewards, on about $99.5M deposited. */
 const KAMINO_PYUSD = { rate: 8.1, rewards: 4.4 };
 
 /** How many of the first lesson's opening lines Sol says in turn on the landing page. */
@@ -31,10 +28,9 @@ const minutesOf = (topic: (typeof TOPICS)[number]) => topic.lessons.reduce((sum,
 const typicalMinutes = Math.round(TOPICS.reduce((sum, topic) => sum + minutesOf(topic), 0) / lessonCount);
 
 export const HERO = {
-  /**
-   * The headline's word pairs, "Find a ___. See its ___.", each the thing a section finds and the fact it shows: the
-   * yield finder, LP planner, token check, funding page and loans, in that order. `tone` colours the fact by what it
-   * means: red for what can cost you, amber for a price to weigh, green for good, grey for a plain fact. */
+  /** The headline's word pairs, "Find a ___. See its ___.", each the thing a section finds and the fact it shows: the
+  yield finder, LP planner, token check, funding page and loans, in that order. `tone` colours the fact by what it
+  means: red for what can cost you, amber for a price to weigh, green for good, grey for a plain fact. */
   terms: [
     { find: "yield", see: "risk", tone: "bad" },
     { find: "pool", see: "loss", tone: "bad" },
@@ -142,9 +138,8 @@ export const SOLUTION = {
   note: "Hover or tap a source to see where its data goes. Exponent, Jupiter Perps and Hylo feed their own options in the yield finder.",
 };
 
-/**
- * Each source, the features it feeds by feature id, and the CoinGecko id whose coin image is its logo. CoinGecko's own
- * logo is a local file; Project 0 has no coin on CoinGecko, so it shows its initials. */
+/** Each source, the features it feeds by feature id, and the CoinGecko id whose coin image is its logo. CoinGecko's own
+logo is a local file; Project 0 has no coin on CoinGecko, so it shows its initials. */
 export type Source = { name: string; what: string; logo: "coingecko" | { coinId: string } | { initials: string }; feeds: string[] };
 
 export const SOURCES: Source[] = [

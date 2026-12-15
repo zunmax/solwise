@@ -27,10 +27,9 @@ export function repaymentForHealth(loan: LoanHealthInput, targetHealth: number):
 /** Counted and market debt this close are taken as equal: the lender adds no borrow factor. */
 const SAME_DEBT = 0.005;
 
-/**
- * `repaymentForHealth` in market dollars. Kamino counts debt above its market value (borrow factors), undone here with the
- * loan's ratio of counted to market debt: exact for one borrowed token or a factor of 1. Null for several borrowed tokens
- * counted above market value, as each one's factor is not known. */
+/** `repaymentForHealth` in market dollars. Kamino counts debt above its market value (borrow factors), undone here with the
+loan's ratio of counted to market debt: exact for one borrowed token or a factor of 1. Null for several borrowed tokens
+counted above market value, as each one's factor is not known. */
 export function marketRepaymentForHealth(loan: LoanHealthInput, debtValuesUsd: number[], targetHealth: number): number | null {
   const marketDebtUsd = debtValuesUsd.reduce((sum, value) => sum + value, 0);
   const factor = marketDebtUsd > 0 ? loan.debtUsd / marketDebtUsd : 1;

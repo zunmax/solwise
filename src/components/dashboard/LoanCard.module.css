@@ -42,7 +42,7 @@
   letter-spacing: -0.02em;
 }
 
-/** Loopo's hatch track: a pale striped track with a gradient fill and a hairline inside edge. */
+/** A pale striped track with a gradient fill and a hairline inside edge. */
 .meter {
   position: relative;
   height: 8px;

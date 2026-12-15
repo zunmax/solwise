@@ -12,9 +12,8 @@
   gap: 16px;
 }
 
-/**
- * No card of its own: the lesson's tile is the box, so the controls sit straight on it, as many to a row as have
- * 260px each, lined up along their bottoms. */
+/** No card of its own: the lesson's tile is the box, so the controls sit straight on it, as many to a row as have
+260px each, lined up along their bottoms. */
 .controls {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
@@ -29,7 +28,6 @@
   line-height: 1.55;
 }
 
-/** A plain soft panel across the tile. */
 .result {
   min-width: 0;
   padding: 20px 24px;
@@ -358,8 +356,6 @@
   text-align: right;
 }
 
-/* Coin jar */
-
 .jarPlay {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -470,8 +466,6 @@
   cursor: default;
 }
 
-/* Lists inside results */
-
 .flags {
   display: flex;
   flex-direction: column;
@@ -523,8 +517,6 @@
   background: var(--bad-soft);
   color: var(--bad);
 }
-
-/* Spot the answer */
 
 .spot {
   display: flex;

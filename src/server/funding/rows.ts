@@ -29,9 +29,8 @@ export function fundingRows(tickers: PerpTicker[], intervals: Record<string, num
     .sort((a, b) => b.openInterestUsd - a.openInterestUsd);
 }
 
-/**
- * The average rate per shared period across one or more markets, weighted by each market's open interest. When no
- * market reports any, each counts the same, so the average is never a false zero. */
+/** The average rate per shared period across one or more markets, weighted by each market's open interest. When no
+market reports any, each counts the same, so the average is never a false zero. */
 export function weightedFundingRate(rows: FundingRow[]): number {
   const weight = rows.reduce((sum, row) => sum + row.openInterestUsd, 0);
   if (weight) return rows.reduce((sum, row) => sum + row.ratePerPeriod * row.openInterestUsd, 0) / weight;

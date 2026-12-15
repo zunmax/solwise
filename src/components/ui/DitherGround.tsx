@@ -10,9 +10,8 @@ import styles from "./DitherGround.module.css";
 const PITCH = 4;
 const DOT = 3;
 
-/**
- * A slow field of ordered-dither dots in `--mint-dot`: two crossing waves, thresholded by the 4 × 4 Bayer pattern, so
- * patches thicken and thin as they drift. It fills its positioned parent. */
+/** A slow field of ordered-dither dots in `--mint-dot`: two crossing waves, thresholded by the 4 × 4 Bayer pattern, so
+patches thicken and thin as they drift. It fills its positioned parent. */
 export function DitherGround() {
   const canvas = useRef<HTMLCanvasElement>(null);
 

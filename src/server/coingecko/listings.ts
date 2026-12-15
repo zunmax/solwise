@@ -57,9 +57,8 @@ export async function getStablecoins(): Promise<Stablecoin[]> {
   }));
 }
 
-/**
- * The Solana mint of every coin that has one (about 440 KB, against 3.8 MB for the whole list), so every Solana lookup
- * shares one download of the list instead of one per set of ids. */
+/** The Solana mint of every coin that has one (about 440 KB, against 3.8 MB for the whole list), so every Solana lookup
+shares one download of the list instead of one per set of ids. */
 async function getSolanaMintIndex(): Promise<Record<string, string>> {
   "use cache";
   cacheLife("listings");

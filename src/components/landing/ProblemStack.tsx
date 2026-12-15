@@ -3,19 +3,16 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import styles from "./Landing.module.css";
 
-/** A card plays once its marker has risen past this share of the screen's height... */
+/** A card plays once its marker has risen above this share of the screen's height. */
 const ENTER_LINE = 0.85;
 /** When the cards scroll normally, a card's figure sits well below its top, so it plays once the card is further up. */
 const FLAT_ENTER_LINE = 0.6;
-/** ...and stops once the next card covers more than this share of it. */
+/** A card stops playing once the next card covers more than this share of it. */
 const COVERED_LIMIT = 0.55;
 
-/**
- * Stacked cards: each sticks below the last and shrinks a little as the next slides over it. A card that has come in and
- * is not mostly covered is marked `data-state="in"` and plays its figure; the others are `out`. A stuck card does not
- * move while it is covered, so when it came in is read from a marker in front of it that scrolls normally, and how much
- * is covered from the next card's edge: scrolling back up uncovers a card and plays its figure again. All reads happen
- * before any writes, so scrolling does not force extra layouts. */
+/** Stacked cards: each sticks below the last and shrinks as the next slides over it. A card that has come in and is not
+mostly covered gets `data-state="in"` and plays its figure; the rest are `out`. A stuck card does not move, so its entry is
+read from a marker before it that scrolls normally, and its cover from the next card's edge. Reads all come before writes. */
 export function ProblemStack({ children }: { children: ReactNode }) {
   const stack = useRef<HTMLDivElement>(null);
 

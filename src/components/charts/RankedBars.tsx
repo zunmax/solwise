@@ -11,7 +11,7 @@ type Props = {
   rows: RankedRow[];
 };
 
-/** Loopo's ranked list: each row is its own bar, its pale fill as wide as its share of the largest value. */
+/** A ranked list: each row is its own bar, its pale fill as wide as its share of the largest value. */
 export function RankedBars({ description, labelHeading, valueHeading, rows }: Props) {
   const sorted = [...rows].sort((a, b) => b.value - a.value);
   const largest = Math.max(...sorted.map((row) => row.value), 0);

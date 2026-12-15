@@ -1,8 +1,7 @@
 export type LendingProtocol = "Kamino" | "Jupiter Lend" | "Save" | "Project 0";
 
-/**
- * One place to lend and borrow one token. Rates are percent a year, compounded (APY), and leave out the token's own
- * staking yield, which is the same on every platform. Amounts are in tokens, so they can be priced with CoinGecko. */
+/** One place to lend and borrow one token. Rates are percent a year, compounded (APY), and leave out the token's own
+staking yield, which is the same on every platform. Amounts are in tokens, so they can be priced with CoinGecko. */
 export type LendingReserve = {
   protocol: LendingProtocol;
   market: string;

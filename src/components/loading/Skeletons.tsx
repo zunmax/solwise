@@ -28,9 +28,8 @@ function useWaitingFor(stage: string | undefined) {
   return step ? `Looking up ${inSentence(step.label)}` : "Loading this page";
 }
 
-/**
- * How the loader gets its size: from a block size, from a block size under a lead of text that needs no data, or from
- * `shape`, a copy of the content without its data, such as a goal card without its figure. */
+/** How the loader gets its size: from a block size, from a block size under a lead of text that needs no data, or from
+`shape`, a copy of the content without its data, such as a goal card without its figure. */
 export type LoaderSize = (BlockSize & { lead?: ReactNode }) | { shape: ReactNode };
 
 function Owl({ size, text }: { size: number; text: string }) {
@@ -44,9 +43,8 @@ function Owl({ size, text }: { size: number; text: string }) {
   );
 }
 
-/**
- * Owl watch: the Solwise owl looks around and blinks while the line says what it is looking up. The loader covers the
- * whole block and keeps the size its content will have, so nothing jumps when the data arrives. */
+/** Owl watch: the Solwise owl looks around and blinks while the line says what it is looking up. The loader covers the
+whole block and keeps the size its content will have, so nothing jumps when the data arrives. */
 export function BlockSkeleton({ stage, ...size }: LoaderSize & { stage?: string }) {
   const text = useWaitingFor(stage);
   if ("shape" in size || size.lead !== undefined) {
@@ -79,9 +77,8 @@ export function BlockSkeleton({ stage, ...size }: LoaderSize & { stage?: string 
   );
 }
 
-/**
- * A page's planner sentence while the page loads. The wrapper keeps the loader at the sentence's height: placed bare in
- * the page column, it would take the column's spare height, and the page would jump up when it loads. */
+/** A page's planner sentence while the page loads. The wrapper keeps the loader at the sentence's height: placed bare in
+the page column, it would take the column's spare height, and the page would jump up when it loads. */
 export function SentenceSkeleton({ sentence }: { sentence: ReactNode }) {
   return (
     <div>

@@ -1,6 +1,5 @@
-/**
- * One row on wide screens and one pill per row on phones, never a wrap that depends on the figures, so the strip is
- * exactly as tall as its loader: 30px, or 106px below the loaders' 600px phone width. */
+/** One row on wide screens and one pill per row on phones, never a wrap that depends on the figures, so the strip is
+exactly as tall as its loader: 30px, or 106px below the loaders' 600px phone width. */
 .strip {
   display: flex;
   align-items: flex-start;
@@ -40,9 +39,8 @@
   }
 }
 
-/**
- * Five equal columns from 1600px, where a card fits a figure such as "+$173.79 on $10,000" on one line; two on mid-size
- * screens with the last card across both; one on phones. */
+/** Five equal columns from 1600px, where a card fits a figure such as "+$173.79 on $10,000" on one line; two on mid-size
+screens with the last card across both; one on phones. */
 .goals {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));

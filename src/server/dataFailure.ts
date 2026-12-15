@@ -6,9 +6,8 @@ const MAX_LOG_LENGTH = 300;
 
 export const logFailure = (error: unknown) => console.error(String(error).slice(0, MAX_LOG_LENGTH));
 
-/**
- * Call first in a catch that turns failures into an "unavailable" state. Next.js control-flow errors and cancelled
- * renders (an AbortError from a cache fill stopped mid-prerender) are not data failures and must reach Next.js. */
+/** Call first in a catch that turns failures into an "unavailable" state. Next.js control-flow errors and cancelled
+renders (an AbortError from a cache fill stopped mid-prerender) are not data failures and must reach Next.js. */
 export function rethrowUnlessDataFailure(error: unknown): void {
   unstable_rethrow(error);
   if (error instanceof Error && error.name === "AbortError") throw error;

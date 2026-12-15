@@ -11,9 +11,8 @@ type Props<T> = LoaderSize & {
   children: (data: T) => ReactNode;
 };
 
-/**
- * One streamed block: the owl over the whole block while its data loads, then the content, both the same size, so the
- * page never grows or shrinks as data lands. With `shape`, the content must be that same shape with its data filled in. */
+/** One streamed block: the owl over the whole block while its data loads, then the content, both the same size, so the
+page never grows or shrinks as data lands. With `shape`, the content must be that same shape with its data filled in. */
 export function LoadBlock<T>({ stage, waitsFor, load, children, ...size }: Props<T>) {
   const fallback = <BlockSkeleton {...size} stage={stage ?? waitsFor} />;
   if ("shape" in size) {

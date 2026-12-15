@@ -7,9 +7,8 @@ import { Compare, Lab, Readout, Slider } from "./parts";
 
 const DEPOSIT = 10_000;
 
-/**
- * Half SOL, half USDC in a full-range pool: move SOL's price and compare the pool with just holding, using the LP
- * planner's own impermanent-loss maths. With fees, the result is the planner's Net. */
+/** Half SOL, half USDC in a full-range pool: move SOL's price and compare the pool with just holding, using the LP
+planner's own impermanent-loss maths. With fees, the result is the planner's Net. */
 export function PriceMoveLab({ withFees }: { withFees: boolean }) {
   const [move, setMove] = useState(100);
   const [fees, setFees] = useState(150);

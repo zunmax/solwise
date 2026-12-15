@@ -7,9 +7,8 @@ import { useStages, type Stage } from "./Stages";
 import { StatusMark, type MarkState } from "./StatusMark";
 import styles from "./StageTrace.module.css";
 
-/**
- * The page's sources, with sources from one provider grouped: "CoinGecko markets and prices; Solana mint accounts". A
- * source with a comma is a list of providers and stays as it is. */
+/** The page's sources, with sources from one provider grouped: "CoinGecko markets and prices; Solana mint accounts". A
+source with a comma is a list of providers and stays as it is. */
 function creditLine(stages: Stage[]): string {
   const groups = new Map<string, string[]>();
   for (const { source } of stages) {
@@ -28,9 +27,8 @@ function creditLine(stages: Stage[]): string {
 
 const seconds = (value: number) => `${value.toFixed(1)}s`;
 
-/**
- * The time since loading began, written straight into its text every 100 ms. A React update that often would keep
- * interrupting React's idle-priority hydration of large streamed blocks, so their loads would never report done. */
+/** The time since loading began, written straight into its text every 100 ms. A React update that often would keep
+interrupting React's idle-priority hydration of large streamed blocks, so their loads would never report done. */
 function RunningSeconds({ startedAt }: { startedAt: number }) {
   const text = useRef<HTMLSpanElement>(null);
 
@@ -48,15 +46,13 @@ function RunningSeconds({ startedAt }: { startedAt: number }) {
   return <span ref={text} />;
 }
 
-/**
- * Below this, a load arrived with the page itself, as after a link inside the app, where the wait happened before the
- * page appeared; a time of 0.0s would be misleading, so none is shown. */
+/** Below this, a load arrived with the page itself, as after a link inside the app, where the wait happened before the
+page appeared; a time of 0.0s would be misleading, so none is shown. */
 const ARRIVED_WITH_PAGE_SECONDS = 0.1;
 
-/**
- * One line beside the page title that follows the page's data loads: a running count while loading, the total time once
- * loaded, and the failures when a source does not answer. It opens a list of every load with its time and the sources
- * used, and opens by itself when a load fails. */
+/** One line beside the page title that follows the page's data loads: a running count while loading, the total time once
+loaded, and the failures when a source does not answer. It opens a list of every load with its time and the sources
+used, and opens by itself when a load fails. */
 export function StageTrace() {
   const context = useStages();
   const [open, setOpen] = useState(false);

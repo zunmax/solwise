@@ -12,9 +12,8 @@ type Point = { x: number; y: number };
 type Rect = { left: number; right: number; top: number; bottom: number; x: number; y: number };
 type Route = { path: SVGPathElement; length: number; source?: number; output?: string; packet?: SVGRectElement; lit?: boolean };
 
-/**
- * Stacked, a route runs this far outside its node's column, plus a step per row further from the bus; the outermost,
- * 3 + 3 × 2 = 9px out, stays inside the panel's 12px phone padding. */
+/** Stacked, a route runs this far outside its node's column, plus a step per row further from the bus; the outermost,
+3 + 3 × 2 = 9px out, stays inside the panel's 12px phone padding. */
 const GUTTER = 3;
 const GUTTER_STEP = 2;
 const CORNER = 14;
@@ -48,10 +47,9 @@ function SourceLogo({ source, logos }: { source: Source; logos: Record<string, s
   return <b>{"initials" in source.logo ? source.logo.initials : source.name.slice(0, 1)}</b>;
 }
 
-/**
- * Where Solwise's numbers come from: each source runs into one trunk that feeds Sol, and Sol's trunk runs out to each
- * section, every route drawn with straight runs and rounded corners. Pointing at or tapping a source lights its routes
- * and the sections it feeds, with packets running along them; left alone, the diagram lights each source in turn. */
+/** Where Solwise's numbers come from: each source runs into one trunk that feeds Sol, and Sol's trunk runs out to each
+section, every route drawn with straight runs and rounded corners. Pointing at or tapping a source lights its routes
+and the sections it feeds, with packets running along them; left alone, the diagram lights each source in turn. */
 export function DataFlow({ sources, outputs, logos, core }: { sources: Source[]; outputs: FlowOutput[]; logos: Record<string, string>; core: ReactNode }) {
   const flow = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
@@ -88,10 +86,8 @@ export function DataFlow({ sources, outputs, logos, core }: { sources: Source[];
       if (stacked) {
         const busIn = (Math.max(...sourceNodes.map((node) => node.bottom)) + hub.top) / 2;
         const busOut = (hub.bottom + Math.min(...outputRects.map((node) => node.top))) / 2;
-        /**
-         * Each node is joined at its outer side and its route runs down the gutter beside its column, never behind the
-         * nodes below it. Rows further from the bus run further out, so no route crosses another's join.
-         */
+        /** Each node is joined at its outer side and its route runs down the gutter beside its column, never behind the
+        nodes below it. Rows further from the bus run further out, so no route crosses another's join. */
         const gutter = (node: Rect, far: number) => (node.x < hub.x ? node.left - GUTTER - far * GUTTER_STEP : node.right + GUTTER + far * GUTTER_STEP);
         const edge = (node: Rect) => (node.x < hub.x ? node.left : node.right);
         const rowOf = (nodes: Rect[]) => {
@@ -174,7 +170,6 @@ export function DataFlow({ sources, outputs, logos, core }: { sources: Source[];
     return runWhileVisible(flow.current!, move);
   }, []);
 
-  /** Left alone, each source lights in turn. */
   useEffect(() => {
     if (held || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = setInterval(() => setActive((current) => (current === null ? 0 : (current + 1) % sources.length)), CYCLE_MS);

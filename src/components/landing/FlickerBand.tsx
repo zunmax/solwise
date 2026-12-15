@@ -9,9 +9,8 @@ import styles from "./Landing.module.css";
 const SQUARE = 4;
 const STEP = 10;
 
-/**
- * The closing band: a grid of small squares that flicker on and off, a few of them in brand green. The grid thins out
- * toward the middle by a Bayer dither, leaving the call to action on a clear patch with a hard-edged, dotted fringe. */
+/** The closing band: a grid of small squares that flicker on and off, a few of them in brand green. The grid thins out
+toward the middle by a Bayer dither, leaving the call to action on a clear patch with a hard-edged, dotted fringe. */
 export function FlickerBand() {
   const canvas = useRef<HTMLCanvasElement>(null);
 

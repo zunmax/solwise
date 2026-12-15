@@ -20,9 +20,8 @@ function despike(points: PricePoint[]): PricePoint[] {
   });
 }
 
-/**
- * The furthest the price fell below its own trend in the window, in percent. For a dollar token the trend is flat at
- * its peg; for a yield token it rises with the yield, so the measure catches a depeg either way. Null with too few points. */
+/** The furthest the price fell below its own trend in the window, in percent. For a dollar token the trend is flat at
+its peg; for a yield token it rises with the yield, so the measure catches a depeg either way. Null with too few points. */
 export function worstGapBelowTrend(points: PricePoint[]): number | null {
   const clean = despike(points);
   const trend = fitLogTrend(clean);

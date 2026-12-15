@@ -67,9 +67,8 @@ function ago(time: number, now: number): string {
 
 const change = (now: number, then: number) => formatPercent((now / then - 1) * 100, true);
 
-/**
- * One line on what moved since this browser's last visit: the whole market's value, SOL's price and the Fear & Greed
- * reading. Kept in this browser only; nothing is sent anywhere. */
+/** One line on what moved since this browser's last visit: the whole market's value, SOL's price and the Fear & Greed
+reading. Kept in this browser only; nothing is sent anywhere. */
 export function SinceLastVisit({ marketCapUsd, solUsd, fearGreed }: Omit<Snapshot, "time">) {
   const visits = useSyncExternalStore(subscribe, readVisits, () => null);
 

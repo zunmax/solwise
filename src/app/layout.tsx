@@ -8,9 +8,8 @@ export const metadata: Metadata = {
   description: "Every yield on Solana with its risk beside it: safety scores, exits, fees and plain-word lessons, from CoinGecko and Solana data.",
 };
 
-/**
- * The landing page sits straight on this; the section pages add the app's sidebar and sheet in `(app)/layout.tsx`.
- * The head script sets the theme before the first paint and so changes <html> before React hydrates it. */
+/** The landing page sits straight on this; the section pages add the app's sidebar and sheet in `(app)/layout.tsx`.
+The head script sets the theme before the first paint and so changes <html> before React hydrates it. */
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={FONT_CLASSES} data-theme="light" suppressHydrationWarning>

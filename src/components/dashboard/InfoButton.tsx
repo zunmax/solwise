@@ -7,9 +7,8 @@ import styles from "./InfoButton.module.css";
 /** What a panel or card shows, and how its numbers are worked out. */
 export type Info = { about: string; method?: string };
 
-/**
- * An info button that opens a centred dialog over a blurred page: what the card shows and, when given, how its numbers
- * are worked out. Escape, the close button or a click outside closes it, and focus returns to the button. */
+/** An info button that opens a centred dialog over a blurred page: what the card shows and, when given, how its numbers
+are worked out. Escape, the close button or a click outside closes it, and focus returns to the button. */
 export function InfoButton({ title, info, icon }: { title: string; info: Info; icon: IconName }) {
   return (
     <Dialog.Root>

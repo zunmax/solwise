@@ -25,10 +25,9 @@ type VaultMetrics = {
   numberOfHolders: number;
 };
 
-/**
- * A curated vault spreads deposits of one token across Kamino lending markets, chosen by an outside curator, who takes
- * the fees. APYs are percent and after the curator's fees: `apy` is the current lending rate, `rewardsApy` the farm
- * rewards on top, and the 7-, 30- and 90-day figures are what the vault earned over those periods, rewards included. */
+/** A curated vault spreads deposits of one token across Kamino lending markets, chosen by an outside curator, who takes
+the fees. APYs are percent and after the curator's fees: `apy` is the current lending rate, `rewardsApy` the farm
+rewards on top, and the 7-, 30- and 90-day figures are what the vault earned over those periods, rewards included. */
 export type CuratedVault = {
   address: string;
   name: string;

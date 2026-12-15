@@ -3,9 +3,8 @@
   container-type: inline-size;
 }
 
-/**
- * A hard-edged dot pattern behind the panels, drawn with a gradient function. The box shows about two rows of panels
- * and the top of a third, so the cut row shows there is more; the rest scrolls inside it. */
+/** A hard-edged dot pattern behind the panels, drawn with a gradient function. The box shows about two rows of panels
+and the top of a third, so the cut row shows there is more; the rest scrolls inside it. */
 .strip {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

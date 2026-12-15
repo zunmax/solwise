@@ -20,10 +20,9 @@ const CHOICES: { role: Role; icon: IconName; title: string; text: string }[] = [
   },
 ];
 
-/**
- * Asked once, on the first visit: the answer sets whether learning mode starts on. It can be changed in Learn.
- * It only traps focus: a full modal hides the page from screen readers while panels are still streaming in, and the
- * panels that arrive then no longer match the server's HTML. The backdrop still blocks clicks on the page. */
+/** Asked once, on the first visit: the answer sets whether learning mode starts on. It can be changed in Learn.
+It only traps focus: a full modal hides the page from screen readers while panels are still streaming in, and the
+panels that arrive then no longer match the server's HTML. The backdrop still blocks clicks on the page. */
 export function WelcomeDialog() {
   const prefs = useLearnPrefs();
   const open = prefs !== null && prefs.role === null;

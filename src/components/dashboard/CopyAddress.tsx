@@ -14,9 +14,8 @@ type Props = {
   showAddress?: boolean;
 };
 
-/**
- * A copy icon that copies an address and turns into a tick for a moment, or a cross if the copy was refused. The full
- * address shows as its tooltip, so it can still be read. */
+/** A copy icon that copies an address and turns into a tick for a moment, or a cross if the copy was refused. The full
+address shows as its tooltip, so it can still be read. */
 export function CopyAddress({ address, label = "address", showAddress = false }: Props) {
   const [result, setResult] = useState<"copied" | "failed" | null>(null);
 

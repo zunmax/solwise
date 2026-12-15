@@ -6,9 +6,8 @@ import { EVM_RPC_URLS } from "@/server/config";
 import { readJson } from "@/server/http";
 import type { TokenPowers, Unread } from "./types";
 
-/**
- * Function selectors (first 4 bytes of the keccak-256 of the signature) that give an issuer each power. Contracts name
- * these functions differently, so a power is "yes" when any of its functions exists and "unknown" otherwise, never "no". */
+/** Function selectors (first 4 bytes of the keccak-256 of the signature) that give an issuer each power. Contracts name
+these functions differently, so a power is "yes" when any of its functions exists and "unknown" otherwise, never "no". */
 const POWER_SELECTORS: Record<keyof TokenPowers, Record<string, string>> = {
   canFreeze: {
     f9f92be4: "blacklist(address)",
@@ -170,10 +169,9 @@ async function readRegisteredSelectors(chain: string, contract: string, code: st
 /** Shorter than this is not a contract: an empty account or a one-byte marker such as Tempo's native token. */
 const MIN_CONTRACT_HEX = 2 + 8;
 
-/**
- * Reads which issuer powers a token contract has from its code, following proxies to the implementation. A function
- * appears in compiled code as PUSH4 (0x63) followed by its selector. Returns "unreadable-chain" for chains without an
- * endpoint and "no-contract" when the address holds no contract code. */
+/** Reads which issuer powers a token contract has from its code, following proxies to the implementation. A function
+appears in compiled code as PUSH4 (0x63) followed by its selector. Returns "unreadable-chain" for chains without an
+endpoint and "no-contract" when the address holds no contract code. */
 export async function getEvmPowers(chain: string, contract: string): Promise<TokenPowers | Unread> {
   "use cache";
   cacheLife("listings");

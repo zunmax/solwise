@@ -1,6 +1,5 @@
-/**
- * `flex: none` makes the height the block's size in a column panel; a flex basis of 0% there falls back to the
- * content's height and ignores this one. */
+/** `flex: none` makes the height the block's size in a column panel; a flex basis of 0% there falls back to the
+content's height and ignores this one. */
 .fixed {
   flex: none;
   height: var(--block-height);

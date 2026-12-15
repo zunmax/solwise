@@ -7,7 +7,7 @@ import styles from "./AppShell.module.css";
 export function AppShell({ children }: { children: ReactNode }) {
   return (
     <>
-      {/* Base UI needs its own stacking context here, so menus opened in a portal always sit above the page. */}
+      {/** Base UI needs its own stacking context here, so menus opened in a portal always sit above the page. */}
       <div className={styles.app}>
         <Sidebar />
         <main className={styles.main}>

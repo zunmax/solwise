@@ -1,6 +1,5 @@
-/**
- * Every grid stretches its cells, so side-by-side cards and panels always share one height. The stat row sits on a
- * mint ground of hard-edged dots, drawn with a gradient function, while its cards load and after. */
+/** Every grid stretches its cells, so side-by-side cards and panels always share one height. The stat row sits on a
+mint ground of hard-edged dots, drawn with a gradient function, while its cards load and after. */
 .stats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

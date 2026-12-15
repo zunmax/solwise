@@ -8,9 +8,8 @@ const BASE_URL = "https://pro-api.coingecko.com/api/v3";
 /** CoinGecko's onchain data sends numbers as strings; a missing or empty one is unknown, never zero. */
 export const numberOrNull = (text: string | null | undefined) => (text == null || text === "" ? null : Number(text));
 
-/**
- * CoinGecko ignores unknown query parameters without an error, so a misspelled filter returns unfiltered results. Its
- * 429 means the plan's per-minute call limit is used up until the minute resets, so a 429 is not retried. */
+/** CoinGecko ignores unknown query parameters without an error, so a misspelled filter returns unfiltered results. Its
+429 means the plan's per-minute call limit is used up until the minute resets, so a 429 is not retried. */
 export function coingecko<T>(
   path: string,
   query: Record<string, string | number | boolean> = {},

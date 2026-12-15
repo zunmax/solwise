@@ -30,11 +30,9 @@ async function getValuations(tokens: Record<string, OnchainToken>): Promise<(min
   };
 }
 
-/**
- * Money on the other side of the token's busiest pools: what a seller can actually receive, which a pool's total hides
- * when one side is nearly empty. Spoofed pools are skipped: one claiming more of the token than its whole market cap,
- * and one whose other side is a token CoinGecko does not list, such as a fake "MONERO" valued at billions against $141
- * of USDC. */
+/** Money on the other side of the token's busiest pools: what a seller can actually receive, which a pool's total hides
+when one side is nearly empty. Spoofed pools are skipped: one holding over 105% of the token's market cap, or one whose
+other side CoinGecko does not list (such as a fake "MONERO" valued at billions against $141 of USDC). */
 function exitFor(mint: string, sides: PoolSides[], marketCapUsd: number | null, poolTokens: Record<string, OnchainToken>) {
   let other = 0;
   let total = 0;
@@ -78,10 +76,9 @@ async function getExitInputs(unique: string[]) {
   return { sides, poolTokens, poolListFailed: poolLists.map((list) => list.status === "unavailable") };
 }
 
-/**
- * Safety inputs for each mint: CoinGecko's market data, and issuer powers from the mint account on Solana. A mint
- * CoinGecko does not track gets nulls for its market figures. Market data and exit liquidity load side by side,
- * since neither needs the other. */
+/** Safety inputs for each mint: CoinGecko's market data, and issuer powers from the mint account on Solana. A mint
+CoinGecko does not track gets nulls for its market figures. Market data and exit liquidity load side by side,
+since neither needs the other. */
 export async function getSafetyInputs(mints: string[]): Promise<Record<string, SafetyInputs>> {
   const unique = [...new Set(mints)];
   const [{ tokens, valuationOf, coinIds, details, tradingDays, histories }, { sides, poolTokens, poolListFailed }, holders, powers] =

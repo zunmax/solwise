@@ -24,7 +24,7 @@ function coinStack(x: number, base: number, count: number, extra: number) {
   ];
 }
 
-/** Zone widths in percent, worst first, matching the loan-health labels and the Fear & Greed bands. */
+/** Zone widths in percent, worst first: one per loan-health label, not to scale, and the Fear & Greed bands exactly. */
 const ZONES: Record<"health" | "mood", { width: number; tone: Tone }[]> = {
   health: [
     { width: 35, tone: "bad" },

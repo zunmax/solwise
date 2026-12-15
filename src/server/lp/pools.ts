@@ -73,9 +73,8 @@ async function searchPools(mint: string): Promise<PoolRow[]> {
   return data;
 }
 
-/**
- * The busiest pools that hold exactly these two mints, in either order. Matching on mints, never on names,
- * keeps out fake pools that copy a symbol and report enormous reserves. */
+/** The busiest pools that hold exactly these two mints, in either order. Matching on mints, never on names,
+keeps out fake pools that copy a symbol and report enormous reserves. */
 export async function findPairPools(mintA: string, mintB: string): Promise<Pool[]> {
   const pages = await Promise.all([
     searchPools(mintA),
@@ -102,9 +101,8 @@ type SwapCounts = { buys: number; sells: number };
 /** A pool as the token's pool list returns it, with its swap counts over the last 6 and 24 hours. */
 type TokenPoolRow = PoolRow & { attributes: { transactions: { h6: SwapCounts; h24: SwapCounts } } };
 
-/**
- * CoinGecko answers 404 for a token its onchain data does not index; that is an empty answer, not a failure, so it is
- * cached like any other instead of being asked for again on every page load. */
+/** CoinGecko answers 404 for a token its onchain data does not index; that is an empty answer, not a failure, so it is
+cached like any other instead of being asked for again on every page load. */
 async function tokenPoolsWithTokens(mint: string): Promise<{ data: TokenPoolRow[]; included?: IncludedToken[] }> {
   "use cache";
   cacheLife("history");
@@ -124,9 +122,8 @@ async function tokenPoolsWithTokens(mint: string): Promise<{ data: TokenPoolRow[
 /** True when `mint` is the pool's base token, the side its buy and sell counts are told from. */
 export const isPoolBase = (row: PoolRow, mint: string) => row.relationships.base_token.data.id === `${NETWORK_PREFIX}${mint}`;
 
-/**
- * The token's busiest pools on any DEX, in CoinGecko's order of volume and liquidity, leaving out pools whose other
- * token CoinGecko does not list: spoofed pools pair a fake token valued at billions with a real one. */
+/** The token's busiest pools on any DEX, in CoinGecko's order of volume and liquidity, leaving out pools whose other
+token CoinGecko does not list: spoofed pools pair a fake token valued at billions with a real one. */
 export async function getListedTokenPools(mint: string): Promise<TokenPoolRow[]> {
   const { data, included = [] } = await tokenPoolsWithTokens(mint);
   const listed = new Set(included.filter((token) => token.attributes.coingecko_coin_id).map((token) => token.id));
@@ -175,10 +172,9 @@ async function readPoolSides(unique: string[]): Promise<PoolSides[]> {
   );
 }
 
-/**
- * Pools on any DEX that hold exactly `mint` and `otherMint`, busiest first, for reading the price of one in the other.
- * A pool holding a few hundred dollars can drift from the market price for days, so pools below the reserve floor are
- * skipped; the caller judges the rest by the noise of their price series. */
+/** Pools on any DEX that hold exactly `mint` and `otherMint`, busiest first, for reading the price of one in the other.
+A pool holding a few hundred dollars can drift from the market price for days, so pools below the reserve floor are
+skipped; the caller judges the rest by the noise of their price series. */
 export async function findPricePools(mint: string, otherMint: string, limit: number): Promise<Pool[]> {
   const pair = new Set([mint, otherMint]);
   return (await tokenPools(mint, 1))
@@ -192,9 +188,8 @@ type Candle = [number, number, number, number, number, number];
 /** One pool OHLCV request covers at most six months of daily candles, so longer histories are read in pages. */
 const CANDLE_DAYS_PER_REQUEST = 180;
 
-/**
- * Up to `days` complete daily closes of `token` priced in the pool's other token, oldest first, read back page by page
- * until the pool's history runs out. Days without trades repeat the last close. */
+/** Up to `days` complete daily closes of `token` priced in the pool's other token, oldest first, read back page by page
+until the pool's history runs out. Days without trades repeat the last close. */
 export async function getDailyCloseHistory(poolAddress: string, token: "base" | "quote", days: number): Promise<{ time: number; price: number }[]> {
   "use cache";
   cacheLife("daily");
@@ -217,9 +212,8 @@ export async function getDailyCloseHistory(poolAddress: string, token: "base" | 
   return candles.sort((a, b) => a[0] - b[0]).map(([time, , , , close]) => ({ time: time * 1000, price: close }));
 }
 
-/**
- * The last `days` complete daily candles, oldest first. Today's candle is still open, so it is left out.
- * `currency: "usd"` gives USD volume; `"token"` gives the price of `token` in the pool's other token. */
+/** The last `days` complete daily candles, oldest first. Today's candle is still open, so it is left out.
+`currency: "usd"` gives USD volume; `"token"` gives the price of `token` in the pool's other token. */
 export async function getDailyCandles(
   poolAddress: string,
   currency: "usd" | "token",

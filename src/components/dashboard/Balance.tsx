@@ -1,9 +1,8 @@
 import type { Lean } from "@/lib/weigh";
 import styles from "./Balance.module.css";
 
-/**
- * A small balance beam that tips toward the option a point favours: that side sinks, as the heavier pan would. The
- * words beside it say the same thing, so the drawing is hidden from screen readers. */
+/** A small balance beam that tips toward the option a point favours: that side sinks, as the heavier pan would. The
+words beside it say the same thing, so the drawing is hidden from screen readers. */
 export function Balance({ lean }: { lean: Lean }) {
   return (
     <svg className={styles.balance} viewBox="0 0 80 40" aria-hidden="true">

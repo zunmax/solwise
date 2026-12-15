@@ -38,7 +38,7 @@
   min-height: 0;
 }
 
-/** Loopo's nav rows: 32px tall inside a 38px slot, so neighbouring highlights never touch. */
+/** Rows are 32px tall in a 38px slot, so neighbouring highlights never touch. */
 .section {
   display: flex;
   flex-direction: column;
@@ -95,7 +95,7 @@
   color: var(--text);
 }
 
-/** Loopo's selected row is neutral; the green icon marks the current page. */
+/** The selected row is neutral; the green icon marks the current page. */
 .active,
 .active:hover {
   background: var(--selected);
@@ -116,7 +116,7 @@
   margin-top: auto;
 }
 
-/** Loopo's card header: a white tile holding CoinGecko's official logo, two lines of text and a link icon. */
+/** A white tile holding CoinGecko's official logo, two lines of text and a link icon. */
 .attribution {
   display: flex;
   flex: none;

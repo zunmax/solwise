@@ -15,10 +15,9 @@ const SOL_COIN_IDS = ["solana", "wrapped-solana"];
 /** What a token moves with, and whether holding it already earns, as a staking token or a yield-bearing dollar does. */
 type TokenFamily = { exposure: Exposure; earnsYield: boolean };
 
-/**
- * Classifies tokens by CoinGecko coin id: dollar stablecoins and yield-bearing dollars by CoinGecko's categories, SOL and
- * its staking tokens, and BTC for any token priced within 2% of one bitcoin, since wrapped BTC such as Wormhole's WBTC is
- * in no BTC category. Null for other tokens. */
+/** Classifies tokens by CoinGecko coin id: dollar stablecoins and yield-bearing dollars by CoinGecko's categories, SOL and
+its staking tokens, and BTC for any token priced within 2% of one bitcoin, since wrapped BTC such as Wormhole's WBTC is
+in no BTC category. Null for other tokens. */
 export async function getTokenFamilies(coinIds: string[]): Promise<(coinId: string) => TokenFamily | null> {
   const [dollarIds, yieldDollars, lsts, prices] = await Promise.all([
     getDollarStablecoinIds(),

@@ -15,9 +15,8 @@ const show = (value: number, unit: Props["unit"]) => {
   return unit === "$" ? `$${amount}` : `${amount} SOL`;
 };
 
-/**
- * Lend or stake coins by dropping them in a jar, then let a year pass: each coin in the jar earns the rate and the
- * coins left in the wallet earn nothing. */
+/** Lend or stake coins by dropping them in a jar, then let a year pass: each coin in the jar earns the rate and the
+coins left in the wallet earn nothing. */
 export function CoinJar({ action, coinValue, unit, rate, coins }: Props) {
   const [lent, setLent] = useState(0);
   const [year, setYear] = useState(false);

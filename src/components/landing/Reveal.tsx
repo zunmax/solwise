@@ -3,11 +3,9 @@
 import { useEffect } from "react";
 import styles from "./Landing.module.css";
 
-/**
- * Turns on the landing page's scroll reveals, both ways: each `[data-reveal]` block plays its entrance as it scrolls
- * into view and resets once it has left through the bottom of the screen, that is when the reader scrolls back up past
- * it, so it plays again on the way down. It marks the page first, so without this script, or with reduced motion, every
- * block simply shows. */
+/** Turns on the landing page's scroll reveals: each `[data-reveal]` block plays its entrance as it scrolls into view and
+resets once it leaves through the bottom of the screen, so it plays again on the way back down. Blocks hide only after
+this sets `data-motion="on"` on the page, so without this script, or with reduced motion, every block simply shows. */
 export function Reveal() {
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;

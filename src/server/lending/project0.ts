@@ -15,9 +15,8 @@ type Bank = {
   price_usd: string;
   rates: { deposit_apy_pct: number; lending_emissions_apy_pct: number; borrow_apy_pct: number; utilization_pct: number };
   size: { deposits_usd: string; borrows_usd: string; available_liquidity_usd: string };
-  /**
-   * A new borrow must keep deposits × `asset_weight_init` at or above debts × `liability_weight_init`, and every debt's
-   * liability weight is above 1, stablecoins included, so the asset weight alone overstates how much can be borrowed. */
+  /** A new borrow must keep deposits × `asset_weight_init` at or above debts × `liability_weight_init`, and every debt's
+  liability weight is above 1, stablecoins included, so the asset weight alone overstates how much can be borrowed. */
   weights: { asset_weight_init: number; liability_weight_init: number };
 };
 

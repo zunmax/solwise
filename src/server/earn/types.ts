@@ -3,10 +3,9 @@ export type Exposure = "dollar" | "sol" | "btc" | "mixed";
 
 export type OpportunityKind = "lending" | "staking" | "yield-dollar" | "pool" | "vault" | "fixed" | "perp-lp" | "stablecoin-pool";
 
-/**
- * A fee read live from the platform. `applies` says what it is charged on, so different fees are never added up. Fees
- * on yield and yearly fees are already taken out of the APY shown; deposit and withdrawal fees are charged once on the
- * amount moved, and are not; a swap fee is paid by traders and earned by the pool. `note` says how the fee can vary. */
+/** A fee read live from the platform. `applies` says what it is charged on, so different fees are never added up. Fees
+on yield and yearly fees are already taken out of the APY shown; deposit and withdrawal fees are charged once on the
+amount moved, and are not; a swap fee is paid by traders and earned by the pool. `note` says how the fee can vary. */
 export type Fee = { label: string; percent: number; applies: "yield" | "year" | "deposit" | "withdraw" | "swap"; note?: string };
 
 /** How a holder gets their money out, and how much can leave at once. */
@@ -18,9 +17,8 @@ export type Exit =
   /** Remove liquidity from an AMM pool, possible at any time. */
   | { kind: "pool" };
 
-/**
- * One way to earn on Solana, in a shape shared by every source. Percent figures throughout. `apyBasis` says where the
- * APY comes from, because a pool's fee APR, a measured staking yield and a lending rate are different things. */
+/** One way to earn on Solana, in a shape shared by every source. Percent figures throughout. `apyBasis` says where the
+APY comes from, because a pool's fee APR, a measured staking yield and a lending rate are different things. */
 export type Opportunity = {
   /** Stable across loads, safe in a URL: a kind prefix and the address that identifies the market, vault, pool or token. */
   id: string;

@@ -10,10 +10,9 @@ const MAX_RATE_LIMIT_WAIT_MS = 4_000;
 /** `x-ratelimit-reset` above this is a Unix time in seconds; below it, seconds from now. */
 const UNIX_TIME_FLOOR = 1_000_000_000;
 
-/**
- * Every upstream call shares these connections. Undici's own `fetch` is used with its Agent, never Node's built-in copy.
- * It speaks HTTP/2 where the server offers it, so parallel calls to one host share one connection. Idle connections
- * stay open a minute instead of 4 seconds, so the next page load skips new TLS handshakes. */
+/** Every upstream call shares these connections. Undici's own `fetch` is used with its Agent, never Node's built-in copy.
+It speaks HTTP/2 where the server offers it, so parallel calls to one host share one connection. Idle connections
+stay open a minute instead of 4 seconds, so the next page load skips new TLS handshakes. */
 const connections = new Agent({ keepAliveTimeout: 60_000 });
 
 /** Carries the service name and status only, so a URL or key never reaches a log or a response. */
@@ -43,7 +42,7 @@ function rateLimitWaitMs(headers: Pick<Headers, "get">): number | null {
   return Math.max(0, reset > UNIX_TIME_FLOOR ? reset * 1000 - Date.now() : reset * 1000);
 }
 
-/** Sends a read-only request and parses JSON. Every call is retried, so never use it for a request that changes state. */
+/** Sends a read-only request and parses JSON. A failed call may be sent again, so never use it for a request that changes state. */
 export async function readJson<T>(
   service: string,
   url: string | URL,

@@ -1,6 +1,5 @@
-/**
- * The grid takes whatever height the sheet has left and its rows share it equally, so the cards reach the bottom of the
- * sheet. The first four cards share one row and the rest share the next, which lays the seven topics out as 4 + 3. */
+/** The grid takes whatever height the sheet has left and its rows share it equally, so the cards reach the bottom of the
+sheet. The first four cards share one row and the rest share the next, which lays the seven topics out as 4 + 3. */
 .grid {
   display: grid;
   flex: 1;

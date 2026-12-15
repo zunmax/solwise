@@ -16,9 +16,8 @@ type ReserveState = {
     liquidity: { mintPubkey: string; mintDecimals: number; availableAmount: string; borrowedAmountWads: string };
     config: { loanToValueRatio: number; protocolTakeRate: number };
   };
-  /**
-   * Percent APR as text, sometimes with thousands separators ("1,079.52"). Supply = borrow × utilization × (1 − the
-   * protocol's cut) holds without compounding, which shows these are APRs. */
+  /** Percent APR as text, sometimes with thousands separators ("1,079.52"). Supply = borrow × utilization × (1 − the
+  protocol's cut) holds without compounding, which shows these are APRs. */
   rates: { supplyInterest: string; borrowInterest: string };
 };
 

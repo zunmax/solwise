@@ -10,10 +10,9 @@ import styles from "./TopicLessons.module.css";
 
 type TopicLesson = { key: string; href: string; title: string; minutes: number; summary: string; section: string };
 
-/**
- * A topic's lessons: the next one to read on a moving field of dither dots, then every lesson as a row with a dithered
- * bar that is full once the lesson is done. Every lesson can be opened, so a reader who knows the basics can skip ahead.
- * Statuses and the next lesson appear once this browser's saved lessons are read, so they never show a false start. */
+/** A topic's lessons: the next one to read on a moving field of dither dots, then every lesson as a row with a dithered
+bar that is full once the lesson is done. Every lesson can be opened, so a reader who knows the basics can skip ahead.
+Statuses and the next lesson appear once this browser's saved lessons are read, so they never show a false start. */
 export function TopicLessons({ lessons }: { lessons: TopicLesson[] }) {
   const prefs = useLearnPrefs();
   const done = (lesson: TopicLesson) => Boolean(prefs?.lessonsDone.includes(lesson.key));

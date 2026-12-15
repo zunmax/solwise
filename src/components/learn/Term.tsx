@@ -8,9 +8,8 @@ import { TERMS, type TermId } from "@/lib/learn/terms";
 import { useLearnPrefs } from "./learnPrefs";
 import styles from "./Term.module.css";
 
-/**
- * A word that learning mode explains: underlined, and opening a short card on hover, focus or tap. With learning mode
- * off it is plain text. It renders a button, so it must never sit inside a link or another button. */
+/** A word that learning mode explains: underlined, and opening a short card on hover, focus or tap. With learning mode
+off it is plain text. It renders a button, so it must never sit inside a link or another button. */
 export function Term({ id, children }: { id: TermId; children: ReactNode }) {
   const prefs = useLearnPrefs();
   if (!prefs?.learningMode) return children;

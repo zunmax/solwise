@@ -5,9 +5,8 @@ import styles from "./Landing.module.css";
 
 const DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 
-/**
- * A stat that rolls into place like an odometer while its card is on top, and rolls back as it leaves. Each digit is a
- * strip of 0 to 9 in a one-digit window; other characters stay still. Screen readers get the plain value. */
+/** A stat that rolls into place like an odometer while its card is on top, and rolls back as it leaves. Each digit is a
+strip of 0 to 9 in a one-digit window; other characters stay still. Screen readers get the plain value. */
 function Odometer({ value }: { value: string }) {
   const chars = [...value];
   return (

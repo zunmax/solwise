@@ -34,9 +34,8 @@ export async function getLiquidStakingTokens(): Promise<YieldToken[]> {
     .map((coin) => ({ id: coin.id, name: coin.name, mint: mints[coin.id] }));
 }
 
-/**
- * A liquid staking token's price in SOL grows by its staking reward, so fitting that price gives its yield. Uses up to
- * three of its SOL pools on CoinGecko and keeps the steadiest series; null when no pool has enough history. */
+/** A liquid staking token's price in SOL grows by its staking reward, so fitting that price gives its yield. Uses up to
+three of its SOL pools on CoinGecko and keeps the steadiest series; null when no pool has enough history. */
 async function measureStakingYield(mint: string, solMint: string): Promise<FittedYield | null> {
   const pools = await findPricePools(mint, solMint, POOLS_TRIED);
   const series = await Promise.all(

@@ -1,6 +1,5 @@
-/**
- * Solana DeFi platforms behind the yield finder's options, by the CoinGecko id of their own token, which carries the
- * platform's total value locked. Hylo, Exponent and Project 0 have no token on CoinGecko. */
+/** Solana DeFi platforms behind the yield finder's options, by the CoinGecko id of their own token, which carries the
+platform's total value locked. Hylo, Exponent and Project 0 have no token on CoinGecko. */
 export const EARN_PLATFORMS = [
   { name: "Kamino", coinId: "kamino", does: "Lending and vaults" },
   { name: "Jupiter", coinId: "jupiter-exchange-solana", does: "Lend, JLP and more; TVL covers all of Jupiter" },

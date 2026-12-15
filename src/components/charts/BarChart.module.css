@@ -6,9 +6,8 @@
   row-gap: 10px;
 }
 
-/**
- * The top margin leaves room for a tooltip above a bar just under the tall-bar limit. It matches the line chart's,
- * so the two chart types line up when they sit side by side. */
+/** The top margin leaves room for a tooltip above a bar just under the tall-bar limit. It matches the line chart's,
+so the two chart types line up when they sit side by side. */
 .axis,
 .plot {
   position: relative;
@@ -36,7 +35,6 @@
   font-size: 11px;
 }
 
-/** Loopo's grid: dashed hairlines, with a solid baseline. */
 .grid {
   position: absolute;
   left: 0;
@@ -70,9 +68,7 @@
   cursor: pointer;
 }
 
-/**
- * A resting bar is Loopo's tint with a 45° hatch of the card colour. The hatch is drawn with a gradient function, as
- * Loopo does; it is hard-edged stripes, not a colour fade. */
+/** A resting bar is a tint hatched at 45° in the card colour: hard-edged stripes drawn with a gradient function. */
 .fill {
   position: relative;
   width: 100%;
@@ -103,7 +99,7 @@
     0 1px 1.4px rgb(13 13 18 / 0.09);
 }
 
-/** Loopo's light tooltip card: a small title, then the value beside the series swatch. */
+/** A light tooltip card: a small title, then the value beside the series swatch. */
 .tooltip {
   position: absolute;
   z-index: 1;

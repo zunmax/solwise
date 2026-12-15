@@ -18,7 +18,7 @@ const EMPTY: LearnPrefs = { role: null, learningMode: false, lessonsDone: [] };
 
 const strings = (value: unknown) => (Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : []);
 
-/** Saved values come from the browser, so each one is checked before use; fields it no longer uses are dropped. */
+/** Saved values come from the browser, so each one is checked before use, and any other saved field is dropped. */
 function parse(raw: string | null): LearnPrefs {
   if (!raw) return EMPTY;
   try {

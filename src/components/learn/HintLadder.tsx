@@ -23,9 +23,8 @@ function readNumber(text: string, unit: NumberAnswer["unit"]): number | null {
 
 const matches = (value: number, target: number) => Math.abs(value - target) <= Math.max(0.01, Math.abs(target) * 0.001);
 
-/**
- * A practice problem with a ladder of three hints, opened one at a time, and the worked answer at the end. A common
- * slip gets a message about the step that was missed. */
+/** A practice problem with a ladder of three hints, opened one at a time, and the worked answer at the end. A common
+slip gets a message about the step that was missed. */
 export function HintLadder({ practice }: { practice: Practice }) {
   const [opened, setOpened] = useState(0);
   const [text, setText] = useState("");

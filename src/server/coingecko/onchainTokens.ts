@@ -8,10 +8,9 @@ import { coingecko, numberOrNull } from "./client";
 /** CoinGecko accepts 50 addresses per `tokens/multi` request on the Analyst plan, which Solwise needs. */
 const MINTS_PER_REQUEST = 50;
 
-/**
- * A Solana token as CoinGecko's onchain data sees it. `priceUsd` comes from its most liquid pool; `coinId` links it to
- * CoinGecko's coin pages when the token is listed there. `marketCapUsd` is what trades today on every chain the coin is
- * on; `fdvUsd` counts the full supply, including tokens not yet released; `solanaValueUsd` only this Solana mint's supply. */
+/** A Solana token as CoinGecko's onchain data sees it. `priceUsd` comes from its most liquid pool; `coinId` links it to
+CoinGecko's coin pages when the token is listed there. `marketCapUsd` is what trades today on every chain the coin is
+on; `fdvUsd` counts the full supply, including tokens not yet released; `solanaValueUsd` only this Solana mint's supply. */
 export type OnchainToken = {
   symbol: string;
   name: string;
@@ -88,10 +87,9 @@ type TokenInfoResponse = {
   };
 };
 
-/**
- * GeckoTerminal's view of a Solana token. `holderShares` splits the supply among the 10 largest holders, the next 10,
- * the next 20 and everyone else, in percent, counting every wallet kind (exchanges and treasuries too). `honeypot` is
- * "unknown" when GeckoTerminal has not checked. Its score runs from 0 to 100. */
+/** GeckoTerminal's view of a Solana token. `holderShares` splits the supply among the 10 largest holders, the next 10,
+the next 20 and everyone else, in percent, counting every wallet kind (exchanges and treasuries too). `honeypot` is
+"unknown" when GeckoTerminal has not checked. Its score runs from 0 to 100. */
 export type TokenInfo = {
   name: string;
   symbol: string;

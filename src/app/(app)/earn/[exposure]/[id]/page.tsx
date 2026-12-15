@@ -80,9 +80,8 @@ const INFO = {
   },
 } satisfies Record<string, Info>;
 
-/**
- * The option the URL names, read once per request for both the metadata and the page. An option missing while a source
- * failed may be in that source, so it is a data error the reader can retry, not a page that does not exist. */
+/** The option the URL names, read once per request for both the metadata and the page. An option missing while a source
+failed may be in that source, so it is a data error the reader can retry, not a page that does not exist. */
 const findOption = cache(async (exposure: string, id: string): Promise<ScoredOpportunity> => {
   const choice = EXPOSURES.find((entry) => entry.id === exposure);
   if (!choice) notFound();
@@ -99,9 +98,8 @@ export async function generateMetadata({ params }: PageProps<"/earn/[exposure]/[
   return { title: `${option.name}, ${option.platform}` };
 }
 
-/**
- * Tokens whose price the chart could show, best first: the one held, the one that decides the score, then what the
- * position redeems into. The first with a CoinGecko coin page is charted. */
+/** Tokens whose price the chart could show, best first: the one held, the one that decides the score, then what the
+position redeems into. The first with a CoinGecko coin page is charted. */
 function chartCandidates(option: ScoredOpportunity): string[] {
   const scoredIndex = option.scoredBy ? option.underlyingLabels.indexOf(option.scoredBy) : -1;
   return [option.heldMint, option.underlyingMints[scoredIndex], ...option.underlyingMints].filter((mint): mint is string => Boolean(mint));
@@ -187,9 +185,8 @@ const DETAIL_TITLES: Partial<Record<ScoredOpportunity["kind"], string>> = {
 /** Three headed tables: five collateral pools, five leveraged tokens, and the LST check at the table's 200px minimum. */
 const HYLO_DETAILS_HEIGHT = 1077;
 
-/**
- * One table that fills the box and scrolls, except Hylo's three stacked tables, whose height is that of its fixed set of
- * pools and LSTs and grows only if Hylo adds one. */
+/** One table that fills the box and scrolls, except Hylo's three stacked tables, whose height is that of its fixed set of
+pools and LSTs and grows only if Hylo adds one. */
 function detailSize(kind: ScoredOpportunity["kind"]): BlockSize {
   return kind === "stablecoin-pool" ? { height: HYLO_DETAILS_HEIGHT, fit: "grow" } : { height: tableHeight(4) };
 }

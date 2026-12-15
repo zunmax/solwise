@@ -68,15 +68,13 @@ export async function getJlpPool(): Promise<JlpPool> {
 /** Jupiter Perps' only Pool account, which holds JLP's fee schedule. */
 const POOL_ADDRESS = "5BUwFW4nRbftYTDMbgxykoFWqWHPzahFSNAaaaJtVKsq";
 
-/**
- * JLP's fees in percent: the base fee to mint or burn JLP, the most the weight tax can move it either way, and
- * Jupiter's share of the pool's fees, which the stated APY already leaves out. */
+/** JLP's fees in percent: the base fee to mint or burn JLP, the most the weight tax can move it either way, and
+Jupiter's share of the pool's fees, which the stated APY already leaves out. */
 export type JlpFees = { mintBurnFee: number; maxWeightTax: number; protocolShare: number };
 
-/**
- * Reads the Pool account in order, from the Perps IDL: an 8-byte discriminator, the name as a u32 length and bytes,
- * the custodies as a u32 count and 32-byte keys, `aumUsd` u128, `limit` (u128, u128, u64), then `fees`, nine u64s of
- * which `addRemoveLiquidityBps` is the third, `taxBps` the fifth and `protocolShareBps` the ninth. */
+/** Reads the Pool account in order, from the Perps IDL: an 8-byte discriminator, the name as a u32 length and bytes,
+the custodies as a u32 count and 32-byte keys, `aumUsd` u128, `limit` (u128, u128, u64), then `fees`, nine u64s of
+which `addRemoveLiquidityBps` is the third, `taxBps` the fifth and `protocolShareBps` the ninth. */
 export async function getJlpFees(): Promise<JlpFees> {
   "use cache";
   cacheLife("market");

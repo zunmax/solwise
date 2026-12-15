@@ -16,9 +16,8 @@ type Props = {
   next: { href: string; title: string } | null;
 };
 
-/**
- * The lesson's foot: back to its topic on the left, the next lesson on the right. Reaching the foot saves the lesson as
- * done, so progress needs no button; going on saves it too. Without a next lesson it leads back to Learn. */
+/** The lesson's foot: back to its topic on the left, the next lesson on the right. Reaching the foot saves the lesson as
+done, so progress needs no button; going on saves it too. Without a next lesson it leads back to Learn. */
 export function LessonActions({ lessonKey, back, next }: Props) {
   const foot = useRef<HTMLDivElement>(null);
 

@@ -14,10 +14,9 @@ const SEGMENTS = 14;
 /** "A", "A and B", "A, B and C". */
 const listOf = (names: string[]) => (names.length < 2 ? (names[0] ?? "") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`);
 
-/**
- * This browser's progress through every lesson: the next lesson on a dark green card with Sol, beside three rows for
- * lessons done, minutes learned and topics finished. The text that depends on saved lessons fades in once they are
- * read, so it never shows a false zero or the wrong next lesson first. */
+/** This browser's progress through every lesson: the next lesson on a dark green card with Sol, beside three rows for
+lessons done, minutes learned and topics finished. The text that depends on saved lessons fades in once they are
+read, so it never shows a false zero or the wrong next lesson first. */
 export function LearnProgress({ topics }: { topics: TopicSummary[] }) {
   const prefs = useLearnPrefs();
   const done = new Set(prefs?.lessonsDone ?? []);

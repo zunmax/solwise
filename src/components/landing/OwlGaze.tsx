@@ -5,10 +5,9 @@ import { useEffect } from "react";
 /** Pupils reach their full offset once the pointer is this far from the owl, in px; closer, they turn less. */
 const FULL_TURN_PX = 140;
 
-/**
- * Every owl on the page (`[data-gaze]`) looks at the pointer: Sol in the hub, on the cards and in the pile. Positions are
- * read once per frame, on pointer moves and scrolls, and only for owls on screen. Screens without a mouse leave the eyes
- * looking ahead. */
+/** Every owl on the page (`[data-gaze]`) looks at the pointer: Sol in the hub, on the cards and in the pile. Positions are
+read once per frame, on pointer moves and scrolls, and only for owls on screen. Screens without a mouse leave the eyes
+looking ahead. */
 export function OwlGaze() {
   useEffect(() => {
     if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return;

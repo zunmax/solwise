@@ -8,9 +8,8 @@ type PlatformEvent = CoinEvent & { about: string };
 
 const EVENTS_SHOWN = 30;
 
-/**
- * The latest events across the yield finder's platforms, newest first, each naming its platform. A note about two
- * platforms is listed once, under the first. Null only when no platform's events could be read. */
+/** The latest events across the yield finder's platforms, newest first, each naming its platform. A note about two
+platforms is listed once, under the first. Null only when no platform's events could be read. */
 export async function getPlatformEvents(): Promise<PlatformEvent[] | null> {
   const lists = await Promise.all(EARN_PLATFORMS.map((platform) => orNull(getCoinEvents(platform.coinId))));
   if (lists.every((list) => list === null)) return null;

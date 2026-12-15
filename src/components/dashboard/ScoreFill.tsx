@@ -20,9 +20,8 @@ type Props = {
   color: "--good-fill" | "--warn-fill" | "--bad-fill";
 };
 
-/**
- * A dithered fill that rises from the bottom of its square to the score, once, when the square first scrolls into view.
- * With reduced motion it is drawn full at once. */
+/** A dithered fill that rises from the bottom of its square to the score, once, when the square first scrolls into view.
+With reduced motion it is drawn full at once. */
 export function ScoreFill({ score, color }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
 

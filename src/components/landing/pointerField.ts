@@ -1,7 +1,7 @@
 /** A ripple ring from a click or tap, in cells, with the time it started. */
 type Ripple = { x: number; y: number; start: number };
 
-/** How much of the trail is left after each frame: about two seconds to fade at 30 frames a second. */
+/** How much of the trail is left after each frame; with 0.004 also taken off, a full cell fades out in about 50 frames. */
 const DECAY = 0.95;
 /** Ripple rings travel this many cells a second, this many cells thick. */
 const RIPPLE_SPEED = 34;
@@ -14,10 +14,9 @@ const smoothstep = (edge: number, value: number) => {
   return t * t * (3 - 2 * t);
 };
 
-/**
- * What the pointer adds to a dither field, per cell from 0 to 1: a trail that fades a little each frame, stamped along
- * the whole path since the last frame so fast moves leave no gaps, and rings that run out from a click or tap. The
- * field feeds a Bayer threshold, so its soft falloff shows as dot density, never as a soft colour. */
+/** What the pointer adds to a dither field, per cell from 0 to 1: a trail that fades a little each frame, stamped along
+the whole path since the last frame so fast moves leave no gaps, and rings that run out from a click or tap. The
+field feeds a Bayer threshold, so its soft falloff shows as dot density, never as a soft colour. */
 export class PointerField {
   /** `reach` is how far round the pointer the trail spreads, in cells. */
   constructor(private reach: number) {}

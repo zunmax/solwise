@@ -36,10 +36,9 @@ type Market = {
   marketStatus: string;
 };
 
-/**
- * A fixed-yield market: buying its principal token (PT) for less than one unit of the quote asset and holding it to
- * maturity, when it redeems for one, locks in `fixedApy`. Percent figures; `underlyingApy` is null when Exponent has
- * no plausible figure. */
+/** A fixed-yield market: buying its principal token (PT) for less than one unit of the quote asset and holding it to
+maturity, when it redeems for one, locks in `fixedApy`. Percent figures; `underlyingApy` is null when Exponent has
+no plausible figure. */
 export type FixedYieldMarket = {
   vault: string;
   platform: string;

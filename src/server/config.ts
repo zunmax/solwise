@@ -12,11 +12,9 @@ export const solanaRpcUrl = () => required("SOLANA_RPC_URL");
 /** Wrapped SOL, the mint CoinGecko's onchain data prices SOL under. */
 export const SOL_MINT = "So11111111111111111111111111111111111111112";
 
-/**
- * Public JSON-RPC endpoints of Ethereum-style chains, keyed by CoinGecko asset platform id. Each answered eth_chainId
- * and batched calls when added (12 Dec 2026). Tron is reached through its Ethereum-compatible endpoint. zkSync Era is
- * left out because its contracts compile to a different bytecode, and "hyperliquid" because CoinGecko lists HyperCore
- * token ids there, not contracts; HyperEVM contracts are under "hyperevm". */
+/** Public JSON-RPC endpoints of Ethereum-style chains, keyed by CoinGecko asset platform id; Tron uses its
+Ethereum-compatible endpoint. zkSync Era is left out because its contracts compile to different bytecode, and
+"hyperliquid" because CoinGecko lists HyperCore token ids there, not contracts (HyperEVM's are under "hyperevm"). */
 export const EVM_RPC_URLS: Readonly<Record<string, string>> = {
   ethereum: "https://ethereum-rpc.publicnode.com",
   "binance-smart-chain": "https://bsc-rpc.publicnode.com",

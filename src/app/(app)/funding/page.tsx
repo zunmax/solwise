@@ -37,7 +37,7 @@ const STAGES: Stage[] = [
 /** An open interest change smaller than this, either way, reads as bets holding steady. */
 const STEADY_PERCENT = 1;
 const VENUES_CHARTED = 12;
-/** Contracts priced this far from spot cover more than one token, such as 1000BONK, and are left out of the spot comparison. */
+/** A fraction: a perp priced 5% or more from spot covers more than one token, such as 1000BONK, and is left out of the spot comparison. */
 const SAME_UNIT_TOLERANCE = 0.05;
 /** A premium this small, either way, reads as perps and spot being almost level. */
 const ALMOST_LEVEL_PERCENT = 0.05;

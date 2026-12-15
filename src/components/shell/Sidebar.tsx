@@ -55,7 +55,7 @@ export function Sidebar() {
     <>
       <header className={styles.topbar}>
         {brand}
-        {/* The sidebar is hidden on narrow screens, so the top bar carries the attribution there. */}
+        {/** The sidebar is hidden on narrow screens, so the top bar carries the attribution there. */}
         <a className={styles.topCredit} href={COINGECKO_ATTRIBUTION_URL} target="_blank" rel="noopener noreferrer">
           <Image src="/brand/coingecko-symbol.svg" alt="" width={20} height={20} unoptimized />
           <span className={styles.topCreditText}>
@@ -89,7 +89,7 @@ export function Sidebar() {
         <div className={styles.foot}>
           <ThemeControl />
           <LearnControls />
-          {/* CoinGecko's attribution guide asks for its official logo, linked, with one of its texts such as "Powered by Coingecko API". */}
+          {/** CoinGecko's attribution guide asks for its official logo, linked, with one of its texts such as "Powered by Coingecko API". */}
           <a className={styles.attribution} href={COINGECKO_ATTRIBUTION_URL} target="_blank" rel="noopener noreferrer">
             <span className={styles.geckoTile}>
               <Image src="/brand/coingecko-symbol.svg" alt="" width={22} height={22} unoptimized />

@@ -12,9 +12,8 @@ type Props = {
   explain: string;
   href: string;
   action: string;
-  /**
-   * Today's figure as a `GoalFigure`, in a fixed-height slot. Left out, the card is the shape its loader takes, the same
-   * size as the card with its figure. */
+  /** Today's figure as a `GoalFigure`, in a fixed-height slot. Left out, the card is the shape its loader takes, the same
+  size as the card with its figure. */
   children?: ReactNode;
 };
 

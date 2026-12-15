@@ -13,9 +13,8 @@ import { useClothDrop } from "./useClothDrop";
 /** `figure` is a bold number, `badge` a coloured tag and `quiet` muted text. A `phoneHidden` column is left out of a narrow pop-up, as on phones. */
 export type SelectColumn = { label: string; look: "figure" | "badge" | "quiet"; sorted?: true; phoneHidden?: true };
 
-/**
- * `label` is how the choice reads in the sentence and what the search matches; a row shows `name` and `detail` instead
- * when given. `cells` follow the select's columns in order. */
+/** `label` is how the choice reads in the sentence and what the search matches; a row shows `name` and `detail` instead
+when given. `cells` follow the select's columns in order. */
 export type SearchOption = LinkOption & { name?: string; detail?: string; cells?: { text: string; tone?: Tone }[] };
 
 const COLUMN_WIDTHS: Record<SelectColumn["look"], string> = { figure: "72px", badge: "92px", quiet: "88px" };
@@ -24,9 +23,8 @@ const LOOK_CLASSES: Record<SelectColumn["look"], string | undefined> = { figure:
 const template = (columns: SelectColumn[]) => ["minmax(0, 1fr)", ...columns.map((column) => COLUMN_WIDTHS[column.look])].join(" ");
 const classes = (...names: (string | false | undefined)[]) => names.filter(Boolean).join(" ");
 
-/**
- * A choice in a planner sentence with too many options to scan: a search box, then the options as table rows with
- * `columns` beside each name. Choosing one opens its link, so the choice lives in the URL. */
+/** A choice in a planner sentence with too many options to scan: a search box, then the options as table rows with
+`columns` beside each name. Choosing one opens its link, so the choice lives in the URL. */
 export function SearchSelect({ label, options, selected, columns = [] }: { label: string; options: SearchOption[]; selected: string; columns?: SelectColumn[] }) {
   const router = useRouter();
   const current = options.find((option) => option.id === selected) ?? options[0];

@@ -136,9 +136,8 @@ export async function getHoldings(wallet: string): Promise<Holding[]> {
   });
 }
 
-/**
- * What the largest holdings could be sold for before their price falls 2%, by mint, capped at each holding's value.
- * Lookalikes are left out, as they are from the wallet total. Mints not looked up are absent. */
+/** What the largest holdings could be sold for before their price falls 2%, by mint, capped at each holding's value.
+Lookalikes are left out, as they are from the wallet total. Mints not looked up are absent. */
 export async function getSellableByMint(wallet: string): Promise<Record<string, number>> {
   const [valued, wellKnownSymbols] = await Promise.all([getValuedBalances(wallet), getWellKnownSymbols()]);
   const looked = valued

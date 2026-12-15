@@ -1,6 +1,5 @@
-/**
- * The lesson's last tile: a dark green band with the way back to the topic on the left and the next lesson on the
- * right. It stays dark green in both themes, so its text colours are fixed instead of following the theme. */
+/** The lesson's last tile: a dark green band with the way back to the topic on the left and the next lesson on the
+right. It stays dark green in both themes, so its text colours are fixed instead of following the theme. */
 .foot {
   --foot-text: #f1f9ea;
   display: flex;
