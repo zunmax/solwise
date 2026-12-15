@@ -24,7 +24,7 @@ import { niceTicks } from "@/lib/chartScale";
 import { formatAmount, formatPercent, formatPrice, formatUsd, shortAddress } from "@/lib/format";
 import { scoreSafety, type Safety, type SafetyInputs } from "@/lib/safety";
 import { weighTokens, type WeighedToken } from "@/lib/weigh";
-import { orNull } from "@/server/apiResponse";
+import { orNull } from "@/server/dataFailure";
 import { getHolderHistory, getOnchainTokens, getTokenInfo, getTopHolders, type TokenInfo } from "@/server/coingecko/onchainTokens";
 import { getSafetyInputs } from "@/server/earn/tokenRisk";
 import type { TokenPowers } from "@/server/tokenPowers/types";

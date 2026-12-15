@@ -2,7 +2,7 @@ import "server-only";
 
 import { scoreSafety, type Safety } from "@/lib/safety";
 import { RISK_LEVELS } from "@/lib/yieldFinder";
-import { logFailure, rethrowUnlessDataFailure } from "@/server/apiResponse";
+import { logFailure, rethrowUnlessDataFailure } from "@/server/dataFailure";
 import {
   fixedSource,
   hyloSource,

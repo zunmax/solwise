@@ -16,7 +16,7 @@ import { PageHeader } from "@/components/shell/PageHeader";
 import { WalletProblem } from "@/components/shell/WalletProblem";
 import { formatPercent, formatUsd } from "@/lib/format";
 import { COMFORTABLE_HEALTH, healthStatus } from "@/lib/loanHealth";
-import { orNull, section } from "@/server/apiResponse";
+import { orNull, section } from "@/server/dataFailure";
 import { getLoanCushions, type LoanCushion } from "@/server/loans/cushion";
 import { getJupiterLoans } from "@/server/loans/jupiterLend";
 import { getKaminoLoans } from "@/server/loans/kamino";

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { EMPTY_STATE_HEIGHT, EmptyState } from "@/components/dashboard/EmptyState";
-import { logFailure, rethrowUnlessDataFailure } from "@/server/apiResponse";
+import { logFailure, rethrowUnlessDataFailure } from "@/server/dataFailure";
 import { blockSize, type BlockSize } from "./blockSize";
 import { StageDone } from "./Stages";
 import styles from "./StagePanel.module.css";

@@ -1,7 +1,7 @@
 import "server-only";
 
 import { cacheLife } from "next/cache";
-import { logFailure, rethrowUnlessDataFailure } from "@/server/apiResponse";
+import { logFailure, rethrowUnlessDataFailure } from "@/server/dataFailure";
 import { readJson } from "@/server/http";
 import type { PerpTicker } from "./perps";
 

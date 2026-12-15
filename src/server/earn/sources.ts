@@ -4,7 +4,7 @@ import { isReliable, isSteady, type FittedYield } from "@/lib/annualYield";
 import { formatDate, formatPercent } from "@/lib/format";
 import { expectedYearlyLoss } from "@/lib/impermanentLoss";
 import { LENDING_ASSETS } from "@/lib/lendingAssets";
-import { orNull } from "@/server/apiResponse";
+import { orNull } from "@/server/dataFailure";
 import { getSolanaMints } from "@/server/coingecko/listings";
 import { getOnchainTokens } from "@/server/coingecko/onchainTokens";
 import { getFixedYieldMarkets, type FixedYieldMarket } from "@/server/fixedYield/exponent";

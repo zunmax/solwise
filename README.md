@@ -36,7 +36,6 @@ Solwise is a Solana trading and risk dashboard built on the Coingecko API. It ra
 | `src/app` | The root layout (fonts and global styles only), the landing page at `/` and the 404 page for unknown addresses. |
 | `src/app/(app)` | One folder per section, and the layout that puts each one in the app shell (sidebar, white sheet, first-visit question). The group's name is not part of any URL. |
 | `src/components/landing` | The landing page's parts: the owl cast, the dither field, the data-flow diagram, the navbar, the flip cards, the flickering band, and its words in `content.ts`, whose figures are read from the app's own code. |
-| `src/app/api` | JSON routes. They validate input and shape the response, nothing else. |
 | `src/components/shell` | Sidebar (a drawer on narrow screens), page header, wallet address search. |
 | `src/components/loading` | `StageProvider`, `LoadBlock`, `StagePanel`, the owl loader and the block heights that make each section stream in panel by panel. |
 | `src/components/dashboard` | Stat cards, panels, tables, lists, issuer-power matrix, loan cards, planner controls. |
@@ -139,7 +138,7 @@ flowchart LR
   T -- Retry --> R["router.refresh()"]
 ```
 
-Pages call the server modules directly instead of the API routes. The wallet pages apply the same request limit as the API, so both share one count per client.
+Pages call the server modules in `src/server` directly; there is no JSON API. The wallet pages apply a request limit of 60 checks a minute per client (`requestLimit.ts`).
 
 The look follows the open-source Loopo dashboard design system by Ingot UI (MIT): the sidebar on a grey page, every page in one white sheet, Loopo's bar, line and ranked-list charts, and its dropdowns. The accent is CoinGecko's brand green `#4BCC00` and the font is Plus Jakarta Sans. Colors, radii and dark-mode values are CSS variables in `src/app/globals.css`.
 
@@ -159,18 +158,13 @@ The look follows the open-source Loopo dashboard design system by Ingot UI (MIT)
 - **Safety breakdown** (`SafetyBreakdown`): one row per part of the score, with a square that fills from the bottom to the part's score in ordered-dither cells (`ScoreFill`, once, as it scrolls into view), the part's weight, and the figure behind it in plain words.
 - **Shared controls** live in `src/components/ui/`: `LinkSelect`, `SearchSelect`, `AmountSelect`, `useClothDrop`, the button styles, `DitherGround` (the moving dot field behind Token check's address form) and `animationLoop.ts`. Charts are in `src/components/charts/`.
 
-## Routes
+## Data flow
 
-| Route | Returns |
-|---|---|
-| `GET /api/wallets/{address}` | Holdings with exit value, total value and loans. Each source has its own status, so one failure does not hide the rest. |
-| `GET /api/stablecoins` | The 30 largest stablecoins with price, chains and issuer powers on Solana. |
-| `GET /api/stablecoins/{id}` | One stablecoin with its price range across venues, 30-day history and issuer powers per chain. |
+Each page reads its sources on the server; the browser receives rendered pages only.
 
 ```mermaid
 flowchart LR
   B[Browser] --> P[Pages]
-  B --> R[API routes]
   P --> LP[lp]
   P --> F[funding]
   P --> E[earn]
@@ -182,9 +176,6 @@ flowchart LR
   P --> H[holdings]
   P --> L[loans]
   P --> S[stablecoins]
-  R --> H
-  R --> L
-  R --> S
   LP --> CG[CoinGecko]
   F --> CG
   M --> CG
@@ -218,7 +209,7 @@ flowchart LR
 - A power is "yes" when the code has one of its known functions (for example `addBlackList`, `destroyBlackFunds`, `wipeFrozenAddress`, `pause`, `issue`). Otherwise it is "unknown", never "no".
 - Proxies are followed through the EIP-1967, ZeppelinOS and EIP-1822 slots, beacons, an `implementation()` call (TrueUSD) and EIP-1167 minimal proxies. Paxos USDG keeps its functions behind a `getFacet(bytes4)` registry.
 - Calls go out in batches of at most 10, because X Layer and HyperEVM reject bigger ones; Tron sends spaced single calls to stay under TronGrid's limit.
-- In `/api/stablecoins/{id}`, `powers` is the string `"unreadable-chain"` for chains without an endpoint (TON, Aptos, Stellar, zkSync Era, …) and `"no-contract"` when the address holds no contract.
+- On a stablecoin's page, a chain without an endpoint (TON, Aptos, Stellar, zkSync Era, …) reads "Not checked on this chain" (`"unreadable-chain"`), and an address that holds no contract reads "No contract at this address" (`"no-contract"`).
 
 ## How CoinGecko API is used
 

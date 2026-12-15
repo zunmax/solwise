@@ -1,7 +1,7 @@
 import "server-only";
 
 import type { LendingAsset } from "@/lib/lendingAssets";
-import { section } from "@/server/apiResponse";
+import { section } from "@/server/dataFailure";
 import { getSolanaMints } from "@/server/coingecko/listings";
 import { getFreshPrices } from "@/server/coingecko/prices";
 import { getJupiterReserves } from "./jupiter";

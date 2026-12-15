@@ -18,7 +18,7 @@ import { StageTrace } from "@/components/loading/StageTrace";
 import { StageProvider, type Stage } from "@/components/loading/Stages";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { formatAmount, formatPercent, formatUsd } from "@/lib/format";
-import { orNull } from "@/server/apiResponse";
+import { orNull } from "@/server/dataFailure";
 import { getNewDexPools, getTrendingDexPools, type DexPool } from "@/server/coingecko/dexPools";
 import { getFreshPrices } from "@/server/coingecko/prices";
 import { getSolTreasuries } from "@/server/coingecko/treasuries";

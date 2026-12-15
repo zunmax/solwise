@@ -1,11 +1,9 @@
 import "server-only";
 
 import { unstable_rethrow } from "next/navigation";
-import { isOverLimit } from "./requestLimit";
 
 const MAX_LOG_LENGTH = 300;
 
-const errorResponse = (status: number, error: string) => Response.json({ error }, { status });
 export const logFailure = (error: unknown) => console.error(String(error).slice(0, MAX_LOG_LENGTH));
 
 /**
@@ -14,18 +12,6 @@ export const logFailure = (error: unknown) => console.error(String(error).slice(
 export function rethrowUnlessDataFailure(error: unknown): void {
   unstable_rethrow(error);
   if (error instanceof Error && error.name === "AbortError") throw error;
-}
-
-/** Runs a read-only handler behind the request limit. `load` returns null when the requested item does not exist. */
-export async function respond(request: Request, load: () => Promise<object | null>): Promise<Response> {
-  if (isOverLimit(request.headers)) return errorResponse(429, "Too many requests");
-  try {
-    const body = await load();
-    return body ? Response.json(body) : errorResponse(404, "Not found");
-  } catch (error) {
-    logFailure(error);
-    return errorResponse(502, "Data is unavailable right now");
-  }
 }
 
 /** Lets one failing read blank only the figure it feeds: the failure is logged and the figure becomes unknown. */

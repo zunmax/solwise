@@ -6,7 +6,7 @@ const MAX_TRACKED_CLIENTS = 10_000;
 
 const windows = new Map<string, { startedAt: number; count: number }>();
 
-/** Counts per server instance: several instances each allow the full limit. Pages and API routes share one count. */
+/** Counts per server instance: several instances each allow the full limit. The wallet pages share one count. */
 export function isOverLimit(headers: Pick<Headers, "get">): boolean {
   const client = headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "local";
   const now = Date.now();

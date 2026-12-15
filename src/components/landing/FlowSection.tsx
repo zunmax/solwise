@@ -1,5 +1,5 @@
 import { Suspense, type ComponentProps } from "react";
-import { orNull } from "@/server/apiResponse";
+import { orNull } from "@/server/dataFailure";
 import { getCoinDetails } from "@/server/coingecko/coinDetails";
 import { DataFlow } from "./DataFlow";
 

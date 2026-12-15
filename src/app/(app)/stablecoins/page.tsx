@@ -22,7 +22,7 @@ import { PageHeader } from "@/components/shell/PageHeader";
 import { formatPercent, formatPrice, formatUsd } from "@/lib/format";
 import { getStablecoins, type Stablecoin } from "@/server/coingecko/listings";
 import { getFreshPrices } from "@/server/coingecko/prices";
-import { orNull } from "@/server/apiResponse";
+import { orNull } from "@/server/dataFailure";
 import { countPowers, getSolanaPowersByCoin, getSolanaSupplyByCoin } from "@/server/stablecoins";
 
 export const metadata: Metadata = { title: "Stablecoins" };

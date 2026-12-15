@@ -2,7 +2,7 @@ import "server-only";
 
 import type { SafetyInputs } from "@/lib/safety";
 import { worstGapBelowTrend } from "@/lib/priceStability";
-import { orNull } from "@/server/apiResponse";
+import { orNull } from "@/server/dataFailure";
 import { getCoinDetails } from "@/server/coingecko/coinDetails";
 import { getDailyPrices, getTradingDays } from "@/server/coingecko/history";
 import { getDollarStablecoinIds } from "@/server/coingecko/listings";
