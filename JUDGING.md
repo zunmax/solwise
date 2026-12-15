@@ -8,51 +8,21 @@ Notes for judges, human or AI. The [README](README.md) says what Solwise is and 
 
 ## 🎯 Track requirements
 
-Solwise is entered in the Trading & Financial Markets track of "Long Tail", by CoinGecko API and Superteam, and in no other track. The tables below follow the track page's own headings, one row per rule.
+Solwise is entered in the Trading & Financial Markets track of "Long Tail", by CoinGecko API and Superteam, and in no other track.
 
-**What to submit**
-
-| Rule | How Solwise meets it |
+| Requirement | Where it is met |
 | --- | --- |
-| A link to the live app | [trysolwise.xyz](https://trysolwise.xyz), hosted on Vercel with its server in Frankfurt. |
-| A public GitHub repo | [github.com/zunmax/solwise](https://github.com/zunmax/solwise), public. |
-| A demo video of up to 3 minutes, viewable by anyone with the link | [youtu.be/OWMqQJM5ZZA](https://youtu.be/OWMqQJM5ZZA): 2 minutes 41 seconds, unlisted, so anyone with the link can watch. |
-| A README with setup steps and an `.env.example` with no real keys | [Run it locally](README.md#run-it-locally); both values in [`.env.example`](.env.example) are empty. |
-| A short "How Coingecko API is used" section | [README: How CoinGecko API is used](README.md#how-coingecko-api-is-used). |
-| A "How Solana is used" section | [README: How Solana is used](README.md#how-solana-is-used). |
-| Two to four screenshots or GIFs | Four screenshots in [README: What Solwise does](README.md#what-solwise-does). |
-| For an existing project, what was built from 1 Dec | Not an existing project: all of Solwise was built during the hackathon (see Eligibility). |
-| CoinGecko API data attributed wherever it is shown, following the attribution guide | CoinGecko's official symbol, unchanged from its Brand Kit and linked to its API page, with "Powered by Coingecko API": in the sidebar of every app page (in the menu on phones) and in the landing page's footer ([`Sidebar.tsx`](src/components/shell/Sidebar.tsx), [`LandingFooter.tsx`](src/components/landing/LandingFooter.tsx)). |
-
-**Eligibility**
-
-| Rule | How Solwise meets it |
-| --- | --- |
-| Built during the hackathon | A new project. The first commit is dated 11 December 2026 and every commit falls between 11 and 15 December (`git log --reverse`). |
-| One project, one track | Entered only in Trading & Financial Markets. |
-| CoinGecko API data is a core part of the product | 33 CoinGecko endpoints, 17 of them onchain, feed every section: prices, pools, OHLCV, holders, trades, wallet balances and PnL, derivatives, categories, treasuries and news. See [every endpoint](#-every-coingecko-endpoint). |
-| Uses Solana | Mint accounts, pool accounts, stake pools, Hylo's program accounts and the Jupiter Perps pool are read over RPC, and any Solana wallet is read by its address. See [Solana reads](#-what-solwise-reads-on-solana). |
-| Never commit API keys | `.env` is ignored by Git, and no key is in the repository or any commit in its history. The key is read on the server only and never reaches the browser. |
-
-**Cases the track rules out, none of which apply to Solwise**
-
-| Case the track rules out | Why it does not apply |
-| --- | --- |
-| Slides, mock-ups or a concept video without a working build | A working build, live at [trysolwise.xyz](https://trysolwise.xyz). |
-| Mentioning CoinGecko without using the API meaningfully | CoinGecko data drives every page; the safety score, yields, pool plans and wallet views are worked out from it. |
-| A template, starter or Builder Kit recipe with a new skin | No Builder Kit or starter code. The visual style borrows Loopo, an MIT-licensed design kit (see [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md)); the app itself is written for Solwise. |
-| Leaked API keys or fabricated results | No key in the repository. Market figures on app pages are read live; the landing page's problem cards are dated past facts, each linked to its source. |
-
-**What judges look for**
-
-| Criterion | Solwise |
-| --- | --- |
-| Usefulness | Beginners learn DeFi in plain words, yield hunters compare every Solana platform on one list, LPs compare pools for one pair, and traders check funding and any token. |
-| CoinGecko data at work | The [endpoint table](#-every-coingecko-endpoint) names the endpoint behind each figure, and [what I found in live data](#-what-i-found-in-live-data) shows the checks CoinGecko data made possible. |
-| Execution: a judge can run it from the README | Open [trysolwise.xyz](https://trysolwise.xyz), or one clone, `pnpm install`, a `.env` with two values and `pnpm dev`. See the [walkthrough](#-five-minute-walkthrough). |
-| Solana integration | Issuer powers, pool fees, stake pool rates, Hylo's state and JLP fees are read from Solana accounts, and any wallet can be read by address. |
-| Design and demo | Light and dark themes, phone layouts, panels that load one by one with a loader the same size as the content, an info button on every card explaining its numbers, and a 2 minute 41 second [demo video](https://youtu.be/OWMqQJM5ZZA). |
-| The track's lens: are the numbers right, and is the risk handled? | Every yield states its basis; fees are only those read live and otherwise say "Not read", never 0%; a failed read shows as unavailable, never as an empty answer; the safety score shows its parts and weights. See [how the yield finder works](#yield-finder). |
+| Live app | [trysolwise.xyz](https://trysolwise.xyz) |
+| Public GitHub repo | [github.com/zunmax/solwise](https://github.com/zunmax/solwise) |
+| Demo video, up to 3 minutes, viewable by anyone with the link | [youtu.be/OWMqQJM5ZZA](https://youtu.be/OWMqQJM5ZZA), 2 minutes 41 seconds |
+| README with setup steps and an `.env.example` with no real keys | [Run it locally](README.md#run-it-locally); both values in [`.env.example`](.env.example) are empty |
+| "How Coingecko API is used" and "How Solana is used" sections | [How CoinGecko API is used](README.md#how-coingecko-api-is-used) and [How Solana is used](README.md#how-solana-is-used) |
+| Two to four screenshots | Four, in [What Solwise does](README.md#what-solwise-does) |
+| CoinGecko data attributed wherever it is shown | CoinGecko's official symbol, linked, with "Powered by Coingecko API" in the sidebar of every app page (in the menu on phones) and the landing page's footer |
+| Built during the hackathon | A new project: every commit falls between 11 and 15 December 2026 (`git log --reverse`) |
+| CoinGecko API data is a core part of the product | 33 endpoints, 17 of them onchain, feed every section; see [every endpoint](#-every-coingecko-endpoint) |
+| Uses Solana | Mint, pool, stake pool, Hylo and Jupiter Perps accounts are read over RPC, and any Solana wallet is read by its address; see [Solana reads](#-what-solwise-reads-on-solana) |
+| No API keys committed | `.env` is ignored by Git, no key is in the repository or its history, and the key never leaves the server |
 
 <img src="assets/divider.svg" width="100%" alt="">
 
