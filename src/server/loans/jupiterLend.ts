@@ -42,6 +42,7 @@ function toLoan(position: Position, vault: Vault): Loan {
   return {
     id: `${position.vaultId}-${position.id}`,
     protocol: "Jupiter Lend",
+    record: { kind: "position", vault: position.vaultId, position: position.id },
     collateral: [
       { mint: supplyToken.address, symbol: supplyToken.uiSymbol, amount: collateralAmount, valueUsd: collateralUsd },
     ],

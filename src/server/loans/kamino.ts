@@ -31,6 +31,7 @@ function toLoan(obligation: Obligation): Loan {
   return {
     id: obligation.obligation,
     protocol: "Kamino",
+    record: { kind: "account", address: obligation.obligation },
     collateral: obligation.deposits.map(toAsset),
     debt: obligation.borrows.map(toAsset),
     collateralUsd,

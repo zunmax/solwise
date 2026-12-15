@@ -170,7 +170,7 @@ export const BORROW: Topic = {
           picture: { kind: "symbol", icon: "ListBulk", label: "Loan card" },
         },
         {
-          say: "Each card also shows its Loan account, the loan's ID at the lender, with a button to copy it.",
+          say: "Each card also says where the loan is kept. A Kamino loan has its own Loan account on Solana, with a button to copy its address; a Jupiter Lend loan shows its position number in its vault.",
           picture: { kind: "symbol", icon: "Copy", label: "Loan account" },
         },
         {

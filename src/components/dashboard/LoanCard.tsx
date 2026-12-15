@@ -90,12 +90,21 @@ export function LoanCard({ loan, cushion }: { loan: Loan; cushion: LoanCushion |
           <dt>Liquidation at</dt>
           <dd className="tabular">{formatPercent(loan.liquidationThreshold * 100)} of collateral</dd>
         </div>
-        <div>
-          <dt>Loan account</dt>
-          <dd>
-            <CopyAddress address={loan.id} label={`${loan.protocol} loan account`} showAddress />
-          </dd>
-        </div>
+        {loan.record.kind === "account" ? (
+          <div>
+            <dt>Loan account</dt>
+            <dd>
+              <CopyAddress address={loan.record.address} label={`${loan.protocol} loan account`} showAddress />
+            </dd>
+          </div>
+        ) : (
+          <div>
+            <dt>Position</dt>
+            <dd className="tabular">
+              #{loan.record.position} in vault {loan.record.vault}
+            </dd>
+          </div>
+        )}
         {repay > 0 && (
           <div>
             <dt>Repay to reach {COMFORTABLE_HEALTH}</dt>
