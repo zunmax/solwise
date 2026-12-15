@@ -108,7 +108,7 @@ export async function getFundingIntervals(tickers: PerpTicker[]): Promise<Record
   const perSymbol = tickers.filter((ticker) => PER_SYMBOL_VENUES[ticker.exchangeId]?.accepts(ticker.symbol));
   const none: Record<string, number> = {};
   const [binance, bybit, whitebit, perSymbolHours] = await Promise.all([
-    needs("binance_futures") ? orWhenUnavailable(getBinanceIntervals(), none) : none,
+    needs("binance_futures") ? orWhenUnavailable<Record<string, number> | null>(getBinanceIntervals(), null) : null,
     needs("bybit") ? orWhenUnavailable(getBybitIntervals(), none) : none,
     needs("whitebit_futures") ? orWhenUnavailable(getWhitebitIntervals(), none) : none,
     Promise.all(perSymbol.map((ticker) => orWhenUnavailable(PER_SYMBOL_VENUES[ticker.exchangeId].read(ticker.symbol), null))),
@@ -120,8 +120,10 @@ export async function getFundingIntervals(tickers: PerpTicker[]): Promise<Record
     const key = keyOf(ticker);
     let hours: number | null | undefined = perSymbolByKey[key];
     if (HOURLY_VENUES.has(ticker.exchangeId)) hours = 1;
-    /** Coin-margined Binance symbols such as SOLUSD_PERP are not in fundingInfo, so their interval is unknown. */
-    else if (ticker.exchangeId === "binance_futures" && !ticker.symbol.includes("_")) hours = binance[ticker.symbol] ?? BINANCE_DEFAULT_HOURS;
+    /**
+     * Coin-margined Binance symbols such as SOLUSD_PERP are not in fundingInfo, so their interval is unknown. The 8-hour
+     * default holds only for a symbol missing from a list that loaded: without the list, 4-hour symbols would read as 8. */
+    else if (ticker.exchangeId === "binance_futures" && !ticker.symbol.includes("_")) hours = binance ? (binance[ticker.symbol] ?? BINANCE_DEFAULT_HOURS) : null;
     else if (ticker.exchangeId === "bybit") hours = bybit[ticker.symbol];
     else if (ticker.exchangeId === "whitebit_futures") hours = whitebit[ticker.symbol];
     if (hours && hours > 0) intervals[key] = hours;
