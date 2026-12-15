@@ -2,10 +2,10 @@
 
 import { EmptyState } from "@/components/dashboard/EmptyState";
 import { Panel } from "@/components/dashboard/Panel";
-import styles from "@/components/shell/ProblemPanel.module.css";
 import { THEME_SCRIPT } from "@/components/shell/themeScript";
 import button from "@/components/ui/Button.module.css";
 import { FONT_CLASSES } from "./fonts";
+import styles from "./global-error.module.css";
 import "./globals.css";
 
 /** Replaces the root layout when it fails itself, so it brings the document, fonts, styles and theme the layout would. */

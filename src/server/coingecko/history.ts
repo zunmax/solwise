@@ -24,6 +24,9 @@ export async function getDailyPrices(
 
 /** Days since CoinGecko's price history for the coin begins: how long the token has traded. */
 export async function getTradingDays(coinId: string): Promise<number | null> {
+  "use cache";
+  cacheLife("daily");
+
   const prices = await getDailyPrices(coinId, "max");
   return prices.length ? (Date.now() - prices[0].time) / DAY_MS : null;
 }
