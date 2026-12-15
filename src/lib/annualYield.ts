@@ -42,10 +42,18 @@ export type FittedYield = {
 /** Above this, the price is too noisy for its yield to be read. A 90-day fit of a clean price is within about 0.1 points. */
 const MAX_UNCERTAINTY = 0.25;
 
-export const isSteady = (fitted: FittedYield) => fitted.uncertainty <= MAX_UNCERTAINTY;
+const isSteady =(fitted: FittedYield) => fitted.uncertainty <= MAX_UNCERTAINTY;
 
 /** A yield that can be shown: steady, and from a price that rises. Tokens that pay out extra tokens keep a flat price. */
 export const isReliable = (fitted: FittedYield | null): fitted is FittedYield => fitted !== null && isSteady(fitted) && fitted.apy > 0;
+
+/** `basis` when the yield can be shown; otherwise why not: too little history, a price too noisy to read, or one that
+does not rise because yield is paid as extra tokens. Each stays short, because the finder shows it on one line. */
+export function measuredBasis(measured: FittedYield | null, basis: string): string {
+  if (isReliable(measured)) return basis;
+  if (!measured) return "Too little price history";
+  return isSteady(measured) ? "Paid as extra tokens" : "Price too noisy to read";
+}
 
 /** The yearly growth of a price that grows by itself (a staking or yield token), from a line fitted through its
 logarithm, so one noisy day barely moves the result. `points` are daily, oldest first. */

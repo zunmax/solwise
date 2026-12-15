@@ -55,3 +55,7 @@ export type Opportunity = {
   /** Address to copy: the market, vault, pool or token. */
   address: string;
 };
+
+/** What one source adds: its opportunities, and mints in trouble (a paused protocol) with the reason. `unavailable`
+names platforms whose data failed inside the source. */
+export type SourceResult = { rows: Opportunity[]; incidents?: Record<string, string>; unavailable?: string[] };

@@ -43,7 +43,7 @@ Solwise is a Solana trading and risk dashboard built on the Coingecko API. It ra
 | `src/components/learn` | The first-visit question, learning-mode terms, the Learn hub's topic cards and progress, each topic's lesson rows, the lesson tiles (comic, playground, quiz, hints), the settings, and the saved learning preferences. |
 | `src/lib/learn` | Lesson and term content in plain words: 7 topics, their lessons, and the terms learning mode explains. |
 | `src/server/coingecko` | CoinGecko client, prices, price history, exchange depth, coin lists, coin details with TVL and notices, onchain tokens with exit liquidity, market mood data. |
-| `src/server/earn` | The yield finder: one adapter per source into a shared `Opportunity`, CoinGecko safety inputs per token, and the scored list. |
+| `src/server/earn` | The yield finder: one adapter per source in `sources/` into a shared `Opportunity`, CoinGecko safety inputs per token, and the scored list. |
 | `src/server/lp` | Pair pools from CoinGecko, fee rates read from pool accounts, daily candles, the pool fee APR ranking. |
 | `src/server/funding` | Perpetual tickers from CoinGecko and each venue's funding interval. |
 | `src/server/lending` | Supply and borrow rates from Kamino, Jupiter Lend, Save and Project 0 in one shared shape, and Kamino's curated vaults. |

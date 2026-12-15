@@ -3,19 +3,16 @@ import "server-only";
 import { scoreSafety, type Safety } from "@/lib/safety";
 import { rankingYield, SAFE_LEVEL } from "@/lib/yieldFinder";
 import { settled } from "@/server/dataFailure";
-import {
-  fixedSource,
-  hyloSource,
-  jlpSource,
-  lendingSource,
-  poolSource,
-  stakingSource,
-  vaultSource,
-  yieldDollarSource,
-  type SourceResult,
-} from "./sources";
+import { fixedSource } from "./sources/fixedYield";
+import { hyloSource } from "./sources/hylo";
+import { jlpSource } from "./sources/jlp";
+import { lendingSource } from "./sources/lending";
+import { poolSource } from "./sources/pools";
+import { stakingSource } from "./sources/staking";
+import { vaultSource } from "./sources/vaults";
+import { yieldDollarSource } from "./sources/yieldDollars";
 import { getSafetyInputs } from "./tokenRisk";
-import type { Exposure, Opportunity } from "./types";
+import type { Exposure, Opportunity, SourceResult } from "./types";
 
 /** Every source of opportunities, and the exposures it can have. Hylo also loads for its incidents on other exposures. */
 const SOURCES: { name: string; exposures: Exposure[]; load: (exposure: Exposure) => Promise<SourceResult> }[] = [
