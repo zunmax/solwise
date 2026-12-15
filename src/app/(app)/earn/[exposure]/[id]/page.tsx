@@ -230,7 +230,7 @@ async function OptionDetail({ params }: Pick<PageProps<"/earn/[exposure]/[id]">,
           sentence={[
             ...(loaded.safety.cap ? [`Warning: ${loaded.safety.cap}.`] : []),
             loaded.scoredBy ? `It rates ${loaded.scoredBy}, not the platform.` : "Solwise's own score of this option.",
-            "The breakdown below shows each part.",
+            loaded.safety.parts.length ? "The breakdown below shows each part." : "The panel below says why it has no score.",
           ].join(" ")}
         />
         <StatCard
