@@ -869,6 +869,7 @@ they leave through the bottom. The stagger applies on the way in only; leaving i
   transition-delay: calc(var(--index, 0) * 90ms);
 }
 
+/** `data-enter` marks a block with an entrance of its own, such as the dealt step cards, instead of this rise. */
 .page[data-motion="on"] [data-reveal]:not(.shown):not([data-enter]) {
   opacity: 0;
   transform: translateY(22px);

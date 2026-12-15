@@ -162,7 +162,7 @@ export default function LandingPage() {
           <SectionHead id="how" label="How it works" title="Four steps to a clear choice." />
           <ol className={styles.deal} data-reveal>
             {STEPS.map((step, index) => (
-              <li key={step.title} data-reveal data-enter="deal" style={{ "--index": index } as CSSProperties}>
+              <li key={step.title} data-reveal data-enter style={{ "--index": index } as CSSProperties}>
                 <b>{index + 1}</b>
                 <h3>{step.title}</h3>
                 <p>{step.text}</p>

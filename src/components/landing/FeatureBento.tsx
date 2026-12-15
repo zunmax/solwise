@@ -37,7 +37,7 @@ export function FeatureBento({ features }: { features: Feature[] }) {
             key={tile.id}
             className={`${styles.tile} ${tile.drawing ? styles.tileWide : ""}`}
             data-reveal
-            data-enter="stamp"
+            data-enter
             style={{ "--span": tile.span, "--index": tile.position } as CSSProperties}
           >
             <Link href={feature.href}>
