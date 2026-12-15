@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import styles from "./Playground.module.css";
+import styles from "./CoinJar.module.css";
+import shared from "./Playground.module.css";
 
 type Props = { action: "lend" | "stake"; coinValue: number; unit: "$" | "SOL"; rate: number; coins: number };
 
@@ -28,8 +29,8 @@ export function CoinJar({ action, coinValue, unit, rate, coins }: Props) {
   const lentValue = lent * coinValue;
 
   return (
-    <div className={styles.spot}>
-      <p className={styles.intro}>
+    <div className={shared.spot}>
+      <p className={shared.intro}>
         Each coin is {coinLabel}. Drop some into the {words.jar} at {rate}% a year, then let a year pass.
       </p>
       <div className={styles.jarPlay}>
@@ -64,16 +65,16 @@ export function CoinJar({ action, coinValue, unit, rate, coins }: Props) {
           </div>
         </div>
       </div>
-      <div className={styles.actions}>
-        <button type="button" className={styles.action} disabled={lent === coins || year} onClick={() => setLent((count) => Math.min(coins, count + 1))}>
+      <div className={shared.actions}>
+        <button type="button" className={shared.action} disabled={lent === coins || year} onClick={() => setLent((count) => Math.min(coins, count + 1))}>
           {words.verb} a coin
         </button>
-        <button type="button" className={`${styles.action} ${styles.actionMain}`} disabled={!lent || year} onClick={() => setYear(true)}>
+        <button type="button" className={`${shared.action} ${shared.actionMain}`} disabled={!lent || year} onClick={() => setYear(true)}>
           Let a year pass
         </button>
         <button
           type="button"
-          className={styles.action}
+          className={shared.action}
           onClick={() => {
             setLent(0);
             setYear(false);
@@ -82,7 +83,7 @@ export function CoinJar({ action, coinValue, unit, rate, coins }: Props) {
           Start again
         </button>
       </div>
-      <p className={styles.say} aria-live="polite">
+      <p className={shared.say} aria-live="polite">
         {year
           ? `Every ${coinLabel} coin earned ${show(extraPerCoin, unit)} extra. You ${words.past} ${show(lentValue, unit)} and now have ${show(lentValue + lent * extraPerCoin, unit)}. That extra ${show(lent * extraPerCoin, unit)} is your yield. The coins left in your wallet earned nothing.`
           : lent

@@ -2,14 +2,15 @@
 
 import type { ReactNode } from "react";
 import type { Tone } from "@/lib/tone";
-import styles from "./Playground.module.css";
+import styles from "./Lab.module.css";
+import shared from "./Playground.module.css";
 
 /** The playground: what to do, then everything you can change in a row, then what happens below it. The outer box is
 measured, so the layout follows the room the lesson leaves it, not the screen's width. */
 export function Lab({ intro, controls, result }: { intro: string; controls: ReactNode; result: ReactNode }) {
   return (
     <div className={styles.labRoom}>
-      <p className={styles.intro}>{intro}</p>
+      <p className={shared.intro}>{intro}</p>
       <div className={styles.lab}>
         <div className={styles.controls}>{controls}</div>
         <div className={styles.result} aria-live="polite">
@@ -98,7 +99,7 @@ export function Readout({ label, value, tone = "neutral", say, children }: { lab
       <div className={styles.readMain}>
         <span className={styles.readLabel}>{label}</span>
         <strong className={`${styles.readValue} ${TONE_CLASS[tone]} tabular`}>{value}</strong>
-        <p className={styles.say}>{say}</p>
+        <p className={shared.say}>{say}</p>
       </div>
       {children && <div className={styles.readDetail}>{children}</div>}
     </div>

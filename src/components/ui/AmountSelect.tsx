@@ -4,7 +4,8 @@ import { Popover } from "@base-ui/react/popover";
 import Form from "next/form";
 import Link from "next/link";
 import { Icon } from "@/components/icons/Icon";
-import styles from "./SentenceToken.module.css";
+import styles from "./AmountSelect.module.css";
+import sentence from "./SentenceToken.module.css";
 import { useClothDrop } from "./useClothDrop";
 
 type AmountPreset = { label: string; href: string; active: boolean };
@@ -25,17 +26,17 @@ export function AmountSelect({ label, display, presets, field }: Props) {
   const { root, stage, canvas, body, inner, actionsRef, onOpenChange } = useClothDrop();
   return (
     <Popover.Root actionsRef={actionsRef} onOpenChange={onOpenChange}>
-      <Popover.Trigger className={styles.token} aria-label={`${label}: ${display}`}>
+      <Popover.Trigger className={sentence.token} aria-label={`${label}: ${display}`}>
         {display}
-        <Icon name="ChevronDown" size={14} className={styles.chevron} />
+        <Icon name="ChevronDown" size={14} className={sentence.chevron} />
       </Popover.Trigger>
       <Popover.Portal>
-        <Popover.Positioner className={styles.positioner} align="start" sideOffset={6}>
-          <div ref={root} className={styles.drop}>
-            <div ref={stage} className={styles.cloth} aria-hidden>
+        <Popover.Positioner className={sentence.positioner} align="start" sideOffset={6}>
+          <div ref={root} className={sentence.drop}>
+            <div ref={stage} className={sentence.cloth} aria-hidden>
               <canvas ref={canvas} />
             </div>
-            <Popover.Popup ref={body} className={styles.popup}>
+            <Popover.Popup ref={body} className={sentence.popup}>
               <div ref={inner} className={`${styles.panel} scroll-list`}>
                 <Popover.Title className={styles.label}>{label}</Popover.Title>
                 <div className={styles.presets}>

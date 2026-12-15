@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import type { PlaygroundSpec } from "@/lib/learn/types";
-import styles from "./Playground.module.css";
+import shared from "./Playground.module.css";
+import styles from "./SpotLab.module.css";
 
 type Props = Omit<Extract<PlaygroundSpec, { kind: "spot" }>, "kind">;
 
@@ -13,8 +14,8 @@ export function SpotLab({ prompt, items }: Props) {
   const right = items.filter((item, index) => item.pick === picked[index]).length;
 
   return (
-    <div className={styles.spot}>
-      <p className={styles.intro}>{prompt}</p>
+    <div className={shared.spot}>
+      <p className={shared.intro}>{prompt}</p>
       <div className={styles.spotItems}>
         {items.map((item, index) => {
           const state = checked ? (item.pick === picked[index] ? styles.spotRight : styles.spotWrong) : picked[index] ? styles.spotPicked : "";
@@ -38,7 +39,7 @@ export function SpotLab({ prompt, items }: Props) {
         <span>{checked ? `${right} of ${items.length} right.` : `${picked.filter(Boolean).length} picked`}</span>
         <button
           type="button"
-          className={`${styles.action} ${checked ? "" : styles.actionMain}`}
+          className={`${shared.action} ${checked ? "" : shared.actionMain}`}
           onClick={() => {
             if (checked) setPicked(items.map(() => false));
             setChecked(!checked);
