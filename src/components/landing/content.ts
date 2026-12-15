@@ -16,9 +16,9 @@ const POOL_FALL = 0.32;
 const POOL_RANGE = 0.1;
 const poolLoss = formatPercent(Math.abs(impermanentLoss(1 - POOL_FALL, POOL_RANGE)) * 100);
 
-/** Kamino's PYUSD lending market on 14 Dec 2026, from DefiLlama's yields API: 8.06% a year, 4.40 points of it in token
-rewards, on about $99.5M deposited. */
-const KAMINO_PYUSD = { rate: 8.1, rewards: 4.4 };
+/** Sentora's PYUSD vault on Kamino in DefiLlama's daily yields chart for 14 Dec 2026: 7.73% a year, 4.43 points of it
+in token rewards, on about $99M deposited. */
+const KAMINO_PYUSD = { rate: 7.7, rewards: 4.4 };
 
 /** How many of the first lesson's opening lines Sol says in turn on the landing page. */
 const LANDING_LINES = 3;
@@ -51,11 +51,11 @@ export const PROBLEM = {
     {
       icon: "AlertTriangleBulk",
       title: "Part of a rate can stop",
-      text: `On 14 Dec 2026, Kamino's PYUSD lending market paid ${KAMINO_PYUSD.rate}% a year, and ${KAMINO_PYUSD.rewards} points of it were token rewards, which last only as long as the program does. Points, such as Jupiter Lend's, are not in the rate at all.`,
+      text: `On 14 Dec 2026, Sentora's PYUSD vault on Kamino paid ${KAMINO_PYUSD.rate}% a year, and ${KAMINO_PYUSD.rewards} points of it were token rewards, which last only as long as the program does. Points, such as Jupiter Lend's, are not in the rate at all.`,
       stat: `${KAMINO_PYUSD.rate}%`,
-      caption: `with ${KAMINO_PYUSD.rewards}% of it in rewards that can stop`,
+      caption: `with ${KAMINO_PYUSD.rewards} points of it in rewards that can stop`,
       figure: { kind: "rewards", total: KAMINO_PYUSD.rate, rewards: KAMINO_PYUSD.rewards },
-      source: { label: "DefiLlama yields, 14 Dec 2026", href: "https://defillama.com/yields?chain=Solana&project=kamino-lend" },
+      source: { label: "DefiLlama, 14 Dec 2026", href: "https://defillama.com/yields/pool/36f636df-3783-5b1b-b1c9-493e72cc51f4" },
     },
     {
       icon: "WalletBulk",
@@ -187,7 +187,7 @@ export const LEARN = {
   topics: TOPICS.map((topic) => ({ id: topic.id, title: topic.title, blurb: topic.blurb, lessons: topic.lessons.length, minutes: minutesOf(topic) })),
   /** What Sol says in turn: the opening of the first lesson's comic, which makes sense without the worked example after it. */
   lines: TOPICS[0].lessons[0].panels.slice(0, LANDING_LINES).map((panel) => panel.say),
-  first: "On your first visit, choose learner or pro. Learners get learning mode, where words like yield or funding explain themselves.",
+  first: `On your first visit, choose "I'm learning" or "I know DeFi". Learners get learning mode, where words like yield or funding explain themselves.`,
 };
 
 export const FAQ = [
@@ -201,7 +201,7 @@ export const FAQ = [
   },
   {
     q: "Does Solwise hold or move my money?",
-    a: "No. It only reads public data and never asks you to connect a wallet or sign anything, so there is nothing to approve and nothing a bad signature could drain. Scams and fraud took about $17 billion from crypto users in 2025 (Chainalysis).",
+    a: "No. It only reads public data and never asks you to connect a wallet or sign anything, so there is nothing to approve and nothing a bad signature could drain. Chainalysis estimates that scams and fraud took $17 billion from crypto users in 2025.",
   },
   {
     q: `What do ${SAFE_LEVEL.label}, ${BALANCED_LEVEL.label} and ${ALL_LEVEL.label} mean?`,
@@ -213,11 +213,11 @@ export const FAQ = [
   },
   {
     q: "How fresh is the data?",
-    a: "Prices and loans refresh within about 20 seconds, rates and market lists within about 5 minutes, price history within 15 minutes, and slow-changing facts such as issuer powers within 6 hours. Each data page lists its sources beside its title.",
+    a: "Prices and loans refresh within about 20 seconds, rates and market lists within about 5 minutes, pools, holders and token charts within 15 minutes, and daily price history and slow-changing facts such as issuer powers within 6 hours. Each data page lists its sources beside its title.",
   },
   {
     q: "What does the CoinGecko API do here?",
-    a: "It is the main data source: prices and market data, GeckoTerminal's on-chain pools and their daily history, token details with mint and freeze authority, top holders, wallet balances and profit and loss, perp funding and open interest, trending coins and news.",
+    a: "It is the main data source: prices and market data, GeckoTerminal's on-chain pools and their daily history, token details with GeckoTerminal's score, top holders, wallet balances and profit and loss, perp funding and open interest, trending coins and news.",
   },
   {
     q: "How does it use Solana?",

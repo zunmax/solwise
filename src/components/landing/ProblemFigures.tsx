@@ -79,11 +79,11 @@ function FigureDrawing({ figure }: { figure: ProblemFigure }) {
         <div className={styles.drawingKey}>
           <span>
             <i className={styles.keyLent} />
-            {figure.percent} lent out
+            {figure.percent}% lent out
           </span>
           <span>
             <i className={styles.keyFree} />
-            {100 - figure.percent} free to withdraw
+            {100 - figure.percent}% free to withdraw
           </span>
         </div>
       </div>
