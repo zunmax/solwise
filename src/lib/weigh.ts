@@ -38,13 +38,17 @@ function exitText(exit: Exit): string {
   return exit.kind === "withdraw" ? `${formatUsd(room)} free now` : `${formatUsd(room)} to sell`;
 }
 
-/** Which side a bigger-is-better pair leans to; null means a side has no figure. */
+/** Which side a bigger-is-better pair leans to. A side with no figure favours neither: unknown is not worse. */
 function leanToBigger(left: number | null, right: number | null, same: (a: number, b: number) => boolean): Lean {
-  if (left === null && right === null) return 0;
-  if (left === null) return 1;
-  if (right === null) return -1;
-  if (same(left, right)) return 0;
+  if (left === null || right === null || same(left, right)) return 0;
   return left > right ? -1 : 1;
+}
+
+/** The reason given when a side has no figure, or null when both have one. */
+function missingWhy(left: unknown, right: unknown, name: (side: Lean) => string, what: string): string | null {
+  if (left !== null && right !== null) return null;
+  if (left === null && right === null) return `Neither ${what} is known, so this point favours neither.`;
+  return `${name(left === null ? -1 : 1)}'s ${what} is not known, so this point favours neither.`;
 }
 
 const sameAmount = (a: number, b: number) => (a === Infinity && b === Infinity) || Math.max(a, b) <= Math.min(a, b) * SAME_AMOUNT;
@@ -99,7 +103,9 @@ export function weighTokens(left: WeighedToken, right: WeighedToken): Point[] {
       left: left.safetyScore === null ? "Not scored" : `${left.safetyScore}%`,
       right: right.safetyScore === null ? "Not scored" : `${right.safetyScore}%`,
       lean: safetyLean,
-      why: safetyLean === 0 ? "Both score the same, or neither could be scored." : `${name(safetyLean)} scores higher on Solwise's safety score.`,
+      why:
+        missingWhy(left.safetyScore, right.safetyScore, name, "safety score") ??
+        (safetyLean === 0 ? "Both score the same." : `${name(safetyLean)} scores higher on Solwise's safety score.`),
     },
     {
       id: "holders",
@@ -107,7 +113,7 @@ export function weighTokens(left: WeighedToken, right: WeighedToken): Point[] {
       left: left.holders === null ? "Not counted" : formatAmount(left.holders),
       right: right.holders === null ? "Not counted" : formatAmount(right.holders),
       lean: holderLean,
-      why: holderLean === 0 ? "About as many wallets hold each." : `More wallets hold ${name(holderLean)}.`,
+      why: missingWhy(left.holders, right.holders, name, "holder count") ?? (holderLean === 0 ? "About as many wallets hold each." : `More wallets hold ${name(holderLean)}.`),
     },
     {
       id: "spread",
@@ -115,7 +121,9 @@ export function weighTokens(left: WeighedToken, right: WeighedToken): Point[] {
       left: percent(left.top10Share),
       right: percent(right.top10Share),
       lean: spreadLean,
-      why: spreadLean === 0 ? "Their supply is about as spread out." : `${name(spreadLean)}'s supply is less bunched in a few wallets, so a few sellers move it less.`,
+      why:
+        missingWhy(left.top10Share, right.top10Share, name, "top 10 share") ??
+        (spreadLean === 0 ? "Their supply is about as spread out." : `${name(spreadLean)}'s supply is less bunched in a few wallets, so a few sellers move it less.`),
     },
     {
       id: "exit",
@@ -123,7 +131,9 @@ export function weighTokens(left: WeighedToken, right: WeighedToken): Point[] {
       left: left.exitLiquidityUsd === null ? "Not known" : formatUsd(left.exitLiquidityUsd),
       right: right.exitLiquidityUsd === null ? "Not known" : formatUsd(right.exitLiquidityUsd),
       lean: exitLean,
-      why: exitLean === 0 ? "About as easy to sell either way." : `More of ${name(exitLean)} can be sold without moving its price much.`,
+      why:
+        missingWhy(left.exitLiquidityUsd, right.exitLiquidityUsd, name, "money to sell into") ??
+        (exitLean === 0 ? "About as easy to sell either way." : `More of ${name(exitLean)} can be sold without moving its price much.`),
     },
     {
       id: "gt",
@@ -131,7 +141,9 @@ export function weighTokens(left: WeighedToken, right: WeighedToken): Point[] {
       left: left.gtScore === null ? "None" : String(Math.round(left.gtScore)),
       right: right.gtScore === null ? "None" : String(Math.round(right.gtScore)),
       lean: gtLean,
-      why: gtLean === 0 ? "GeckoTerminal scores them about the same." : `GeckoTerminal scores ${name(gtLean)} higher.`,
+      why:
+        missingWhy(left.gtScore, right.gtScore, name, "GeckoTerminal score") ??
+        (gtLean === 0 ? "GeckoTerminal scores them about the same." : `GeckoTerminal scores ${name(gtLean)} higher.`),
     },
     {
       id: "freeze",
@@ -182,11 +194,8 @@ export function weighPoints(left: Weighed, right: Weighed): Point[] {
       right: rightYield === null ? "No figure" : formatPercent(rightYield),
       lean: yieldLean,
       why:
-        yieldLean === 0
-          ? "Both pay about the same."
-          : leftYield === null || rightYield === null
-            ? `Only ${name(yieldLean)} has a yield figure.`
-            : `${name(yieldLean)} pays ${formatPercent(Math.abs(leftYield - rightYield))} a year more.`,
+        missingWhy(leftYield, rightYield, name, "yield") ??
+        (yieldLean === 0 ? "Both pay about the same." : `${name(yieldLean)} pays ${formatPercent(Math.abs(leftYield! - rightYield!))} a year more.`),
     },
     {
       id: "safety",
@@ -195,11 +204,8 @@ export function weighPoints(left: Weighed, right: Weighed): Point[] {
       right: rightScore === null ? "Not scored" : `${rightScore}%`,
       lean: scoreLean,
       why:
-        (scoreLean === 0
-          ? "Both score the same."
-          : leftScore === null || rightScore === null
-            ? `Only ${name(scoreLean)} has a safety score.`
-            : `${name(scoreLean)} scores ${Math.abs(leftScore - rightScore)} points higher.`) + safeNote,
+        (missingWhy(leftScore, rightScore, name, "safety score") ??
+          (scoreLean === 0 ? "Both score the same." : `${name(scoreLean)} scores ${Math.abs(leftScore! - rightScore!)} points higher.`)) + safeNote,
     },
     {
       id: "exit",
@@ -207,7 +213,9 @@ export function weighPoints(left: Weighed, right: Weighed): Point[] {
       left: exitText(left.exit),
       right: exitText(right.exit),
       lean: exitLean,
-      why: exitLean === 0 ? "About as easy to leave either way." : `More of ${name(exitLean)} can leave at once.`,
+      why:
+        missingWhy(exitRoom(left.exit), exitRoom(right.exit), name, "room to leave") ??
+        (exitLean === 0 ? "About as easy to leave either way." : `More of ${name(exitLean)} can leave at once.`),
     },
     {
       id: "size",
@@ -215,7 +223,7 @@ export function weighPoints(left: Weighed, right: Weighed): Point[] {
       left: left.sizeUsd === null ? "Not known" : formatUsd(left.sizeUsd),
       right: right.sizeUsd === null ? "Not known" : formatUsd(right.sizeUsd),
       lean: sizeLean,
-      why: sizeLean === 0 ? "About the same amount sits in each." : `More money already sits in ${name(sizeLean)}.`,
+      why: missingWhy(left.sizeUsd, right.sizeUsd, name, "size") ?? (sizeLean === 0 ? "About the same amount sits in each." : `More money already sits in ${name(sizeLean)}.`),
     },
     {
       id: "rewards",
