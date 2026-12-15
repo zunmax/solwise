@@ -183,41 +183,6 @@
   display: none;
 }
 
-.topCredit {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: 6px;
-  margin-left: auto;
-  margin-right: 10px;
-  color: var(--text-muted);
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1.2;
-}
-
-/** Two fixed lines, as in the sidebar, so the credit never wraps further on a small phone. */
-.topCreditText {
-  display: flex;
-  flex-direction: column;
-  white-space: nowrap;
-}
-
-/** Below 340px, such as a folded phone, the credit keeps its text but drops the logo, so the menu button stays on screen. */
-@media (max-width: 340px) {
-  .topCredit img {
-    display: none;
-  }
-
-  .topCredit {
-    margin-right: 6px;
-  }
-}
-
-.topCredit:hover {
-  color: var(--brand-strong);
-}
-
 @media (max-width: 960px) {
   .topbar {
     position: sticky;

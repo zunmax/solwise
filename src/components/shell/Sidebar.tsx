@@ -55,14 +55,6 @@ export function Sidebar() {
     <>
       <header className={styles.topbar}>
         {brand}
-        {/** The sidebar is hidden on narrow screens, so the top bar carries the attribution there. */}
-        <a className={styles.topCredit} href={COINGECKO_ATTRIBUTION_URL} target="_blank" rel="noopener noreferrer">
-          <Image src="/brand/coingecko-symbol.svg" alt="" width={20} height={20} unoptimized />
-          <span className={styles.topCreditText}>
-            <span>Powered by</span>
-            <span>Coingecko API</span>
-          </span>
-        </a>
         <button
           ref={menuButton}
           type="button"

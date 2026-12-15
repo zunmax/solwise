@@ -9,7 +9,7 @@
   <img src="docs/banner-light.svg" width="100%" alt="Sol the owl and the Solwise name over lines that cycle from 'Find a yield. See its risk.' through pools, tokens, perps and loans, then 'Learn as you go.', on a band of flickering green and grey squares, with the caption 'Solana DeFi in plain words · Data from CoinGecko API'.">
 </picture>
 
-Entry for CoinGecko × Superteam "Long Tail" · Trading & Financial Markets track · Built new, 11–15 Dec 2026 · MIT
+Entry for CoinGecko × Superteam "Long Tail" · Trading & Financial Markets track
 
 [What it does](#what-solwise-does) · [Run it locally](#run-it-locally) · [CoinGecko API](#how-coingecko-api-is-used) · [Solana](#how-solana-is-used) · [How it works](#how-it-works) · [Judging notes](JUDGING.md)
 
@@ -84,7 +84,7 @@ CoinGecko is the main source: 33 endpoints, 17 of them onchain, feed every secti
 - **Market mood:** `/global`, `/global/fear_and_greed_chart`, `/search/trending`, `/news` and `/companies/public_treasury/solana`.
 - **Events:** `/insights` for platform and token events on the Yield finder, option pages and Token check.
 
-CoinGecko data is credited with its official symbol and "Powered by Coingecko API" in the sidebar on every app page (the top bar on phones) and in the landing page's footer. The endpoint behind every figure is listed in [JUDGING.md](JUDGING.md#-every-coingecko-endpoint).
+CoinGecko data is credited with its official symbol and "Powered by Coingecko API" in the sidebar on every app page (in the menu on phones) and in the landing page's footer. The endpoint behind every figure is listed in [JUDGING.md](JUDGING.md#-every-coingecko-endpoint).
 
 <img src="docs/divider.svg" width="100%" alt="">
 

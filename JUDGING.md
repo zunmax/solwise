@@ -17,7 +17,7 @@ Solwise is entered in the Trading & Financial Markets track of "Long Tail", by C
 | Uses Solana | Mint accounts, pool accounts, stake pools, Hylo's program accounts and the Jupiter Perps pool are read over RPC, and wallets are read by address. See [Solana reads](#-what-solwise-reads-on-solana). |
 | No API keys committed | `.env` is ignored by Git, both values in [`.env.example`](.env.example) are empty, and no key is in the repository or its history. |
 | README with setup steps, `.env.example`, "How Coingecko API is used", "How Solana is used" and 2 to 4 screenshots | [README](README.md): Run it locally, both sections, and four screenshots under What Solwise does. |
-| CoinGecko attribution wherever its data is shown | CoinGecko's official symbol, linked, with "Powered by Coingecko API" in the sidebar on every app page, the top bar on phones and the landing page's footer ([`Sidebar.tsx`](src/components/shell/Sidebar.tsx)). |
+| CoinGecko attribution wherever its data is shown | CoinGecko's official symbol, linked, with "Powered by Coingecko API" in the sidebar on every app page (in the menu on phones) and the landing page's footer ([`Sidebar.tsx`](src/components/shell/Sidebar.tsx)). |
 | Usefulness | Beginners learn DeFi in plain words, yield hunters compare every Solana platform on one list, LPs compare pools for one pair, and traders check funding and any token. |
 | Execution: a judge can run it from the README | One clone, `pnpm install`, a `.env` with two values and `pnpm dev`. See the [walkthrough](#-five-minute-walkthrough). |
 | Design and demo | Light and dark themes, phone layouts, panels that load one by one with a loader the same size as the content, and an info button on every card explaining its numbers. |
