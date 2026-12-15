@@ -27,6 +27,7 @@ import { weighTokens, type WeighedToken } from "@/lib/weigh";
 import { orNull, settled } from "@/server/dataFailure";
 import { getHolderHistory, getOnchainTokens, getTokenInfo, getTopHolders, type OnchainToken, type TokenInfo } from "@/server/coingecko/onchainTokens";
 import { getSafetyInputs } from "@/server/earn/tokenRisk";
+import { overRequestLimit } from "@/server/requestLimit";
 import type { TokenPowers } from "@/server/tokenPowers/types";
 import styles from "./token.module.css";
 
@@ -173,6 +174,14 @@ async function TokenCheck({ searchParams }: Pick<PageProps<"/token">, "searchPar
       <>
         <PageHeader title="Token check" />
         <AddressEntry icon="AlertTriangleBulk" title="This is not a Solana address" destination="token" look="dither" tone="warn" />
+      </>
+    );
+  }
+  if (await overRequestLimit()) {
+    return (
+      <>
+        <PageHeader title="Token check" />
+        <AddressEntry icon="AlertTriangleBulk" title="Too many checks. Wait a minute and try again" destination="token" look="dither" tone="warn" />
       </>
     );
   }

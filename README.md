@@ -138,7 +138,7 @@ flowchart LR
   T -- Retry --> R["router.refresh()"]
 ```
 
-Pages call the server modules in `src/server` directly; there is no JSON API. The wallet pages apply a request limit of 60 checks a minute per client (`requestLimit.ts`).
+Pages call the server modules in `src/server` directly; there is no JSON API. The wallet pages and Token check share a request limit of 60 checks a minute per client (`overRequestLimit` in `requestLimit.ts`), because each new wallet or token costs many CoinGecko calls.
 
 The look follows the open-source Loopo dashboard design system by Ingot UI (MIT): the sidebar on a grey page, every page in one white sheet, Loopo's bar, line and ranked-list charts, and its dropdowns. The accent is CoinGecko's brand green `#4BCC00` and the font is Plus Jakarta Sans. Colors, radii and dark-mode values are CSS variables in `src/app/globals.css`.
 

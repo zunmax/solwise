@@ -1,14 +1,17 @@
 import "server-only";
 
+import { headers } from "next/headers";
+import { connection } from "next/server";
+
 const WINDOW_MS = 60_000;
 const REQUESTS_PER_WINDOW = 60;
 const MAX_TRACKED_CLIENTS = 10_000;
 
 const windows = new Map<string, { startedAt: number; count: number }>();
 
-/** Counts per server instance: several instances each allow the full limit. The wallet pages share one count. */
-export function isOverLimit(headers: Pick<Headers, "get">): boolean {
-  const client = headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "local";
+/** Counts per server instance: several instances each allow the full limit. Every page that calls this shares one count. */
+function isOverLimit(requestHeaders: Pick<Headers, "get">): boolean {
+  const client = requestHeaders.get("x-forwarded-for")?.split(",")[0].trim() ?? "local";
   const now = Date.now();
   const current = windows.get(client);
   if (current && now - current.startedAt < WINDOW_MS) {
@@ -19,4 +22,10 @@ export function isOverLimit(headers: Pick<Headers, "get">): boolean {
   windows.delete(client);
   windows.set(client, { startedAt: now, count: 1 });
   return false;
+}
+
+/** Counts this request against its visitor's limit. The limit reads the clock, which Next.js allows only once the render is tied to a request. */
+export async function overRequestLimit(): Promise<boolean> {
+  await connection();
+  return isOverLimit(await headers());
 }
