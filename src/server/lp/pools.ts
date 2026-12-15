@@ -8,7 +8,8 @@ const NETWORK_PREFIX = "solana_";
 const TOKEN_POOL_PAGES = 2;
 /** Pools smaller than this are too thin to plan a position in or to read a price from. */
 const MIN_RESERVE_USD = 50_000;
-const POOLS_COMPARED = 6;
+/** The planner compares only this many pools, the busiest by 24-hour volume. */
+export const POOLS_COMPARED = 6;
 /** CoinGecko dex ids of venues anyone can provide liquidity to. Proprietary market makers such as HumidiFi are left out. */
 export const LP_DEX_IDS = new Set(["orca", "raydium", "raydium-clmm", "meteora", "meteora-damm-v2", "meteora-dlmm-pro"]);
 const DAY_SECONDS = 86_400;

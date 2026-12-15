@@ -168,7 +168,7 @@ export const POOLS: Topic = {
           picture: { kind: "symbol", icon: "LockBulk", label: "Code can fail", tone: "bad" },
         },
         {
-          say: "On the LP planner, you pick a pair of tokens. Solwise finds up to six pools on Orca, Raydium and Meteora holding exactly those two, matched by address, and skips any under $50,000.",
+          say: "On the LP planner, you pick a pair of tokens. Solwise finds up to six of the busiest pools on Orca, Raydium and Meteora holding exactly those two, matched by address, and skips any under $50,000.",
           picture: { kind: "pair", left: { icon: "Search", label: "Your pair" }, link: "finds", right: { icon: "Stack2Bulk", label: "Six pools, max", tone: "good" } },
         },
         {
@@ -817,7 +817,7 @@ export const POOLS: Topic = {
           picture: { kind: "range", inside: true, caption: "A ±10% price range" },
         },
         {
-          say: "The planner then gathers three things: up to six pools holding exactly your two tokens, each pool's swap fee read from Solana, and each pool's daily trading and the pair's daily price from CoinGecko, a crypto data service.",
+          say: "The planner then gathers three things: up to six of the busiest pools holding exactly your two tokens, each pool's swap fee read from Solana, and each pool's daily trading and the pair's daily price from CoinGecko, a crypto data service.",
           picture: { kind: "symbol", icon: "Search", label: "Pools, fees, prices" },
         },
         {

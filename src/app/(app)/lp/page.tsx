@@ -21,6 +21,7 @@ import { niceTicks } from "@/lib/chartScale";
 import { changeDirection, formatPercent, formatRatio, formatUsd } from "@/lib/format";
 import { DEFAULT_DEPOSIT_USD, DEFAULT_RANGE_PERCENT, LP_PAIRS } from "@/lib/lpPairs";
 import { DEFAULT_HISTORY_DAYS, getPairHistory, getPairPools, HISTORY_CHOICES, planPools, type HistoryDays } from "@/server/lp/planner";
+import { POOLS_COMPARED } from "@/server/lp/pools";
 import { getPoolFees } from "@/server/lp/poolFees";
 
 export const metadata: Metadata = { title: "LP planner" };
@@ -34,8 +35,8 @@ const ESTIMATE = "These are Solwise's own estimates from past data, not financia
 
 const INFO = {
   pools: {
-    about: "How many pools hold exactly these two tokens on Orca, Raydium and Meteora, and how much money sits in them.",
-    method: "Pools are matched by token address, never by name, so copycat pools are left out. Pools under $50k are skipped.",
+    about: `How much money sits in the busiest pools, up to ${POOLS_COMPARED}, that hold exactly these two tokens on Orca, Raydium and Meteora.`,
+    method: "Pools are matched by token address, never by name, so copycat pools are left out. Pools under $50k are skipped, and the rest are ranked by 24-hour volume.",
   },
   fees: {
     about: "The swap fee each pool charges, cheapest first.",
@@ -124,11 +125,11 @@ async function Planner({ searchParams }: Pick<PageProps<"/lp">, "searchParams">)
               title="Pool reserves"
               info={INFO.pools}
               value={pools.length ? formatUsd(pools.reduce((sum, pool) => sum + pool.reserveUsd, 0)) : undefined}
-              unit={`in ${pools.length} ${pools.length === 1 ? "pool" : "pools"}`}
+              unit={`in the ${pools.length} busiest ${pools.length === 1 ? "pool" : "pools"}`}
               empty="No pools found"
               sentence={
                 pools.length
-                  ? `The money in ${pair.label} pools on Orca, Raydium and Meteora. Pools under $50k are left out.`
+                  ? `The money in the busiest ${pair.label} pools on Orca, Raydium and Meteora, up to ${POOLS_COMPARED}. Pools under $50k are left out.`
                   : `No ${pair.label} pool on Orca, Raydium or Meteora holds $50k or more.`
               }
             />
