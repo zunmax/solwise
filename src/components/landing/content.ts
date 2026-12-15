@@ -236,4 +236,4 @@ export const FAQ = [
 
 export const CTA = { title: "See the risk before you chase the rate.", text: "Nothing to connect. Nothing to sign. Just the facts next to the rate." };
 
-export const FOOT_TAGLINE = "The main ways to earn on Solana, with the risk beside the rate, explained in plain words. Read only: nothing to connect.";
+export const FOOT_TAGLINE = "One dashboard for Solana DeFi: yields, pools, funding, tokens and wallets, each with its risk in plain words.";
