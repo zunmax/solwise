@@ -1,6 +1,6 @@
 import { formatDate, formatDateTime, formatTokenAmount, formatUsd, shortAddress } from "@/lib/format";
 import type { CoinEvent } from "@/server/coingecko/insights";
-import type { NewsItem, Sector } from "@/server/coingecko/market";
+import type { NewsItem, Sector } from "@/server/coingecko/marketMood";
 import type { LargeTrade } from "@/server/coingecko/tokenActivity";
 import { ActivityList } from "./ActivityList";
 import { DeltaChip } from "./DeltaChip";

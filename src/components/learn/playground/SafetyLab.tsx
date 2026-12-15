@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { scoreSafety, type SafetyPart } from "@/lib/safety";
 import type { Answer } from "@/server/tokenPowers/types";
-import { Compare, Lab, Readout, Segment, Slider, Toggle } from "./parts";
+import { Compare, Lab, Readout, Segment, Slider, Toggle } from "./Lab";
 
 const LIQUIDITY = [20_000, 100_000, 500_000, 2_000_000];
 const MARKET_CAP = [5e6, 50e6, 200e6, 1e9];

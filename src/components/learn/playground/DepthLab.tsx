@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { formatPercent, formatUsd } from "@/lib/format";
 import type { Tone } from "@/lib/tone";
-import { Compare, Lab, Readout, Slider } from "./parts";
+import { Compare, Lab, Readout, Slider } from "./Lab";
 
 /** Colours match the Exit value table: green when all of it can be sold, amber for half or more, red for less. */
 const toneOf = (share: number): Tone => (share >= 1 ? "good" : share >= 0.5 ? "warn" : "bad");

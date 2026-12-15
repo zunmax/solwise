@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { formatPercent, formatUsd } from "@/lib/format";
 import type { Tone } from "@/lib/tone";
-import { Compare, Lab, Readout, Slider } from "./parts";
+import { Compare, Lab, Readout, Slider } from "./Lab";
 
 const COINS = 1000;
 

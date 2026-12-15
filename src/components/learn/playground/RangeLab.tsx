@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { formatPercent, formatUsd } from "@/lib/format";
 import { impermanentLoss, isInRange, type RangeWidth } from "@/lib/impermanentLoss";
-import { Compare, Lab, Readout, Segment, Slider } from "./parts";
+import { Compare, Lab, Readout, Segment, Slider } from "./Lab";
 
 const START = 60;
 const WIDTHS: Record<string, { label: string; width: RangeWidth }> = {

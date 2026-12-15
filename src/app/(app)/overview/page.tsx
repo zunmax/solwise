@@ -20,7 +20,7 @@ import { formatPercent, formatUsd } from "@/lib/format";
 import { DEFAULT_DEPOSIT_USD, DEFAULT_RANGE_PERCENT, LP_PAIRS } from "@/lib/lpPairs";
 import { rankingYield, RISK_LEVELS } from "@/lib/yieldFinder";
 import { getStablecoins } from "@/server/coingecko/listings";
-import { getFearGreedHistory, getGlobalMarket, getTrendingCoins } from "@/server/coingecko/market";
+import { getFearGreedHistory, getGlobalMarket, getTrendingCoins } from "@/server/coingecko/marketMood";
 import { highestYield, loadOpportunities, safestOption, scoreOpportunities, type FinderResult } from "@/server/earn/opportunities";
 import type { Exposure } from "@/server/earn/types";
 import { getFundingIntervals } from "@/server/funding/intervals";

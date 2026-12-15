@@ -5,7 +5,7 @@ import { formatPercent, formatUsd } from "@/lib/format";
 import { STATUS_TONE } from "@/components/dashboard/loanStatus";
 import { AT_RISK_HEALTH, COMFORTABLE_HEALTH, healthFactor, healthStatus, repaymentForHealth } from "@/lib/loanHealth";
 import type { Tone } from "@/lib/tone";
-import { Compare, Lab, Meter, Readout, Slider } from "./parts";
+import { Compare, Lab, Meter, Readout, Slider } from "./Lab";
 
 type Mode = "borrow" | "drop" | "liquidation" | "repay";
 

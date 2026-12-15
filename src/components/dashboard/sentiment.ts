@@ -1,4 +1,4 @@
-import type { Sentiment } from "@/server/coingecko/market";
+import type { Sentiment } from "@/server/coingecko/marketMood";
 import type { Tone } from "@/lib/tone";
 
 export const SENTIMENT: Record<Sentiment, { label: string; tone: Tone }> = {

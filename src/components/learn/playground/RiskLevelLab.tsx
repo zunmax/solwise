@@ -5,7 +5,7 @@ import { formatUsd } from "@/lib/format";
 import { RISK_LEVELS } from "@/lib/yieldFinder";
 import type { Exit, OpportunityKind } from "@/server/earn/types";
 import styles from "./Playground.module.css";
-import { Lab, Readout, Segment } from "./parts";
+import { Lab, Readout, Segment } from "./Lab";
 
 type Row = {
   name: string;

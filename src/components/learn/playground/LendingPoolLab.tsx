@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { formatUsd } from "@/lib/format";
 import { isTightExit } from "@/lib/yieldFinder";
-import { Compare, Lab, Readout, Slider } from "./parts";
+import { Compare, Lab, Readout, Slider } from "./Lab";
 
 /** A lending market as a shared jar: change how much is lent out and see what you could take back right now. */
 export function LendingPoolLab() {

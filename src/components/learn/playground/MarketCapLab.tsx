@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { formatUsd } from "@/lib/format";
-import { Lab, Readout, Slider } from "./parts";
+import { Lab, Readout, Slider } from "./Lab";
 
 const millions = (value: number) => (value >= 1000 ? `${value / 1000}B` : `${value}M`);
 

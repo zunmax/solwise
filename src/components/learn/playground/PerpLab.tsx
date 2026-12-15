@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { FUNDING_PERIOD_HOURS, HOURS_PER_YEAR } from "@/lib/fundingCoins";
 import { formatPercent, formatUsd } from "@/lib/format";
-import { Compare, Lab, Meter, Readout, Segment, Slider } from "./parts";
+import { Compare, Lab, Meter, Readout, Segment, Slider } from "./Lab";
 
 type Mode = "pnl" | "funding" | "basis" | "openInterest";
 

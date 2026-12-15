@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import styles from "./Playground.module.css";
-import { Lab, Readout, Toggle } from "./parts";
+import { Lab, Readout, Toggle } from "./Lab";
 
 /** Switch an issuer's powers on and off and see what each one means for the 100 tokens in your wallet. */
 export function PowersLab() {

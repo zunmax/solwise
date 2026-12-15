@@ -28,7 +28,7 @@ import {
   getSolanaGainersLosers,
   getSolanaNews,
   getTrendingCoins,
-} from "@/server/coingecko/market";
+} from "@/server/coingecko/marketMood";
 import { FearGreedChart } from "@/components/dashboard/FearGreedChart";
 import { FEAR_GREED_ABOUT, SENTIMENT } from "@/components/dashboard/sentiment";
 

@@ -1,5 +1,5 @@
 import type { Point } from "@/lib/weigh";
-import { Balance } from "./Balance";
+import { BalanceBeam } from "./BalanceBeam";
 import styles from "./WeighRows.module.css";
 
 /** Two options point by point: each row shows both figures, a beam that tips toward the side the point favours, and why. */
@@ -19,7 +19,7 @@ export function WeighRows({ leftName, rightName, points }: { leftName: string; r
             <span className={styles.side}>{leftName}: </span>
             {point.left}
           </p>
-          <Balance lean={point.lean} />
+          <BalanceBeam lean={point.lean} />
           <p className={`${styles.value} ${styles.right} ${point.lean === 1 ? styles.favoured : ""} tabular`} title={point.right}>
             <span className={styles.side}>{rightName}: </span>
             {point.right}
