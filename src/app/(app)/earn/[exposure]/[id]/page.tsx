@@ -27,6 +27,7 @@ import { PageHeader } from "@/components/shell/PageHeader";
 import { niceTicks } from "@/lib/chartScale";
 import { formatPercent, formatPrice, formatRatio, formatUsd } from "@/lib/format";
 import { LENDING_ASSETS } from "@/lib/lendingAssets";
+import { rewardShare } from "@/lib/weigh";
 import { EXPOSURES, SAFETY_METHOD } from "@/lib/yieldFinder";
 import { getDailyPrices } from "@/server/coingecko/history";
 import { getOnchainTokens } from "@/server/coingecko/onchainTokens";
@@ -152,8 +153,10 @@ function yieldSentence(option: ScoredOpportunity): string {
   return [
     `${option.apyBasis}.`,
     ...(option.apy7d !== null && option.apy !== null ? [`Right now it pays ${formatPercent(option.apy)}.`] : []),
-    ...(option.stakingApy !== undefined ? [`${formatPercent(option.stakingApy)} of it is staking.`] : []),
-    ...(option.rewardsApy ? [`${formatPercent(option.rewardsApy)} of it is rewards, which can stop.`] : []),
+    ...(option.stakingApy !== undefined ? [`It includes ${formatPercent(option.stakingApy)} a year from staking.`] : []),
+    ...(option.rewardsApy
+      ? [`It includes ${formatPercent(option.rewardsApy)} a year in rewards, ${formatPercent(rewardShare(option) * 100)} of the yield, which can stop.`]
+      : []),
     ...(option.priceMoveLoss !== undefined ? [`Price moves cost about ${formatPercent(option.priceMoveLoss)} a year at full range.`] : []),
     ...(option.apyUncertainty !== undefined ? [`Measured to within ±${option.apyUncertainty.toFixed(2)} points.`] : []),
   ].join(" ");

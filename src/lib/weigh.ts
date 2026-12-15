@@ -50,7 +50,7 @@ function leanToBigger(left: number | null, right: number | null, same: (a: numbe
 const sameAmount = (a: number, b: number) => (a === Infinity && b === Infinity) || Math.max(a, b) <= Math.min(a, b) * SAME_AMOUNT;
 
 /** The share of the yield paid in reward tokens, which a platform can stop; 0 when there are none. */
-function rewardShare(row: Opportunity): number {
+export function rewardShare(row: Opportunity): number {
   const total = headlineYield(row);
   return row.rewardsApy && total ? row.rewardsApy / total : 0;
 }
