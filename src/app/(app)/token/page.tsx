@@ -112,12 +112,16 @@ async function TokenCheck({ searchParams }: Pick<PageProps<"/token">, "searchPar
   const priceHistory = orNull(getTokenPriceHistory(mint));
   const coin = coinId ? orNull(getCoinDetails([coinId]).then((byId) => byId[coinId])) : Promise.resolve(null);
   const swapFlow = orNull(getSwapFlow(mint));
+  /** The size floor comes from the day's volume, so without the swap flow the large trades cannot be chosen fairly. */
   const largeTrades = swapFlow.then(async (flow) => {
-    const floorUsd = largeTradeFloor(flow?.volume24hUsd ?? 0);
+    if (!flow) return null;
+    const floorUsd = largeTradeFloor(flow.volume24hUsd);
     const trades = await orNull(getLargeTrades(mint, floorUsd));
     return trades && { floorUsd, trades };
   });
   const events = coinId ? orNull(getCoinEvents(coinId)) : Promise.resolve(null);
+  /** With no coin id, either CoinGecko does not list the token or its record could not be read; the text says which. */
+  const unlisted = (what: string) => (token.infoFailed ? "Its CoinGecko record could not be read right now" : `CoinGecko does not list it, so it has no ${what}`);
 
   const other = typeof vs === "string" && vs && vs !== mint ? vs : null;
   const comparison = other && isAddress(other) ? weighAgainst({ symbol, info, inputs }, other) : null;
@@ -153,7 +157,7 @@ async function TokenCheck({ searchParams }: Pick<PageProps<"/token">, "searchPar
           value={info?.holders == null ? undefined : formatAmount(info.holders)}
           unit="wallets"
           tag={shares ? { label: `Top 10 hold ${formatPercent(shares.top10)}`, tone: shares.top10 > TOP10_WARNING ? "warn" : "good" } : undefined}
-          empty="Not counted"
+          empty={token.infoFailed ? "Unavailable" : "Not counted"}
           sentence={
             shares
               ? `The 10 largest wallets hold ${formatPercent(shares.top10)} of the supply; the next 30 hold ${formatPercent(shares.next10 + shares.next20)}.`
@@ -221,7 +225,7 @@ async function TokenCheck({ searchParams }: Pick<PageProps<"/token">, "searchPar
               if (facts.length) return <FactList facts={facts} />;
               if (coinId && details === null) return <EmptyState icon="AlertTriangleBulk">Its price record is unavailable right now</EmptyState>;
               return (
-                <EmptyState icon="CrownBulk">{coinId ? "CoinGecko has no price record for it" : "CoinGecko does not list it, so it has no price record"}</EmptyState>
+                <EmptyState icon="CrownBulk">{coinId ? "CoinGecko has no price record for it" : unlisted("price record")}</EmptyState>
               );
             }}
           </LoadBlock>
@@ -285,7 +289,7 @@ async function TokenCheck({ searchParams }: Pick<PageProps<"/token">, "searchPar
       </div>
       <Panel icon="NewsBulk" title="Recent events" info={INFO.events}>
         <LoadBlock stage="events" height={NEWS_LIST_HEIGHT} load={events}>
-          {(found) => <EventList events={found ?? []} empty={!coinId ? "CoinGecko does not list it, so it has no events" : found ? "No events for it yet" : "Its events are unavailable right now"} />}
+          {(found) => <EventList events={found ?? []} empty={!coinId ? unlisted("events") : found ? "No events for it yet" : "Its events are unavailable right now"} />}
         </LoadBlock>
       </Panel>
       <WeighPanel mint={mint} symbol={symbol} other={other} sameToken={vs === mint} comparison={comparison} />
