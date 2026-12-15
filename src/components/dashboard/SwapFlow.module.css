@@ -1,0 +1,78 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  list-style: none;
+  overflow: hidden;
+}
+
+/** A fixed 100px, so the list's height is known while it loads (SWAP_FLOW_HEIGHT). */
+.window {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  height: 100px;
+  padding: 0 16px;
+  border-top: 1px solid var(--line);
+}
+
+.window:first-child {
+  border-top: 0;
+}
+
+.head,
+.legend {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.total {
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+/** A pill split into a buy part and a sell part, each as wide as its count, with a hairline gap between them. */
+.bar {
+  display: flex;
+  gap: 3px;
+  height: 12px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--bar);
+}
+
+.buys,
+.sells {
+  flex-basis: 0;
+  min-width: 4px;
+}
+
+.buys {
+  background: var(--good-fill);
+}
+
+.sells {
+  background: var(--bad-fill);
+}
+
+.legend {
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.buyText {
+  color: var(--good);
+}
+
+.sellText {
+  color: var(--bad);
+}

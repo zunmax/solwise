@@ -95,10 +95,16 @@ export async function findPairPools(mintA: string, mintB: string): Promise<Pool[
 /** A token CoinGecko returns beside pools when asked to include them; `coingecko_coin_id` is null for unlisted tokens. */
 export type IncludedToken = { id: string; type: string; attributes: { coingecko_coin_id: string | null } };
 
+/** Swaps in a pool over one window. A buy takes the pool's base token out of the pool; a sell puts it in. */
+type SwapCounts = { buys: number; sells: number };
+
+/** A pool as the token's pool list returns it, with its swap counts over the last 6 and 24 hours. */
+export type TokenPoolRow = PoolRow & { attributes: { transactions: { h6: SwapCounts; h24: SwapCounts } } };
+
 /**
  * CoinGecko answers 404 for a token its onchain data does not index; that is an empty answer, not a failure, so it is
  * cached like any other instead of being asked for again on every page load. */
-async function tokenPoolsWithTokens(mint: string): Promise<{ data: PoolRow[]; included?: IncludedToken[] }> {
+async function tokenPoolsWithTokens(mint: string): Promise<{ data: TokenPoolRow[]; included?: IncludedToken[] }> {
   "use cache";
   cacheLife("history");
 
@@ -114,20 +120,20 @@ async function tokenPoolsWithTokens(mint: string): Promise<{ data: PoolRow[]; in
   }
 }
 
+/** True when `mint` is the pool's base token, the side its buy and sell counts are told from. */
+export const isPoolBase = (row: PoolRow, mint: string) => row.relationships.base_token.data.id === `${NETWORK_PREFIX}${mint}`;
+
 /**
- * Addresses of the token's busiest pools on any DEX, in CoinGecko's order of volume and liquidity, leaving out pools
- * whose other token CoinGecko does not list: spoofed pools pair a fake token valued at billions with a real one. */
-export async function getTokenPoolAddresses(mint: string, limit: number): Promise<string[]> {
+ * The token's busiest pools on any DEX, in CoinGecko's order of volume and liquidity, leaving out pools whose other
+ * token CoinGecko does not list: spoofed pools pair a fake token valued at billions with a real one. */
+export async function getListedTokenPools(mint: string): Promise<TokenPoolRow[]> {
   const { data, included = [] } = await tokenPoolsWithTokens(mint);
   const listed = new Set(included.filter((token) => token.attributes.coingecko_coin_id).map((token) => token.id));
-  const own = `${NETWORK_PREFIX}${mint}`;
-  return data
-    .filter((row) => {
-      const base = row.relationships.base_token.data.id;
-      return listed.has(base === own ? row.relationships.quote_token.data.id : base);
-    })
-    .slice(0, limit)
-    .map((row) => row.attributes.address);
+  return data.filter((row) => listed.has((isPoolBase(row, mint) ? row.relationships.quote_token : row.relationships.base_token).data.id));
+}
+
+export async function getTokenPoolAddresses(mint: string, limit: number): Promise<string[]> {
+  return (await getListedTokenPools(mint)).slice(0, limit).map((row) => row.attributes.address);
 }
 
 /** CoinGecko accepts 50 addresses per `pools/multi` request on the Analyst plan, which Solwise needs. */

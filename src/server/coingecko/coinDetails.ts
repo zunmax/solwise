@@ -13,9 +13,18 @@ export type CoinDetails = {
   /** Market cap ÷ TVL. Below 1, the token is valued at less than the money the platform holds. */
   marketCapToTvl: number | null;
   change24h: number | null;
+  /** The highest and lowest prices on record; `changePercent` is how far today's price sits from each. */
+  allTimeHigh: PriceRecord | null;
+  allTimeLow: PriceRecord | null;
+  /** Market cap ÷ fully diluted value, in percent: the share of the full supply that trades today. */
+  circulatingShare: number | null;
   /** CoinGecko's own warning on the coin, such as a security scan finding or a migration; null when there is none. */
   notice: string | null;
 };
+
+export type PriceRecord = { priceUsd: number; time: number; changePercent: number };
+
+type UsdField<T> = { usd?: T } | null;
 
 type CoinResponse = {
   symbol: string;
@@ -27,8 +36,20 @@ type CoinResponse = {
     mcap_to_tvl_ratio: number | null;
     market_cap: { usd: number | null } | null;
     price_change_percentage_24h: number | null;
+    ath: UsdField<number>;
+    ath_date: UsdField<string>;
+    ath_change_percentage: UsdField<number>;
+    atl: UsdField<number>;
+    atl_date: UsdField<string>;
+    atl_change_percentage: UsdField<number>;
+    market_cap_fdv_ratio: number | null;
   };
 };
+
+function priceRecord(price: UsdField<number>, date: UsdField<string>, change: UsdField<number>): PriceRecord | null {
+  if (price?.usd == null || !date?.usd || change?.usd == null) return null;
+  return { priceUsd: price.usd, time: Date.parse(date.usd), changePercent: change.usd };
+}
 
 /** CoinGecko writes notices as HTML; the page shows them as plain text. */
 const plainText = (html: string) => html.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
@@ -54,6 +75,10 @@ async function getCoinDetail(coinId: string): Promise<CoinDetails> {
     marketCapUsd: data.market_cap?.usd || null,
     marketCapToTvl: data.mcap_to_tvl_ratio,
     change24h: data.price_change_percentage_24h,
+    allTimeHigh: priceRecord(data.ath, data.ath_date, data.ath_change_percentage),
+    allTimeLow: priceRecord(data.atl, data.atl_date, data.atl_change_percentage),
+    /** A ratio of 0 would mean none of it trades, which only a missing market cap produces. */
+    circulatingShare: data.market_cap_fdv_ratio ? data.market_cap_fdv_ratio * 100 : null,
     notice: notice ? plainText(notice) : null,
   };
 }

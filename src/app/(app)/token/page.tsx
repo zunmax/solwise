@@ -7,12 +7,22 @@ import { CopyAddress } from "@/components/dashboard/CopyAddress";
 import { EmptyState } from "@/components/dashboard/EmptyState";
 import { FactList, type Fact } from "@/components/dashboard/FactList";
 import type { Info } from "@/components/dashboard/InfoButton";
+import { EventList, TradeList } from "@/components/dashboard/MarketLists";
 import grid from "@/components/dashboard/PageGrid.module.css";
 import { Panel } from "@/components/dashboard/Panel";
 import { SafetyBreakdown } from "@/components/dashboard/SafetyBreakdown";
 import { StatCard } from "@/components/dashboard/StatCard";
+import { SwapFlow } from "@/components/dashboard/SwapFlow";
 import { WeighRows } from "@/components/dashboard/WeighRows";
-import { LINE_CHART_HEIGHT, LINE_CHART_PHONE_HEIGHT, RANKED_BARS_HEIGHT, STAT_CARD_HEIGHT } from "@/components/loading/blockHeights";
+import {
+  LINE_CHART_HEIGHT,
+  LINE_CHART_PHONE_HEIGHT,
+  NEWS_LIST_HEIGHT,
+  RANKED_BARS_HEIGHT,
+  STAT_CARD_HEIGHT,
+  SWAP_FLOW_HEIGHT,
+  TRADE_LIST_HEIGHT,
+} from "@/components/loading/blockHeights";
 import { LoadBlock } from "@/components/loading/LoadBlock";
 import { BlockSkeleton } from "@/components/loading/Skeletons";
 import { StageTrace } from "@/components/loading/StageTrace";
@@ -21,11 +31,22 @@ import { AddressEntry } from "@/components/shell/AddressEntry";
 import { AddressSearch } from "@/components/shell/AddressSearch";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { niceTicks } from "@/lib/chartScale";
-import { formatAmount, formatPercent, formatPrice, formatUsd, shortAddress } from "@/lib/format";
+import { formatAmount, formatDate, formatPercent, formatPrice, formatUsd, shortAddress } from "@/lib/format";
 import { scoreSafety, type Safety, type SafetyInputs } from "@/lib/safety";
 import { weighTokens, type WeighedToken } from "@/lib/weigh";
 import { orNull, settled } from "@/server/dataFailure";
-import { getHolderHistory, getOnchainTokens, getTokenInfo, getTopHolders, type OnchainToken, type TokenInfo } from "@/server/coingecko/onchainTokens";
+import { getCoinDetails, type CoinDetails } from "@/server/coingecko/coinDetails";
+import { getCoinEvents } from "@/server/coingecko/insights";
+import {
+  getHolderHistory,
+  getOnchainTokens,
+  getTokenInfo,
+  getTokenPriceHistory,
+  getTopHolders,
+  type OnchainToken,
+  type TokenInfo,
+} from "@/server/coingecko/onchainTokens";
+import { getLargeTrades, getSwapFlow, LARGE_TRADE_FLOOR_RANGE_USD, largeTradeFloor } from "@/server/coingecko/tokenActivity";
 import { getSafetyInputs } from "@/server/earn/tokenRisk";
 import { overRequestLimit } from "@/server/requestLimit";
 import type { TokenPowers } from "@/server/tokenPowers/types";
@@ -35,7 +56,10 @@ export const metadata: Metadata = { title: "Token check" };
 
 const STAGES: Stage[] = [
   { id: "safety", label: "Safety score", source: "CoinGecko markets, pools and prices; Solana mint account" },
+  { id: "price", label: "Price history", source: "CoinGecko onchain candles and coin page" },
+  { id: "trades", label: "Trades", source: "CoinGecko onchain pools and trades" },
   { id: "holders", label: "Holders", source: "CoinGecko top holders and holder history" },
+  { id: "events", label: "Events", source: "CoinGecko coin insights" },
 ];
 
 const WEIGH_STAGE: Stage = { id: "weigh", label: "Second token", source: "CoinGecko onchain token info and markets; Solana mint account" };
@@ -77,6 +101,21 @@ const INFO = {
     method: "Issuer powers are read from the token's mint account on Solana. The honeypot check, launchpad progress and launch wallet's share come from GeckoTerminal.",
   },
   breakdown: { about: "Each part of Solwise's safety score and the figure behind it." },
+  chart: { about: "Its closing price in dollars each day over the last 30 days, from CoinGecko's onchain pools. The last point is today's and still moving." },
+  trades: {
+    about: "Each swap of the token worth at least the amount shown over the last 7 days, newest first, with the wallet that made it.",
+    method: `The amount is 1% of a day's trading across its pools, kept between ${formatUsd(LARGE_TRADE_FLOOR_RANGE_USD[0])} and ${formatUsd(LARGE_TRADE_FLOOR_RANGE_USD[1])}. CoinGecko lists up to 300 swaps and leaves out the ones it marks as unusual.`,
+  },
+  peak: {
+    about: "Its highest and lowest prices on record, and how much of its full supply trades today.",
+    method: "From CoinGecko's coin page. The share that trades is its market cap divided by its fully diluted value: the worth of every token that will ever exist.",
+  },
+  flow: {
+    about: "How many swaps bought the token and how many sold it over the last 6 and 24 hours.",
+    method:
+      "Counted across its busiest pools whose other token CoinGecko lists. Counts say how often, not how much: one large sell can outweigh many small buys, so read them beside the large trades.",
+  },
+  events: { about: "Short notes CoinGecko writes about the token, such as an exploit, a launch or a large price move, each with its date." },
   top: { about: "The 10 wallets holding the most of this token, by share of the supply. A label marks a known wallet, such as an exchange." },
   history: { about: "How many wallets held the token each day over the last 30 days. A steady climb means more people are buying in." },
   weigh: {
@@ -123,6 +162,55 @@ function tokenFacts(info: TokenInfo | null, powers: TokenPowers | null): Fact[] 
           ? "The wallet that launched it still holds a large share and could sell it at once."
           : "The wallet that launched it holds only a small share.",
     });
+  }
+  return facts;
+}
+
+/** Below this share of its full supply trading, the tokens still to come weigh on the price. */
+const LOW_CIRCULATING_SHARE = 50;
+/** From this share on, nearly all of it already trades. */
+const HIGH_CIRCULATING_SHARE = 90;
+
+/** "34.5% above it" for a small rise, "12.3 times it" for a large one. */
+const aboveLow = (changePercent: number) =>
+  changePercent < 100 ? `${formatPercent(changePercent)} above it` : `${formatAmount(Math.round(changePercent / 10 + 10) / 10)} times it`;
+
+function peakFacts({ allTimeHigh: high, allTimeLow: low, circulatingShare: share }: CoinDetails): Fact[] {
+  const facts: Fact[] = [];
+  if (high) {
+    facts.push({
+      label: "All-time high",
+      value: formatPrice(high.priceUsd),
+      tone: "neutral",
+      sentence: `Reached on ${formatDate(high.time)}. ${high.changePercent > -1 ? "Today's price is at or near it." : `Today's price is ${formatPercent(-high.changePercent)} below it.`}`,
+    });
+  }
+  if (low) {
+    facts.push({
+      label: "All-time low",
+      value: formatPrice(low.priceUsd),
+      tone: "neutral",
+      sentence: `Reached on ${formatDate(low.time)}. ${low.changePercent < 1 ? "Today's price is at or near it." : `Today's price is ${aboveLow(low.changePercent)}.`}`,
+    });
+  }
+  if (share !== null) {
+    facts.push(
+      share < LOW_CIRCULATING_SHARE
+        ? {
+            label: "Supply trading today",
+            value: formatPercent(share),
+            tone: "warn",
+            sentence: "Most of it is not trading yet. As those tokens are released and sold, they can push the price down.",
+          }
+        : share >= HIGH_CIRCULATING_SHARE
+          ? { label: "Supply trading today", value: formatPercent(share), tone: "good", sentence: "Nearly all of it already trades, so few new tokens are left to come." }
+          : {
+              label: "Supply trading today",
+              value: formatPercent(share),
+              tone: "neutral",
+              sentence: "The rest is still to be released, and new tokens reaching the market can push the price down.",
+            },
+    );
   }
   return facts;
 }
@@ -212,6 +300,16 @@ async function TokenCheck({ searchParams }: Pick<PageProps<"/token">, "searchPar
   const topHolders = getTopHolders(mint, TOP_HOLDERS);
   const holderHistory = getHolderHistory(mint);
   const shares = info?.holderShares ?? null;
+  const coinId = info?.coinId ?? market?.coinId ?? null;
+  const priceHistory = orNull(getTokenPriceHistory(mint));
+  const coin = coinId ? orNull(getCoinDetails([coinId]).then((byId) => byId[coinId])) : Promise.resolve(null);
+  const swapFlow = orNull(getSwapFlow(mint));
+  const largeTrades = swapFlow.then(async (flow) => {
+    const floorUsd = largeTradeFloor(flow?.volume24hUsd ?? 0);
+    const trades = await orNull(getLargeTrades(mint, floorUsd));
+    return trades && { floorUsd, trades };
+  });
+  const events = coinId ? orNull(getCoinEvents(coinId)) : Promise.resolve(null);
 
   const other = typeof vs === "string" && vs && vs !== mint ? vs : null;
   const comparison =
@@ -288,6 +386,60 @@ async function TokenCheck({ searchParams }: Pick<PageProps<"/token">, "searchPar
         </Panel>
       </div>
       <div className={grid.pair}>
+        <Panel icon="ChartLineBulk" title="Price, last 30 days" info={INFO.chart}>
+          <LoadBlock stage="price" height={LINE_CHART_HEIGHT} phoneHeight={LINE_CHART_PHONE_HEIGHT} fit="fill" load={priceHistory}>
+            {(points) => {
+              if (!points || points.length < 2) return <EmptyState icon="ChartLineBulk">No price history for it yet</EmptyState>;
+              const prices = points.map((point) => point.value);
+              return (
+                <LineChart
+                  description={`${symbol}'s closing price in dollars each day over the last 30 days`}
+                  points={points}
+                  ticks={niceTicks(Math.min(...prices), Math.max(...prices)).map((value) => ({ value, label: formatPrice(value) }))}
+                />
+              );
+            }}
+          </LoadBlock>
+        </Panel>
+        <Panel icon="ArrowsExchangeBulk" title="Large trades, last 7 days" info={INFO.trades}>
+          <LoadBlock stage="trades" height={TRADE_LIST_HEIGHT} fit="fill" load={largeTrades}>
+            {(found) =>
+              found ? (
+                <TradeList trades={found.trades} symbol={symbol} floorUsd={found.floorUsd} />
+              ) : (
+                <EmptyState icon="AlertTriangleBulk">Its trades are unavailable right now</EmptyState>
+              )
+            }
+          </LoadBlock>
+        </Panel>
+      </div>
+      <div className={grid.pair}>
+        <Panel icon="CrownBulk" title="From its peak" info={INFO.peak}>
+          <LoadBlock waitsFor="price" height={SWAP_FLOW_HEIGHT} fit="fill" load={coin}>
+            {(details) => {
+              const facts = details ? peakFacts(details) : [];
+              if (facts.length) return <FactList facts={facts} />;
+              return (
+                <EmptyState icon="CrownBulk">{coinId ? "CoinGecko has no price record for it" : "CoinGecko does not list it, so it has no price record"}</EmptyState>
+              );
+            }}
+          </LoadBlock>
+        </Panel>
+        <Panel icon="ScaleBulk" title="Buys and sells" info={INFO.flow}>
+          <LoadBlock waitsFor="trades" height={SWAP_FLOW_HEIGHT} fit="fill" load={swapFlow}>
+            {(flow) =>
+              !flow ? (
+                <EmptyState icon="AlertTriangleBulk">Its swaps are unavailable right now</EmptyState>
+              ) : flow.pools ? (
+                <SwapFlow windows={flow.windows} />
+              ) : (
+                <EmptyState icon="ScaleBulk">No listed pool trades it</EmptyState>
+              )
+            }
+          </LoadBlock>
+        </Panel>
+      </div>
+      <div className={grid.pair}>
         <Panel icon="WalletBulk" title="Largest holders" info={INFO.top}>
           <LoadBlock stage="holders" height={RANKED_BARS_HEIGHT} fit="fill" load={orNull(topHolders)}>
             {(holders) =>
@@ -327,6 +479,11 @@ async function TokenCheck({ searchParams }: Pick<PageProps<"/token">, "searchPar
           </LoadBlock>
         </Panel>
       </div>
+      <Panel icon="NewsBulk" title="Recent events" info={INFO.events}>
+        <LoadBlock stage="events" height={NEWS_LIST_HEIGHT} load={events}>
+          {(found) => <EventList events={found ?? []} empty={!coinId ? "CoinGecko does not list it, so it has no events" : found ? "No events for it yet" : "Its events are unavailable right now"} />}
+        </LoadBlock>
+      </Panel>
       <Panel icon="ScaleBulk" title="Weigh it against another token" info={INFO.weigh}>
         <AddressSearch destination="weigh-token" base={mint} />
         {other && !comparison && <EmptyState icon="AlertTriangleBulk">That is not a Solana address</EmptyState>}

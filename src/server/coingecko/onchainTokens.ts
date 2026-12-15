@@ -158,7 +158,22 @@ export async function getTopHolders(mint: string, count: number): Promise<TopHol
   }));
 }
 
-type HoldersChartResponse = { data: { attributes: { token_holders_list: [string, number][] } } };
+type CandlesResponse = { data: { attributes: { ohlcv_list: [number, number, number, number, number, number][] } } };
+
+/** The token's daily closing price in USD over the last 30 days, oldest first. The last point is today's, still moving. */
+export async function getTokenPriceHistory(mint: string): Promise<{ time: number; value: number }[]> {
+  "use cache";
+  cacheLife("history");
+
+  const { data } = await coingecko<CandlesResponse>(`/onchain/networks/solana/tokens/${mint}/ohlcv/day`, {
+    limit: 31,
+    currency: "usd",
+    include_empty_intervals: true,
+  });
+  return data.attributes.ohlcv_list.map(([time, , , , close]) => ({ time: time * 1000, value: close })).sort((a, b) => a.time - b.time);
+}
+
+type HoldersChartResponse ={ data: { attributes: { token_holders_list: [string, number][] } } };
 
 /** The holder count once a day over the last 30 days, oldest first. */
 export async function getHolderHistory(mint: string): Promise<{ time: number; value: number }[]> {

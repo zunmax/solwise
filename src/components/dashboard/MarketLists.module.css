@@ -17,6 +17,36 @@
   padding: 0 6px;
 }
 
+.tradeBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/** The trade list's column headings, as on the ranked bars. */
+.headings {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 6px;
+  color: var(--text-faint);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 14px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/** A trade row is a fixed 64px, a one-line trade over its time and wallet, so five rows and half of the sixth show. */
+.trades {
+  max-height: calc(64px * 5.5);
+}
+
+.trades .row {
+  flex: none;
+  height: 64px;
+  padding: 0 6px;
+}
+
 .row {
   display: flex;
   align-items: center;
