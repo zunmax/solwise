@@ -19,7 +19,8 @@ export type Stablecoin = {
   addressByChain: Record<string, string>;
 };
 
-/** Contract addresses by coin id. The full list is several megabytes, so callers pass the ids they need. */
+/** Contract addresses by coin id. The full list is several megabytes, so callers pass the ids they need, sorted, so
+the same set in another order reuses the cached entry. */
 async function getAddresses(coinIds: string[]): Promise<Record<string, Record<string, string>>> {
   "use cache";
   cacheLife("listings");
@@ -48,7 +49,7 @@ export async function getStablecoins(): Promise<Stablecoin[]> {
     order: "market_cap_desc",
     per_page: STABLECOIN_COUNT,
   });
-  const addresses = await getAddresses(markets.map((market) => market.id));
+  const addresses = await getAddresses(markets.map((market) => market.id).sort());
   return markets.map((market) => ({
     id: market.id,
     symbol: market.symbol.toUpperCase(),
