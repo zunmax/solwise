@@ -3,6 +3,7 @@
 import { Popover } from "@base-ui/react/popover";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/icons/Icon";
+import { listWords } from "@/lib/format";
 import { useStages, type Stage } from "./Stages";
 import { StatusMark, type MarkState } from "./StatusMark";
 import styles from "./StageTrace.module.css";
@@ -19,9 +20,7 @@ function creditLine(stages: Stage[]): string {
     groups.set(provider, details);
   }
   return [...groups]
-    .map(([provider, details]) =>
-      details.length ? `${provider} ${details.length > 1 ? `${details.slice(0, -1).join(", ")} and ${details.at(-1)}` : details[0]}` : provider,
-    )
+    .map(([provider, details]) => (details.length ? `${provider} ${listWords(details)}` : provider))
     .join("; ");
 }
 

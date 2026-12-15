@@ -16,7 +16,7 @@ import { StageTrace } from "@/components/loading/StageTrace";
 import { StageProvider, type Stage } from "@/components/loading/Stages";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { FUNDING_COINS, FUNDING_PERIOD_HOURS, HOURS_PER_YEAR } from "@/lib/fundingCoins";
-import { formatPercent, formatUsd } from "@/lib/format";
+import { formatPercent, formatUsd, listWords } from "@/lib/format";
 import { DEFAULT_DEPOSIT_USD, DEFAULT_RANGE_PERCENT, LP_PAIRS } from "@/lib/lpPairs";
 import { rankingYield, RISK_LEVELS } from "@/lib/yieldFinder";
 import { getStablecoins } from "@/server/coingecko/listings";
@@ -85,11 +85,12 @@ const FREEZE_CARD = {
 } as const;
 
 /** The yield finder's default view: options at the Balanced level, highest yield first. */
-const balancedRows = (result: FinderResult) => result.rows.filter((row) => BALANCED.includes(row));
+const balancedRows = (result: FinderResult): FinderResult => ({ ...result, rows: result.rows.filter((row) => BALANCED.includes(row)) });
 
-/** The safest option's yield as the headline, and the highest yield with more risk as the note, as on the yield finder. */
-function yieldFigures(rows: FinderResult["rows"]) {
-  const safest = safestOption(rows);
+/** The safest option's yield as the headline, and the highest yield with more risk as the note, as on the yield finder.
+Sources that failed are named, so a failure never reads as "no option". */
+function yieldFigures({ rows, unavailable }: FinderResult) {
+  const safest = safestOption(rows.filter((row) => rankingYield(row) !== null));
   const highest = highestYield(rows);
   const safestYield = safest ? rankingYield(safest) : null;
   const highestFigure = highest ? rankingYield(highest) : null;
@@ -98,7 +99,9 @@ function yieldFigures(rows: FinderResult["rows"]) {
     unit: safestYield === null ? undefined : "a year, safest",
     note:
       safest === undefined || safestYield === null
-        ? "No option passes the Safe rule today."
+        ? unavailable.length
+          ? `No option read passes the Safe rule; ${listWords(unavailable)} could not be read.`
+          : "No option passes the Safe rule today."
         : `${safest.name}, ${safest.platform}. ${
             highestFigure !== null && highestFigure > safestYield
               ? `Up to ${formatPercent(highestFigure)} with more risk.`
@@ -107,7 +110,7 @@ function yieldFigures(rows: FinderResult["rows"]) {
   };
 }
 
-function YieldGoal({ exposure, load }: { exposure: Exposure; load: Promise<FinderResult["rows"]> }) {
+function YieldGoal({ exposure, load }: { exposure: Exposure; load: Promise<FinderResult> }) {
   const copy =
     exposure === "dollar"
       ? {
@@ -125,9 +128,9 @@ function YieldGoal({ exposure, load }: { exposure: Exposure; load: Promise<Finde
   const card = { kicker: "I want to", href: `/earn?exposure=${exposure}`, ...copy };
   return (
     <LoadBlock waitsFor={exposure} shape={<GoalCard {...card} />} load={load}>
-      {(rows) => (
+      {(result) => (
         <GoalCard {...card}>
-          <GoalFigure {...yieldFigures(rows)} />
+          <GoalFigure {...yieldFigures(result)} />
         </GoalCard>
       )}
     </LoadBlock>

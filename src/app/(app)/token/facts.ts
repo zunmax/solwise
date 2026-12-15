@@ -18,12 +18,25 @@ const powerFact = (label: string, answer: TokenPowers[keyof TokenPowers] | undef
       ? { label, value: "No", tone: "good", sentence: no }
       : { label, value: "Not known", tone: "neutral", sentence: "Solana's mint account could not confirm this either way." };
 
-/** The plain yes-or-no checks: the issuer's powers from the mint account, then GeckoTerminal's sale and launch checks. */
-export function tokenFacts(info: TokenInfo | null, powers: TokenPowers | null): Fact[] {
-  const facts: Fact[] = [
+const UNREAD_INFO = "GeckoTerminal's record of it could not be read right now.";
+
+/** The plain yes-or-no checks: the issuer's powers from the mint account, then GeckoTerminal's sale and launch checks.
+`infoFailed` marks GeckoTerminal's checks as unread rather than answered "no". */
+export function tokenFacts(info: TokenInfo | null, powers: TokenPowers | null, infoFailed: boolean): Fact[] {
+  const powerFacts: Fact[] = [
     powerFact("Can it be frozen?", powers?.canFreeze, "The issuer can freeze it in any wallet, so you could be stopped from moving it.", "No one can freeze it in your wallet.", "bad"),
     powerFact("Can more be made?", powers?.canMint, "The issuer can make more, which can water down what you hold.", "No more can ever be made.", "warn"),
     powerFact("Can it be taken back?", powers?.canTakeBack, "The issuer can move or burn it in any wallet.", "No one can take it out of your wallet.", "bad"),
+  ];
+  if (infoFailed) {
+    return [
+      ...powerFacts,
+      { label: "Can it be sold?", value: "Unavailable", tone: "neutral", sentence: UNREAD_INFO },
+      { label: "Details verified?", value: "Unavailable", tone: "neutral", sentence: UNREAD_INFO },
+    ];
+  }
+  const facts: Fact[] = [
+    ...powerFacts,
     info?.honeypot === true
       ? { label: "Can it be sold?", value: "No", tone: "bad", sentence: "GeckoTerminal found that it cannot be sold once bought: a honeypot." }
       : info?.honeypot === false

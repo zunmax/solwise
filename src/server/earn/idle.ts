@@ -11,7 +11,8 @@ const MIN_IDLE_USD = 10;
 
 /** A holding that earns nothing as held, and the yield finder's best Safe option with the same exposure. `option` is
 null when no option with that exposure passes the Safe rule. `yearlyUsd` is what the option would pay on it a year. */
-export type IdleSuggestion = { holding: Holding; exposure: Exposure; option: ScoredOpportunity | null; yearlyUsd: number | null };
+/** `partlyRead` is true when a source of options for this exposure could not be read, so no option may mean unread. */
+export type IdleSuggestion = { holding: Holding; exposure: Exposure; option: ScoredOpportunity | null; partlyRead: boolean; yearlyUsd: number | null };
 
 /** Stablecoins, SOL and BTC held as they are, largest first, each with where it could earn at the Safe level. */
 export async function getIdleSuggestions(holdings: Holding[]): Promise<IdleSuggestion[]> {
@@ -27,11 +28,18 @@ export async function getIdleSuggestions(holdings: Holding[]): Promise<IdleSugge
   const bestSafe = Object.fromEntries(
     exposures.map((exposure, index) => [exposure, results[index].rows.find((row) => SAFE_LEVEL.includes(row) && rankingYield(row) !== null) ?? null]),
   );
+  const partlyRead = new Set(exposures.filter((_, index) => results[index].unavailable.length > 0));
   return idle
     .map(({ holding, exposure }) => {
       const option = bestSafe[exposure];
       const yieldPercent = option ? rankingYield(option) : null;
-      return { holding, exposure, option, yearlyUsd: yieldPercent === null ? null : (holding.valueUsd! * yieldPercent) / 100 };
+      return {
+        holding,
+        exposure,
+        option,
+        partlyRead: partlyRead.has(exposure),
+        yearlyUsd: yieldPercent === null ? null : (holding.valueUsd! * yieldPercent) / 100,
+      };
     })
     .sort((a, b) => b.holding.valueUsd! - a.holding.valueUsd!);
 }

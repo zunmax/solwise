@@ -28,7 +28,7 @@ import { AddressBar } from "@/components/shell/AddressBar";
 import { AddressEntry } from "@/components/shell/AddressEntry";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { niceTicks } from "@/lib/chartScale";
-import { formatAmount, formatPercent, formatPrice, formatUsd, shortAddress } from "@/lib/format";
+import { formatAmount, formatPercent, formatPrice, formatUsd, listWords, shortAddress } from "@/lib/format";
 import { scoreSafety, type Safety } from "@/lib/safety";
 import { orNull } from "@/server/dataFailure";
 import { getCoinDetails } from "@/server/coingecko/coinDetails";
@@ -62,7 +62,6 @@ const FACTS_HEIGHT = 5 * 64;
 const TOP10_WARNING = 50;
 
 /** "a, b and c". */
-const listWords = (words: string[]) => (words.length < 2 ? words.join("") : `${words.slice(0, -1).join(", ")} and ${words[words.length - 1]}`);
 
 const gtTone = (score: number) => (score >= 70 ? "good" : score >= 40 ? "warn" : "bad");
 
@@ -160,7 +159,9 @@ async function TokenCheck({ searchParams }: Pick<PageProps<"/token">, "searchPar
           sentence={
             shares
               ? `The 10 largest wallets hold ${formatPercent(shares.top10)} of the supply; the next 30 hold ${formatPercent(shares.next10 + shares.next20)}.`
-              : "CoinGecko has not counted how the supply is spread."
+              : token.infoFailed
+                ? "CoinGecko's holder count could not be read right now."
+                : "CoinGecko has not counted how the supply is spread."
           }
         />
         <StatCard
@@ -176,7 +177,7 @@ async function TokenCheck({ searchParams }: Pick<PageProps<"/token">, "searchPar
       <div className={grid.pair}>
         <Panel icon="ShieldBulk" title="The plain facts" info={INFO.facts}>
           <LoadBlock waitsFor="safety" height={FACTS_HEIGHT} fit="grow" load={inputs}>
-            {(found) => <FactList facts={tokenFacts(info, found.powers)} />}
+            {(found) => <FactList facts={tokenFacts(info, found.powers, token.infoFailed)} />}
           </LoadBlock>
         </Panel>
         <Panel icon="ListBulk" title="Safety breakdown" info={INFO.breakdown}>
@@ -189,7 +190,8 @@ async function TokenCheck({ searchParams }: Pick<PageProps<"/token">, "searchPar
         <Panel icon="ChartLineBulk" title="Price, last 30 days" info={INFO.chart}>
           <LoadBlock stage="price" height={LINE_CHART_HEIGHT} phoneHeight={LINE_CHART_PHONE_HEIGHT} fit="fill" load={priceHistory}>
             {(points) => {
-              if (!points || points.length < 2) return <EmptyState icon="ChartLineBulk">No price history for it yet</EmptyState>;
+              if (!points) return <EmptyState icon="AlertTriangleBulk">Its price history is unavailable right now</EmptyState>;
+              if (points.length < 2) return <EmptyState icon="ChartLineBulk">No price history for it yet</EmptyState>;
               const prices = points.map((point) => point.value);
               return (
                 <LineChart
@@ -219,6 +221,7 @@ async function TokenCheck({ searchParams }: Pick<PageProps<"/token">, "searchPar
             {(details) => {
               const facts = details ? peakFacts(details) : [];
               if (facts.length) return <FactList facts={facts} />;
+              if (coinId && details === null) return <EmptyState icon="AlertTriangleBulk">Its price record is unavailable right now</EmptyState>;
               return (
                 <EmptyState icon="CrownBulk">{coinId ? "CoinGecko has no price record for it" : "CoinGecko does not list it, so it has no price record"}</EmptyState>
               );
@@ -243,7 +246,9 @@ async function TokenCheck({ searchParams }: Pick<PageProps<"/token">, "searchPar
         <Panel icon="WalletBulk" title="Largest holders" info={INFO.top}>
           <LoadBlock stage="holders" height={RANKED_BARS_HEIGHT} fit="fill" load={orNull(topHolders)}>
             {(holders) =>
-              holders?.length ? (
+              holders === null ? (
+                <EmptyState icon="AlertTriangleBulk">Its holders are unavailable right now</EmptyState>
+              ) : holders.length ? (
                 <RankedBars
                   description={`The ${holders.length} largest holders of ${symbol} by share of supply`}
                   labelHeading="Wallet"
@@ -265,7 +270,8 @@ async function TokenCheck({ searchParams }: Pick<PageProps<"/token">, "searchPar
         <Panel icon="ChartLineBulk" title="Holders, last 30 days" info={INFO.history}>
           <LoadBlock waitsFor="holders" height={LINE_CHART_HEIGHT} phoneHeight={LINE_CHART_PHONE_HEIGHT} fit="fill" load={orNull(holderHistory)}>
             {(points) => {
-              if (!points || points.length < 2) return <EmptyState icon="ChartLineBulk">No holder history yet</EmptyState>;
+              if (!points) return <EmptyState icon="AlertTriangleBulk">Its holder history is unavailable right now</EmptyState>;
+              if (points.length < 2) return <EmptyState icon="ChartLineBulk">No holder history yet</EmptyState>;
               const counts = points.map((point) => point.value);
               return (
                 <LineChart

@@ -14,7 +14,7 @@ import { StageProvider, type Stage } from "@/components/loading/Stages";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { LinkSelect } from "@/components/ui/LinkSelect";
 import { SearchSelect, type SearchOption, type SelectColumn } from "@/components/ui/SearchSelect";
-import { formatPercent, formatUsd } from "@/lib/format";
+import { formatPercent, formatUsd, listWords } from "@/lib/format";
 import { pickById } from "@/lib/searchParams";
 import { optionName, weighPoints } from "@/lib/weigh";
 import { EXPOSURES, HOLDING_WORDS, rankingYield, SAFETY_METHOD } from "@/lib/yieldFinder";
@@ -132,12 +132,16 @@ function OptionCard({ row, other }: { row: ScoredOpportunity; other: ScoredOppor
 async function Weigh({ searchParams }: Pick<PageProps<"/earn/weigh">, "searchParams">) {
   const query = await searchParams;
   const exposure = pickById(EXPOSURES, query.exposure, DEFAULT_EXPOSURE);
-  const { rows } = await getOpportunities(exposure.id);
+  const { rows, unavailable } = await getOpportunities(exposure.id);
   if (rows.length < 2) {
     return (
       <>
         <PageHeader title="Weigh up" />
-        <EmptyState icon="ScaleBulk">Fewer than two ways to earn with {HOLDING_WORDS[exposure.id]} are listed right now</EmptyState>
+        <EmptyState icon={unavailable.length ? "AlertTriangleBulk" : "ScaleBulk"}>
+          {unavailable.length
+            ? `${listWords(unavailable)} could not be read, so fewer than two ways to earn with ${HOLDING_WORDS[exposure.id]} can be weighed right now`
+            : `Fewer than two ways to earn with ${HOLDING_WORDS[exposure.id]} are listed right now`}
+        </EmptyState>
       </>
     );
   }

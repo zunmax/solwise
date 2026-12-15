@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Icon, type IconName } from "@/components/icons/Icon";
 import { Owl, OWL_BODY } from "@/components/landing/Owl";
+import { listWords } from "@/lib/format";
 import { useLearnPrefs } from "./learnPrefs";
 import { nextLesson, type TopicSummary } from "./topicSummary";
 import styles from "./LearnProgress.module.css";
@@ -12,7 +13,6 @@ import styles from "./LearnProgress.module.css";
 const SEGMENTS = 14;
 
 /** "A", "A and B", "A, B and C". */
-const listOf = (names: string[]) => (names.length < 2 ? (names[0] ?? "") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`);
 
 /** This browser's progress through every lesson: the next lesson on a dark green card with Sol, beside three rows for
 lessons done, minutes learned and topics finished. The text that depends on saved lessons fades in once they are
@@ -68,7 +68,7 @@ export function LearnProgress({ topics }: { topics: TopicSummary[] }) {
           {minutesDone < minutes ? `About ${minutes - minutesDone} minutes left in all` : "Every lesson is done"}
         </Stat>
         <Stat icon="CrownBulk" label="Topics finished" value={topicsDone.length} total={topics.length}>
-          {topicsDone.length ? listOf(topicsDone.map((topic) => topic.title)) : "None yet"}
+          {topicsDone.length ? listWords(topicsDone.map((topic) => topic.title)) : "None yet"}
         </Stat>
       </dl>
     </section>

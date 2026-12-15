@@ -285,7 +285,7 @@ async function OptionDetail({ params }: Pick<PageProps<"/earn/[exposure]/[id]">,
           {(found) => (
             <EventList
               events={found ?? []}
-              empty={!platform ? "This platform has no token on CoinGecko, so it has no events" : found ? "No events for this platform yet" : "Its events are unavailable right now"}
+              empty={!platform ? "No platform token on CoinGecko is linked to this option, so no events are shown" : found ? "No events for this platform yet" : "Its events are unavailable right now"}
             />
           )}
         </LoadBlock>

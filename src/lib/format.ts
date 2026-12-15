@@ -89,3 +89,6 @@ export const formatDateTime = (time: number) => dateTimeFormat.format(time);
 export function shortAddress(address: string): string {
   return `${address.slice(0, 4)}…${address.slice(-4)}`;
 }
+
+/** Words as a sentence lists them: "a", "a and b", "a, b and c". */
+export const listWords = (words: string[]) => (words.length < 2 ? (words[0] ?? "") : `${words.slice(0, -1).join(", ")} and ${words.at(-1)}`);

@@ -24,7 +24,7 @@ export function IdleTable({ suggestions }: { suggestions: IdleSuggestion[] }) {
           </tr>
         </thead>
         <tbody>
-          {suggestions.map(({ holding, exposure, option, yearlyUsd }) => (
+          {suggestions.map(({ holding, exposure, option, partlyRead, yearlyUsd }) => (
             <tr key={holding.mint}>
               <td>
                 <span className={table.name}>{holding.symbol}</span>
@@ -42,7 +42,7 @@ export function IdleTable({ suggestions }: { suggestions: IdleSuggestion[] }) {
                     </span>
                   </>
                 ) : (
-                  <span className={table.muted}>None passes the Safe rule</span>
+                  <span className={table.muted}>{partlyRead ? "Some yields could not be read" : "None passes the Safe rule"}</span>
                 )}
               </td>
               <td>{option ? formatPercent(rankingYield(option)!) : <span className={table.muted}>No figure</span>}</td>

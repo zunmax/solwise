@@ -17,7 +17,7 @@ import { StageTrace } from "@/components/loading/StageTrace";
 import { StageProvider, type Stage } from "@/components/loading/Stages";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { LinkSelect } from "@/components/ui/LinkSelect";
-import { formatPercent, formatUsd } from "@/lib/format";
+import { formatPercent, formatUsd, listWords } from "@/lib/format";
 import { pickById } from "@/lib/searchParams";
 import { EXPOSURES, HOLDING_WORDS, rankingYield, RISK_LEVELS, SAFETY_METHOD } from "@/lib/yieldFinder";
 import { section } from "@/server/dataFailure";
@@ -177,7 +177,9 @@ async function Finder({ searchParams }: Pick<PageProps<"/earn">, "searchParams">
                 unit={`in ${rows.length} ${rows.length === 1 ? "option" : "options"}`}
                 tag={unavailable.length ? { label: `${unavailable.join(", ")} unavailable`, tone: "warn" } : undefined}
                 empty="No options"
-                sentence={rows.length ? `Every option shown at the ${risk.label} level: ${rule}.` : `No option passes the ${risk.label} level: ${rule}.`}
+                sentence={`${rows.length ? `Every option shown at the ${risk.label} level: ${rule}.` : `No option passes the ${risk.label} level: ${rule}.`}${
+                  unavailable.length ? ` ${listWords(unavailable)} could not be read.` : ""
+                }`}
               />
             );
           }}
