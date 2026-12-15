@@ -28,7 +28,7 @@ function YieldCell({ row }: { row: Opportunity }) {
     row.stakingApy !== undefined
       ? `incl. ${formatPercent(row.stakingApy)} staking`
       : row.rewardsApy !== null && row.rewardsApy > 0
-        ? `incl. ${formatPercent(row.rewardsApy)} incentives`
+        ? `incl. ${formatPercent(row.rewardsApy)} rewards`
         : null;
   return (
     <span className={styles.stack}>

@@ -191,11 +191,11 @@ export default function StablecoinsPage() {
                 value={total ? `${countPowers(byCoin, "canFreeze", "yes")} of ${total}` : undefined}
                 unit="can freeze"
                 tag={unknown ? { label: `${unknown} unknown`, tone: "neutral" } : undefined}
-                empty="None read"
+                empty="None on Solana"
                 sentence={
                   total
                     ? `Issuers that can freeze the tokens in your wallet, among the ${total} large stablecoins on Solana.`
-                    : "No stablecoin's mint account could be read on Solana."
+                    : "None of the largest stablecoins has a Solana mint."
                 }
               />
             );
@@ -214,11 +214,11 @@ export default function StablecoinsPage() {
                 value={total ? `${countPowers(byCoin, "canTakeBack", "yes")} of ${total}` : undefined}
                 unit="can take back"
                 tag={total ? { label: `${canPause} can pause`, tone: canPause ? "warn" : "neutral" } : undefined}
-                empty="None read"
+                empty="None on Solana"
                 sentence={
                   total
                     ? `Issuers that can take tokens out of any wallet, among the ${total} on Solana. A pause would stop every transfer.`
-                    : "No stablecoin's mint account could be read on Solana."
+                    : "None of the largest stablecoins has a Solana mint."
                 }
               />
             );

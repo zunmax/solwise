@@ -6,7 +6,6 @@ import { EmptyState } from "@/components/dashboard/EmptyState";
 import { ExitTable, HoldingsTable } from "@/components/wallet/HoldingsTable";
 import { IdleTable } from "@/components/wallet/IdleTable";
 import grid from "@/components/dashboard/PageGrid.module.css";
-import type { Info } from "@/components/dashboard/InfoButton";
 import { Panel } from "@/components/dashboard/Panel";
 import { PnlTable } from "@/components/wallet/PnlTable";
 import { changeTag, StatCard } from "@/components/dashboard/StatCard";
@@ -26,6 +25,7 @@ import { getIdleSuggestions } from "@/server/earn/idle";
 import { getHoldings, getHoldingsCount, getSellableByMint, MAX_HOLDINGS, totalValueUsd, type Holding } from "@/server/holdings";
 import { getLenderDeposits } from "@/server/loans/deposits";
 import { LENDERS } from "@/server/loans/types";
+import { INFO } from "./info";
 import { openWallet } from "./openWallet";
 
 export const metadata: Metadata = { title: "Holdings" };
@@ -39,53 +39,6 @@ const STAGES: Stage[] = [
   { id: "activity", label: "Recent activity", source: "CoinGecko wallet swaps and transfers" },
 ];
 const CHART_HOLDINGS = 12;
-
-const PRICE_METHOD =
-  "Uses the market price when it is under 15 minutes old, otherwise the price in the token's trading pool. Lookalike tokens are left out of the value.";
-
-const INFO = {
-  value: {
-    about: `What this wallet is worth now: its tokens, plus what it has put into Kamino and Jupiter Lend less what it borrowed there. The change is its tokens' change over 24 hours. Only the ${MAX_HOLDINGS} largest tokens are read; a wallet with more says how many it holds in all.`,
-    method: `${PRICE_METHOD} Deposits are Kamino lending accounts and Earn vaults and Jupiter Lend borrow vaults, at each lender's own prices. Pool positions on DEXs and NFTs are not counted.`,
-  },
-  risks: {
-    about: "Tokens whose issuer can freeze them in your wallet, and unlisted tokens that copy a well-known coin's symbol (lookalikes).",
-    method: "Freeze powers are read from each token's mint account on Solana. A lookalike is an unlisted token that uses the symbol of one of the 250 largest coins.",
-  },
-  exit: {
-    about: "How much of this wallet could be sold before prices fall 2%. A token can be worth a lot on paper and still be hard to sell.",
-    method: "Uses exchange order books for listed coins and the biggest pool for other tokens. The 25 largest holdings worth $1 or more are checked. This is Solwise's own estimate.",
-  },
-  chart: {
-    about: "The wallet's 12 largest holdings by value. Hover a bar to see the amount and price.",
-    method: PRICE_METHOD,
-  },
-  tokens: {
-    about: "Every token in the wallet with its amount, price, value, 24-hour change and what its issuer can do.",
-    method: `${PRICE_METHOD} Issuer powers marked "unknown" could not be confirmed from the chain.`,
-  },
-  idle: {
-    about: "Stablecoins, SOL and BTC that earn nothing as they sit, each with the best Safe way to earn on it and what that would pay in a year.",
-    method: "The yearly figure is the balance times the yield, so it changes when the rate does. Balances under $10 are left out.",
-  },
-  exitTable: {
-    about: "For each checked token, its value and how much of it could be sold before its price falls 2%.",
-    method: "Green means it could all be sold, amber at least half, red less than half. This is Solwise's own estimate.",
-  },
-  pnl: {
-    about: "What this wallet made or lost on each token it traded on Solana: on what it sold, and on what it still holds at today's price.",
-    method:
-      "CoinGecko works this out from the wallet's swaps over all time. Tokens that arrived by transfer, airdrop or staking have no buy price, so their gains can look larger than they were.",
-  },
-  swaps: {
-    about: `The swaps this wallet made on a Solana DEX in the last ${ACTIVITY_DAYS} days, newest first, with what each was worth then.`,
-    method: "From CoinGecko's onchain data. The latest 100 are shown.",
-  },
-  transfers: {
-    about: `Tokens this wallet sent or received in the last ${ACTIVITY_DAYS} days, newest first, valued at today's price.`,
-    method: "From CoinGecko's onchain data. The latest 100 are read; transfers worth under $1 are left out, and so is each token movement inside a swap listed beside it.",
-  },
-} satisfies Record<string, Info>;
 
 const swapRow = (swap: WalletSwap): ActivityRow => ({
   id: swap.id,
@@ -131,7 +84,7 @@ async function HoldingsSection({ params }: Pick<PageProps<"/wallet/[address]">, 
       <PageHeader title="Holdings">
         <StageTrace />
       </PageHeader>
-      <AddressBar label="Wallet" address={address} copyLabel="Wallet address" destination="holdings" />
+      <AddressBar label="Wallet" address={address} copyLabel="wallet address" destination="holdings" />
       <div className={grid.stats}>
         <LoadBlock stage="deposits" height={STAT_CARD_HEIGHT} load={Promise.all([holdings, getHoldingsCount(address), deposits])}>
           {([items, { capped, totalHoldings }, lent]) => {
@@ -148,7 +101,7 @@ async function HoldingsSection({ params }: Pick<PageProps<"/wallet/[address]">, 
             /** Dust left in an emptied account is worth less than a cent, which would print as $0.00. */
             const lentUsd = Math.round(lent.valueUsd * 100) / 100;
             const lenders = lentUsd
-              ? ` and ${formatUsd(lentUsd)} with Kamino and Jupiter Lend, deposits less debt`
+              ? ` and ${formatUsd(lentUsd)} with ${LENDERS.filter((lender) => !lent.unread.includes(lender)).join(" and ")}, deposits less debt`
               : lent.unread.length < LENDERS.length
                 ? `; it has nothing with ${LENDERS.filter((lender) => !lent.unread.includes(lender)).join(" or ")}`
                 : "";
@@ -170,15 +123,19 @@ async function HoldingsSection({ params }: Pick<PageProps<"/wallet/[address]">, 
             const lookalikes = items.filter((holding) => holding.isLookalike).length;
             const canFreeze = items.filter((holding) => holding.powers?.canFreeze === "yes").length;
             const unchecked = items.filter((holding) => holding.powers?.canFreeze === "unknown").length;
+            /** Native SOL has no issuer, so its powers are null; every other token's are read from its mint account. */
+            const issued = items.filter((holding) => holding.powers !== null).length;
+            const noneRead = issued > 0 && unchecked === issued;
             return (
               <StatCard
                 icon="AlertTriangleBulk"
                 title="Token risks"
                 info={INFO.risks}
-                value={String(canFreeze)}
+                value={noneRead ? undefined : String(canFreeze)}
                 unit="can be frozen"
                 tag={{ label: `${lookalikes} lookalike${lookalikes === 1 ? "" : "s"}`, tone: lookalikes ? "bad" : "good" }}
-                sentence={`Tokens here whose issuer can freeze them${unchecked ? `; ${unchecked} could not be checked` : ""}. ${
+                empty="Not known"
+                sentence={`${noneRead ? "Issuer powers could not be read on Solana right now." : `Tokens here whose issuer can freeze them${unchecked ? `; ${unchecked} could not be checked` : ""}.`} ${
                   lookalikes === 0 ? "No token copies a famous coin's symbol." : "Lookalikes copy a famous coin's symbol and are left out of the value."
                 }`}
               />
@@ -190,16 +147,24 @@ async function HoldingsSection({ params }: Pick<PageProps<"/wallet/[address]">, 
             const total = totalValueUsd(items);
             const sellableTotal = Object.values(byMint).reduce((sum, value) => sum + value, 0);
             const checked = Object.keys(byMint).length;
+            const worthChecking = items.some((holding) => !holding.isLookalike && (holding.valueUsd ?? 0) >= 1);
             return (
               <StatCard
                 icon="ArrowsExchangeBulk"
                 title="Exit value"
                 term="exitValue"
                 info={INFO.exit}
-                value={formatUsd(sellableTotal)}
+                value={checked ? formatUsd(sellableTotal) : undefined}
                 unit="sellable"
                 tag={total > 0 ? { label: `${formatPercent((sellableTotal / total) * 100)} of its tokens`, tone: "brand" } : undefined}
-                sentence={`How much of the ${checked} checked ${checked === 1 ? "token" : "tokens"} could be sold before prices fall 2%.`}
+                empty={worthChecking ? "Not measured" : "Nothing to check"}
+                sentence={
+                  checked
+                    ? `How much of the ${checked} checked ${checked === 1 ? "token" : "tokens"} could be sold before prices fall 2%.`
+                    : worthChecking
+                      ? "How much its tokens could be sold for could not be measured right now."
+                      : "No holding is worth $1 or more."
+                }
               />
             );
           }}

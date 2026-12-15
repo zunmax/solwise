@@ -76,7 +76,14 @@ export function HoldingsTable({ holdings }: { holdings: Holding[] }) {
 /** Holdings whose sell depth was looked up, with the share that could be sold before the price falls 2%. */
 export function ExitTable({ holdings, sellable }: { holdings: Holding[]; sellable: Record<string, number> }) {
   const checked = holdings.filter((holding) => holding.mint in sellable && holding.valueUsd);
-  if (!checked.length) return <EmptyState icon="ArrowsExchangeBulk">No holdings worth $1 or more to check</EmptyState>;
+  if (!checked.length) {
+    const worthChecking = holdings.some((holding) => !holding.isLookalike && (holding.valueUsd ?? 0) >= 1);
+    return (
+      <EmptyState icon={worthChecking ? "AlertTriangleBulk" : "ArrowsExchangeBulk"}>
+        {worthChecking ? "Sell depth could not be measured for its tokens right now" : "No holdings worth $1 or more to check"}
+      </EmptyState>
+    );
+  }
   return (
     <div className={`${table.wrap} scroll-list`} tabIndex={0}>
       <table className={table.table}>

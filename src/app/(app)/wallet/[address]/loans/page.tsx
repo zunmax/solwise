@@ -88,7 +88,7 @@ async function LoansSection({ params }: Pick<PageProps<"/wallet/[address]/loans"
       <PageHeader title="Loans">
         <StageTrace />
       </PageHeader>
-      <AddressBar label="Wallet" address={address} copyLabel="Wallet address" destination="loans" />
+      <AddressBar label="Wallet" address={address} copyLabel="wallet address" destination="loans" />
       <Suspense fallback={<StatsSkeleton />}>
         <StagePanel load={both}>
           {(sections) => {

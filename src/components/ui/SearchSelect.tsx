@@ -60,7 +60,7 @@ export function SearchSelect({ label, options, selected, columns = [] }: { label
               <div ref={inner} className={styles.tableContent}>
                 <label className={styles.search}>
                   <Icon name="Search" size={16} />
-                  <Combobox.Input placeholder={`Search ${options.length} options`} aria-label={`Search ${label.toLowerCase()}`} />
+                  <Combobox.Input placeholder={`Search ${options.length} ${options.length === 1 ? "option" : "options"}`} aria-label={`Search ${label.toLowerCase()}`} />
                 </label>
                 {columns.length > 0 && (
                   <div className={classes(styles.head, styles.cells)} style={grid} aria-hidden>

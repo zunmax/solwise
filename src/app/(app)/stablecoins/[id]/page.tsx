@@ -42,7 +42,7 @@ const INFO = {
   powers: {
     about: "What the issuer can do on each chain: freeze tokens, take them back, pause transfers or mint more.",
     method:
-      "Solana tokens are read from the chain. On Ethereum-style chains, Solwise reads the contract's code and looks for functions like blacklist, pause and mint. \"Unknown\" means none was found, not \"no\". \"Not checked\" marks chains Solwise cannot read yet.",
+      "Solana tokens are read from the chain. On Ethereum-style chains, Solwise reads the contract's code and looks for functions like blacklist, pause and mint. \"Unknown\" means none was found or the chain could not be read, not \"no\". \"Not checked\" marks chains Solwise cannot read yet.",
   },
 } satisfies Record<string, Info>;
 
@@ -94,7 +94,7 @@ async function StablecoinDetail({ params }: Pick<PageProps<"/stablecoins/[id]">,
               title="Venue prices"
               info={INFO.venues}
               value={summary.venues ? `${formatPrice(summary.venues.lowUsd)}–${formatPrice(summary.venues.highUsd)}` : undefined}
-              tag={summary.venues ? { label: `${summary.venues.count} venues`, tone: "neutral" } : undefined}
+              tag={summary.venues ? { label: `${summary.venues.count} ${summary.venues.count === 1 ? "market" : "markets"}`, tone: "neutral" } : undefined}
               empty="No usable markets"
               sentence={
                 summary.venues

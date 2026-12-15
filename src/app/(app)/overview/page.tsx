@@ -94,19 +94,20 @@ function yieldFigures({ rows, unavailable }: FinderResult) {
   const highest = highestYield(rows);
   const safestYield = safest ? rankingYield(safest) : null;
   const highestFigure = highest ? rankingYield(highest) : null;
+  const unread = unavailable.length ? ` ${listWords(unavailable)} could not be read.` : "";
   return {
-    value: safestYield === null ? "None" : formatPercent(safestYield),
+    value: safestYield === null ? (unavailable.length ? "Not known" : "None") : formatPercent(safestYield),
     unit: safestYield === null ? undefined : "a year, safest",
     note:
       safest === undefined || safestYield === null
         ? unavailable.length
-          ? `No option read passes the Safe rule; ${listWords(unavailable)} could not be read.`
+          ? `No option read passes the Safe rule;${unread}`
           : "No option passes the Safe rule today."
         : `${safest.name}, ${safest.platform}. ${
             highestFigure !== null && highestFigure > safestYield
               ? `Up to ${formatPercent(highestFigure)} with more risk.`
               : "It also pays the most today."
-          }`,
+          }${unread}`,
   };
 }
 
@@ -225,7 +226,7 @@ export default function OverviewPage() {
             return (
               <GoalCard {...FUNDING_CARD}>
                 <GoalFigure
-                  value={yearly === null ? "None" : formatPercent(yearly, true)}
+                  value={yearly === null ? (unavailable.length ? "Not known" : "None") : formatPercent(yearly, true)}
                   unit={yearly === null ? undefined : "a year"}
                   negative={yearly !== null && yearly < 0}
                   note={
@@ -233,7 +234,7 @@ export default function OverviewPage() {
                       ? unavailable.length
                         ? `No market read has a confirmed funding interval;${unread}`
                         : "No market with a confirmed funding interval right now."
-                      : `${yearly >= 0 ? "Positive: those betting on a rise pay" : "Negative: those betting on a fall pay"}, across ${rows.length} markets.${unread}`
+                      : `${yearly >= 0 ? "Positive: those betting on a rise pay" : "Negative: those betting on a fall pay"}, across ${rows.length} ${rows.length === 1 ? "market" : "markets"}.${unread}`
                   }
                 />
               </GoalCard>
@@ -253,7 +254,7 @@ export default function OverviewPage() {
                       ? `Large stablecoins on Solana whose issuer can freeze them, read from the chain.${
                           countPowers(byCoin, "canFreeze", "unknown") ? ` ${countPowers(byCoin, "canFreeze", "unknown")} could not be checked.` : ""
                         }`
-                      : "No stablecoin on Solana could be read."
+                      : "None of the largest stablecoins has a Solana mint."
                   }
                 />
               </GoalCard>

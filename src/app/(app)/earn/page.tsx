@@ -68,6 +68,9 @@ const INFO = {
 const RISK_WORDS: Record<(typeof RISK_LEVELS)[number]["id"], string> = { safe: "safe", balanced: "balanced", all: "all" };
 
 /** The finder's two choices as one sentence; each choice is a link that keeps the other. */
+/** Names the sources that could not be read, so an empty answer is never mistaken for none existing. */
+const unreadNote = (unavailable: string[]) => (unavailable.length ? ` ${listWords(unavailable)} could not be read.` : "");
+
 function EarnSentence({ exposureId, riskId }: { exposureId: string; riskId: string }) {
   const href = (exposure: string, risk: string) => `/earn?${new URLSearchParams({ exposure, risk })}`;
   return (
@@ -99,6 +102,7 @@ async function Finder({ searchParams }: Pick<PageProps<"/earn">, "searchParams">
     section(Promise.all(EARN_PLATFORMS.map((platform) => getTradingDays(platform.coinId)))),
   ]).then(([result, coins, ages]) => ({
     rows: result.rows,
+    unavailable: result.unavailable,
     platformFacts: Object.fromEntries(
       EARN_PLATFORMS.map((platform, index) => [
         platform.coinId,
@@ -121,7 +125,7 @@ async function Finder({ searchParams }: Pick<PageProps<"/earn">, "searchParams">
       </Suspense>
       <div className={grid.stats}>
         <LoadBlock stage="options" height={STAT_CARD_HEIGHT} load={options}>
-          {({ rows }) => {
+          {({ rows, unavailable }) => {
             const best = highestYield(rows);
             return (
               <StatCard
@@ -136,14 +140,14 @@ async function Finder({ searchParams }: Pick<PageProps<"/earn">, "searchParams">
                 sentence={
                   best
                     ? `${best.name} (${best.platform}) pays the most of the scored options with $1M or more and no warning.`
-                    : "No option here has a safety score, no warning and $1M or more in it."
+                    : `No option here has a safety score, no warning and $1M or more in it.${unreadNote(unavailable)}`
                 }
               />
             );
           }}
         </LoadBlock>
         <LoadBlock stage="options" height={STAT_CARD_HEIGHT} load={options}>
-          {({ rows }) => {
+          {({ rows, unavailable }) => {
             const top = safestOption(rows);
             const yearly = top ? rankingYield(top) : null;
             return (
@@ -159,7 +163,7 @@ async function Finder({ searchParams }: Pick<PageProps<"/earn">, "searchParams">
                 sentence={
                   top
                     ? `${top.name} (${top.platform}) scores best of the options that pass the Safe rule.`
-                    : "None of these options passes the Safe rule."
+                    : `None of these options passes the Safe rule.${unreadNote(unavailable)}`
                 }
               />
             );
@@ -177,9 +181,7 @@ async function Finder({ searchParams }: Pick<PageProps<"/earn">, "searchParams">
                 unit={`in ${rows.length} ${rows.length === 1 ? "option" : "options"}`}
                 tag={unavailable.length ? { label: `${unavailable.join(", ")} unavailable`, tone: "warn" } : undefined}
                 empty="No options"
-                sentence={`${rows.length ? `Every option shown at the ${risk.label} level: ${rule}.` : `No option passes the ${risk.label} level: ${rule}.`}${
-                  unavailable.length ? ` ${listWords(unavailable)} could not be read.` : ""
-                }`}
+                sentence={`${rows.length ? `Every option shown at the ${risk.label} level: ${rule}.` : `No option passes the ${risk.label} level: ${rule}.`}${unreadNote(unavailable)}`}
               />
             );
           }}
@@ -187,9 +189,11 @@ async function Finder({ searchParams }: Pick<PageProps<"/earn">, "searchParams">
       </div>
       <Panel icon="ListBulk" title={`${exposure.label} options by yield`} info={INFO.table}>
         <LoadBlock stage="options" height={tableHeight(8.5)} load={tableData}>
-          {({ rows, platformFacts }) =>
+          {({ rows, unavailable, platformFacts }) =>
             rows.length ? (
               <OpportunityTable rows={rows} platforms={platformFacts} />
+            ) : unavailable.length ? (
+              <EmptyState icon="AlertTriangleBulk">No option read matches this risk level;{unreadNote(unavailable)}</EmptyState>
             ) : (
               <EmptyState icon="ListBulk">No option matches this risk level</EmptyState>
             )

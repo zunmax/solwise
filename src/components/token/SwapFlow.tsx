@@ -13,7 +13,7 @@ export function SwapFlow({ windows }: { windows: SwapWindow[] }) {
           <li key={hours} className={styles.window}>
             <div className={styles.head}>
               <span className={styles.label}>Last {hours} hours</span>
-              <span className={`${styles.total} tabular`}>{total ? `${formatAmount(total)} swaps` : "No swaps"}</span>
+              <span className={`${styles.total} tabular`}>{total ? `${formatAmount(total)} ${total === 1 ? "swap" : "swaps"}` : "No swaps"}</span>
             </div>
             <div className={styles.bar} role="img" aria-label={`${formatAmount(buys)} buys and ${formatAmount(sells)} sells`}>
               {buys > 0 && <span className={styles.buys} style={{ flexGrow: buys }} />}

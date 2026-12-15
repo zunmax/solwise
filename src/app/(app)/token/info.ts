@@ -7,7 +7,7 @@ export const INFO = {
   safety: {
     about: "Solwise's own safety score for this token, the same one the yield finder gives the tokens it lists.",
     method:
-      "Built from how steady its price was, how much of it can be sold, its size and age, how many people hold it, and whether its issuer can freeze or take tokens. Parts with no figure are left out.",
+      "Built from how far its price fell below what was expected, how much of it can be sold, its size and age, how many people hold it, and whether its issuer can freeze, pause or take tokens. Parts with no figure are left out. A CoinGecko warning lowers it, a depeg caps it at 20%, and a token whose data could not be read is not scored.",
   },
   holders: { about: "How many wallets hold the token, and how much of the supply the largest ones hold.", method: "From CoinGecko's onchain token data. The shares count every wallet, exchanges and treasuries too." },
   price: { about: "The token's price from its most liquid pool, what all of it is worth, and GeckoTerminal's own score from 0 to 100." },
