@@ -4,6 +4,7 @@ import { CopyAddress } from "@/components/dashboard/CopyAddress";
 import table from "@/components/dashboard/DataTable.module.css";
 import { EmptyState } from "@/components/dashboard/EmptyState";
 import { PowerChips } from "@/components/dashboard/IssuerPowers";
+import { TokenLogo } from "@/components/dashboard/TokenLogo";
 import { Term } from "@/components/learn/Term";
 import { formatAmount, formatPercent, formatPrice, formatUsd } from "@/lib/format";
 import type { Holding } from "@/server/holdings";
@@ -11,9 +12,7 @@ import type { Holding } from "@/server/holdings";
 function TokenCell({ holding }: { holding: Holding }) {
   return (
     <div className={table.token}>
-      <span className={table.avatar} aria-hidden="true">
-        {holding.symbol.slice(0, 2).toUpperCase()}
-      </span>
+      <TokenLogo src={holding.imageUrl} symbol={holding.symbol} size={32} letters={2} className={table.logo} markClassName={table.avatar} />
       <div>
         <span className={table.name}>{holding.name}</span>
         <span className={table.symbol}>

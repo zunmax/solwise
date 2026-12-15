@@ -4,7 +4,9 @@ import { cacheLife } from "next/cache";
 import { coingecko, numberOrNull } from "@/server/coingecko/client";
 import { getVenueQuotes } from "@/server/coingecko/exchangeDepth";
 import { getWellKnownSymbols } from "@/server/coingecko/listings";
+import { getTokenLogos } from "@/server/coingecko/onchainTokens";
 import { getFreshPrices } from "@/server/coingecko/prices";
+import { SOL_MINT } from "@/server/config";
 import { orNull } from "@/server/dataFailure";
 import { getSolanaPowers } from "@/server/tokenPowers/solana";
 import { UNKNOWN_POWERS, type TokenPowers } from "@/server/tokenPowers/types";
@@ -38,6 +40,8 @@ export type Holding = {
   mint: string;
   symbol: string;
   name: string;
+  /** The token's logo; null shows its letters instead. */
+  imageUrl: string | null;
   coinId: string | null;
   amount: number;
   priceUsd: number | null;
@@ -123,15 +127,20 @@ async function getValuedBalances(wallet: string): Promise<ValuedBalance[]> {
 const symbolOf = (balance: Balance) => balance.symbol ?? "Unknown";
 
 /** A token CoinGecko does not list that uses the symbol of one of the largest coins. */
+/** Native SOL's address in the balances is the system program, so its logo is looked up under wrapped SOL's mint. */
+const logoMint = (balance: Balance) => (balance.token_type === "native" ? SOL_MINT : balance.address);
+
 const isLookalike = (balance: Balance, wellKnownSymbols: string[]) =>
   !balance.coingecko_coin_id && wellKnownSymbols.includes(symbolOf(balance).trim().toUpperCase());
 
 export async function getHoldings(wallet: string): Promise<Holding[]> {
   const valued = await getValuedBalances(wallet);
-  const [wellKnownSymbols, powers] = await Promise.all([
+  const [wellKnownSymbols, powers, logos] = await Promise.all([
     getWellKnownSymbols(),
     /** The balances still show when the chain cannot be read; every token's issuer powers are then unknown, never "no". */
     orNull(getSolanaPowers(valued.filter(({ balance }) => balance.token_type === "spl").map(({ balance }) => balance.address))),
+    /** Logos are decoration: if they cannot be read, every token shows its letters instead. */
+    orNull(getTokenLogos(valued.map(({ balance }) => logoMint(balance)))),
   ]);
   return valued.map(({ balance, ...value }) => {
     const symbol = symbolOf(balance);
@@ -140,6 +149,7 @@ export async function getHoldings(wallet: string): Promise<Holding[]> {
       mint: balance.address,
       symbol,
       name: balance.name ?? symbol,
+      imageUrl: logos?.[logoMint(balance)] ?? null,
       coinId: balance.coingecko_coin_id,
       isLookalike: isLookalike(balance, wellKnownSymbols),
       powers: powers ? (powers[balance.address] ?? null) : balance.token_type === "spl" ? UNKNOWN_POWERS : null,

@@ -99,6 +99,13 @@ beside the rows. Firefox has no way to offset its scrollbar, so there it still s
   font-weight: 700;
 }
 
+/** A token's logo in place of its letters, with the same corners; cropping keeps a logo that is not square from stretching. */
+.logo {
+  flex: none;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+}
+
 .name {
   display: block;
   max-width: 220px;

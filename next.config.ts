@@ -7,7 +7,10 @@ const nextConfig: NextConfig = {
   devIndicators: { position: "bottom-right" },
   /** CoinGecko logo URLs end in a version query string, so `search` is left open. */
   images: {
-    remotePatterns: [{ protocol: "https", hostname: "coin-images.coingecko.com", port: "", pathname: "/coins/images/**" }],
+    remotePatterns: [
+      { protocol: "https", hostname: "coin-images.coingecko.com", port: "", pathname: "/coins/images/**" },
+      { protocol: "https", hostname: "assets.geckoterminal.com", port: "", pathname: "/**" },
+    ],
   },
   /** Times are in seconds. After `expire`, a request waits for fresh values instead of getting old ones. */
   cacheLife: {

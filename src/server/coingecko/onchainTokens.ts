@@ -71,6 +71,33 @@ async function readOnchainTokens(unique: string[]): Promise<Record<string, Oncha
   );
 }
 
+/** Each token's logo by mint. Mints with no logo on an allowed host are absent. */
+export async function getTokenLogos(mints: string[]): Promise<Record<string, string>> {
+  return readTokenLogos([...new Set(mints)].sort());
+}
+
+/** Logos rarely change, so they are cached far longer than the prices `tokens/multi` also returns. Cached by its argument,
+so callers pass the mints sorted and unique. */
+async function readTokenLogos(unique: string[]): Promise<Record<string, string>> {
+  "use cache";
+  cacheLife("listings");
+
+  const batches = chunk(unique, MINTS_PER_REQUEST);
+  const responses = await Promise.all(
+    batches.map((batch) =>
+      coingecko<{ data: { attributes: { address: string; image_url: string | null } }[] }>(`/onchain/networks/solana/tokens/multi/${batch.join(",")}`),
+    ),
+  );
+  return Object.fromEntries(
+    responses.flatMap(({ data }) =>
+      data.flatMap(({ attributes }) => {
+        const logo = coinGeckoLogo(attributes.image_url);
+        return logo ? [[attributes.address, logo]] : [];
+      }),
+    ),
+  );
+}
+
 type TokenInfoResponse = {
   data: {
     attributes: {

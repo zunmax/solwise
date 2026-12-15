@@ -1,5 +1,5 @@
-import Image from "next/image";
 import { CopyAddress } from "@/components/dashboard/CopyAddress";
+import { TokenLogo } from "@/components/dashboard/TokenLogo";
 import { shortAddress } from "@/lib/format";
 import { AddressSearch, type AddressDestination } from "./AddressSearch";
 import styles from "./AddressBar.module.css";
@@ -21,14 +21,9 @@ export function AddressBar({ label, address, copyLabel, destination, logo }: Pro
   return (
     <section className={styles.bar}>
       <div className={styles.who}>
-        {logo &&
-          (logo.imageUrl ? (
-            <Image className={styles.logo} src={logo.imageUrl} alt="" width={36} height={36} />
-          ) : (
-            <span className={`${styles.logo} ${styles.mark}`} aria-hidden="true">
-              {logo.symbol.slice(0, 1)}
-            </span>
-          ))}
+        {logo && (
+          <TokenLogo src={logo.imageUrl} symbol={logo.symbol} size={36} letters={1} className={styles.logo} markClassName={`${styles.logo} ${styles.mark}`} />
+        )}
         <span className={styles.names}>
           <span className={styles.label}>{label}</span>
           <span className={styles.address}>

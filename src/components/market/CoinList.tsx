@@ -1,8 +1,8 @@
-import Image from "next/image";
 import Link from "next/link";
 import { Badge } from "@/components/dashboard/Badge";
 import { DeltaChip } from "@/components/dashboard/DeltaChip";
 import { EmptyState } from "@/components/dashboard/EmptyState";
+import { TokenLogo } from "@/components/dashboard/TokenLogo";
 import { formatPrice } from "@/lib/format";
 import styles from "./CoinList.module.css";
 
@@ -27,13 +27,7 @@ export function CoinList({ coins }: { coins: CoinRow[] }) {
         const cells = (
           <>
             <span className={`${styles.rank} tabular`}>{index + 1}</span>
-            {coin.imageUrl ? (
-              <Image className={styles.logo} src={coin.imageUrl} alt="" width={32} height={32} />
-            ) : (
-              <span className={`${styles.logo} ${styles.mark}`} aria-hidden="true">
-                {coin.symbol.slice(0, 1)}
-              </span>
-            )}
+            <TokenLogo src={coin.imageUrl} symbol={coin.symbol} size={32} letters={1} className={styles.logo} markClassName={`${styles.logo} ${styles.mark}`} />
             <span className={styles.names}>
               <span className={styles.symbol}>{coin.symbol}</span>
               <span className={styles.name}>{coin.note ?? coin.name}</span>
