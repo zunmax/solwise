@@ -27,7 +27,7 @@ Solwise is entered in the Trading & Financial Markets track of "Long Tail", by C
 
 ## ⏱️ Five-minute walkthrough
 
-Set up as in the README's [Run it locally](README.md#-run-it-locally): Node.js 22.19 or newer, pnpm 10, a CoinGecko key on the Analyst plan or higher (the hackathon's complimentary key works) and a Solana mainnet RPC URL. Then open http://localhost:3000, answer the first-visit question, and try these:
+Set up as in the README's [Run it locally](README.md#run-it-locally): Node.js 22.19 or newer, pnpm 10, a CoinGecko key on the Analyst plan or higher (the hackathon's complimentary key works) and a Solana mainnet RPC URL. Then open http://localhost:3000, answer the first-visit question, and try these:
 
 1. **Overview** (`/overview`): five goal cards with today's figures, such as the safest way to earn on dollars and how many stablecoins on Solana can be frozen.
 2. **Yield finder** (`/earn?exposure=dollar`): change the risk level in the sentence at the top, open a row for its safety breakdown, then **Weigh up** two options side by side.

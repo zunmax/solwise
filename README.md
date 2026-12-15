@@ -11,7 +11,7 @@
 
 Entry for CoinGecko × Superteam "Long Tail" · Trading & Financial Markets track · MIT
 
-[What it does](#-what-solwise-does) · [Run it locally](#-run-it-locally) · [CoinGecko API](#-how-coingecko-api-is-used) · [Solana](#-how-solana-is-used) · [How it works](#-how-it-works) · [Judging notes](JUDGING.md)
+[What it does](#what-solwise-does) · [Run it locally](#run-it-locally) · [CoinGecko API](#how-coingecko-api-is-used) · [Solana](#how-solana-is-used) · [How it works](#how-it-works) · [Judging notes](JUDGING.md)
 
 </div>
 
@@ -20,7 +20,8 @@ Entry for CoinGecko × Superteam "Long Tail" · Trading & Financial Markets trac
 
 <img src="docs/divider.svg" width="100%" alt="">
 
-## 🧭 What Solwise does
+<a name="what-solwise-does"></a>
+<h2 align="center">🧭 What Solwise does</h2>
 
 Solwise reads the CoinGecko API and Solana together and turns them into one dashboard for Solana DeFi. Every rate comes with what it is based on, a safety score, how much money can leave at once and the fees already taken, so the risk never hides behind a single number.
 
@@ -42,13 +43,15 @@ No account or wallet connection is needed: a wallet is read from a pasted addres
 
 <img src="docs/divider.svg" width="100%" alt="">
 
-## 💡 Why I built it
+<a name="why-i-built-it"></a>
+<h2 align="center">💡 Why I built it</h2>
 
 When I went looking for a yield on Solana, every app showed a rate and little else. While building Solwise I kept finding what a rate hides: a pool reporting a large balance while its USDC side held $2, fake tokens valued at billions sitting in USDC's busiest pools, a staking token trading 12.7% below what it redeems for. Solwise puts those checks next to every rate and explains them in plain words, so a beginner can follow and a pro can compare. The full list of what I found is in [JUDGING.md](JUDGING.md#-what-i-found-in-live-data).
 
 <img src="docs/divider.svg" width="100%" alt="">
 
-## 🚀 Run it locally
+<a name="run-it-locally"></a>
+<h2 align="center">🚀 Run it locally</h2>
 
 You need Node.js 22.19 or newer, pnpm 10, a CoinGecko API key on the Analyst plan or higher, and a Solana mainnet RPC URL.
 
@@ -69,7 +72,8 @@ pnpm dev                # then open http://localhost:3000
 
 <img src="docs/divider.svg" width="100%" alt="">
 
-## 🦎 How CoinGecko API is used
+<a name="how-coingecko-api-is-used"></a>
+<h2 align="center">🦎 How CoinGecko API is used</h2>
 
 CoinGecko is the main source: 33 endpoints, 17 of them onchain, feed every section.
 
@@ -83,7 +87,8 @@ CoinGecko data is credited with its official symbol and "Powered by Coingecko AP
 
 <img src="docs/divider.svg" width="100%" alt="">
 
-## ⛓️ How Solana is used
+<a name="how-solana-is-used"></a>
+<h2 align="center">⛓️ How Solana is used</h2>
 
 - **Token powers:** freeze, mint, pause and take-back authorities are read from each token's mint account, including Token-2022 extensions. They feed Token check, the stablecoin matrix, a wallet's token risks and the safety score.
 - **Pool fees:** fee rates and protocol cuts are read from each Orca, Raydium and Meteora pool account, and set every pool's fee APR.
@@ -92,7 +97,8 @@ CoinGecko data is credited with its official symbol and "Powered by Coingecko AP
 
 <img src="docs/divider.svg" width="100%" alt="">
 
-## 🗺️ How it works
+<a name="how-it-works"></a>
+<h2 align="center">🗺️ How it works</h2>
 
 ```mermaid
 flowchart LR
@@ -106,7 +112,8 @@ Each page reads its sources on the server and caches them for as long as the dat
 
 <img src="docs/divider.svg" width="100%" alt="">
 
-## 📜 License
+<a name="license"></a>
+<h2 align="center">📜 License</h2>
 
 Released under the [MIT License](LICENSE). Notices for Loopo by Ingot UI, Tabler Icons, Fabric Kit and the fonts are in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md). CoinGecko's name and logo are its trademarks and do not mean CoinGecko endorses Solwise.
 
