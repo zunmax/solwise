@@ -9,9 +9,11 @@
   <img src="assets/banner-light.svg" width="100%" alt="Sol the owl and the Solwise name over lines that cycle from 'Find a yield. See its risk.' through pools, tokens, perps and loans, then 'Learn as you go.', on a band of flickering green and grey squares, with the caption 'Solana DeFi in plain words · Data from CoinGecko API'.">
 </picture>
 
+🌐 **Live app: [trysolwise.xyz](https://trysolwise.xyz)**
+
 Entry for CoinGecko × Superteam "Long Tail" · Trading & Financial Markets track
 
-[Live app](https://solwise-xi.vercel.app) · [What it does](#what-solwise-does) · [Run it locally](#run-it-locally) · [CoinGecko API](#how-coingecko-api-is-used) · [Solana](#how-solana-is-used) · [How it works](#how-it-works) · [Judging notes](JUDGING.md)
+[What it does](#what-solwise-does) · [Run it locally](#run-it-locally) · [CoinGecko API](#how-coingecko-api-is-used) · [Solana](#how-solana-is-used) · [How it works](#how-it-works) · [Judging notes](JUDGING.md)
 
 </div>
 
