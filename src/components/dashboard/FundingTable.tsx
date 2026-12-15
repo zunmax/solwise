@@ -1,5 +1,5 @@
 import { Term } from "@/components/learn/Term";
-import { formatUsd } from "@/lib/format";
+import { formatSignedPercent, formatUsd } from "@/lib/format";
 import { Change } from "./Change";
 import table from "./DataTable.module.css";
 import styles from "./FundingTable.module.css";
@@ -20,7 +20,7 @@ export type FundingRow = {
   volume24hUsd: number;
 };
 
-const formatRate = (value: number) => `${value > 0 ? "+" : ""}${value.toFixed(4)}%`;
+const formatRate = (value: number) => formatSignedPercent(value, 4);
 
 /** Venues side by side on one funding period. The bar runs right for longs paying shorts and left for the reverse. */
 export function FundingTable({ rows, periodHours }: { rows: FundingRow[]; periodHours: number }) {

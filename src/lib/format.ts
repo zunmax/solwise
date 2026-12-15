@@ -42,6 +42,12 @@ export function formatPercent(value: number, withSign = false): string {
   return `${sign}${rounded.toFixed(digits)}%`;
 }
 
+/** A signed percent with a fixed number of decimals, such as funding rates. A value that rounds to zero prints with no sign. */
+export function formatSignedPercent(value: number, digits: number): string {
+  const rounded = Number(value.toFixed(digits)) || 0;
+  return `${rounded > 0 ? "+" : ""}${rounded.toFixed(digits)}%`;
+}
+
 /** Whether a change shows as up, down, or flat once printed by `formatPercent`. */
 export function changeDirection(value: number): "up" | "down" | "flat" {
   const rounded = Number(value.toFixed(percentDigits(value)));

@@ -16,7 +16,7 @@ import { StageProvider, type Stage } from "@/components/loading/Stages";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { LinkSelect } from "@/components/ui/LinkSelect";
 import { FUNDING_COINS, FUNDING_PERIOD_HOURS, HOURS_PER_YEAR } from "@/lib/fundingCoins";
-import { formatPercent, formatPrice, formatUsd, priceDigits } from "@/lib/format";
+import { formatPercent, formatPrice, formatSignedPercent, formatUsd, priceDigits } from "@/lib/format";
 import { median } from "@/lib/median";
 import { getFreshPrices } from "@/server/coingecko/prices";
 import { getFundingIntervals } from "@/server/funding/intervals";
@@ -65,7 +65,7 @@ const INFO = {
 } satisfies Record<string, Info>;
 
 /** A funding rate per period, signed, to four decimals. */
-const fundingRate = (rate: number) => `${rate > 0 ? "+" : ""}${rate.toFixed(4)}%`;
+const fundingRate = (rate: number) => formatSignedPercent(rate, 4);
 
 /** The coin choice as one sentence; each coin is a link. */
 function FundingSentence({ coinId }: { coinId: string }) {
@@ -165,7 +165,7 @@ async function Monitor({ searchParams }: Pick<PageProps<"/funding">, "searchPara
                 title="Perps against spot"
                 term="basis"
                 info={INFO.spot}
-                value={premium === null ? undefined : `${premium >= 0 ? "+" : ""}${premium.toFixed(3)}%`}
+                value={premium === null ? undefined : formatSignedPercent(premium, 3)}
                 tag={
                   premium === null
                     ? undefined
