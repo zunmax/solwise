@@ -424,13 +424,243 @@
   text-align: center;
 }
 
-/** Scaled up from a small picture without smoothing, so every dot of the dither stays a hard square. */
-.dither {
+/**
+ * The hero's sky (SkyGround): a rounded panel inset from the window edge, its layers stacked in order. The tones are the
+ * brand's green, mint and a pale blue; dark mode swaps them for night shades. */
+.sky {
+  --sky-top: #ffffff;
+  --sky-mid: #f3fbec;
+  --sky-low: #e3f5d3;
+  --sky-cloud: 255 255 255;
+  --sky-cloud-strength: 0.9;
+  --sky-clear: 255 255 255;
+  --sky-leaf: 173 230 140;
+  --sky-mint: 160 222 210;
+  --sky-blue: 120 196 232;
+  --sky-green: 75 204 0;
+  --sky-grain: 0.055;
   position: absolute;
   inset: 0;
+  z-index: 0;
+  padding: 10px;
+  pointer-events: none;
+}
+
+@media (min-width: 640px) {
+  .sky {
+    padding: 12px;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .sky {
+    --sky-top: #101010;
+    --sky-mid: #0f170b;
+    --sky-low: #132411;
+    --sky-cloud: 90 140 70;
+    --sky-cloud-strength: 0.35;
+    --sky-clear: 16 16 16;
+    --sky-leaf: 60 120 30;
+    --sky-mint: 30 90 80;
+    --sky-blue: 30 80 110;
+    --sky-green: 75 204 0;
+    --sky-grain: 0.09;
+  }
+}
+
+.skyPanel {
+  position: relative;
+  isolation: isolate;
   width: 100%;
   height: 100%;
-  image-rendering: pixelated;
+  overflow: hidden;
+  border-radius: var(--radius-sheet);
+  background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 46%, var(--sky-low) 100%);
+}
+
+.skyPanel > span {
+  position: absolute;
+  inset: 0;
+}
+
+/** Cloud puffs round the edges: clear over the headline, thicker towards the sides and the floor. */
+.skyClouds {
+  background:
+    radial-gradient(22% 14% at 8% 18%, rgb(var(--sky-cloud) / 0.9) 0%, rgb(var(--sky-cloud) / 0) 70%),
+    radial-gradient(26% 12% at 20% 9%, rgb(var(--sky-cloud) / 0.8) 0%, rgb(var(--sky-cloud) / 0) 70%),
+    radial-gradient(24% 15% at 92% 22%, rgb(var(--sky-cloud) / 0.9) 0%, rgb(var(--sky-cloud) / 0) 70%),
+    radial-gradient(30% 13% at 78% 8%, rgb(var(--sky-cloud) / 0.75) 0%, rgb(var(--sky-cloud) / 0) 70%),
+    radial-gradient(34% 16% at 14% 80%, rgb(var(--sky-cloud) / 0.85) 0%, rgb(var(--sky-cloud) / 0) 70%),
+    radial-gradient(36% 18% at 86% 84%, rgb(var(--sky-cloud) / 0.85) 0%, rgb(var(--sky-cloud) / 0) 70%),
+    radial-gradient(40% 16% at 50% 96%, rgb(var(--sky-cloud) / 0.7) 0%, rgb(var(--sky-cloud) / 0) 72%);
+  filter: blur(14px);
+  opacity: var(--sky-cloud-strength);
+  mask-image: radial-gradient(78% 62% at 50% 30%, rgb(0 0 0 / 0.1) 0%, rgb(0 0 0 / 0.45) 46%, rgb(0 0 0 / 0.92) 72%, #000 100%);
+}
+
+/** The floor fades back to the page's colour, so the sky settles into the panel's foot. */
+.skyFade {
+  background: linear-gradient(to top, var(--sky-top) 0%, color-mix(in srgb, var(--sky-top) 78%, transparent) 16%, transparent 44%);
+}
+
+/** Four soft patches of colour in the corners, blurred until they read as light. */
+.skyPanel > .skyGlows {
+  inset: -24%;
+  background:
+    radial-gradient(58% 48% at 14% 6%, rgb(var(--sky-leaf) / 0.55) 0%, rgb(var(--sky-leaf) / 0.2) 46%, rgb(var(--sky-leaf) / 0) 74%),
+    radial-gradient(54% 46% at 88% 4%, rgb(var(--sky-mint) / 0.5) 0%, rgb(var(--sky-mint) / 0.17) 44%, rgb(var(--sky-mint) / 0) 72%),
+    radial-gradient(52% 44% at 8% 92%, rgb(var(--sky-blue) / 0.32) 0%, rgb(var(--sky-blue) / 0) 70%),
+    radial-gradient(56% 46% at 92% 94%, rgb(var(--sky-green) / 0.26) 0%, rgb(var(--sky-green) / 0) 72%);
+  filter: blur(72px);
+}
+
+/** A green glow rising from the bottom edge. */
+.skyFloor {
+  background: radial-gradient(
+    78% 48% at 50% 106%,
+    rgb(var(--sky-green) / 0.36) 0%,
+    rgb(var(--sky-leaf) / 0.32) 32%,
+    rgb(var(--sky-mint) / 0.22) 58%,
+    rgb(var(--sky-mint) / 0) 82%
+  );
+}
+
+/** A clear patch behind the headline, so its words read on calm ground. */
+.skyClear {
+  background: radial-gradient(46% 38% at 50% 34%, rgb(var(--sky-clear) / 0.88) 0%, rgb(var(--sky-clear) / 0.55) 44%, rgb(var(--sky-clear) / 0) 76%);
+}
+
+/** A fine film grain from SVG fractal noise, so the soft light does not band into steps. */
+.skyGrain {
+  opacity: var(--sky-grain);
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+
+@media (prefers-color-scheme: dark) {
+  .skyGrain {
+    mix-blend-mode: screen;
+  }
+}
+
+/* ───── Opening ───── */
+
+/**
+ * The opening card (Opening) covers the page, then slides up off the screen at --exit-at and stops catching clicks.
+ * With reduced motion it is not shown at all. */
+.opening {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  padding: 10px;
+  animation: openingExit 900ms cubic-bezier(0.16, 1, 0.3, 1) var(--exit-at) both;
+}
+
+@media (min-width: 640px) {
+  .opening {
+    padding: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .opening {
+    display: none;
+  }
+}
+
+.openingPanel {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-sheet);
+  background: var(--brand);
+  color: var(--brand-ink);
+}
+
+/** Every mark sits in the same cell, so each one takes the last one's place. */
+.openingStack {
+  display: grid;
+  place-items: center;
+}
+
+.openingStack > * {
+  grid-area: 1 / 1;
+}
+
+.openingMark {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 20px;
+  animation: openingBeat 720ms cubic-bezier(0.22, 1, 0.36, 1) var(--at) both;
+}
+
+/** The last mark stays until the card has gone. */
+.openingMark.openingHold {
+  animation-name: openingHold;
+}
+
+.openingName {
+  font-size: clamp(30px, 6vw, 52px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.openingOwl {
+  display: grid;
+  width: clamp(88px, 12vw, 128px);
+  aspect-ratio: 1;
+}
+
+.openingOwl svg {
+  width: 100%;
+  height: 100%;
+}
+
+/** Marks rise in and leave upward, so where one fades out as the next fades in they pass each other instead of overlapping. */
+@keyframes openingBeat {
+  0% {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  26%,
+  70% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+}
+
+@keyframes openingHold {
+  0% {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  26%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes openingExit {
+  from {
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0);
+  }
+  to {
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(-101%);
+  }
 }
 
 /**
