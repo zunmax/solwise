@@ -93,7 +93,7 @@ SOFTWARE.
 
 ## Fonts (SIL Open Font License 1.1)
 
-Plus Jakarta Sans (Copyright 2020 The Plus Jakarta Sans Project Authors, https://github.com/tokotype/PlusJakartaSans) and Sora (Copyright 2019 The Sora Project Authors, https://github.com/sora-xor/sora-font) are fetched from Google Fonts by `next/font` when the app is built; each served font file keeps its copyright notice and a link to the licence in its metadata. The README banners (`docs/banner-light.svg`, `docs/banner-dark.svg`) embed a subset of Plus Jakarta Sans that keeps the font's own copyright and licence records. No other font files are kept in this repository. Licence: https://openfontlicense.org.
+Plus Jakarta Sans (Copyright 2020 The Plus Jakarta Sans Project Authors, https://github.com/tokotype/PlusJakartaSans) and Sora (Copyright 2019 The Sora Project Authors, https://github.com/sora-xor/sora-font) are fetched from Google Fonts by `next/font` when the app is built; each served font file keeps its copyright notice and a link to the licence in its metadata. The README banners (`assets/banner-light.svg`, `assets/banner-dark.svg`) embed a subset of Plus Jakarta Sans that keeps the font's own copyright and licence records. No other font files are kept in this repository. Licence: https://openfontlicense.org.
 
 ## CoinGecko and GeckoTerminal marks
 

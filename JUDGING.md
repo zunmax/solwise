@@ -4,7 +4,7 @@ Notes for judges, human or AI. The [README](README.md) says what Solwise is and 
 
 [Track requirements](#-track-requirements) · [Five-minute walkthrough](#-five-minute-walkthrough) · [What I found](#-what-i-found-in-live-data) · [CoinGecko endpoints](#-every-coingecko-endpoint) · [Solana reads](#-what-solwise-reads-on-solana) · [Code map](#-code-map) · [How each part works](#-how-each-part-works) · [Points that cause confusion](#-points-that-cause-confusion)
 
-<img src="docs/divider.svg" width="100%" alt="">
+<img src="assets/divider.svg" width="100%" alt="">
 
 ## 🎯 Track requirements
 
@@ -23,7 +23,7 @@ Solwise is entered in the Trading & Financial Markets track of "Long Tail", by C
 | Design and demo | Light and dark themes, phone layouts, panels that load one by one with a loader the same size as the content, and an info button on every card explaining its numbers. |
 | The track's lens: are the numbers right, and is the risk handled? | Every yield states its basis; fees are only those read live and otherwise say "Not read", never 0%; a failed read shows as unavailable, never as an empty answer; the safety score shows its parts and weights. See [how the yield finder works](#yield-finder). |
 
-<img src="docs/divider.svg" width="100%" alt="">
+<img src="assets/divider.svg" width="100%" alt="">
 
 ## ⏰ Five-minute walkthrough
 
@@ -39,7 +39,7 @@ Set up as in the README's [Run it locally](README.md#run-it-locally): Node.js 22
 
 The theme and learning mode are switched at the bottom of the sidebar. Every page title has a line that lists each load and the sources behind it.
 
-<img src="docs/divider.svg" width="100%" alt="">
+<img src="assets/divider.svg" width="100%" alt="">
 
 ## 🔍 What I found in live data
 
@@ -56,7 +56,7 @@ A rate on its own hides each of these. Every row is something I found in live da
 | **Issuer powers** | CoinGecko's `freeze_authority` is empty for PYUSD, which can freeze and take back tokens. | Powers are read from each token's mint account on Solana |
 | **Out-of-date loan values** | A Kamino loan's onchain record read $20,000 of debt from a refresh two weeks earlier, while it owed 38,000 USDG (13 Dec). | **Loans:** read from Kamino's API, which refreshes; it matched the onchain borrowed amounts for three wallets checked by hand |
 
-<img src="docs/divider.svg" width="100%" alt="">
+<img src="assets/divider.svg" width="100%" alt="">
 
 ## 🦎 Every CoinGecko endpoint
 
@@ -108,7 +108,7 @@ Lending rates come from the platforms, since CoinGecko has none: Kamino `api.kam
 
 Every card and panel has an info button that explains what it shows and how its numbers are worked out. The sidebar carries the "Powered by Coingecko API" credit with CoinGecko's official symbol, linked as CoinGecko's attribution guide asks; `public/brand/coingecko-symbol.svg` comes unchanged from CoinGecko's Brand Kit. Token mints, contract addresses, pool addresses and loan accounts can be copied with a copy icon.
 
-<img src="docs/divider.svg" width="100%" alt="">
+<img src="assets/divider.svg" width="100%" alt="">
 
 ## 🔗 What Solwise reads on Solana
 
@@ -118,7 +118,7 @@ Every card and panel has an info button that explains what it shows and how its 
 - Hylo's state is decoded from its program accounts in three rounds of `getMultipleAccounts` (`src/server/hylo/state.ts`): the exchange, token mints, pool config and collateral registry; then each collateral pair, its mint and leveraged token, and the LST headers; then the collateral vaults, the LST stake pools and the Earn Pool's hyUSD account. This gives collateral ratios, leveraged-token backing and the protocol pause that caps every Hylo-minted token's score.
 - Lending, vault, fixed-yield and JLP figures come from the Solana programs' own public APIs (Kamino, Jupiter Lend, Save, Project 0, Exponent, Jupiter Perps), and every position is matched to its Solana mint.
 
-<img src="docs/divider.svg" width="100%" alt="">
+<img src="assets/divider.svg" width="100%" alt="">
 
 ## 📁 Code map
 
@@ -167,7 +167,7 @@ flowchart LR
 
 Cache times are in `next.config.ts`.
 
-<img src="docs/divider.svg" width="100%" alt="">
+<img src="assets/divider.svg" width="100%" alt="">
 
 ## 🔧 How each part works
 
@@ -386,7 +386,7 @@ flowchart LR
 - No Earn Pool APY or borrow rate is shown: Hylo's own figures assume 182 epochs a year while Solana now runs about 340, and harvesting stops while the protocol is paused.
 - hyUSD's 0.1%/0.3% fees in the Hylo account are a legacy V1 field the program no longer reads, so they are not shown.
 
-<img src="docs/divider.svg" width="100%" alt="">
+<img src="assets/divider.svg" width="100%" alt="">
 
 ## 🚨 Points that cause confusion
 

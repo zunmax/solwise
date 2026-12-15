@@ -5,8 +5,8 @@
 **A Solana DeFi dashboard powered by the CoinGecko API. Beginners learn DeFi in plain words, yield hunters compare every platform on one list, LPs compare pools before they deposit, and traders check funding and any token, with the risk shown next to every number.**
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/banner-dark.svg">
-  <img src="docs/banner-light.svg" width="100%" alt="Sol the owl and the Solwise name over lines that cycle from 'Find a yield. See its risk.' through pools, tokens, perps and loans, then 'Learn as you go.', on a band of flickering green and grey squares, with the caption 'Solana DeFi in plain words · Data from CoinGecko API'.">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
+  <img src="assets/banner-light.svg" width="100%" alt="Sol the owl and the Solwise name over lines that cycle from 'Find a yield. See its risk.' through pools, tokens, perps and loans, then 'Learn as you go.', on a band of flickering green and grey squares, with the caption 'Solana DeFi in plain words · Data from CoinGecko API'.">
 </picture>
 
 Entry for CoinGecko × Superteam "Long Tail" · Trading & Financial Markets track
@@ -18,7 +18,7 @@ Entry for CoinGecko × Superteam "Long Tail" · Trading & Financial Markets trac
 > [!NOTE]
 > **Judges:** [JUDGING.md](JUDGING.md) maps every track requirement to where it is met, gives a five-minute walkthrough, and explains where each number comes from.
 
-<img src="docs/divider.svg" width="100%" alt="">
+<img src="assets/divider.svg" width="100%" alt="">
 
 <a name="what-solwise-does"></a>
 <h2 align="center">🧭 What Solwise does 🧭</h2>
@@ -37,18 +37,18 @@ No account or wallet connection is needed: a wallet is read from a pasted addres
 
 | Yield finder | LP planner |
 |---|---|
-| <img src="docs/screenshots/yield-finder.jpg" alt="Yield finder: dollar options ranked by yield, with safety, exit, fees and size"> | <img src="docs/screenshots/lp-planner.jpg" alt="LP planner: SOL/USDC pools with fees earned against impermanent loss"> |
+| <img src="assets/screenshots/yield-finder.jpg" alt="Yield finder: dollar options ranked by yield, with safety, exit, fees and size"> | <img src="assets/screenshots/lp-planner.jpg" alt="LP planner: SOL/USDC pools with fees earned against impermanent loss"> |
 | **Funding & basis** | **Stablecoins** |
-| <img src="docs/screenshots/funding.jpg" alt="Funding and basis: SOL funding by venue, normalised to 8 hours"> | <img src="docs/screenshots/stablecoins.jpg" alt="Stablecoins: supply on all chains and on Solana, with issuer powers"> |
+| <img src="assets/screenshots/funding.jpg" alt="Funding and basis: SOL funding by venue, normalised to 8 hours"> | <img src="assets/screenshots/stablecoins.jpg" alt="Stablecoins: supply on all chains and on Solana, with issuer powers"> |
 
-<img src="docs/divider.svg" width="100%" alt="">
+<img src="assets/divider.svg" width="100%" alt="">
 
 <a name="why-i-built-it"></a>
 <h2 align="center">💡 Why I built it 💡</h2>
 
 When I went looking for a yield on Solana, every app showed a rate and little else. While building Solwise I kept finding what a rate hides: a pool reporting a large balance while its USDC side held $2, fake tokens valued at billions sitting in USDC's busiest pools, a staking token trading 12.7% below what it redeems for. Solwise puts those checks next to every rate and explains them in plain words, so a beginner can follow and a pro can compare. The full list of what I found is in [JUDGING.md](JUDGING.md#-what-i-found-in-live-data).
 
-<img src="docs/divider.svg" width="100%" alt="">
+<img src="assets/divider.svg" width="100%" alt="">
 
 <a name="run-it-locally"></a>
 <h2 align="center">🚀 Run it locally 🚀</h2>
@@ -70,7 +70,7 @@ pnpm dev                # then open http://localhost:3000
 
 `pnpm typecheck` and `pnpm lint` check the code and report no errors when it passes. For production, run `pnpm build` with both values set, then `pnpm start`. Allow requests of at least 25 seconds, because one page of a large wallet's balances can take CoinGecko about 12.
 
-<img src="docs/divider.svg" width="100%" alt="">
+<img src="assets/divider.svg" width="100%" alt="">
 
 <a name="how-coingecko-api-is-used"></a>
 <h2 align="center">🦎 How CoinGecko API is used 🦎</h2>
@@ -86,7 +86,7 @@ CoinGecko is the main source: 33 endpoints, 17 of them onchain, feed every secti
 
 CoinGecko data is credited with its official symbol and "Powered by Coingecko API" in the sidebar on every app page (in the menu on phones) and in the landing page's footer. The endpoint behind every figure is listed in [JUDGING.md](JUDGING.md#-every-coingecko-endpoint).
 
-<img src="docs/divider.svg" width="100%" alt="">
+<img src="assets/divider.svg" width="100%" alt="">
 
 <a name="how-solana-is-used"></a>
 <h2 align="center">⛓️ How Solana is used ⛓️</h2>
@@ -96,7 +96,7 @@ CoinGecko data is credited with its official symbol and "Powered by Coingecko AP
 - **Staking and protocols:** stake pools give what each liquid staking token redeems for and its fees; Hylo's program accounts give its collateral ratios and pause; the Jupiter Perps pool account gives JLP's fees.
 - **Wallets:** Holdings and Loans read any Solana wallet by its address.
 
-<img src="docs/divider.svg" width="100%" alt="">
+<img src="assets/divider.svg" width="100%" alt="">
 
 <a name="how-it-works"></a>
 <h2 align="center">🗺️ How it works 🗺️</h2>
@@ -113,7 +113,7 @@ flowchart LR
 
 Each page reads its sources on the server and caches them for as long as the data stays fresh. Every panel streams in on its own, so a slow or failing source blanks only its own panel and says so. Scores and estimates are worked out in `src/lib`. The code map and how each part works are in [JUDGING.md](JUDGING.md#-code-map).
 
-<img src="docs/divider.svg" width="100%" alt="">
+<img src="assets/divider.svg" width="100%" alt="">
 
 <a name="license"></a>
 <h2 align="center">📜 License 📜</h2>
