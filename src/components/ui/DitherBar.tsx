@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { onThemeChange } from "@/components/shell/theme";
 import { Dither } from "@/vendor/fabric-kit/dither";
 
 /** One dither cell, in CSS pixels. */
@@ -39,11 +40,10 @@ export function DitherBar({ fill, className }: { fill: number; className: string
     draw();
     const resize = new ResizeObserver(draw);
     resize.observe(element);
-    const scheme = matchMedia("(prefers-color-scheme: dark)");
-    scheme.addEventListener("change", draw);
+    const stopTheme = onThemeChange(draw);
     return () => {
       resize.disconnect();
-      scheme.removeEventListener("change", draw);
+      stopTheme();
     };
   }, [fill]);
 

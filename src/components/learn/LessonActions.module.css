@@ -14,11 +14,9 @@
   color: var(--foot-text);
 }
 
-@media (prefers-color-scheme: dark) {
-  .foot {
-    background: var(--brand-soft);
-    box-shadow: inset 0 0 0 1px var(--line);
-  }
+:global([data-theme="dark"]) .foot {
+  background: var(--brand-soft);
+  box-shadow: inset 0 0 0 1px var(--line);
 }
 
 .back {

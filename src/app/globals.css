@@ -62,54 +62,55 @@
   --radius-pill: 999px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-    --frame: #101010;
-    --card: #161616;
-    --sunken: #0d0d0d;
-    --hover: #1f1f1f;
-    --selected: #232323;
-    --line: #262626;
-    --line-strong: #333333;
-    --text: #ededed;
-    --body: #d6d6d6;
-    --text-muted: #999999;
-    --text-faint: #8f8f8f;
-    --brand: #4bcc00;
-    --brand-strong: #7fdc3f;
-    --brand-soft: #1b2b10;
-    --brand-ink: #0b1a03;
-    --brand-grad: linear-gradient(180deg, #5cd21a 0%, #44bb00 100%);
-    --mint: #121c0d;
-    --mint-dot: #22341a;
-    --glow: rgb(95 230 20 / 0.45);
-    --glow-soft: rgb(95 230 20 / 0.18);
-    --scrim: rgb(0 0 0 / 0.6);
-    --bar: #262626;
-    --bar-hover: #333333;
-    --grid: #222222;
-    --grid-base: #333333;
-    --axis: #8f8f8f;
-    --tooltip: #1c1c1c;
-    --tooltip-line: #2e2e2e;
-    --mix: #161616;
-    --good: #4ade80;
-    --good-fill: #1ec47e;
-    --good-soft: #162a22;
-    --warn: #f1ad41;
-    --warn-fill: #d68a14;
-    --warn-soft: #413319;
-    --bad: #f87171;
-    --bad-fill: #e56165;
-    --bad-soft: #411c19;
-    --neutral-soft: #1f1f1f;
-    --coin: #e2b93b;
-    --coin-edge: #a57d10;
-    --shadow: 0 0 0 1px #262626;
-    --shadow-overlay: 0 16px 32px -12px rgb(0 0 0 / 0.6), 0 0 0 1px #2e2e2e;
-    --shadow-button: 0 1px 2px rgb(0 0 0 / 0.4), inset 0 1px 0 rgb(255 255 255 / 0.06);
-  }
+/**
+ * The dark theme, set on <html> by THEME_SCRIPT (src/components/shell/themeScript.ts) from the visitor's choice or the
+ * device's setting. Not limited to :root: the dropdowns' cloth picture redraws a pop-up inside a wrapper carrying it. */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --frame: #101010;
+  --card: #161616;
+  --sunken: #0d0d0d;
+  --hover: #1f1f1f;
+  --selected: #232323;
+  --line: #262626;
+  --line-strong: #333333;
+  --text: #ededed;
+  --body: #d6d6d6;
+  --text-muted: #999999;
+  --text-faint: #8f8f8f;
+  --brand: #4bcc00;
+  --brand-strong: #7fdc3f;
+  --brand-soft: #1b2b10;
+  --brand-ink: #0b1a03;
+  --brand-grad: linear-gradient(180deg, #5cd21a 0%, #44bb00 100%);
+  --mint: #121c0d;
+  --mint-dot: #22341a;
+  --glow: rgb(95 230 20 / 0.45);
+  --glow-soft: rgb(95 230 20 / 0.18);
+  --scrim: rgb(0 0 0 / 0.6);
+  --bar: #262626;
+  --bar-hover: #333333;
+  --grid: #222222;
+  --grid-base: #333333;
+  --axis: #8f8f8f;
+  --tooltip: #1c1c1c;
+  --tooltip-line: #2e2e2e;
+  --mix: #161616;
+  --good: #4ade80;
+  --good-fill: #1ec47e;
+  --good-soft: #162a22;
+  --warn: #f1ad41;
+  --warn-fill: #d68a14;
+  --warn-soft: #413319;
+  --bad: #f87171;
+  --bad-fill: #e56165;
+  --bad-soft: #411c19;
+  --neutral-soft: #1f1f1f;
+  --coin: #e2b93b;
+  --coin-edge: #a57d10;
+  --shadow: 0 0 0 1px #262626;
+  --shadow-overlay: 0 16px 32px -12px rgb(0 0 0 / 0.6), 0 0 0 1px #2e2e2e;
+  --shadow-button: 0 1px 2px rgb(0 0 0 / 0.4), inset 0 1px 0 rgb(255 255 255 / 0.06);
 }
 
 * {

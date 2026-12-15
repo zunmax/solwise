@@ -20,11 +20,9 @@
   color: var(--hero-text);
 }
 
-@media (prefers-color-scheme: dark) {
-  .hero {
-    background: var(--brand-soft);
-    box-shadow: inset 0 0 0 1px var(--line);
-  }
+:global([data-theme="dark"]) .hero {
+  background: var(--brand-soft);
+  box-shadow: inset 0 0 0 1px var(--line);
 }
 
 /** Sol's width is kept clear on the right so the lesson title never runs under it. */

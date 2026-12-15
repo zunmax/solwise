@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { onThemeChange } from "@/components/shell/theme";
 import { runWhileVisible } from "@/components/ui/animationLoop";
 import { Dither } from "@/vendor/fabric-kit/dither";
 import styles from "./Landing.module.css";
@@ -71,17 +72,15 @@ export function FlickerBand() {
       paintAll();
     });
     resize.observe(element);
-    const scheme = matchMedia("(prefers-color-scheme: dark)");
-    const onScheme = () => {
+    const stopTheme = onThemeChange(() => {
       recolor();
       paintAll();
-    };
-    scheme.addEventListener("change", onScheme);
+    });
     const stop = runWhileVisible(element, draw, 24);
     return () => {
       stop();
       resize.disconnect();
-      scheme.removeEventListener("change", onScheme);
+      stopTheme();
     };
   }, []);
 

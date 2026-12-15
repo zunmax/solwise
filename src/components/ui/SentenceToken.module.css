@@ -67,10 +67,8 @@
   --fabric-fold-shade: 0.2;
 }
 
-@media (prefers-color-scheme: dark) {
-  .drop {
-    --fabric-fold-shade: 0.62;
-  }
+:global([data-theme="dark"]) .drop {
+  --fabric-fold-shade: 0.62;
 }
 
 .cloth {

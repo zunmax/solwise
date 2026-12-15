@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { onThemeChange } from "@/components/shell/theme";
 import { Dither } from "@/vendor/fabric-kit/dither";
 import { runWhileVisible, tokenRgb } from "./animationLoop";
 
@@ -65,13 +66,12 @@ export function DitherGround({ className }: { className: string }) {
     size();
     const resize = new ResizeObserver(resized);
     resize.observe(element);
-    const scheme = matchMedia("(prefers-color-scheme: dark)");
-    scheme.addEventListener("change", restyle);
+    const stopTheme = onThemeChange(restyle);
     const stop = runWhileVisible(element, draw, 30);
     return () => {
       stop();
       resize.disconnect();
-      scheme.removeEventListener("change", restyle);
+      stopTheme();
     };
   }, []);
 

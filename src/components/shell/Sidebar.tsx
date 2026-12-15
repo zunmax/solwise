@@ -8,6 +8,7 @@ import { LearnControls } from "@/components/learn/LearnControls";
 import { ActiveNav } from "./ActiveNav";
 import { NavList } from "./NavList";
 import { OwlMark } from "./OwlMark";
+import { ThemeControl } from "./ThemeControl";
 import styles from "./Sidebar.module.css";
 
 const COINGECKO_URL = "https://www.coingecko.com/en/api?utm_source=solwise&utm_medium=referral";
@@ -87,6 +88,7 @@ export function Sidebar() {
           <ActiveNav />
         </Suspense>
         <div className={styles.foot}>
+          <ThemeControl />
           <LearnControls />
           {/* CoinGecko's attribution guide asks for its official logo, linked, with one of its texts such as "Powered by Coingecko API". */}
           <a className={styles.attribution} href={COINGECKO_URL} target="_blank" rel="noopener noreferrer">

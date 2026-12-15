@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { onThemeChange } from "@/components/shell/theme";
 import { tokenRgb } from "@/components/ui/animationLoop";
 import { Dither } from "@/vendor/fabric-kit/dither";
 import { PointerField } from "./pointerField";
@@ -73,15 +74,14 @@ export function CursorTrail() {
 
     recolor();
     size();
-    const scheme = matchMedia("(prefers-color-scheme: dark)");
-    scheme.addEventListener("change", recolor);
+    const stopTheme = onThemeChange(recolor);
     addEventListener("resize", size);
     addEventListener("pointermove", move, { passive: true });
     addEventListener("pointerdown", click, { passive: true });
     document.documentElement.addEventListener("pointerleave", leave);
     return () => {
       cancelAnimationFrame(frame);
-      scheme.removeEventListener("change", recolor);
+      stopTheme();
       removeEventListener("resize", size);
       removeEventListener("pointermove", move);
       removeEventListener("pointerdown", click);

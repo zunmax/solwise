@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { onThemeChange } from "@/components/shell/theme";
 import { Dither } from "@/vendor/fabric-kit/dither";
 import styles from "./SafetyBreakdown.module.css";
 
@@ -74,12 +75,11 @@ export function ScoreFill({ score, color }: Props) {
       rise();
     });
     observer.observe(element);
-    const scheme = matchMedia("(prefers-color-scheme: dark)");
-    scheme.addEventListener("change", draw);
+    const stopTheme = onThemeChange(draw);
     return () => {
       observer.disconnect();
       cancelAnimationFrame(frame);
-      scheme.removeEventListener("change", draw);
+      stopTheme();
     };
   }, [score, color]);
 
