@@ -105,6 +105,12 @@ async function getValuedBalances(wallet: string): Promise<ValuedBalance[]> {
     .sort((a, b) => (b.valueUsd ?? 0) - (a.valueUsd ?? 0));
 }
 
+const symbolOf = (balance: Balance) => balance.symbol ?? "Unknown";
+
+/** A token CoinGecko does not list that uses the symbol of one of the largest coins. */
+const isLookalike = (balance: Balance, wellKnownSymbols: string[]) =>
+  !balance.coingecko_coin_id && wellKnownSymbols.includes(symbolOf(balance).trim().toUpperCase());
+
 export async function getHoldings(wallet: string): Promise<Holding[]> {
   const valued = await getValuedBalances(wallet);
   const [wellKnownSymbols, powers] = await Promise.all([
@@ -112,22 +118,26 @@ export async function getHoldings(wallet: string): Promise<Holding[]> {
     getSolanaPowers(valued.filter(({ balance }) => balance.token_type === "spl").map(({ balance }) => balance.address)),
   ]);
   return valued.map(({ balance, ...value }) => {
-    const symbol = balance.symbol ?? "Unknown";
+    const symbol = symbolOf(balance);
     return {
       ...value,
       mint: balance.address,
       symbol,
       name: balance.name ?? symbol,
       coinId: balance.coingecko_coin_id,
-      isLookalike: !balance.coingecko_coin_id && wellKnownSymbols.includes(symbol.trim().toUpperCase()),
+      isLookalike: isLookalike(balance, wellKnownSymbols),
       powers: powers[balance.address] ?? null,
     };
   });
 }
 
-/** What the largest holdings could be sold for before their price falls 2%, by mint, capped at each holding's value. Mints not looked up are absent. */
+/**
+ * What the largest holdings could be sold for before their price falls 2%, by mint, capped at each holding's value.
+ * Lookalikes are left out, as they are from the wallet total. Mints not looked up are absent. */
 export async function getSellableByMint(wallet: string): Promise<Record<string, number>> {
-  const looked = (await getValuedBalances(wallet))
+  const [valued, wellKnownSymbols] = await Promise.all([getValuedBalances(wallet), getWellKnownSymbols()]);
+  const looked = valued
+    .filter(({ balance }) => !isLookalike(balance, wellKnownSymbols))
     .slice(0, MAX_DEPTH_LOOKUPS)
     .filter(({ valueUsd }) => (valueUsd ?? 0) >= MIN_VALUE_FOR_DEPTH_USD);
   const entries = await Promise.all(

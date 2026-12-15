@@ -276,7 +276,7 @@ export const WALLET: Topic = {
           picture: { kind: "pair", left: { icon: "ListBulk", label: "Tokens table" }, link: "shows", right: { icon: "AlertTriangleBulk", label: "Lookalike", tone: "bad" } },
         },
         {
-          say: "The Token risks card counts lookalikes in a red tag. They're also kept out of the wallet value, the 24-hour change, the Holdings by value chart and Idle money.",
+          say: "The Token risks card counts lookalikes in a red tag. They're also kept out of the wallet value, the 24-hour change, the Holdings by value chart, Exit value and Idle money.",
           picture: {
             kind: "bars",
             items: [

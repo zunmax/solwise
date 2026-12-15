@@ -327,7 +327,7 @@ flowchart LR
 - **A CoinGecko 429 is not retried.** `readJson` retries timeouts, network errors and 5xx twice. It also retries a 429 for services whose limit is a short burst cap, such as TronGrid. CoinGecko's 429 means the plan's per-minute limit is used up, so its client turns that retry off.
 - **CoinGecko ignores unknown query parameters**, so a misspelled filter returns unfiltered results. `/coins/markets` cannot sort by price change, so Solana movers come from megafilter.
 - **The onchain price of a token comes from its largest pool**, and fake pools report enormous sizes. A fresh coin price always wins, and LP pools are matched on mints, never on names.
-- **Unlisted tokens can copy a known symbol and its price.** They are marked as lookalikes and left out of the wallet total.
+- **Unlisted tokens can copy a known symbol and its price.** They are marked as lookalikes and left out of the wallet total and of Exit value, so the sellable share never counts money the total leaves out.
 - **Not every stablecoin targets $1.** EURC follows the euro and REUSD grows in value, and CoinGecko's stablecoin list has no peg field, so the pages show prices but never call a coin depegged from $1.
 - **"unknown" is not "no".** Ethereum-style contracts name freeze functions differently, so a missing function proves nothing.
 - **CoinGecko's perp `basis` has the reverse sign.** It is (index − last) / last. The premium is −b / (1 + b/100), and the perp price is index / (1 + b/100); `price` is rounded to cents in USD and is not used.
