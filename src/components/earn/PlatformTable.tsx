@@ -1,7 +1,7 @@
-import Image from "next/image";
 import { Change } from "@/components/dashboard/Change";
 import table from "@/components/dashboard/DataTable.module.css";
 import { Missing } from "@/components/dashboard/Missing";
+import { TokenLogo } from "@/components/dashboard/TokenLogo";
 import { Term } from "@/components/learn/Term";
 import { formatUsd } from "@/lib/format";
 import type { CoinDetails } from "@/server/coingecko/coinDetails";
@@ -31,13 +31,7 @@ export function PlatformTable({ rows }: { rows: PlatformRow[] }) {
             <tr key={name}>
               <td>
                 <span className={table.token}>
-                  {token ? (
-                    <Image className={table.logo} src={token.imageUrl} alt="" width={32} height={32} />
-                  ) : (
-                    <span className={table.avatar} aria-hidden="true">
-                      {name.slice(0, 1)}
-                    </span>
-                  )}
+                  <TokenLogo src={token?.imageUrl ?? null} symbol={name} size={32} letters={1} className={table.logo} markClassName={table.avatar} />
                   <span>
                     <span className={table.name}>{name}</span>
                     <span className={`${table.symbol} ${table.detail}`} title={note ?? token?.symbol}>

@@ -1,7 +1,7 @@
 import "server-only";
 
 import { cacheLife } from "next/cache";
-import { coingecko } from "./client";
+import { coingecko, coinGeckoLogo } from "./client";
 
 const MOVERS_SHOWN = 10;
 const SOLANA_MOVER_MIN_VOLUME_USD = 50_000;
@@ -24,7 +24,7 @@ type GlobalMarket = {
   fearGreed: { value: number; sentiment: Sentiment } | null;
 };
 
-type Mover = { id: string; symbol: string; name: string; imageUrl: string; priceUsd: number; change24h: number };
+type Mover = { id: string; symbol: string; name: string; imageUrl: string | null; priceUsd: number; change24h: number };
 export type Sector = { id: string; name: string; marketCapUsd: number; change24h: number };
 export type NewsItem = { title: string; url: string; source: string; postedAt: string };
 
@@ -78,7 +78,7 @@ type TrendingResponse = {
   }[];
 };
 
-type TrendingCoin = { id: string; symbol: string; name: string; imageUrl: string; rank: number | null; priceUsd: number; change24h: number | null };
+type TrendingCoin = { id: string; symbol: string; name: string; imageUrl: string | null; rank: number | null; priceUsd: number; change24h: number | null };
 
 export async function getTrendingCoins(): Promise<TrendingCoin[]> {
   "use cache";
@@ -89,7 +89,7 @@ export async function getTrendingCoins(): Promise<TrendingCoin[]> {
     id: item.id,
     symbol: item.symbol.toUpperCase(),
     name: item.name,
-    imageUrl: item.small,
+    imageUrl: coinGeckoLogo(item.small),
     rank: item.market_cap_rank,
     priceUsd: item.data.price,
     change24h: item.data.price_change_percentage_24h.usd ?? null,
@@ -124,7 +124,7 @@ async function getSolanaMovers(order: "price_change_percentage_24h_desc" | "pric
       id: row.id,
       symbol: row.symbol.toUpperCase(),
       name: row.name,
-      imageUrl: row.image,
+      imageUrl: coinGeckoLogo(row.image),
       priceUsd: row.current_price!,
       change24h: row.price_change_percentage_24h_in_currency!,
     }));

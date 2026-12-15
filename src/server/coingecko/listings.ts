@@ -1,7 +1,7 @@
 import "server-only";
 
 import { cacheLife } from "next/cache";
-import { coingecko } from "./client";
+import { coingecko, coinGeckoLogo } from "./client";
 
 export const STABLECOIN_COUNT = 30;
 const WELL_KNOWN_COIN_COUNT = 250;
@@ -13,7 +13,7 @@ export type Stablecoin = {
   id: string;
   symbol: string;
   name: string;
-  imageUrl: string;
+  imageUrl: string | null;
   marketCapUsd: number | null;
   /** Contract address by CoinGecko asset platform id, such as "solana" or "ethereum". */
   addressByChain: Record<string, string>;
@@ -54,7 +54,7 @@ export async function getStablecoins(): Promise<Stablecoin[]> {
     id: market.id,
     symbol: market.symbol.toUpperCase(),
     name: market.name,
-    imageUrl: market.image,
+    imageUrl: coinGeckoLogo(market.image),
     marketCapUsd: market.market_cap,
     addressByChain: addresses[market.id] ?? {},
   }));

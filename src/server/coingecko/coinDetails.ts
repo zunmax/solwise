@@ -1,13 +1,13 @@
 import "server-only";
 
 import { cacheLife } from "next/cache";
-import { coingecko } from "./client";
+import { coingecko, coinGeckoLogo } from "./client";
 
 /** A coin's page on CoinGecko: market figures, the total value locked of the platform it belongs to, and any warning. */
 export type CoinDetails = {
   coinId: string;
   symbol: string;
-  imageUrl: string;
+  imageUrl: string | null;
   tvlUsd: number | null;
   marketCapUsd: number | null;
   /** Market cap ÷ TVL. Below 1, the token is valued at less than the money the platform holds. */
@@ -70,7 +70,7 @@ async function getCoinDetail(coinId: string): Promise<CoinDetails> {
   return {
     coinId,
     symbol: coin.symbol.toUpperCase(),
-    imageUrl: coin.image.small,
+    imageUrl: coinGeckoLogo(coin.image.small),
     tvlUsd: data.total_value_locked?.usd ?? null,
     marketCapUsd: data.market_cap?.usd || null,
     marketCapToTvl: data.mcap_to_tvl_ratio,

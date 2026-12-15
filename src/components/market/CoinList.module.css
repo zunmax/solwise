@@ -37,9 +37,9 @@
   text-align: right;
 }
 
-/** Some coin logos are not square; cropping keeps them round instead of stretched. */
+/** Rounded like the tables' token marks; cropping keeps a logo that is not square from stretching. */
 .logo {
-  border-radius: 50%;
+  border-radius: var(--radius-sm);
   object-fit: cover;
 }
 

@@ -62,30 +62,36 @@ function amountOf(balance: Balance): number | null {
   return balance.decimals === null ? null : Number(balance.balance_raw) / 10 ** balance.decimals;
 }
 
-/** `capped` is true when every page came back full, so the wallet may hold more than was read. Pages are slow, so all
-are asked for at once; past the last token a page is empty. */
-async function getBalances(wallet: string): Promise<{ balances: Balance[]; capped: boolean }> {
+type BalancePage = { data: { attributes: { balances: Balance[]; total_holdings?: number | null } } };
+
+/** `capped` is true when every page came back full, so the wallet may hold more than was read; `totalHoldings` is
+CoinGecko's count of every Solana token it holds. Pages are slow, so all are asked for at once; past the last token a
+page is empty. */
+async function getBalances(wallet: string): Promise<{ balances: Balance[]; capped: boolean; totalHoldings: number | null }> {
   "use cache";
   cacheLife("wallet");
 
   const pages = await Promise.all(
     Array.from({ length: MAX_BALANCE_PAGES }, (_, index) =>
-      coingecko<{ data: { attributes: { balances: Balance[] } } }>(`/onchain/wallets/${wallet}/balances`, {
+      coingecko<BalancePage>(`/onchain/wallets/${wallet}/balances`, {
         networks: "solana",
         per_page: BALANCES_PER_PAGE,
         page: index + 1,
-      }, { deadlineMs: BALANCE_PAGE_DEADLINE_MS }).then(({ data }) => data.attributes.balances),
+      }, { deadlineMs: BALANCE_PAGE_DEADLINE_MS }).then(({ data }) => data.attributes),
     ),
   );
   return {
-    balances: pages.flat().filter((balance) => (amountOf(balance) ?? 0) > 0),
-    capped: pages[MAX_BALANCE_PAGES - 1].length === BALANCES_PER_PAGE,
+    balances: pages.flatMap((page) => page.balances).filter((balance) => (amountOf(balance) ?? 0) > 0),
+    capped: pages[MAX_BALANCE_PAGES - 1].balances.length === BALANCES_PER_PAGE,
+    totalHoldings: pages[0].total_holdings ?? null,
   };
 }
 
-/** Whether the wallet holds more tokens than the ones read, all worth less than the smallest shown. */
-export async function holdingsCapped(wallet: string): Promise<boolean> {
-  return (await getBalances(wallet)).capped;
+/** Whether the wallet holds more tokens than the ones read, all worth less than the smallest shown, and how many it holds
+in all where CoinGecko counts them. */
+export async function getHoldingsCount(wallet: string): Promise<{ capped: boolean; totalHoldings: number | null }> {
+  const { capped, totalHoldings } = await getBalances(wallet);
+  return { capped, totalHoldings };
 }
 
 /** Lookalikes carry the price of the coin they copy, so their stated value is left out. */
@@ -144,14 +150,16 @@ export async function getHoldings(wallet: string): Promise<Holding[]> {
   ]);
   return valued.map(({ balance, ...value }) => {
     const symbol = symbolOf(balance);
+    const lookalike = isLookalike(balance, wellKnownSymbols);
     return {
       ...value,
       mint: balance.address,
       symbol,
       name: balance.name ?? symbol,
-      imageUrl: logos?.[logoMint(balance)] ?? null,
+      /** A lookalike's logo is usually the famous coin's, which is the trick, so it shows its letters instead. */
+      imageUrl: lookalike ? null : (logos?.[logoMint(balance)] ?? null),
       coinId: balance.coingecko_coin_id,
-      isLookalike: isLookalike(balance, wellKnownSymbols),
+      isLookalike: lookalike,
       powers: powers ? (powers[balance.address] ?? null) : balance.token_type === "spl" ? UNKNOWN_POWERS : null,
     };
   });

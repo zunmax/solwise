@@ -23,7 +23,7 @@ import { orNull } from "@/server/dataFailure";
 import { ACTIVITY_DAYS, getWalletActivity, type WalletSwap, type WalletTransfer } from "@/server/coingecko/walletActivity";
 import { getWalletPnl } from "@/server/coingecko/walletPnl";
 import { getIdleSuggestions } from "@/server/earn/idle";
-import { getHoldings, getSellableByMint, holdingsCapped, MAX_HOLDINGS, totalValueUsd, type Holding } from "@/server/holdings";
+import { getHoldings, getHoldingsCount, getSellableByMint, MAX_HOLDINGS, totalValueUsd, type Holding } from "@/server/holdings";
 import { getLenderDeposits } from "@/server/loans/deposits";
 import { LENDERS } from "@/server/loans/types";
 import { openWallet } from "./openWallet";
@@ -45,7 +45,7 @@ const PRICE_METHOD =
 
 const INFO = {
   value: {
-    about: `What this wallet is worth now: its tokens, plus what it has put into Kamino and Jupiter Lend less what it borrowed there. The change is its tokens' change over 24 hours. Only the ${MAX_HOLDINGS} largest tokens are read; a "+" means there are more.`,
+    about: `What this wallet is worth now: its tokens, plus what it has put into Kamino and Jupiter Lend less what it borrowed there. The change is its tokens' change over 24 hours. Only the ${MAX_HOLDINGS} largest tokens are read; a wallet with more says how many it holds in all.`,
     method: `${PRICE_METHOD} Deposits are Kamino lending accounts and Earn vaults and Jupiter Lend borrow vaults, at each lender's own prices. Pool positions on DEXs and NFTs are not counted.`,
   },
   risks: {
@@ -133,13 +133,18 @@ async function HoldingsSection({ params }: Pick<PageProps<"/wallet/[address]">, 
       </PageHeader>
       <AddressBar label="Wallet" address={address} copyLabel="Wallet address" destination="holdings" />
       <div className={grid.stats}>
-        <LoadBlock stage="deposits" height={STAT_CARD_HEIGHT} load={Promise.all([holdings, holdingsCapped(address), deposits])}>
-          {([items, capped, lent]) => {
+        <LoadBlock stage="deposits" height={STAT_CARD_HEIGHT} load={Promise.all([holdings, getHoldingsCount(address), deposits])}>
+          {([items, { capped, totalHoldings }, lent]) => {
             const change = walletChange24h(items);
             const tokensUsd = totalValueUsd(items);
             const tokenCount = items.filter((holding) => !holding.isLookalike).length;
             const unpriced = items.filter((holding) => !holding.isLookalike && holding.valueUsd === null).length;
-            const tokens = `${tokenCount}${capped ? "+" : ""} ${tokenCount === 1 && !capped ? "token" : "tokens"}${unpriced ? ` (${unpriced} with no price, counted as $0)` : ""}`;
+            const counted = !capped
+              ? `its ${tokenCount} ${tokenCount === 1 ? "token" : "tokens"}`
+              : totalHoldings !== null
+                ? `the ${MAX_HOLDINGS} largest of its ${formatAmount(totalHoldings)} tokens`
+                : `its ${tokenCount}+ tokens`;
+            const tokens = `${counted}${unpriced ? ` (${unpriced} with no price, counted as $0)` : ""}`;
             /** Dust left in an emptied account is worth less than a cent, which would print as $0.00. */
             const lentUsd = Math.round(lent.valueUsd * 100) / 100;
             const lenders = lentUsd
@@ -155,7 +160,7 @@ async function HoldingsSection({ params }: Pick<PageProps<"/wallet/[address]">, 
                 info={INFO.value}
                 value={formatUsd(tokensUsd + lentUsd)}
                 tag={change === null ? undefined : changeTag(change)}
-                sentence={`${formatUsd(tokensUsd)} in its ${tokens}${lenders}.${unread}`}
+                sentence={`${formatUsd(tokensUsd)} in ${tokens}${lenders}.${unread}`}
               />
             );
           }}

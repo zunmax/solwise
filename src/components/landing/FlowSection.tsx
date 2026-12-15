@@ -9,7 +9,7 @@ type FlowProps = Omit<ComponentProps<typeof DataFlow>, "logos">;
 async function FlowWithLogos(props: FlowProps) {
   const coinIds = props.sources.flatMap((source) => (typeof source.logo === "object" && "coinId" in source.logo ? [source.logo.coinId] : []));
   const details = await orNull(getCoinDetails(coinIds));
-  const logos = Object.fromEntries(Object.entries(details ?? {}).map(([coinId, coin]) => [coinId, coin.imageUrl]));
+  const logos = Object.fromEntries(Object.entries(details ?? {}).flatMap(([coinId, coin]) => (coin.imageUrl ? [[coinId, coin.imageUrl]] : [])));
   return <DataFlow {...props} logos={logos} />;
 }
 

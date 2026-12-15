@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Suspense } from "react";
@@ -12,6 +11,7 @@ import { PowersMatrix } from "@/components/dashboard/IssuerPowers";
 import grid from "@/components/dashboard/PageGrid.module.css";
 import { Panel } from "@/components/dashboard/Panel";
 import { StatCard } from "@/components/dashboard/StatCard";
+import { TokenLogo } from "@/components/dashboard/TokenLogo";
 import { Term } from "@/components/learn/Term";
 import { RANKED_BARS_HEIGHT, STAT_CARD_HEIGHT, tableHeight } from "@/components/loading/blockHeights";
 import { LoadBlock } from "@/components/loading/LoadBlock";
@@ -97,7 +97,7 @@ function PriceTable({ stablecoins, prices, solanaSupply }: PriceTableProps) {
               <tr key={coin.id}>
                 <td>
                   <div className={table.token}>
-                    <Image className={table.logo} src={coin.imageUrl} alt="" width={32} height={32} />
+                    <TokenLogo src={coin.imageUrl} symbol={coin.symbol} size={32} letters={1} className={table.logo} markClassName={table.avatar} />
                     <div>
                       <Link href={`/stablecoins/${coin.id}`} className={table.name}>
                         {coin.name}

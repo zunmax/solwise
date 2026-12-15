@@ -109,6 +109,7 @@ type TokenInfoResponse = {
       gt_verified: boolean | null;
       holders: { count: number | null; distribution_percentage: { top_10: string; "11_20": string; "21_40": string; rest: string } | null } | null;
       is_honeypot: boolean | "unknown" | null;
+      is_nsfw: boolean | null;
       launchpad_details?: { graduation_percentage: number | null } | null;
       developer_holding_percentage: string | null;
     };
@@ -121,7 +122,8 @@ the next 20 and everyone else, in percent, counting every wallet kind (exchanges
 export type TokenInfo = {
   name: string;
   symbol: string;
-  /** The token's logo; null when it has none on CoinGecko's image host. Unchecked unless the token is GT Verified. */
+  /** The token's logo; null when it has none on an allowed host or CoinGecko marks it not safe for work. Unchecked
+  unless the token is GT Verified. */
   imageUrl: string | null;
   coinId: string | null;
   gtScore: number | null;
@@ -145,7 +147,7 @@ export async function getTokenInfo(mint: string): Promise<TokenInfo | null> {
     return {
       name: attributes.name,
       symbol: attributes.symbol,
-      imageUrl: coinGeckoLogo(attributes.image?.small),
+      imageUrl: attributes.is_nsfw ? null : coinGeckoLogo(attributes.image?.small),
       coinId: attributes.coingecko_coin_id,
       gtScore: attributes.gt_score,
       verified: attributes.gt_verified === true,
