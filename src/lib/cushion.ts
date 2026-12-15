@@ -1,9 +1,9 @@
 import type { PricePoint } from "./stretches";
 
 /**
- * How far the collateral's value can fall against the debt before a loan reaches health 1 and can be liquidated, as a
- * fraction: health 2 gives 0.5. Health already counts the liquidation threshold, so with the debt's value fixed a fall
- * to 1/health of today's collateral value brings health to exactly 1. */
+ * How far the collateral's value can fall against the debt before health reaches 1, the line below which the loan can
+ * be liquidated, as a fraction: health 2 gives 0.5. Health already counts the liquidation threshold, so with the debt's
+ * value fixed a fall to 1/health of today's collateral value brings health to exactly 1. */
 export function fallBeforeLiquidation(health: number): number {
   if (!Number.isFinite(health)) return 1;
   return health <= 1 ? 0 : 1 - 1 / health;

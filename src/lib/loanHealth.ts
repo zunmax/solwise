@@ -1,4 +1,4 @@
-/** Liquidation starts when health reaches 1. `liquidationThreshold` is a fraction, such as 0.85. */
+/** A loan can be liquidated once health falls below 1; at exactly 1 it sits on the line. `liquidationThreshold` is a fraction, such as 0.85. */
 export type LoanHealthInput = { collateralUsd: number; debtUsd: number; liquidationThreshold: number };
 
 export function healthFactor({ collateralUsd, debtUsd, liquidationThreshold }: LoanHealthInput): number {

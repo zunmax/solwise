@@ -28,7 +28,9 @@ function Cushion({ loan, cushion }: { loan: Loan; cushion: LoanCushion | null })
         {!Number.isFinite(room)
           ? "With no debt, this loan cannot be liquidated."
           : room === 0
-            ? "This loan is already at or below liquidation."
+            ? loan.health < 1
+              ? "This loan's health is below 1, so it can be liquidated now."
+              : "This loan sits exactly on the liquidation line: any further move against it lets it be liquidated."
             : trigger
               ? `Liquidation if ${trigger.symbol} ${trigger.direction === "falls" ? "falls below" : "rises above"} ${formatPrice(rises ? trigger.priceUsd * loan.health : trigger.priceUsd / loan.health)}, ${formatPercent(room * 100)} ${rises ? "above" : "below"} today's ${formatPrice(trigger.priceUsd)}.`
               : `The collateral can lose ${formatPercent(room * 100)} of its value against the debt before liquidation.`}
