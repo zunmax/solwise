@@ -13,10 +13,14 @@ type SimplePrice = Record<string, { usd?: number; usd_24h_change?: number | null
 
 /** Returns prices updated in the last 15 minutes. CoinGecko also returns prices that are weeks old; those ids are left out. */
 export async function getFreshPrices(coinIds: string[]): Promise<Record<string, CoinPrice>> {
+  return readFreshPrices([...new Set(coinIds)].sort());
+}
+
+/** Cached by its argument, so callers pass the ids sorted and unique: the same set in another order reuses the entry. */
+async function readFreshPrices(ids: string[]): Promise<Record<string, CoinPrice>> {
   "use cache";
   cacheLife("prices");
 
-  const ids = [...new Set(coinIds)].sort();
   const batches = chunk(ids, IDS_PER_REQUEST);
   const responses = await Promise.all(
     batches.map((batch) =>

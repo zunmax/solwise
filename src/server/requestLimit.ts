@@ -11,7 +11,8 @@ const windows = new Map<string, { startedAt: number; count: number }>();
 
 /** Counts per server instance: several instances each allow the full limit. Every page that calls this shares one count. */
 function isOverLimit(requestHeaders: Pick<Headers, "get">): boolean {
-  const client = requestHeaders.get("x-forwarded-for")?.split(",")[0].trim() ?? "local";
+  /** The last hop is the one the nearest proxy added; earlier ones can be written by the visitor to dodge the limit. */
+  const client = requestHeaders.get("x-forwarded-for")?.split(",").at(-1)?.trim() || "local";
   const now = Date.now();
   const current = windows.get(client);
   if (current && now - current.startedAt < WINDOW_MS) {

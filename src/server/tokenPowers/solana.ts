@@ -31,10 +31,14 @@ function readPowers(account: MintAccount): TokenPowers {
 
 /** Reads each power from the mint account. CoinGecko returns null for many mints that do have a freeze authority. */
 export async function getSolanaPowers(mints: string[]): Promise<Record<string, TokenPowers>> {
+  return readSolanaPowers([...new Set(mints)].sort());
+}
+
+/** Cached by its argument, so callers pass the mints sorted and unique: the same set in another order reuses the entry. */
+async function readSolanaPowers(unique: string[]): Promise<Record<string, TokenPowers>> {
   "use cache";
   cacheLife("listings");
 
-  const unique = [...new Set(mints)].sort();
   const accounts = await getMultipleAccounts<NonNullable<MintAccount>>(unique, "jsonParsed");
   return Object.fromEntries(unique.map((mint, index) => [mint, readPowers(accounts[index])]));
 }

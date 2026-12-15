@@ -147,10 +147,14 @@ type CompositionRow = PoolRow & { attributes: { base_token_liquidity_usd: string
 
 /** Each pool's dollars on each side. Pools CoinGecko gives no split for are left out. */
 export async function getPoolSides(addresses: string[]): Promise<PoolSides[]> {
+  return readPoolSides([...new Set(addresses)].sort());
+}
+
+/** Cached by its argument, so callers pass the addresses sorted and unique: the same set in another order reuses the entry. */
+async function readPoolSides(unique: string[]): Promise<PoolSides[]> {
   "use cache";
   cacheLife("market");
 
-  const unique = [...new Set(addresses)].sort();
   const batches = chunk(unique, POOLS_PER_REQUEST);
   const responses = await Promise.all(
     batches.map((batch) =>

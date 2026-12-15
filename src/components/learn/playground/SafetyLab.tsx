@@ -39,6 +39,7 @@ export function SafetyLab() {
       holders,
       powers: { canFreeze: yes(power === "freeze"), canTakeBack: yes(power === "takeBack"), canPause: "no", canMint: "yes" },
       notice: null,
+      readFailed: false,
     },
     null,
   );

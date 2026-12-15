@@ -357,7 +357,7 @@ async function TokenCheck({ searchParams }: Pick<PageProps<"/token">, "searchPar
           value={market?.priceUsd == null ? undefined : formatPrice(market.priceUsd)}
           tag={info?.gtScore == null ? undefined : { label: `GT score ${Math.round(info.gtScore)}`, tone: gtTone(info.gtScore) }}
           empty="No price"
-          sentence={market?.marketCapUsd ? `All of it is worth ${formatUsd(market.marketCapUsd)} at this price.` : "What all of it is worth is not known."}
+          sentence={market?.fdvUsd ? `All of it is worth ${formatUsd(market.fdvUsd)} at this price.` : "What all of it is worth is not known."}
         />
       </div>
       <div className={grid.pair}>

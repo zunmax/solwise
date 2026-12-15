@@ -52,7 +52,7 @@ const INFO = {
     about:
       "Funding is a small fee traders pay each other to keep the perp price close to the coin's real price. Positive means longs pay shorts; negative means shorts pay longs.",
     method:
-      "Venues charge every 1, 4 or 8 hours, so each rate is turned into one 8-hour period. The yearly rate assumes it stays the same. Bigger markets count for more in the average.",
+      "Venues charge every 1, 4 or 8 hours, so each rate is turned into one 8-hour period. The yearly rate assumes it stays the same. Bigger markets count for more in the average, and all count the same when none reports its size.",
   },
   spot: {
     about: "Whether perps trade above or below the coin's spot price right now.",

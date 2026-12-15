@@ -17,6 +17,8 @@ export type SafetyInputs = {
   /** Null when the mint account could not be read. */
   powers: TokenPowers | null;
   notice: string | null;
+  /** A CoinGecko read behind one of the parts failed. Scoring from the parts that loaded could raise the score, so it is not given. */
+  readFailed: boolean;
 };
 
 export type SafetyPart = {
@@ -146,7 +148,9 @@ export function scoreSafety(inputs: SafetyInputs, incident: string | null): Safe
   const scored = parts.filter((part): part is SafetyPart & { score: number } => part.score !== null);
   const gap = inputs.priceGap;
   const cap = incident ?? (typeof gap === "number" && gap > DEPEG_GAP ? `Fell ${formatPercent(gap)} below its expected price` : null);
-  if (scored.filter((part) => !part.assumed).length < MIN_PARTS) return { score: null, band: { label: "Not scored", tone: "neutral" }, parts, cap };
+  if (inputs.readFailed || scored.filter((part) => !part.assumed).length < MIN_PARTS) {
+    return { score: null, band: { label: "Not scored", tone: "neutral" }, parts, cap };
+  }
   const weighted = scored.reduce((sum, part) => sum + part.score * part.weight, 0) / scored.reduce((sum, part) => sum + part.weight, 0);
   const score = Math.round(Math.min(weighted, cap ? CAP_SCORE : 100) / 5) * 5;
   return { score, band: bandOf(score), parts, cap };

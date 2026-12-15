@@ -27,11 +27,15 @@ export class UpstreamError extends Error {
   }
 }
 
-/** `retryRateLimited: false` is for services whose 429 lasts until a per-minute quota resets, so a quick retry fails too. */
-type ReadOptions = { retryRateLimited?: boolean };
+/**
+ * `retryRateLimited: false` is for services whose 429 lasts until a per-minute quota resets, so a quick retry fails too.
+ * `timeoutMs` is per attempt; `retryTimeouts: false` is for slow, paid endpoints, where a timed-out attempt is not repeated. */
+export type ReadOptions = { retryRateLimited?: boolean; timeoutMs?: number; retryTimeouts?: boolean };
 
-const isRetryable = (status: UpstreamError["status"], retryRateLimited: boolean) =>
-  typeof status === "string" || status >= 500 || (status === 429 && retryRateLimited);
+function isRetryable(status: UpstreamError["status"], retryRateLimited: boolean, retryTimeouts: boolean): boolean {
+  if (status === "timeout") return retryTimeouts;
+  return status === "network" || status >= 500 || (status === 429 && retryRateLimited);
+}
 
 /** How long a 429 asks to wait, from `Retry-After` in seconds or the `x-ratelimit-reset` time; null when it does not say. */
 function rateLimitWaitMs(headers: Pick<Headers, "get">): number | null {
@@ -47,21 +51,23 @@ export async function readJson<T>(
   service: string,
   url: string | URL,
   init?: RequestInit,
-  { retryRateLimited = true }: ReadOptions = {},
+  { retryRateLimited = true, timeoutMs = TIMEOUT_MS, retryTimeouts = true }: ReadOptions = {},
 ): Promise<T> {
   let failure = new UpstreamError(service, "network");
   for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
     let waitMs: number | null = null;
     try {
-      const response = await fetch(url, { ...init, dispatcher: connections, signal: AbortSignal.timeout(TIMEOUT_MS) });
+      const response = await fetch(url, { ...init, dispatcher: connections, signal: AbortSignal.timeout(timeoutMs) });
       if (response.ok) return (await response.json()) as T;
+      /** An unread body holds its connection until garbage collection, which can stall the shared pool. */
+      await response.body?.cancel();
       failure = new UpstreamError(service, response.status);
       if (response.status === 429) waitMs = rateLimitWaitMs(response.headers);
     } catch (error) {
       const timedOut = error instanceof DOMException && error.name === "TimeoutError";
       failure = new UpstreamError(service, timedOut ? "timeout" : "network");
     }
-    if (!isRetryable(failure.status, retryRateLimited) || attempt === ATTEMPTS - 1) break;
+    if (!isRetryable(failure.status, retryRateLimited, retryTimeouts) || attempt === ATTEMPTS - 1) break;
     if (waitMs !== null && waitMs > MAX_RATE_LIMIT_WAIT_MS) break;
     await new Promise((resolve) => setTimeout(resolve, waitMs ?? RETRY_DELAY_MS * 2 ** attempt));
   }

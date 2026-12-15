@@ -88,11 +88,16 @@ function decodePool(account: RawAccount): StakePool {
 
 /** Stake pools by the mint of the token they issue. Tokens from other programs, such as Marinade's mSOL, are absent. */
 export async function getStakePools(mints: string[]): Promise<Record<string, StakePool>> {
+  return readStakePools([...new Set(mints)].sort());
+}
+
+/** Cached by its argument, so callers pass the mints sorted and unique: the same set in another order reuses the entry. */
+async function readStakePools(unique: string[]): Promise<Record<string, StakePool>> {
   "use cache";
   cacheLife("market");
 
   const byMint = await getPoolAddressesByMint();
-  const found = [...new Set(mints)].filter((mint) => byMint[mint]);
+  const found = unique.filter((mint) => byMint[mint]);
   const accounts = await getMultipleAccounts<RawAccount>(
     found.map((mint) => byMint[mint]),
     "base64",

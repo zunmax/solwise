@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { readStored, writeStored } from "@/lib/storage";
 
 export type Role = "learner" | "pro";
 
@@ -36,7 +37,7 @@ function parse(raw: string | null): LearnPrefs {
 let cachedRaw: string | null | undefined;
 let cached = EMPTY;
 function readPrefs(): LearnPrefs {
-  const raw = localStorage.getItem(STORAGE_KEY);
+  const raw = readStored(STORAGE_KEY);
   if (raw !== cachedRaw) {
     cachedRaw = raw;
     cached = parse(raw);
@@ -47,7 +48,7 @@ function readPrefs(): LearnPrefs {
 export function updatePrefs(change: Partial<LearnPrefs> | ((prefs: LearnPrefs) => Partial<LearnPrefs>)) {
   const current = readPrefs();
   const next = { ...current, ...(typeof change === "function" ? change(current) : change) };
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+  writeStored(STORAGE_KEY, JSON.stringify(next));
   window.dispatchEvent(new Event(CHANGE_EVENT));
 }
 

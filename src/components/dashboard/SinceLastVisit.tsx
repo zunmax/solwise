@@ -2,6 +2,7 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 import { formatPercent } from "@/lib/format";
+import { readStored, writeStored } from "@/lib/storage";
 import { HOUR_MS } from "@/lib/units";
 import styles from "./SinceLastVisit.module.css";
 
@@ -35,7 +36,7 @@ function parseSnapshot(value: unknown): Snapshot | null {
 let cachedRaw: string | null | undefined;
 let cached = EMPTY;
 function readVisits(): Visits {
-  const raw = localStorage.getItem(STORAGE_KEY);
+  const raw = readStored(STORAGE_KEY);
   if (raw !== cachedRaw) {
     cachedRaw = raw;
     try {
@@ -76,7 +77,7 @@ export function SinceLastVisit({ marketCapUsd, solUsd, fearGreed }: Omit<Snapsho
     const saved = readVisits();
     const now = Date.now();
     const base = saved.latest && now - saved.latest.time >= SAME_VISIT_MS ? saved.latest : saved.base;
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ base, latest: { time: now, marketCapUsd, solUsd, fearGreed } }));
+    writeStored(STORAGE_KEY, JSON.stringify({ base, latest: { time: now, marketCapUsd, solUsd, fearGreed } }));
     window.dispatchEvent(new Event(CHANGE_EVENT));
   }, [marketCapUsd, solUsd, fearGreed]);
 

@@ -10,14 +10,15 @@ const MINTS_PER_REQUEST = 50;
 
 /**
  * A Solana token as CoinGecko's onchain data sees it. `priceUsd` comes from its most liquid pool; `coinId` links it to
- * CoinGecko's coin pages when the token is listed there. `marketCapUsd` counts every chain the coin is on;
- * `solanaValueUsd` only the supply of this Solana mint. */
+ * CoinGecko's coin pages when the token is listed there. `marketCapUsd` is what trades today on every chain the coin is
+ * on; `fdvUsd` counts the full supply, including tokens not yet released; `solanaValueUsd` only this Solana mint's supply. */
 export type OnchainToken = {
   symbol: string;
   name: string;
   coinId: string | null;
   priceUsd: number | null;
   marketCapUsd: number | null;
+  fdvUsd: number | null;
   solanaValueUsd: number | null;
 };
 
@@ -35,13 +36,16 @@ type TokenRow = {
   };
 };
 
-
 /** Symbol, price and size by mint. Mints CoinGecko does not track are absent. */
 export async function getOnchainTokens(mints: string[]): Promise<Record<string, OnchainToken>> {
+  return readOnchainTokens([...new Set(mints)].sort());
+}
+
+/** Cached by its argument, so callers pass the mints sorted and unique: the same set in another order reuses the entry. */
+async function readOnchainTokens(unique: string[]): Promise<Record<string, OnchainToken>> {
   "use cache";
   cacheLife("prices");
 
-  const unique = [...new Set(mints)].sort();
   const batches = chunk(unique, MINTS_PER_REQUEST);
   const responses = await Promise.all(
     batches.map((batch) => coingecko<{ data: TokenRow[] }>(`/onchain/networks/solana/tokens/multi/${batch.join(",")}`)),
@@ -58,7 +62,8 @@ export async function getOnchainTokens(mints: string[]): Promise<Record<string, 
             name: attributes.name,
             coinId: attributes.coingecko_coin_id,
             priceUsd,
-            marketCapUsd: numberOrNull(attributes.market_cap_usd) || numberOrNull(attributes.fdv_usd) || null,
+            marketCapUsd: numberOrNull(attributes.market_cap_usd),
+            fdvUsd: numberOrNull(attributes.fdv_usd),
             solanaValueUsd: priceUsd === null || supply === null ? null : priceUsd * supply,
           },
         ];

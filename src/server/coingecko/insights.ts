@@ -16,7 +16,9 @@ export async function getCoinEvents(coinId: string): Promise<CoinEvent[]> {
   cacheLife("market");
 
   const rows = await coingecko<InsightRow[]>("/insights", { coin_id: coinId, per_page: EVENTS_READ });
-  return rows
+  /** The feed can list one note twice, with the same title and time. */
+  const unique = new Map(rows.map((row) => [`${row.posted_at}:${row.title}`, row]));
+  return [...unique.values()]
     .map((row) => ({ title: row.title, summary: row.description, postedAt: Date.parse(row.posted_at) }))
     .sort((a, b) => b.postedAt - a.postedAt);
 }

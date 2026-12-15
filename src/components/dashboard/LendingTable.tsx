@@ -34,7 +34,7 @@ export function LendingTable({ rates }: { rates: AssetRates }) {
         </thead>
         <tbody>
           {reserves.map((reserve) => (
-            <tr key={`${reserve.protocol}-${reserve.market}`}>
+            <tr key={`${reserve.protocol}:${reserve.address}`}>
               <td>
                 <span className={table.name}>{reserve.protocol}</span>
                 <span className={table.symbol}>{reserve.market} market</span>

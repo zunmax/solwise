@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Suspense, type ReactNode } from "react";
+import { cache, Suspense, type ReactNode } from "react";
 import { LineChart } from "@/components/charts/LineChart";
 import { CuratedVaultTable } from "@/components/dashboard/CuratedVaultTable";
 import { EmptyState } from "@/components/dashboard/EmptyState";
@@ -80,13 +80,18 @@ const INFO = {
   },
 } satisfies Record<string, Info>;
 
-async function findOption(exposure: string, id: string): Promise<ScoredOpportunity> {
+/**
+ * The option the URL names, read once per request for both the metadata and the page. An option missing while a source
+ * failed may be in that source, so it is a data error the reader can retry, not a page that does not exist. */
+const findOption = cache(async (exposure: string, id: string): Promise<ScoredOpportunity> => {
   const choice = EXPOSURES.find((entry) => entry.id === exposure);
   if (!choice) notFound();
-  const option = (await getOpportunities(choice.id)).rows.find((row) => row.id === id);
-  if (!option) notFound();
-  return option;
-}
+  const { rows, unavailable } = await getOpportunities(choice.id);
+  const option = rows.find((row) => row.id === id);
+  if (option) return option;
+  if (unavailable.length) throw new Error(`Option ${id} not found while ${unavailable.join(", ")} could not be read`);
+  notFound();
+});
 
 export async function generateMetadata({ params }: PageProps<"/earn/[exposure]/[id]">): Promise<Metadata> {
   const { exposure, id } = await params;
@@ -238,7 +243,11 @@ async function OptionDetail({ params }: Pick<PageProps<"/earn/[exposure]/[id]">,
           sentence={[
             ...(loaded.safety.cap ? [`Warning: ${loaded.safety.cap}.`] : []),
             loaded.scoredBy ? `It rates ${loaded.scoredBy}, not the platform.` : "Solwise's own score of this option.",
-            loaded.safety.parts.length ? "The breakdown below shows each part." : "The panel below says why it has no score.",
+            !loaded.safety.parts.length
+              ? "The panel below says why it has no score."
+              : loaded.safety.score === null
+                ? "Too few figures could be read to score it; the parts that were read are below."
+                : "The breakdown below shows each part.",
           ].join(" ")}
         />
         <StatCard

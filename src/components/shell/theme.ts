@@ -1,11 +1,12 @@
 import { useSyncExternalStore } from "react";
+import { readStored, writeStored } from "@/lib/storage";
 import { THEME_CHANGE_EVENT as CHANGE_EVENT, THEME_STORAGE_KEY as STORAGE_KEY } from "./themeScript";
 
 /** The visitor's theme, kept in this browser only. "system" follows the device's light or dark setting. */
 export type ThemeChoice = "light" | "dark" | "system";
 
 function readChoice(): ThemeChoice {
-  const saved = localStorage.getItem(STORAGE_KEY);
+  const saved = readStored(STORAGE_KEY);
   return saved === "light" || saved === "dark" ? saved : "system";
 }
 
@@ -24,8 +25,7 @@ export const useThemeChoice = () => useSyncExternalStore<ThemeChoice | null>(sub
 
 /** Saves the choice; THEME_SCRIPT, listening for the change event, then sets the page's theme. */
 export function setThemeChoice(choice: ThemeChoice) {
-  if (choice === "system") localStorage.removeItem(STORAGE_KEY);
-  else localStorage.setItem(STORAGE_KEY, choice);
+  writeStored(STORAGE_KEY, choice === "system" ? null : choice);
   dispatchEvent(new Event(CHANGE_EVENT));
 }
 

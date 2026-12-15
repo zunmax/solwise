@@ -44,6 +44,10 @@ function toLoan(obligation: Obligation): Loan {
   const collateralUsd = Number(obligation.totalDepositValue);
   const debtUsd = Number(obligation.ltv) * collateralUsd;
   const liquidationThreshold = Number(obligation.liquidationLtv);
+  /** A figure Kamino leaves out or garbles would give a health of NaN or Infinity, which reads as safe. */
+  if (![collateralUsd, debtUsd, liquidationThreshold].every(Number.isFinite)) {
+    throw new Error(`Kamino returned unreadable figures for obligation ${obligation.obligation}`);
+  }
   return {
     id: obligation.obligation,
     protocol: "Kamino",
