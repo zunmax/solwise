@@ -23,6 +23,9 @@ const poolLoss = formatPercent(Math.abs(impermanentLoss(1 - POOL_FALL, POOL_RANG
  * rewards, on about $99.5M deposited. */
 const KAMINO_PYUSD = { rate: 8.1, rewards: 4.4 };
 
+/** How many of the first lesson's opening lines Sol says in turn on the landing page. */
+const LANDING_LINES = 3;
+
 const lessonCount = TOPICS.reduce((sum, topic) => sum + topic.lessons.length, 0);
 const minutesOf = (topic: (typeof TOPICS)[number]) => topic.lessons.reduce((sum, lesson) => sum + lesson.minutes, 0);
 const typicalMinutes = Math.round(TOPICS.reduce((sum, topic) => sum + minutesOf(topic), 0) / lessonCount);
@@ -187,8 +190,8 @@ export const LEARN = {
   title: "New to DeFi? Sol the owl explains it.",
   text: `${TOPICS.length} topics and ${lessonCount} short lessons, about ${typicalMinutes} minutes each: a comic strip, a hands-on playground, a quick quiz and a practice problem with hints.`,
   topics: TOPICS.map((topic) => ({ id: topic.id, title: topic.title, blurb: topic.blurb, lessons: topic.lessons.length, minutes: minutesOf(topic) })),
-  /** What Sol says in turn: the first lesson's comic, line by line. */
-  lines: TOPICS[0].lessons[0].panels.map((panel) => panel.say),
+  /** What Sol says in turn: the opening of the first lesson's comic, which makes sense without the worked example after it. */
+  lines: TOPICS[0].lessons[0].panels.slice(0, LANDING_LINES).map((panel) => panel.say),
   first: "On your first visit, choose learner or pro. Learners get learning mode, where words like yield or funding explain themselves.",
 };
 

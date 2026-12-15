@@ -1,20 +1,26 @@
 /** Measured, so the panels go to two columns, then one, by the room the lesson leaves them, not by the screen's width. */
 .comic {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
   container-type: inline-size;
 }
 
-/** A hard-edged dot pattern behind the panels, drawn with a gradient function. */
+/**
+ * A hard-edged dot pattern behind the panels, drawn with a gradient function. The box shows about two rows of panels
+ * and the top of a third, so the cut row shows there is more; the rest scrolls inside it. */
 .strip {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-content: start;
   gap: 12px;
+  max-height: min(620px, 75svh);
   padding: 14px;
   border-radius: 18px;
   background: radial-gradient(circle, var(--line-strong) 1px, transparent 1.5px) 0 0 / 12px 12px, var(--sunken);
   list-style: none;
+}
+
+.strip:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
 }
 
 .panel {
@@ -27,17 +33,6 @@
   border: 2px solid var(--text);
   border-radius: 12px;
   background: var(--card);
-  transition:
-    opacity 350ms ease,
-    box-shadow 350ms ease;
-}
-
-.dim {
-  opacity: 0.2;
-}
-
-.now {
-  box-shadow: 6px 6px 0 var(--brand);
 }
 
 .number {
@@ -85,61 +80,8 @@
   line-height: 1.45;
 }
 
-.now .bubble {
-  animation: pop 420ms cubic-bezier(0.3, 1.4, 0.5, 1);
-}
-
 .panel > div:last-child {
   margin-top: auto;
-}
-
-.controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.count {
-  color: var(--text-muted);
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.buttons {
-  display: flex;
-  gap: 8px;
-}
-
-.all,
-.next {
-  height: 40px;
-  padding: 0 16px;
-  border: 0;
-  border-radius: 6px;
-  font: inherit;
-  font-size: 13.5px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.all {
-  background: transparent;
-  box-shadow: inset 0 0 0 1.5px var(--line-strong);
-  color: var(--text);
-}
-
-.next {
-  background: var(--text);
-  color: var(--card);
-}
-
-@keyframes pop {
-  from {
-    transform: scale(0.85);
-    opacity: 0;
-  }
 }
 
 /** Three panels need about 260px each to keep a drawing's labels and a bubble's words whole. */
@@ -149,18 +91,9 @@
   }
 }
 
-/** One column: each Next scrolls a tall panel into view, so the controls stay pinned to the screen's bottom edge. */
 @container (max-width: 600px) {
   .strip {
     grid-template-columns: minmax(0, 1fr);
     padding: 12px;
-  }
-
-  .controls {
-    position: sticky;
-    bottom: 0;
-    z-index: 1;
-    padding: 8px 0;
-    background: var(--card);
   }
 }

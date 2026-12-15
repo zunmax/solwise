@@ -63,7 +63,7 @@ export type Lesson = {
   minutes: number;
   /** The one sentence to keep if the reader reads nothing else. */
   summary: string;
-  /** The comic strip: one short line from the owl per panel, with a drawing. */
+  /** The comic strip: the owl explains one step per panel, from zero, with a drawing. */
   panels: Panel[];
   playground: PlaygroundSpec;
   quiz: Question[];
