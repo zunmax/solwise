@@ -1,7 +1,7 @@
 "use client";
 
-import { useCallback, useRef } from "react";
-import { ClothDrop } from "@/vendor/fabric-kit/cloth-drop";
+import { useCallback, useEffect, useRef } from "react";
+import type { ClothDrop } from "@/vendor/fabric-kit/cloth-drop";
 
 /** What Base UI's Menu, Combobox and Popover share for holding a popup open through a custom close. */
 type CloseActions = { unmount: () => void; close: () => void };
@@ -9,6 +9,10 @@ type OpenChangeDetails = { preventUnmountOnClose: () => void };
 
 /** How long to wait for Base UI to place a popup before dropping it anyway, in frames. */
 const PLACE_WAIT_FRAMES = 10;
+
+/** The WebGL cloth is about 100 KB, so it loads after the page is interactive, once for every pop-up on the page. */
+let clothModule: Promise<{ ClothDrop: typeof ClothDrop }> | null = null;
+const loadClothDrop = () => (clothModule ??= import("@/vendor/fabric-kit/cloth-drop"));
 
 /**
  * Opens a sentence pop-up as a dropped cloth and closes it with a collapse (Fabric Kit's ClothDrop). Wire `root` to
@@ -23,6 +27,10 @@ export function useClothDrop() {
   const drop = useRef<ClothDrop | null>(null);
   const waiting = useRef(0);
 
+  useEffect(() => {
+    loadClothDrop();
+  }, []);
+
   const stopWaiting = useCallback(() => {
     cancelAnimationFrame(waiting.current);
     waiting.current = 0;
@@ -35,29 +43,43 @@ export function useClothDrop() {
   const root = useCallback(
     (element: HTMLDivElement | null) => {
       if (!element) return;
-      const cloth = new ClothDrop({
-        root: element,
-        body: body.current,
-        inner: inner.current,
-        stage: stage.current,
-        canvas: canvas.current,
-        tuck: 0,
-        onHidden: () => actionsRef.current?.unmount(),
-      });
-      drop.current = cloth;
-      let frames = 0;
-      const showOncePlaced = () => {
-        const placed = element.parentElement?.style.getPropertyValue("--anchor-width");
-        if (!placed && frames++ < PLACE_WAIT_FRAMES) {
-          waiting.current = requestAnimationFrame(showOncePlaced);
-          return;
-        }
-        waiting.current = 0;
-        cloth.show();
-      };
-      showOncePlaced();
+      let cloth: ClothDrop | null = null;
+      let unmounted = false;
+      loadClothDrop().then(
+        (loaded) => {
+          if (unmounted) return;
+          const made = new loaded.ClothDrop({
+            root: element,
+            body: body.current,
+            inner: inner.current,
+            stage: stage.current,
+            canvas: canvas.current,
+            tuck: 0,
+            onHidden: () => actionsRef.current?.unmount(),
+          });
+          cloth = made;
+          drop.current = made;
+          let frames = 0;
+          const showOncePlaced = () => {
+            const placed = element.parentElement?.style.getPropertyValue("--anchor-width");
+            if (!placed && frames++ < PLACE_WAIT_FRAMES) {
+              waiting.current = requestAnimationFrame(showOncePlaced);
+              return;
+            }
+            waiting.current = 0;
+            made.show();
+          };
+          showOncePlaced();
+        },
+        /** The popup stays see-through until `data-visible` is set, so a failed load opens it plainly. */
+        () => {
+          if (!unmounted) element.setAttribute("data-visible", "");
+        },
+      );
       return () => {
+        unmounted = true;
         stopWaiting();
+        if (!cloth) return;
         cloth.destroy();
         if (drop.current === cloth) drop.current = null;
       };
